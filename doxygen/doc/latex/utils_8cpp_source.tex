@@ -1,0 +1,228 @@
+\doxysection{utils.\+cpp}
+\label{utils_8cpp_source}\index{/home/runner/work/stereo-\/vision/stereo-\/vision/gh-\/pages/lib/src/utils.cpp@{/home/runner/work/stereo-\/vision/stereo-\/vision/gh-\/pages/lib/src/utils.cpp}}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{/*}}
+\DoxyCodeLine{00002\ \textcolor{comment}{\ *\ Copyright\ (C)\ 2011\ Department\ of\ Robotics\ Brain\ and\ Cognitive\ Sciences\ -\/\ Istituto\ Italiano\ di\ Tecnologia}}
+\DoxyCodeLine{00003\ \textcolor{comment}{\ *\ Authors:\ Vadim\ Tikhanoff}}
+\DoxyCodeLine{00004\ \textcolor{comment}{\ *\ email:\ \ \ vadim.tikhanoff@iit.it}}
+\DoxyCodeLine{00005\ \textcolor{comment}{\ *\ website:\ www.robotcub.org}}
+\DoxyCodeLine{00006\ \textcolor{comment}{\ *\ Permission\ is\ granted\ to\ copy,\ distribute,\ and/or\ modify\ this\ program}}
+\DoxyCodeLine{00007\ \textcolor{comment}{\ *\ under\ the\ terms\ of\ the\ GNU\ General\ Public\ License,\ version\ 2\ or\ any}}
+\DoxyCodeLine{00008\ \textcolor{comment}{\ *\ later\ version\ published\ by\ the\ Free\ Software\ Foundation.}}
+\DoxyCodeLine{00009\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00010\ \textcolor{comment}{\ *\ A\ copy\ of\ the\ license\ can\ be\ found\ at}}
+\DoxyCodeLine{00011\ \textcolor{comment}{\ *\ http://www.robotcub.org/icub/license/gpl.txtd}}
+\DoxyCodeLine{00012\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00013\ \textcolor{comment}{\ *\ This\ program\ is\ distributed\ in\ the\ hope\ that\ it\ will\ be\ useful,\ but}}
+\DoxyCodeLine{00014\ \textcolor{comment}{\ *\ WITHOUT\ ANY\ WARRANTY;\ without\ even\ the\ implied\ warranty\ of}}
+\DoxyCodeLine{00015\ \textcolor{comment}{\ *\ MERCHANTABILITY\ or\ FITNESS\ FOR\ A\ PARTICULAR\ PURPOSE.\ See\ the\ GNU\ General}}
+\DoxyCodeLine{00016\ \textcolor{comment}{\ *\ Public\ License\ for\ more\ details}}
+\DoxyCodeLine{00017\ \textcolor{comment}{\ */}}
+\DoxyCodeLine{00018\ \textcolor{preprocessor}{\#include\ <iostream>}}
+\DoxyCodeLine{00019\ \textcolor{preprocessor}{\#include\ <string>}}
+\DoxyCodeLine{00020\ }
+\DoxyCodeLine{00021\ \textcolor{preprocessor}{\#include\ <yarp/sig/Image.h>}}
+\DoxyCodeLine{00022\ \textcolor{preprocessor}{\#include\ <yarp/os/BufferedPort.h>}}
+\DoxyCodeLine{00023\ \textcolor{preprocessor}{\#include\ <yarp/os/RFModule.h>}}
+\DoxyCodeLine{00024\ \textcolor{preprocessor}{\#include\ <yarp/os/Network.h>}}
+\DoxyCodeLine{00025\ \textcolor{preprocessor}{\#include\ <yarp/os/Time.h>}}
+\DoxyCodeLine{00026\ \textcolor{preprocessor}{\#include\ <yarp/os/Stamp.h>}}
+\DoxyCodeLine{00027\ \textcolor{preprocessor}{\#include\ <cv.h>}}
+\DoxyCodeLine{00028\ \textcolor{preprocessor}{\#include\ <highgui.h>}}
+\DoxyCodeLine{00029\ }
+\DoxyCodeLine{00030\ \textcolor{preprocessor}{\#include\ <iCub/stereoVision/utils.h>}}
+\DoxyCodeLine{00031\ }
+\DoxyCodeLine{00032\ }
+\DoxyCodeLine{00033\ \textcolor{keyword}{using\ namespace\ }std;}
+\DoxyCodeLine{00034\ \textcolor{keyword}{using\ namespace\ }cv;}
+\DoxyCodeLine{00035\ }
+\DoxyCodeLine{00036\ \textcolor{comment}{/************************************************************************/}}
+\DoxyCodeLine{00037\ Utilities::Utilities()}
+\DoxyCodeLine{00038\ \{}
+\DoxyCodeLine{00039\ \}}
+\DoxyCodeLine{00040\ }
+\DoxyCodeLine{00041\ \textcolor{comment}{/************************************************************************/}}
+\DoxyCodeLine{00042\ Utilities::\string~Utilities()}
+\DoxyCodeLine{00043\ \{}
+\DoxyCodeLine{00044\ \}}
+\DoxyCodeLine{00045\ \textcolor{comment}{/************************************************************************/}}
+\DoxyCodeLine{00046\ \textcolor{keywordtype}{void}\ Utilities::initSIFT\_GPU()}
+\DoxyCodeLine{00047\ \{}
+\DoxyCodeLine{00048\ \ \ \ \ SiftGPU*\ (*pCreateNewSiftGPU)(int)\ =\ NULL;}
+\DoxyCodeLine{00049\ \ \ \ \ SiftMatchGPU*\ (*pCreateNewSiftMatchGPU)(int)\ =\ NULL;}
+\DoxyCodeLine{00050\ }
+\DoxyCodeLine{00051\ \ \ \ \ \textcolor{keywordtype}{char}\ *\ pPath;}
+\DoxyCodeLine{00052\ \ \ \ \ pPath\ =\ getenv\ (\textcolor{stringliteral}{"{}SIFTGPU\_DIR"{}});}
+\DoxyCodeLine{00053\ \ \ \ \ printf\ (\textcolor{stringliteral}{"{}\(\backslash\)n\(\backslash\)nThe\ current\ path\ is:\ \%s\(\backslash\)n\(\backslash\)n"{}},pPath);}
+\DoxyCodeLine{00054\ }
+\DoxyCodeLine{00055\ \ \ \ \ std::string\ str\ =\ pPath;}
+\DoxyCodeLine{00056\ \ \ \ \ str.append(\textcolor{stringliteral}{"{}/bin/libsiftgpu.so"{}});}
+\DoxyCodeLine{00057\ \ \ \ \ hsiftgpu\ =\ dlopen(str.c\_str(),\ RTLD\_LAZY);}
+\DoxyCodeLine{00058\ }
+\DoxyCodeLine{00059\ \ \ \ \ pCreateNewSiftGPU\ =\ (SiftGPU*\ (*)\ (\textcolor{keywordtype}{int}))\ GET\_MYPROC(hsiftgpu,\ \textcolor{stringliteral}{"{}CreateNewSiftGPU"{}});}
+\DoxyCodeLine{00060\ \ \ \ \ pCreateNewSiftMatchGPU\ =\ (SiftMatchGPU*\ (*)(\textcolor{keywordtype}{int}))\ GET\_MYPROC(hsiftgpu,\ \textcolor{stringliteral}{"{}CreateNewSiftMatchGPU"{}});}
+\DoxyCodeLine{00061\ \ \ \ \ sift\ =\ pCreateNewSiftGPU(1);}
+\DoxyCodeLine{00062\ \ \ \ \ matcher\ =\ pCreateNewSiftMatchGPU(4096);}
+\DoxyCodeLine{00063\ }
+\DoxyCodeLine{00064\ }
+\DoxyCodeLine{00065\ \ \ \ \ \textcolor{keywordtype}{char}\ *\ argv[]\ =\ \{(\textcolor{keywordtype}{char}*)\textcolor{stringliteral}{"{}-\/fo"{}},\ (\textcolor{keywordtype}{char}*)\textcolor{stringliteral}{"{}-\/1"{}},\ (\textcolor{keywordtype}{char}*)\ \textcolor{stringliteral}{"{}-\/v"{}},(\textcolor{keywordtype}{char}*)\ \textcolor{stringliteral}{"{}1"{}},\ (\textcolor{keywordtype}{char}*)\textcolor{stringliteral}{"{}-\/winpos"{}},(\textcolor{keywordtype}{char}*)\textcolor{stringliteral}{"{}-\/maxd"{}},\ (\textcolor{keywordtype}{char}*)\textcolor{stringliteral}{"{}1024"{}},\ (\textcolor{keywordtype}{char}*)\textcolor{stringliteral}{"{}-\/cuda"{}}\};}
+\DoxyCodeLine{00066\ \ \ \ \ \textcolor{keywordtype}{int}\ argc\ =\ \textcolor{keyword}{sizeof}(argv)/\textcolor{keyword}{sizeof}(\textcolor{keywordtype}{char}*);}
+\DoxyCodeLine{00067\ }
+\DoxyCodeLine{00068\ \ \ \ \ sift-\/>ParseParam(argc,\ argv);}
+\DoxyCodeLine{00069\ \ \ \ \ \textcolor{comment}{//verbose\ on\ sift\ to\ remove\ unwanted\ printouts\ (put\ 1\ for\ data)}}
+\DoxyCodeLine{00070\ \ \ \ \ sift-\/>SetVerbose(0);}
+\DoxyCodeLine{00071\ }
+\DoxyCodeLine{00072\ \ \ \ \ \textcolor{keywordflow}{if}(sift-\/>CreateContextGL()\ !=\ SiftGPU::SIFTGPU\_FULL\_SUPPORTED)}
+\DoxyCodeLine{00073\ \ \ \ \ \ \ \ \ fprintf(stdout,\textcolor{stringliteral}{"{}boh,\ some\ error\(\backslash\)n"{}});}
+\DoxyCodeLine{00074\ }
+\DoxyCodeLine{00075\ \ \ \ \ matcher-\/>VerifyContextGL();}
+\DoxyCodeLine{00076\ \ \ \ \ writeS=\textcolor{keyword}{false};}
+\DoxyCodeLine{00077\ \}}
+\DoxyCodeLine{00078\ }
+\DoxyCodeLine{00079\ \textcolor{comment}{/************************************************************************/}}
+\DoxyCodeLine{00080\ \textcolor{keywordtype}{void}\ Utilities::extractMatch\_GPU(Mat\ \&leftMat,\ Mat\ \&rightMat,\ Mat\ \&matMatches,}
+\DoxyCodeLine{00081\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ displacement)}
+\DoxyCodeLine{00082\ \{}
+\DoxyCodeLine{00083\ \ \ \ \ sift-\/>RunSIFT(\ leftMat.cols,\ leftMat.rows,\ leftMat.data,\ GL\_RGB,\ GL\_UNSIGNED\_BYTE\ );}
+\DoxyCodeLine{00084\ \ \ \ \ num1\ =\ sift-\/>GetFeatureNum();}
+\DoxyCodeLine{00085\ \ \ \ \ keys1.resize(num1);\ descriptors1.resize(128*num1);}
+\DoxyCodeLine{00086\ \ \ \ \ sift-\/>GetFeatureVector(\&keys1[0],\ \&descriptors1[0]);}
+\DoxyCodeLine{00087\ }
+\DoxyCodeLine{00088\ \ \ \ \ sift-\/>RunSIFT(\ rightMat.cols,\ rightMat.rows,\ rightMat.data,\ GL\_RGB,\ GL\_UNSIGNED\_BYTE\ );}
+\DoxyCodeLine{00089\ \ \ \ \ num2\ =\ sift-\/>GetFeatureNum();}
+\DoxyCodeLine{00090\ \ \ \ \ keys2.resize(num2);\ descriptors2.resize(128*num2);}
+\DoxyCodeLine{00091\ \ \ \ \ sift-\/>GetFeatureVector(\&keys2[0],\ \&descriptors2[0]);}
+\DoxyCodeLine{00092\ }
+\DoxyCodeLine{00093\ \ \ \ \ matcher-\/>SetDescriptors(0,\ num1,\ \&descriptors1[0]);}
+\DoxyCodeLine{00094\ \ \ \ \ matcher-\/>SetDescriptors(1,\ num2,\ \&descriptors2[0]);}
+\DoxyCodeLine{00095\ }
+\DoxyCodeLine{00096\ \ \ \ \ int\ (*match\_buf)[2]\ =\ \textcolor{keyword}{new}\ \textcolor{keywordtype}{int}[num1][2];}
+\DoxyCodeLine{00097\ \ \ \ \ \textcolor{keywordtype}{int}\ num\_match\ =\ matcher-\/>GetSiftMatch(num1,\ match\_buf);}
+\DoxyCodeLine{00098\ \ \ \ \ \textcolor{comment}{//fprintf(stdout,\ "{}\%d\ SIFT\ matches\ were\ found\ "{},\ num\_match);\ }}
+\DoxyCodeLine{00099\ }
+\DoxyCodeLine{00100\ \ \ \ \ pointsL.clear();}
+\DoxyCodeLine{00101\ \ \ \ \ pointsR.clear();}
+\DoxyCodeLine{00102\ \ \ \ \ \textcolor{comment}{//enumerate\ all\ the\ feature\ matches}}
+\DoxyCodeLine{00103\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ i=0;\ i<num\_match;\ i++)}
+\DoxyCodeLine{00104\ \ \ \ \ \{}
+\DoxyCodeLine{00105\ \ \ \ \ \ \ \ \ SiftGPU::SiftKeypoint\ \&\ key1\ =\ keys1[match\_buf[i][0]];}
+\DoxyCodeLine{00106\ \ \ \ \ \ \ \ \ SiftGPU::SiftKeypoint\ \&\ key2\ =\ keys2[match\_buf[i][1]];}
+\DoxyCodeLine{00107\ \ \ \ \ \ \ \ \ \textcolor{comment}{//key1\ in\ the\ first\ image\ matches\ with\ key2\ in\ the\ second\ image}}
+\DoxyCodeLine{00108\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (fabs(key1.y-\/key2.y)<displacement)}
+\DoxyCodeLine{00109\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00110\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ x=key1.x;}
+\DoxyCodeLine{00111\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ y=key1.y;}
+\DoxyCodeLine{00112\ \ \ \ \ \ \ \ \ circle(matMatches,cvPoint(x,y),2,cvScalar(255,0,0),2);}
+\DoxyCodeLine{00113\ }
+\DoxyCodeLine{00114\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ x2=leftMat.cols+key2.x;}
+\DoxyCodeLine{00115\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ y2=key2.y;}
+\DoxyCodeLine{00116\ \ \ \ \ \ \ \ \ circle(matMatches,cvPoint(x2,y2),2,cvScalar(255,0,0),2);}
+\DoxyCodeLine{00117\ \ \ \ \ \ \ \ \ line(matMatches,\ cvPoint(x,y),cvPoint(x2,y2),cvScalar(255,255,255));}
+\DoxyCodeLine{00118\ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00119\ \ \ \ \ \ \ \ \ Point2f\ p1(x,y);}
+\DoxyCodeLine{00120\ \ \ \ \ \ \ \ \ Point2f\ p2(x2-\/leftMat.cols,y2);}
+\DoxyCodeLine{00121\ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00122\ \ \ \ \ \ \ \ \ pointsL.push\_back(p1);}
+\DoxyCodeLine{00123\ \ \ \ \ \ \ \ \ pointsR.push\_back(p2);}
+\DoxyCodeLine{00124\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00125\ \ \ \ \ \}\ }
+\DoxyCodeLine{00126\ \}}
+\DoxyCodeLine{00127\ }
+\DoxyCodeLine{00128\ \textcolor{comment}{/************************************************************************/}}
+\DoxyCodeLine{00129\ \textcolor{keywordtype}{void}\ Utilities::extractMatch\_GPU(Mat\ \&leftMat,\ Mat\ \&rightMat,\ \textcolor{keywordtype}{double}\ displacement)}
+\DoxyCodeLine{00130\ \{}
+\DoxyCodeLine{00131\ \ \ \ \ sift-\/>RunSIFT(\ leftMat.cols,\ leftMat.rows,\ leftMat.data,\ GL\_RGB,\ GL\_UNSIGNED\_BYTE\ );}
+\DoxyCodeLine{00132\ \ \ \ \ num1\ =\ sift-\/>GetFeatureNum();}
+\DoxyCodeLine{00133\ \ \ \ \ keys1.resize(num1);\ descriptors1.resize(128*num1);}
+\DoxyCodeLine{00134\ \ \ \ \ sift-\/>GetFeatureVector(\&keys1[0],\ \&descriptors1[0]);}
+\DoxyCodeLine{00135\ }
+\DoxyCodeLine{00136\ \ \ \ \ sift-\/>RunSIFT(\ rightMat.cols,\ rightMat.rows,\ rightMat.data,\ GL\_RGB,\ GL\_UNSIGNED\_BYTE\ );}
+\DoxyCodeLine{00137\ \ \ \ \ num2\ =\ sift-\/>GetFeatureNum();}
+\DoxyCodeLine{00138\ \ \ \ \ keys2.resize(num2);\ descriptors2.resize(128*num2);}
+\DoxyCodeLine{00139\ \ \ \ \ sift-\/>GetFeatureVector(\&keys2[0],\ \&descriptors2[0]);}
+\DoxyCodeLine{00140\ }
+\DoxyCodeLine{00141\ \ \ \ \ matcher-\/>SetDescriptors(0,\ num1,\ \&descriptors1[0]);}
+\DoxyCodeLine{00142\ \ \ \ \ matcher-\/>SetDescriptors(1,\ num2,\ \&descriptors2[0]);}
+\DoxyCodeLine{00143\ }
+\DoxyCodeLine{00144\ \ \ \ \ int\ (*match\_buf)[2]\ =\ \textcolor{keyword}{new}\ \textcolor{keywordtype}{int}[num1][2];}
+\DoxyCodeLine{00145\ \ \ \ \ \textcolor{keywordtype}{int}\ num\_match\ =\ matcher-\/>GetSiftMatch(num1,\ match\_buf);}
+\DoxyCodeLine{00146\ \ \ \ \ \textcolor{comment}{//fprintf(stdout,\ "{}\%d\ SIFT\ matches\ were\ found\ "{},\ num\_match);\ }}
+\DoxyCodeLine{00147\ \ \ \ }
+\DoxyCodeLine{00148\ \ \ \ \ pointsL.clear();}
+\DoxyCodeLine{00149\ \ \ \ \ pointsR.clear();}
+\DoxyCodeLine{00150\ \ \ \ \ \textcolor{comment}{//enumerate\ all\ the\ feature\ matches}}
+\DoxyCodeLine{00151\ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ i\ \ =\ 0;\ i\ <\ num\_match;\ ++i)}
+\DoxyCodeLine{00152\ \ \ \ \ \{}
+\DoxyCodeLine{00153\ \ \ \ \ \ \ \ \ SiftGPU::SiftKeypoint\ \&\ key1\ =\ keys1[match\_buf[i][0]];}
+\DoxyCodeLine{00154\ \ \ \ \ \ \ \ \ SiftGPU::SiftKeypoint\ \&\ key2\ =\ keys2[match\_buf[i][1]];}
+\DoxyCodeLine{00155\ \ \ \ \ \ \ \ \ \textcolor{comment}{//key1\ in\ the\ first\ image\ matches\ with\ key2\ in\ the\ second\ image}}
+\DoxyCodeLine{00156\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(fabs(key1.y-\/key2.y)<displacement)}
+\DoxyCodeLine{00157\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00158\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ x=key1.x;}
+\DoxyCodeLine{00159\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ y=key1.y;}
+\DoxyCodeLine{00160\ }
+\DoxyCodeLine{00161\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ x2=leftMat.cols+key2.x;}
+\DoxyCodeLine{00162\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ y2=key2.y;}
+\DoxyCodeLine{00163\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00164\ \ \ \ \ \ \ \ \ \ \ \ \ Point2f\ p1(x,y);}
+\DoxyCodeLine{00165\ \ \ \ \ \ \ \ \ \ \ \ \ Point2f\ p2(x2-\/leftMat.cols,y2);}
+\DoxyCodeLine{00166\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00167\ \ \ \ \ \ \ \ \ \ \ \ \ pointsL.push\_back(p1);}
+\DoxyCodeLine{00168\ \ \ \ \ \ \ \ \ \ \ \ \ pointsR.push\_back(p2);}
+\DoxyCodeLine{00169\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00170\ \ \ \ \ \}\ }
+\DoxyCodeLine{00171\ \}}
+\DoxyCodeLine{00172\ }
+\DoxyCodeLine{00173\ \textcolor{keywordtype}{void}\ Utilities::getMatches(std::vector<cv::Point2f>\ \&\ points1,\ std::vector<cv::Point2f>\ \ \&\ points2)}
+\DoxyCodeLine{00174\ \{}
+\DoxyCodeLine{00175\ \ \ \ \ points1=pointsL;}
+\DoxyCodeLine{00176\ \ \ \ \ points2=pointsR;}
+\DoxyCodeLine{00177\ \}}
+\DoxyCodeLine{00178\ }
+\DoxyCodeLine{00179\ }
+\DoxyCodeLine{00180\ \textcolor{keywordtype}{void}\ Utilities::writeSIFTs(std::string\ filePath,\ std::vector<float>\ \&des,\ std::vector<SiftGPU::SiftKeypoint>\ \ \&points)}
+\DoxyCodeLine{00181\ \{}
+\DoxyCodeLine{00182\ \ \ \ \ }
+\DoxyCodeLine{00183\ }
+\DoxyCodeLine{00184\ \ \ \ \ \textcolor{keywordtype}{string}\ line;}
+\DoxyCodeLine{00185\ \ \ \ \ ofstream\ infile;}
+\DoxyCodeLine{00186\ \ \ \ \ infile.open\ (filePath.c\_str());}
+\DoxyCodeLine{00187\ \ \ \ }
+\DoxyCodeLine{00188\ \ \ \ \ \textcolor{keywordtype}{int}\ cnt=0;\ }
+\DoxyCodeLine{00189\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ i=0;\ i<points.size();\ i++)}
+\DoxyCodeLine{00190\ \ \ \ \ \{}
+\DoxyCodeLine{00191\ \ \ \ \ \ \ infile\ <<\ points[i].x\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ points[i].y\ <<\ \textcolor{stringliteral}{"{}\ "{}};}
+\DoxyCodeLine{00192\ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ k=0;\ k<128;\ k++)}
+\DoxyCodeLine{00193\ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00194\ \ \ \ \ \ \ \ \ \ infile\ <<\ des[cnt]\ <<\ \textcolor{stringliteral}{"{}\ "{}};}
+\DoxyCodeLine{00195\ \ \ \ \ \ \ \ \ \ cnt++;}
+\DoxyCodeLine{00196\ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00197\ \ \ \ \ \ \ infile\ <<\ endl;}
+\DoxyCodeLine{00198\ \ \ \ \ }
+\DoxyCodeLine{00199\ \ \ \ \ \}}
+\DoxyCodeLine{00200\ \ \ \ \ infile.close();}
+\DoxyCodeLine{00201\ }
+\DoxyCodeLine{00202\ \}}
+\DoxyCodeLine{00203\ }
+\DoxyCodeLine{00204\ \textcolor{keywordtype}{void}\ Utilities::writeMatch(std::string\ filePath,std::vector<cv::Point2f>\ \ \&pointsL,\ std::vector<cv::Point2f>\ \ \&pointsR)}
+\DoxyCodeLine{00205\ \{}
+\DoxyCodeLine{00206\ \ \ \ \ }
+\DoxyCodeLine{00207\ }
+\DoxyCodeLine{00208\ \ \ \ \ \textcolor{keywordtype}{string}\ line;}
+\DoxyCodeLine{00209\ \ \ \ \ ofstream\ infile;}
+\DoxyCodeLine{00210\ \ \ \ \ infile.open\ (filePath.c\_str());}
+\DoxyCodeLine{00211\ \ \ \ }
+\DoxyCodeLine{00212\ \ \ \ \ \textcolor{keywordtype}{int}\ cnt=0;\ }
+\DoxyCodeLine{00213\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ i=0;\ i<pointsL.size();\ i++)}
+\DoxyCodeLine{00214\ \ \ \ \ \{}
+\DoxyCodeLine{00215\ \ \ \ \ \ \ infile\ <<\ pointsL[i].x\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ pointsL[i].y\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ pointsR[i].x\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ pointsR[i].y\ ;}
+\DoxyCodeLine{00216\ \ \ \ \ \ \ }
+\DoxyCodeLine{00217\ \ \ \ \ \ \ infile\ <<\ endl;}
+\DoxyCodeLine{00218\ \ \ \ \ }
+\DoxyCodeLine{00219\ \ \ \ \ \}}
+\DoxyCodeLine{00220\ \ \ \ \ infile.close();}
+\DoxyCodeLine{00221\ }
+\DoxyCodeLine{00222\ \}}
+
+\end{DoxyCode}

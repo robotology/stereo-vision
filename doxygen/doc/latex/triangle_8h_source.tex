@@ -1,0 +1,291 @@
+\doxysection{triangle.\+h}
+\label{triangle_8h_source}\index{/home/runner/work/stereo-\/vision/stereo-\/vision/gh-\/pages/lib/include/iCub/stereoVision/elas/triangle.h@{/home/runner/work/stereo-\/vision/stereo-\/vision/gh-\/pages/lib/include/iCub/stereoVision/elas/triangle.h}}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{/*****************************************************************************/}}
+\DoxyCodeLine{00002\ \textcolor{comment}{/*\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00003\ \textcolor{comment}{/*\ \ (triangle.h)\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00004\ \textcolor{comment}{/*\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00005\ \textcolor{comment}{/*\ \ Include\ file\ for\ programs\ that\ call\ Triangle.\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00006\ \textcolor{comment}{/*\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00007\ \textcolor{comment}{/*\ \ Accompanies\ Triangle\ Version\ 1.6\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00008\ \textcolor{comment}{/*\ \ July\ 28,\ 2005\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00009\ \textcolor{comment}{/*\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00010\ \textcolor{comment}{/*\ \ Copyright\ 1996,\ 2005\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00011\ \textcolor{comment}{/*\ \ Jonathan\ Richard\ Shewchuk\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00012\ \textcolor{comment}{/*\ \ 2360\ Woolsey\ \#H\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00013\ \textcolor{comment}{/*\ \ Berkeley,\ California\ \ 94705-\/1927\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00014\ \textcolor{comment}{/*\ \ jrs@cs.berkeley.edu\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00015\ \textcolor{comment}{/*\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00016\ \textcolor{comment}{/*\ \ Modified\ by\ Andreas\ Geiger,\ 2011\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00017\ \textcolor{comment}{/*****************************************************************************/}}
+\DoxyCodeLine{00018\ }
+\DoxyCodeLine{00019\ \textcolor{comment}{/*****************************************************************************/}}
+\DoxyCodeLine{00020\ \textcolor{comment}{/*\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00021\ \textcolor{comment}{/*\ \ How\ to\ call\ Triangle\ from\ another\ program\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00022\ \textcolor{comment}{/*\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00023\ \textcolor{comment}{/*\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00024\ \textcolor{comment}{/*\ \ If\ you\ haven't\ read\ Triangle's\ instructions\ (run\ "{}triangle\ -\/h"{}\ to\ read\ \ \ */}}
+\DoxyCodeLine{00025\ \textcolor{comment}{/*\ \ them),\ you\ won't\ understand\ what\ follows.\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00026\ \textcolor{comment}{/*\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00027\ \textcolor{comment}{/*\ \ Triangle\ must\ be\ compiled\ into\ an\ object\ file\ (triangle.o)\ with\ the\ \ \ \ \ \ */}}
+\DoxyCodeLine{00028\ \textcolor{comment}{/*\ \ TRILIBRARY\ symbol\ defined\ (generally\ by\ using\ the\ -\/DTRILIBRARY\ compiler\ \ */}}
+\DoxyCodeLine{00029\ \textcolor{comment}{/*\ \ switch).\ \ The\ makefile\ included\ with\ Triangle\ will\ do\ this\ for\ you\ if\ \ \ \ */}}
+\DoxyCodeLine{00030\ \textcolor{comment}{/*\ \ you\ run\ "{}make\ trilibrary"{}.\ \ The\ resulting\ object\ file\ can\ be\ called\ via\ \ */}}
+\DoxyCodeLine{00031\ \textcolor{comment}{/*\ \ the\ procedure\ triangulate().\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00032\ \textcolor{comment}{/*\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00033\ \textcolor{comment}{/*\ \ If\ the\ size\ of\ the\ object\ file\ is\ important\ to\ you,\ you\ may\ wish\ to\ \ \ \ \ \ */}}
+\DoxyCodeLine{00034\ \textcolor{comment}{/*\ \ generate\ a\ reduced\ version\ of\ triangle.o.\ \ The\ REDUCED\ symbol\ gets\ rid\ \ \ */}}
+\DoxyCodeLine{00035\ \textcolor{comment}{/*\ \ of\ all\ features\ that\ are\ primarily\ of\ research\ interest.\ \ Specifically,\ \ */}}
+\DoxyCodeLine{00036\ \textcolor{comment}{/*\ \ the\ -\/DREDUCED\ switch\ eliminates\ Triangle's\ -\/i,\ -\/F,\ -\/s,\ and\ -\/C\ switches.\ \ */}}
+\DoxyCodeLine{00037\ \textcolor{comment}{/*\ \ The\ CDT\_ONLY\ symbol\ gets\ rid\ of\ all\ meshing\ algorithms\ above\ and\ beyond\ \ */}}
+\DoxyCodeLine{00038\ \textcolor{comment}{/*\ \ constrained\ Delaunay\ triangulation.\ \ Specifically,\ the\ -\/DCDT\_ONLY\ switch\ */}}
+\DoxyCodeLine{00039\ \textcolor{comment}{/*\ \ eliminates\ Triangle's\ -\/r,\ -\/q,\ -\/a,\ -\/u,\ -\/D,\ -\/Y,\ -\/S,\ and\ -\/s\ switches.\ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00040\ \textcolor{comment}{/*\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00041\ \textcolor{comment}{/*\ \ IMPORTANT:\ \ These\ definitions\ (TRILIBRARY,\ REDUCED,\ CDT\_ONLY)\ must\ be\ \ \ \ */}}
+\DoxyCodeLine{00042\ \textcolor{comment}{/*\ \ made\ in\ the\ makefile\ or\ in\ triangle.c\ itself.\ \ Putting\ these\ definitions\ */}}
+\DoxyCodeLine{00043\ \textcolor{comment}{/*\ \ in\ this\ file\ (triangle.h)\ will\ not\ create\ the\ desired\ effect.\ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00044\ \textcolor{comment}{/*\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00045\ \textcolor{comment}{/*\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00046\ \textcolor{comment}{/*\ \ The\ calling\ convention\ for\ triangulate()\ follows.\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00047\ \textcolor{comment}{/*\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00048\ \textcolor{comment}{/*\ \ \ \ \ \ void\ triangulate(triswitches,\ in,\ out,\ vorout)\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00049\ \textcolor{comment}{/*\ \ \ \ \ \ char\ *triswitches;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00050\ \textcolor{comment}{/*\ \ \ \ \ \ struct\ triangulateio\ *in;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00051\ \textcolor{comment}{/*\ \ \ \ \ \ struct\ triangulateio\ *out;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00052\ \textcolor{comment}{/*\ \ \ \ \ \ struct\ triangulateio\ *vorout;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00053\ \textcolor{comment}{/*\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00054\ \textcolor{comment}{/*\ \ \`{}triswitches'\ is\ a\ string\ containing\ the\ command\ line\ switches\ you\ wish\ \ */}}
+\DoxyCodeLine{00055\ \textcolor{comment}{/*\ \ to\ invoke.\ \ No\ initial\ dash\ is\ required.\ \ Some\ suggestions:\ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00056\ \textcolor{comment}{/*\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00057\ \textcolor{comment}{/*\ \ -\/\ You'll\ probably\ find\ it\ convenient\ to\ use\ the\ \`{}z'\ switch\ so\ that\ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00058\ \textcolor{comment}{/*\ \ \ \ points\ (and\ other\ items)\ are\ numbered\ from\ zero.\ \ This\ simplifies\ \ \ \ \ \ */}}
+\DoxyCodeLine{00059\ \textcolor{comment}{/*\ \ \ \ indexing,\ because\ the\ first\ item\ of\ any\ type\ always\ starts\ at\ index\ \ \ \ */}}
+\DoxyCodeLine{00060\ \textcolor{comment}{/*\ \ \ \ [0]\ of\ the\ corresponding\ array,\ whether\ that\ item's\ number\ is\ zero\ or\ \ */}}
+\DoxyCodeLine{00061\ \textcolor{comment}{/*\ \ \ \ one.\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00062\ \textcolor{comment}{/*\ \ -\/\ You'll\ probably\ want\ to\ use\ the\ \`{}Q'\ (quiet)\ switch\ in\ your\ final\ code,\ */}}
+\DoxyCodeLine{00063\ \textcolor{comment}{/*\ \ \ \ but\ you\ can\ take\ advantage\ of\ Triangle's\ printed\ output\ (including\ the\ */}}
+\DoxyCodeLine{00064\ \textcolor{comment}{/*\ \ \ \ \`{}V'\ switch)\ while\ debugging.\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00065\ \textcolor{comment}{/*\ \ -\/\ If\ you\ are\ not\ using\ the\ \`{}q',\ \`{}a',\ \`{}u',\ \`{}D',\ \`{}j',\ or\ \`{}s'\ switches,\ \ \ \ \ */}}
+\DoxyCodeLine{00066\ \textcolor{comment}{/*\ \ \ \ then\ the\ output\ points\ will\ be\ identical\ to\ the\ input\ points,\ except\ \ \ */}}
+\DoxyCodeLine{00067\ \textcolor{comment}{/*\ \ \ \ possibly\ for\ the\ boundary\ markers.\ \ If\ you\ don't\ need\ the\ boundary\ \ \ \ \ */}}
+\DoxyCodeLine{00068\ \textcolor{comment}{/*\ \ \ \ markers,\ you\ should\ use\ the\ \`{}N'\ (no\ nodes\ output)\ switch\ to\ save\ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00069\ \textcolor{comment}{/*\ \ \ \ memory.\ \ (If\ you\ do\ need\ boundary\ markers,\ but\ need\ to\ save\ memory,\ a\ \ */}}
+\DoxyCodeLine{00070\ \textcolor{comment}{/*\ \ \ \ good\ nasty\ trick\ is\ to\ set\ out-\/>pointlist\ equal\ to\ in-\/>pointlist\ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00071\ \textcolor{comment}{/*\ \ \ \ before\ calling\ triangulate(),\ so\ that\ Triangle\ overwrites\ the\ input\ \ \ \ */}}
+\DoxyCodeLine{00072\ \textcolor{comment}{/*\ \ \ \ points\ with\ identical\ copies.)\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00073\ \textcolor{comment}{/*\ \ -\/\ The\ \`{}I'\ (no\ iteration\ numbers)\ and\ \`{}g'\ (.off\ file\ output)\ switches\ \ \ \ \ */}}
+\DoxyCodeLine{00074\ \textcolor{comment}{/*\ \ \ \ have\ no\ effect\ when\ Triangle\ is\ compiled\ with\ TRILIBRARY\ defined.\ \ \ \ \ \ */}}
+\DoxyCodeLine{00075\ \textcolor{comment}{/*\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00076\ \textcolor{comment}{/*\ \ \`{}in',\ \`{}out',\ and\ \`{}vorout'\ are\ descriptions\ of\ the\ input,\ the\ output,\ \ \ \ \ */}}
+\DoxyCodeLine{00077\ \textcolor{comment}{/*\ \ and\ the\ Voronoi\ output.\ \ If\ the\ \`{}v'\ (Voronoi\ output)\ switch\ is\ not\ used,\ */}}
+\DoxyCodeLine{00078\ \textcolor{comment}{/*\ \ \`{}vorout'\ may\ be\ NULL.\ \ \`{}in'\ and\ \`{}out'\ may\ never\ be\ NULL.\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00079\ \textcolor{comment}{/*\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00080\ \textcolor{comment}{/*\ \ Certain\ fields\ of\ the\ input\ and\ output\ structures\ must\ be\ initialized,\ \ \ */}}
+\DoxyCodeLine{00081\ \textcolor{comment}{/*\ \ as\ described\ below.\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00082\ \textcolor{comment}{/*\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00083\ \textcolor{comment}{/*****************************************************************************/}}
+\DoxyCodeLine{00084\ }
+\DoxyCodeLine{00085\ \textcolor{comment}{/*****************************************************************************/}}
+\DoxyCodeLine{00086\ \textcolor{comment}{/*\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00087\ \textcolor{comment}{/*\ \ The\ \`{}triangulateio'\ structure.\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00088\ \textcolor{comment}{/*\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00089\ \textcolor{comment}{/*\ \ Used\ to\ pass\ data\ into\ and\ out\ of\ the\ triangulate()\ procedure.\ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00090\ \textcolor{comment}{/*\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00091\ \textcolor{comment}{/*\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00092\ \textcolor{comment}{/*\ \ Arrays\ are\ used\ to\ store\ points,\ triangles,\ markers,\ and\ so\ forth.\ \ In\ \ \ */}}
+\DoxyCodeLine{00093\ \textcolor{comment}{/*\ \ all\ cases,\ the\ first\ item\ in\ any\ array\ is\ stored\ starting\ at\ index\ [0].\ \ */}}
+\DoxyCodeLine{00094\ \textcolor{comment}{/*\ \ However,\ that\ item\ is\ item\ number\ \`{}1'\ unless\ the\ \`{}z'\ switch\ is\ used,\ in\ \ */}}
+\DoxyCodeLine{00095\ \textcolor{comment}{/*\ \ which\ case\ it\ is\ item\ number\ \`{}0'.\ \ Hence,\ you\ may\ find\ it\ easier\ to\ \ \ \ \ \ */}}
+\DoxyCodeLine{00096\ \textcolor{comment}{/*\ \ index\ points\ (and\ triangles\ in\ the\ neighbor\ list)\ if\ you\ use\ the\ \`{}z'\ \ \ \ \ */}}
+\DoxyCodeLine{00097\ \textcolor{comment}{/*\ \ switch.\ \ Unless,\ of\ course,\ you're\ calling\ Triangle\ from\ a\ Fortran\ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00098\ \textcolor{comment}{/*\ \ program.\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00099\ \textcolor{comment}{/*\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00100\ \textcolor{comment}{/*\ \ Description\ of\ fields\ (except\ the\ \`{}numberof'\ fields,\ which\ are\ obvious):\ */}}
+\DoxyCodeLine{00101\ \textcolor{comment}{/*\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00102\ \textcolor{comment}{/*\ \ \`{}pointlist':\ \ An\ array\ of\ point\ coordinates.\ \ The\ first\ point's\ x\ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00103\ \textcolor{comment}{/*\ \ \ \ coordinate\ is\ at\ index\ [0]\ and\ its\ y\ coordinate\ at\ index\ [1],\ followed\ */}}
+\DoxyCodeLine{00104\ \textcolor{comment}{/*\ \ \ \ by\ the\ coordinates\ of\ the\ remaining\ points.\ \ Each\ point\ occupies\ two\ \ \ */}}
+\DoxyCodeLine{00105\ \textcolor{comment}{/*\ \ \ \ REALs.\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00106\ \textcolor{comment}{/*\ \ \`{}pointattributelist':\ \ An\ array\ of\ point\ attributes.\ \ Each\ point's\ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00107\ \textcolor{comment}{/*\ \ \ \ attributes\ occupy\ \`{}numberofpointattributes'\ REALs.\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00108\ \textcolor{comment}{/*\ \ \`{}pointmarkerlist':\ \ An\ array\ of\ point\ markers;\ one\ int\ per\ point.\ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00109\ \textcolor{comment}{/*\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00110\ \textcolor{comment}{/*\ \ \`{}trianglelist':\ \ An\ array\ of\ triangle\ corners.\ \ The\ first\ triangle's\ \ \ \ \ */}}
+\DoxyCodeLine{00111\ \textcolor{comment}{/*\ \ \ \ first\ corner\ is\ at\ index\ [0],\ followed\ by\ its\ other\ two\ corners\ in\ \ \ \ \ */}}
+\DoxyCodeLine{00112\ \textcolor{comment}{/*\ \ \ \ counterclockwise\ order,\ followed\ by\ any\ other\ nodes\ if\ the\ triangle\ \ \ \ */}}
+\DoxyCodeLine{00113\ \textcolor{comment}{/*\ \ \ \ represents\ a\ nonlinear\ element.\ \ Each\ triangle\ occupies\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00114\ \textcolor{comment}{/*\ \ \ \ \`{}numberofcorners'\ ints.\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00115\ \textcolor{comment}{/*\ \ \`{}triangleattributelist':\ \ An\ array\ of\ triangle\ attributes.\ \ Each\ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00116\ \textcolor{comment}{/*\ \ \ \ triangle's\ attributes\ occupy\ \`{}numberoftriangleattributes'\ REALs.\ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00117\ \textcolor{comment}{/*\ \ \`{}trianglearealist':\ \ An\ array\ of\ triangle\ area\ constraints;\ one\ REAL\ per\ */}}
+\DoxyCodeLine{00118\ \textcolor{comment}{/*\ \ \ \ triangle.\ \ Input\ only.\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00119\ \textcolor{comment}{/*\ \ \`{}neighborlist':\ \ An\ array\ of\ triangle\ neighbors;\ three\ ints\ per\ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00120\ \textcolor{comment}{/*\ \ \ \ triangle.\ \ Output\ only.\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00121\ \textcolor{comment}{/*\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00122\ \textcolor{comment}{/*\ \ \`{}segmentlist':\ \ An\ array\ of\ segment\ endpoints.\ \ The\ first\ segment's\ \ \ \ \ \ */}}
+\DoxyCodeLine{00123\ \textcolor{comment}{/*\ \ \ \ endpoints\ are\ at\ indices\ [0]\ and\ [1],\ followed\ by\ the\ remaining\ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00124\ \textcolor{comment}{/*\ \ \ \ segments.\ \ Two\ ints\ per\ segment.\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00125\ \textcolor{comment}{/*\ \ \`{}segmentmarkerlist':\ \ An\ array\ of\ segment\ markers;\ one\ int\ per\ segment.\ \ */}}
+\DoxyCodeLine{00126\ \textcolor{comment}{/*\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00127\ \textcolor{comment}{/*\ \ \`{}holelist':\ \ An\ array\ of\ holes.\ \ The\ first\ hole's\ x\ and\ y\ coordinates\ \ \ \ */}}
+\DoxyCodeLine{00128\ \textcolor{comment}{/*\ \ \ \ are\ at\ indices\ [0]\ and\ [1],\ followed\ by\ the\ remaining\ holes.\ \ Two\ \ \ \ \ \ */}}
+\DoxyCodeLine{00129\ \textcolor{comment}{/*\ \ \ \ REALs\ per\ hole.\ \ Input\ only,\ although\ the\ pointer\ is\ copied\ to\ the\ \ \ \ \ */}}
+\DoxyCodeLine{00130\ \textcolor{comment}{/*\ \ \ \ output\ structure\ for\ your\ convenience.\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00131\ \textcolor{comment}{/*\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00132\ \textcolor{comment}{/*\ \ \`{}regionlist':\ \ An\ array\ of\ regional\ attributes\ and\ area\ constraints.\ \ \ \ \ */}}
+\DoxyCodeLine{00133\ \textcolor{comment}{/*\ \ \ \ The\ first\ constraint's\ x\ and\ y\ coordinates\ are\ at\ indices\ [0]\ and\ [1],\ */}}
+\DoxyCodeLine{00134\ \textcolor{comment}{/*\ \ \ \ followed\ by\ the\ regional\ attribute\ at\ index\ [2],\ followed\ by\ the\ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00135\ \textcolor{comment}{/*\ \ \ \ maximum\ area\ at\ index\ [3],\ followed\ by\ the\ remaining\ area\ constraints.\ */}}
+\DoxyCodeLine{00136\ \textcolor{comment}{/*\ \ \ \ Four\ REALs\ per\ area\ constraint.\ \ Note\ that\ each\ regional\ attribute\ is\ \ */}}
+\DoxyCodeLine{00137\ \textcolor{comment}{/*\ \ \ \ used\ only\ if\ you\ select\ the\ \`{}A'\ switch,\ and\ each\ area\ constraint\ is\ \ \ \ */}}
+\DoxyCodeLine{00138\ \textcolor{comment}{/*\ \ \ \ used\ only\ if\ you\ select\ the\ \`{}a'\ switch\ (with\ no\ number\ following),\ but\ */}}
+\DoxyCodeLine{00139\ \textcolor{comment}{/*\ \ \ \ omitting\ one\ of\ these\ switches\ does\ not\ change\ the\ memory\ layout.\ \ \ \ \ \ */}}
+\DoxyCodeLine{00140\ \textcolor{comment}{/*\ \ \ \ Input\ only,\ although\ the\ pointer\ is\ copied\ to\ the\ output\ structure\ for\ */}}
+\DoxyCodeLine{00141\ \textcolor{comment}{/*\ \ \ \ your\ convenience.\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00142\ \textcolor{comment}{/*\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00143\ \textcolor{comment}{/*\ \ \`{}edgelist':\ \ An\ array\ of\ edge\ endpoints.\ \ The\ first\ edge's\ endpoints\ are\ */}}
+\DoxyCodeLine{00144\ \textcolor{comment}{/*\ \ \ \ at\ indices\ [0]\ and\ [1],\ followed\ by\ the\ remaining\ edges.\ \ Two\ ints\ per\ */}}
+\DoxyCodeLine{00145\ \textcolor{comment}{/*\ \ \ \ edge.\ \ Output\ only.\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00146\ \textcolor{comment}{/*\ \ \`{}edgemarkerlist':\ \ An\ array\ of\ edge\ markers;\ one\ int\ per\ edge.\ \ Output\ \ \ */}}
+\DoxyCodeLine{00147\ \textcolor{comment}{/*\ \ \ \ only.\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00148\ \textcolor{comment}{/*\ \ \`{}normlist':\ \ An\ array\ of\ normal\ vectors,\ used\ for\ infinite\ rays\ in\ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00149\ \textcolor{comment}{/*\ \ \ \ Voronoi\ diagrams.\ \ The\ first\ normal\ vector's\ x\ and\ y\ magnitudes\ are\ \ \ \ */}}
+\DoxyCodeLine{00150\ \textcolor{comment}{/*\ \ \ \ at\ indices\ [0]\ and\ [1],\ followed\ by\ the\ remaining\ vectors.\ \ For\ each\ \ \ */}}
+\DoxyCodeLine{00151\ \textcolor{comment}{/*\ \ \ \ finite\ edge\ in\ a\ Voronoi\ diagram,\ the\ normal\ vector\ written\ is\ the\ \ \ \ \ */}}
+\DoxyCodeLine{00152\ \textcolor{comment}{/*\ \ \ \ zero\ vector.\ \ Two\ REALs\ per\ edge.\ \ Output\ only.\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00153\ \textcolor{comment}{/*\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00154\ \textcolor{comment}{/*\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00155\ \textcolor{comment}{/*\ \ Any\ input\ fields\ that\ Triangle\ will\ examine\ must\ be\ initialized.\ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00156\ \textcolor{comment}{/*\ \ Furthermore,\ for\ each\ output\ array\ that\ Triangle\ will\ write\ to,\ you\ \ \ \ \ \ */}}
+\DoxyCodeLine{00157\ \textcolor{comment}{/*\ \ must\ either\ provide\ space\ by\ setting\ the\ appropriate\ pointer\ to\ point\ \ \ \ */}}
+\DoxyCodeLine{00158\ \textcolor{comment}{/*\ \ to\ the\ space\ you\ want\ the\ data\ written\ to,\ or\ you\ must\ initialize\ the\ \ \ \ */}}
+\DoxyCodeLine{00159\ \textcolor{comment}{/*\ \ pointer\ to\ NULL,\ which\ tells\ Triangle\ to\ allocate\ space\ for\ the\ results.\ */}}
+\DoxyCodeLine{00160\ \textcolor{comment}{/*\ \ The\ latter\ option\ is\ preferable,\ because\ Triangle\ always\ knows\ exactly\ \ \ */}}
+\DoxyCodeLine{00161\ \textcolor{comment}{/*\ \ how\ much\ space\ to\ allocate.\ \ The\ former\ option\ is\ provided\ mainly\ for\ \ \ \ */}}
+\DoxyCodeLine{00162\ \textcolor{comment}{/*\ \ people\ who\ need\ to\ call\ Triangle\ from\ Fortran\ code,\ though\ it\ also\ makes\ */}}
+\DoxyCodeLine{00163\ \textcolor{comment}{/*\ \ possible\ some\ nasty\ space-\/saving\ tricks,\ like\ writing\ the\ output\ to\ the\ \ */}}
+\DoxyCodeLine{00164\ \textcolor{comment}{/*\ \ same\ arrays\ as\ the\ input.\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00165\ \textcolor{comment}{/*\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00166\ \textcolor{comment}{/*\ \ Triangle\ will\ not\ free()\ any\ input\ or\ output\ arrays,\ including\ those\ it\ \ */}}
+\DoxyCodeLine{00167\ \textcolor{comment}{/*\ \ allocates\ itself;\ that's\ up\ to\ you.\ \ You\ should\ free\ arrays\ allocated\ by\ */}}
+\DoxyCodeLine{00168\ \textcolor{comment}{/*\ \ Triangle\ by\ calling\ the\ trifree()\ procedure\ defined\ below.\ \ (By\ default,\ */}}
+\DoxyCodeLine{00169\ \textcolor{comment}{/*\ \ trifree()\ just\ calls\ the\ standard\ free()\ library\ procedure,\ but\ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00170\ \textcolor{comment}{/*\ \ applications\ that\ call\ triangulate()\ may\ replace\ trimalloc()\ and\ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00171\ \textcolor{comment}{/*\ \ trifree()\ in\ triangle.c\ to\ use\ specialized\ memory\ allocators.)\ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00172\ \textcolor{comment}{/*\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00173\ \textcolor{comment}{/*\ \ Here's\ a\ guide\ to\ help\ you\ decide\ which\ fields\ you\ must\ initialize\ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00174\ \textcolor{comment}{/*\ \ before\ you\ call\ triangulate().\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00175\ \textcolor{comment}{/*\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00176\ \textcolor{comment}{/*\ \ \`{}in':\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00177\ \textcolor{comment}{/*\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00178\ \textcolor{comment}{/*\ \ \ \ -\/\ \`{}pointlist'\ must\ always\ point\ to\ a\ list\ of\ points;\ \`{}numberofpoints'\ \ */}}
+\DoxyCodeLine{00179\ \textcolor{comment}{/*\ \ \ \ \ \ and\ \`{}numberofpointattributes'\ must\ be\ properly\ set.\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00180\ \textcolor{comment}{/*\ \ \ \ \ \ \`{}pointmarkerlist'\ must\ either\ be\ set\ to\ NULL\ (in\ which\ case\ all\ \ \ \ \ \ */}}
+\DoxyCodeLine{00181\ \textcolor{comment}{/*\ \ \ \ \ \ markers\ default\ to\ zero),\ or\ must\ point\ to\ a\ list\ of\ markers.\ \ If\ \ \ \ */}}
+\DoxyCodeLine{00182\ \textcolor{comment}{/*\ \ \ \ \ \ \`{}numberofpointattributes'\ is\ not\ zero,\ \`{}pointattributelist'\ must\ \ \ \ \ */}}
+\DoxyCodeLine{00183\ \textcolor{comment}{/*\ \ \ \ \ \ point\ to\ a\ list\ of\ point\ attributes.\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00184\ \textcolor{comment}{/*\ \ \ \ -\/\ If\ the\ \`{}r'\ switch\ is\ used,\ \`{}trianglelist'\ must\ point\ to\ a\ list\ of\ \ \ \ */}}
+\DoxyCodeLine{00185\ \textcolor{comment}{/*\ \ \ \ \ \ triangles,\ and\ \`{}numberoftriangles',\ \`{}numberofcorners',\ and\ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00186\ \textcolor{comment}{/*\ \ \ \ \ \ \`{}numberoftriangleattributes'\ must\ be\ properly\ set.\ \ If\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00187\ \textcolor{comment}{/*\ \ \ \ \ \ \`{}numberoftriangleattributes'\ is\ not\ zero,\ \`{}triangleattributelist'\ \ \ \ */}}
+\DoxyCodeLine{00188\ \textcolor{comment}{/*\ \ \ \ \ \ must\ point\ to\ a\ list\ of\ triangle\ attributes.\ \ If\ the\ \`{}a'\ switch\ is\ \ \ */}}
+\DoxyCodeLine{00189\ \textcolor{comment}{/*\ \ \ \ \ \ used\ (with\ no\ number\ following),\ \`{}trianglearealist'\ must\ point\ to\ a\ \ */}}
+\DoxyCodeLine{00190\ \textcolor{comment}{/*\ \ \ \ \ \ list\ of\ triangle\ area\ constraints.\ \ \`{}neighborlist'\ may\ be\ ignored.\ \ \ */}}
+\DoxyCodeLine{00191\ \textcolor{comment}{/*\ \ \ \ -\/\ If\ the\ \`{}p'\ switch\ is\ used,\ \`{}segmentlist'\ must\ point\ to\ a\ list\ of\ \ \ \ \ */}}
+\DoxyCodeLine{00192\ \textcolor{comment}{/*\ \ \ \ \ \ segments,\ \`{}numberofsegments'\ must\ be\ properly\ set,\ and\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00193\ \textcolor{comment}{/*\ \ \ \ \ \ \`{}segmentmarkerlist'\ must\ either\ be\ set\ to\ NULL\ (in\ which\ case\ all\ \ \ \ */}}
+\DoxyCodeLine{00194\ \textcolor{comment}{/*\ \ \ \ \ \ markers\ default\ to\ zero),\ or\ must\ point\ to\ a\ list\ of\ markers.\ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00195\ \textcolor{comment}{/*\ \ \ \ -\/\ If\ the\ \`{}p'\ switch\ is\ used\ without\ the\ \`{}r'\ switch,\ then\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00196\ \textcolor{comment}{/*\ \ \ \ \ \ \`{}numberofholes'\ and\ \`{}numberofregions'\ must\ be\ properly\ set.\ \ If\ \ \ \ \ \ */}}
+\DoxyCodeLine{00197\ \textcolor{comment}{/*\ \ \ \ \ \ \`{}numberofholes'\ is\ not\ zero,\ \`{}holelist'\ must\ point\ to\ a\ list\ of\ \ \ \ \ \ */}}
+\DoxyCodeLine{00198\ \textcolor{comment}{/*\ \ \ \ \ \ holes.\ \ If\ \`{}numberofregions'\ is\ not\ zero,\ \`{}regionlist'\ must\ point\ to\ */}}
+\DoxyCodeLine{00199\ \textcolor{comment}{/*\ \ \ \ \ \ a\ list\ of\ region\ constraints.\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00200\ \textcolor{comment}{/*\ \ \ \ -\/\ If\ the\ \`{}p'\ switch\ is\ used,\ \`{}holelist',\ \`{}numberofholes',\ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00201\ \textcolor{comment}{/*\ \ \ \ \ \ \`{}regionlist',\ and\ \`{}numberofregions'\ is\ copied\ to\ \`{}out'.\ \ (You\ can\ \ \ \ */}}
+\DoxyCodeLine{00202\ \textcolor{comment}{/*\ \ \ \ \ \ nonetheless\ get\ away\ with\ not\ initializing\ them\ if\ the\ \`{}r'\ switch\ is\ */}}
+\DoxyCodeLine{00203\ \textcolor{comment}{/*\ \ \ \ \ \ used.)\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00204\ \textcolor{comment}{/*\ \ \ \ -\/\ \`{}edgelist',\ \`{}edgemarkerlist',\ \`{}normlist',\ and\ \`{}numberofedges'\ may\ be\ */}}
+\DoxyCodeLine{00205\ \textcolor{comment}{/*\ \ \ \ \ \ ignored.\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00206\ \textcolor{comment}{/*\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00207\ \textcolor{comment}{/*\ \ \`{}out':\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00208\ \textcolor{comment}{/*\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00209\ \textcolor{comment}{/*\ \ \ \ -\/\ \`{}pointlist'\ must\ be\ initialized\ (NULL\ or\ pointing\ to\ memory)\ unless\ \ */}}
+\DoxyCodeLine{00210\ \textcolor{comment}{/*\ \ \ \ \ \ the\ \`{}N'\ switch\ is\ used.\ \ \`{}pointmarkerlist'\ must\ be\ initialized\ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00211\ \textcolor{comment}{/*\ \ \ \ \ \ unless\ the\ \`{}N'\ or\ \`{}B'\ switch\ is\ used.\ \ If\ \`{}N'\ is\ not\ used\ and\ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00212\ \textcolor{comment}{/*\ \ \ \ \ \ \`{}in-\/>numberofpointattributes'\ is\ not\ zero,\ \`{}pointattributelist'\ must\ */}}
+\DoxyCodeLine{00213\ \textcolor{comment}{/*\ \ \ \ \ \ be\ initialized.\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00214\ \textcolor{comment}{/*\ \ \ \ -\/\ \`{}trianglelist'\ must\ be\ initialized\ unless\ the\ \`{}E'\ switch\ is\ used.\ \ \ \ */}}
+\DoxyCodeLine{00215\ \textcolor{comment}{/*\ \ \ \ \ \ \`{}neighborlist'\ must\ be\ initialized\ if\ the\ \`{}n'\ switch\ is\ used.\ \ If\ \ \ \ */}}
+\DoxyCodeLine{00216\ \textcolor{comment}{/*\ \ \ \ \ \ the\ \`{}E'\ switch\ is\ not\ used\ and\ (`in-\/>numberofelementattributes'\ is\ \ \ */}}
+\DoxyCodeLine{00217\ \textcolor{comment}{/*\ \ \ \ \ \ not\ zero\ or\ the\ \`{}A'\ switch\ is\ used),\ \`{}elementattributelist'\ must\ be\ \ */}}
+\DoxyCodeLine{00218\ \textcolor{comment}{/*\ \ \ \ \ \ initialized.\ \ \`{}trianglearealist'\ may\ be\ ignored.\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00219\ \textcolor{comment}{/*\ \ \ \ -\/\ \`{}segmentlist'\ must\ be\ initialized\ if\ the\ \`{}p'\ or\ \`{}c'\ switch\ is\ used,\ \ */}}
+\DoxyCodeLine{00220\ \textcolor{comment}{/*\ \ \ \ \ \ and\ the\ \`{}P'\ switch\ is\ not\ used.\ \ \`{}segmentmarkerlist'\ must\ also\ be\ \ \ \ */}}
+\DoxyCodeLine{00221\ \textcolor{comment}{/*\ \ \ \ \ \ initialized\ under\ these\ circumstances\ unless\ the\ \`{}B'\ switch\ is\ used.\ */}}
+\DoxyCodeLine{00222\ \textcolor{comment}{/*\ \ \ \ -\/\ \`{}edgelist'\ must\ be\ initialized\ if\ the\ \`{}e'\ switch\ is\ used.\ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00223\ \textcolor{comment}{/*\ \ \ \ \ \ \`{}edgemarkerlist'\ must\ be\ initialized\ if\ the\ \`{}e'\ switch\ is\ used\ and\ \ \ */}}
+\DoxyCodeLine{00224\ \textcolor{comment}{/*\ \ \ \ \ \ the\ \`{}B'\ switch\ is\ not.\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00225\ \textcolor{comment}{/*\ \ \ \ -\/\ \`{}holelist',\ \`{}regionlist',\ \`{}normlist',\ and\ all\ scalars\ may\ be\ ignored.*/}}
+\DoxyCodeLine{00226\ \textcolor{comment}{/*\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00227\ \textcolor{comment}{/*\ \ \`{}vorout'\ (only\ needed\ if\ \`{}v'\ switch\ is\ used):\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00228\ \textcolor{comment}{/*\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00229\ \textcolor{comment}{/*\ \ \ \ -\/\ \`{}pointlist'\ must\ be\ initialized.\ \ If\ \`{}in-\/>numberofpointattributes'\ \ \ */}}
+\DoxyCodeLine{00230\ \textcolor{comment}{/*\ \ \ \ \ \ is\ not\ zero,\ \`{}pointattributelist'\ must\ be\ initialized.\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00231\ \textcolor{comment}{/*\ \ \ \ \ \ \`{}pointmarkerlist'\ may\ be\ ignored.\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00232\ \textcolor{comment}{/*\ \ \ \ -\/\ \`{}edgelist'\ and\ \`{}normlist'\ must\ both\ be\ initialized.\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00233\ \textcolor{comment}{/*\ \ \ \ \ \ \`{}edgemarkerlist'\ may\ be\ ignored.\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00234\ \textcolor{comment}{/*\ \ \ \ -\/\ Everything\ else\ may\ be\ ignored.\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00235\ \textcolor{comment}{/*\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00236\ \textcolor{comment}{/*\ \ After\ a\ call\ to\ triangulate(),\ the\ valid\ fields\ of\ \`{}out'\ and\ \`{}vorout'\ \ \ \ */}}
+\DoxyCodeLine{00237\ \textcolor{comment}{/*\ \ will\ depend,\ in\ an\ obvious\ way,\ on\ the\ choice\ of\ switches\ used.\ \ Note\ \ \ \ */}}
+\DoxyCodeLine{00238\ \textcolor{comment}{/*\ \ that\ when\ the\ \`{}p'\ switch\ is\ used,\ the\ pointers\ \`{}holelist'\ and\ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00239\ \textcolor{comment}{/*\ \ \`{}regionlist'\ are\ copied\ from\ \`{}in'\ to\ \`{}out',\ but\ no\ new\ space\ is\ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00240\ \textcolor{comment}{/*\ \ allocated;\ be\ careful\ that\ you\ don't\ free()\ the\ same\ array\ twice.\ \ On\ \ \ \ */}}
+\DoxyCodeLine{00241\ \textcolor{comment}{/*\ \ the\ other\ hand,\ Triangle\ will\ never\ copy\ the\ \`{}pointlist'\ pointer\ (or\ any\ */}}
+\DoxyCodeLine{00242\ \textcolor{comment}{/*\ \ others);\ new\ space\ is\ allocated\ for\ \`{}out-\/>pointlist',\ or\ if\ the\ \`{}N'\ \ \ \ \ \ */}}
+\DoxyCodeLine{00243\ \textcolor{comment}{/*\ \ switch\ is\ used,\ \`{}out-\/>pointlist'\ remains\ uninitialized.\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00244\ \textcolor{comment}{/*\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00245\ \textcolor{comment}{/*\ \ All\ of\ the\ meaningful\ \`{}numberof'\ fields\ will\ be\ properly\ set;\ for\ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00246\ \textcolor{comment}{/*\ \ instance,\ \`{}numberofedges'\ will\ represent\ the\ number\ of\ edges\ in\ the\ \ \ \ \ \ */}}
+\DoxyCodeLine{00247\ \textcolor{comment}{/*\ \ triangulation\ whether\ or\ not\ the\ edges\ were\ written.\ \ If\ segments\ are\ \ \ \ */}}
+\DoxyCodeLine{00248\ \textcolor{comment}{/*\ \ not\ used,\ \`{}numberofsegments'\ will\ indicate\ the\ number\ of\ boundary\ edges.\ */}}
+\DoxyCodeLine{00249\ \textcolor{comment}{/*\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ */}}
+\DoxyCodeLine{00250\ \textcolor{comment}{/*****************************************************************************/}}
+\DoxyCodeLine{00251\ }
+\DoxyCodeLine{00252\ \textcolor{keyword}{struct\ }triangulateio\ \{}
+\DoxyCodeLine{00253\ \ \ \textcolor{keywordtype}{float}\ *pointlist;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{/*\ In\ /\ out\ */}}
+\DoxyCodeLine{00254\ \ \ \textcolor{keywordtype}{float}\ *pointattributelist;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{/*\ In\ /\ out\ */}}
+\DoxyCodeLine{00255\ \ \ \textcolor{keywordtype}{int}\ *pointmarkerlist;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{/*\ In\ /\ out\ */}}
+\DoxyCodeLine{00256\ \ \ \textcolor{keywordtype}{int}\ numberofpoints;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{/*\ In\ /\ out\ */}}
+\DoxyCodeLine{00257\ \ \ \textcolor{keywordtype}{int}\ numberofpointattributes;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{/*\ In\ /\ out\ */}}
+\DoxyCodeLine{00258\ }
+\DoxyCodeLine{00259\ \ \ \textcolor{keywordtype}{int}\ *trianglelist;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{/*\ In\ /\ out\ */}}
+\DoxyCodeLine{00260\ \ \ \textcolor{keywordtype}{float}\ *triangleattributelist;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{/*\ In\ /\ out\ */}}
+\DoxyCodeLine{00261\ \ \ \textcolor{keywordtype}{float}\ *trianglearealist;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{/*\ In\ only\ */}}
+\DoxyCodeLine{00262\ \ \ \textcolor{keywordtype}{int}\ *neighborlist;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{/*\ Out\ only\ */}}
+\DoxyCodeLine{00263\ \ \ \textcolor{keywordtype}{int}\ numberoftriangles;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{/*\ In\ /\ out\ */}}
+\DoxyCodeLine{00264\ \ \ \textcolor{keywordtype}{int}\ numberofcorners;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{/*\ In\ /\ out\ */}}
+\DoxyCodeLine{00265\ \ \ \textcolor{keywordtype}{int}\ numberoftriangleattributes;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{/*\ In\ /\ out\ */}}
+\DoxyCodeLine{00266\ }
+\DoxyCodeLine{00267\ \ \ \textcolor{keywordtype}{int}\ *segmentlist;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{/*\ In\ /\ out\ */}}
+\DoxyCodeLine{00268\ \ \ \textcolor{keywordtype}{int}\ *segmentmarkerlist;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{/*\ In\ /\ out\ */}}
+\DoxyCodeLine{00269\ \ \ \textcolor{keywordtype}{int}\ numberofsegments;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{/*\ In\ /\ out\ */}}
+\DoxyCodeLine{00270\ }
+\DoxyCodeLine{00271\ \ \ \textcolor{keywordtype}{float}\ *holelist;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{/*\ In\ /\ pointer\ to\ array\ copied\ out\ */}}
+\DoxyCodeLine{00272\ \ \ \textcolor{keywordtype}{int}\ numberofholes;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{/*\ In\ /\ copied\ out\ */}}
+\DoxyCodeLine{00273\ }
+\DoxyCodeLine{00274\ \ \ \textcolor{keywordtype}{float}\ *regionlist;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{/*\ In\ /\ pointer\ to\ array\ copied\ out\ */}}
+\DoxyCodeLine{00275\ \ \ \textcolor{keywordtype}{int}\ numberofregions;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{/*\ In\ /\ copied\ out\ */}}
+\DoxyCodeLine{00276\ }
+\DoxyCodeLine{00277\ \ \ \textcolor{keywordtype}{int}\ *edgelist;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{/*\ Out\ only\ */}}
+\DoxyCodeLine{00278\ \ \ \textcolor{keywordtype}{int}\ *edgemarkerlist;\ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{/*\ Not\ used\ with\ Voronoi\ diagram;\ out\ only\ */}}
+\DoxyCodeLine{00279\ \ \ \textcolor{keywordtype}{float}\ *normlist;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{/*\ Used\ only\ with\ Voronoi\ diagram;\ out\ only\ */}}
+\DoxyCodeLine{00280\ \ \ \textcolor{keywordtype}{int}\ numberofedges;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{/*\ Out\ only\ */}}
+\DoxyCodeLine{00281\ \};}
+\DoxyCodeLine{00282\ }
+\DoxyCodeLine{00283\ \textcolor{keywordtype}{void}\ triangulate(\textcolor{keywordtype}{char}\ *,triangulateio\ *,triangulateio\ *,triangulateio\ *);}
+\DoxyCodeLine{00284\ \textcolor{keywordtype}{void}\ trifree(\textcolor{keywordtype}{int}\ *memptr);}
+\DoxyCodeLine{00285\ }
+
+\end{DoxyCode}

@@ -1,0 +1,115 @@
+\doxysection{main.\+cpp}
+\label{main_8cpp_source}\index{/home/runner/work/stereo-\/vision/stereo-\/vision/gh-\/pages/modules/DisparityModule/sgbm\_cuda/main.cpp@{/home/runner/work/stereo-\/vision/stereo-\/vision/gh-\/pages/modules/DisparityModule/sgbm\_cuda/main.cpp}}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{preprocessor}{\#include\ <iostream>}}
+\DoxyCodeLine{00002\ }
+\DoxyCodeLine{00003\ \textcolor{comment}{//\ OpenCV\ includes}}
+\DoxyCodeLine{00004\ \textcolor{preprocessor}{\#include\ <opencv2/opencv.hpp>}}
+\DoxyCodeLine{00005\ \textcolor{preprocessor}{\#include\ <opencv2/highgui/highgui.hpp>}}
+\DoxyCodeLine{00006\ }
+\DoxyCodeLine{00007\ \textcolor{comment}{//\ Sample\ includes}}
+\DoxyCodeLine{00008\ \textcolor{preprocessor}{\#include\ <time.h>}}
+\DoxyCodeLine{00009\ }
+\DoxyCodeLine{00010\ \textcolor{preprocessor}{\#include\ "{}common.h"{}}}
+\DoxyCodeLine{00011\ }
+\DoxyCodeLine{00012\ \textcolor{keyword}{using\ namespace\ }std;}
+\DoxyCodeLine{00013\ }
+\DoxyCodeLine{00014\ \textcolor{keywordtype}{void}\ free\_gpu\_mem();}
+\DoxyCodeLine{00015\ cv::Mat\ compute\_disparity(cv::Mat\ *left\_img,\ cv::Mat\ *right\_img,\ \textcolor{keywordtype}{float}\ *cost\_time);}
+\DoxyCodeLine{00016\ \textcolor{keywordtype}{void}\ cuda\_init(SGM\_PARAMS\ *params);}
+\DoxyCodeLine{00017\ cv::Mat\ zy\_remap(cv::Mat\ \&img1,\ cv::Mat\ \&img2);}
+\DoxyCodeLine{00018\ }
+\DoxyCodeLine{00019\ }
+\DoxyCodeLine{00020\ \textcolor{keywordtype}{string}\ intrinsic\_filename\ =\ \textcolor{stringliteral}{"{}intrinsics.yml"{}},\ extrinsic\_filename\ =\ \textcolor{stringliteral}{"{}extrinsics.yml"{}};}
+\DoxyCodeLine{00021\ }
+\DoxyCodeLine{00022\ \textcolor{comment}{//\ cv::Rect\ roi1,\ roi2;}}
+\DoxyCodeLine{00023\ \textcolor{comment}{//\ cv::Mat\ Q;}}
+\DoxyCodeLine{00024\ \textcolor{comment}{//\ cv::Size\ img\_size;}}
+\DoxyCodeLine{00025\ \textcolor{comment}{//\ float\ scale\ =\ 1.0;}}
+\DoxyCodeLine{00026\ \textcolor{comment}{//\ cv::Mat\ map11,\ map12,\ map21,\ map22;}}
+\DoxyCodeLine{00027\ }
+\DoxyCodeLine{00028\ }
+\DoxyCodeLine{00029\ \textcolor{comment}{//\ int\ main(int\ argc,\ char\ **argv)\ \{}}
+\DoxyCodeLine{00030\ }
+\DoxyCodeLine{00031\ \textcolor{comment}{//\ \ if(argc\ !=\ 4)}}
+\DoxyCodeLine{00032\ \textcolor{comment}{//\ \ \{}}
+\DoxyCodeLine{00033\ \textcolor{comment}{//\ \ \ \ \ \ std::cout<<"{}argc\ wrong\(\backslash\)nuseage:\ ./a.out\ image\_dir\ start\_number\ end\_number"{};}}
+\DoxyCodeLine{00034\ \textcolor{comment}{//\ \ \ \ \ \ return\ -\/1;}}
+\DoxyCodeLine{00035\ \textcolor{comment}{//\ \ \}}}
+\DoxyCodeLine{00036\ \textcolor{comment}{//\ \ \ \ \ char\ *prefix\ =\ argv[1];}}
+\DoxyCodeLine{00037\ \textcolor{comment}{//\ \ \ \ \ int\ start\_num\ =\ atoi(argv[2]);}}
+\DoxyCodeLine{00038\ \textcolor{comment}{//\ \ \ \ \ int\ end\_num\ =\ atoi(argv[3]);}}
+\DoxyCodeLine{00039\ \textcolor{comment}{//\ \ \ \ \ char\ left\_img\_name[128]\ =\ \{0\};}}
+\DoxyCodeLine{00040\ \textcolor{comment}{//\ \ \ \ \ char\ right\_img\_name[128]\ =\ \{0\};}}
+\DoxyCodeLine{00041\ }
+\DoxyCodeLine{00042\ \textcolor{comment}{//\ \ \ \ \ char\ key\ =\ '\ ';}}
+\DoxyCodeLine{00043\ \textcolor{comment}{//\ \ double\ frame\_start\ =\ 0,\ frame\_end\ =\ 0;}}
+\DoxyCodeLine{00044\ \textcolor{comment}{//\ \ bool\ time\_print\ =\ false;}}
+\DoxyCodeLine{00045\ \textcolor{comment}{//\ \ int\ i\ =\ start\_num;\ \ }}
+\DoxyCodeLine{00046\ }
+\DoxyCodeLine{00047\ \textcolor{comment}{//\ \ SGM\_PARAMS\ params;}}
+\DoxyCodeLine{00048\ \textcolor{comment}{//\ \ params.preFilterCap\ =\ 63;}}
+\DoxyCodeLine{00049\ \textcolor{comment}{//\ \ params.BlockSize\ =\ 7;}}
+\DoxyCodeLine{00050\ \textcolor{comment}{//\ \ params.P1\ =\ 8\ *\ params.BlockSize\ *\ params.BlockSize;}}
+\DoxyCodeLine{00051\ \textcolor{comment}{//\ \ params.P2\ =\ 32\ *\ params.BlockSize\ *\ params.BlockSize;}}
+\DoxyCodeLine{00052\ \textcolor{comment}{//\ \ params.uniquenessRatio\ =\ 5;}}
+\DoxyCodeLine{00053\ \textcolor{comment}{//\ \ params.disp12MaxDiff\ =\ 0;}}
+\DoxyCodeLine{00054\ \textcolor{comment}{//\ \ cuda\_init(\&params);}}
+\DoxyCodeLine{00055\ }
+\DoxyCodeLine{00056\ \textcolor{comment}{//\ \ cv::Mat\ resizeImg\_left,\ resizeImg\_right;}}
+\DoxyCodeLine{00057\ }
+\DoxyCodeLine{00058\ \textcolor{comment}{//\ \ cv::namedWindow("{}Disp"{},\ 1);}}
+\DoxyCodeLine{00059\ }
+\DoxyCodeLine{00060\ \textcolor{comment}{//\ \ \ \ \ while\ (key\ !=\ 27)\ \{}}
+\DoxyCodeLine{00061\ }
+\DoxyCodeLine{00062\ \textcolor{comment}{//\ \ \ \ \ \ double\ start\ =\ cv::getTickCount();}}
+\DoxyCodeLine{00063\ \textcolor{comment}{//\ \ \ \ \ \ \ \ \ //\ sprintf(left\_img\_name,\ "{}\%s/left\%d.jpg"{},\ prefix,\ i);}}
+\DoxyCodeLine{00064\ \textcolor{comment}{//\ \ \ \ \ \ \ \ \ //\ sprintf(right\_img\_name,\ "{}\%s/right\%d.jpg"{},\ prefix,\ i);}}
+\DoxyCodeLine{00065\ \textcolor{comment}{//\ \ \ \ \ \ \ \ \ sprintf(left\_img\_name,\ "{}\%s/lefti.png"{},\ prefix);}}
+\DoxyCodeLine{00066\ \textcolor{comment}{//\ \ \ \ \ \ \ \ \ sprintf(right\_img\_name,\ "{}\%s/righti.png"{},\ prefix);}}
+\DoxyCodeLine{00067\ \textcolor{comment}{//\ \ \ \ \ \ \ \ \ //\ sprintf(left\_img\_name,\ "{}\%s/view1.png"{},\ prefix);}}
+\DoxyCodeLine{00068\ \textcolor{comment}{//\ \ \ \ \ \ \ \ \ //\ sprintf(right\_img\_name,\ "{}\%s/view5.png"{},\ prefix);}}
+\DoxyCodeLine{00069\ \textcolor{comment}{//\ \ \ \ \ \ \ \ \ resizeImg\_left\ =\ cv::imread(left\_img\_name,\ cv::IMREAD\_GRAYSCALE);}}
+\DoxyCodeLine{00070\ \textcolor{comment}{//\ \ \ \ \ \ \ \ \ if(resizeImg\_left.empty())}}
+\DoxyCodeLine{00071\ \textcolor{comment}{//\ \ \ \ \ \ \ \ \ \{}}
+\DoxyCodeLine{00072\ \textcolor{comment}{//\ \ \ \ \ \ \ \ \ \ \ \ \ std::cout<<"{}read\ "{}<<left\_img\_name<<"{}\ fail\(\backslash\)n"{};}}
+\DoxyCodeLine{00073\ \textcolor{comment}{//\ \ \ \ \ \ \ \ \ \ \ \ \ return\ 1;}}
+\DoxyCodeLine{00074\ \textcolor{comment}{//\ \ \ \ \ \ \ \ \ \}}}
+\DoxyCodeLine{00075\ \textcolor{comment}{//\ \ \ \ \ \ \ \ \ resizeImg\_right\ =\ cv::imread(right\_img\_name,\ cv::IMREAD\_GRAYSCALE);}}
+\DoxyCodeLine{00076\ \textcolor{comment}{//\ \ \ \ \ \ \ \ \ if(resizeImg\_right.empty())}}
+\DoxyCodeLine{00077\ \textcolor{comment}{//\ \ \ \ \ \ \ \ \ \{}}
+\DoxyCodeLine{00078\ \textcolor{comment}{//\ \ \ \ \ \ \ \ \ \ \ \ \ std::cout<<"{}read\ "{}<<right\_img\_name<<"{}\ fail\(\backslash\)n"{};}}
+\DoxyCodeLine{00079\ \textcolor{comment}{//\ \ \ \ \ \ \ \ \ \ \ \ \ return\ 1;}}
+\DoxyCodeLine{00080\ \textcolor{comment}{//\ \ \ \ \ \ \ \ \ \}}}
+\DoxyCodeLine{00081\ \textcolor{comment}{//\ \ \ \ \ \ i++;}}
+\DoxyCodeLine{00082\ }
+\DoxyCodeLine{00083\ \textcolor{comment}{//\ //\ \ \ \ \ \ \ cv::imshow("{}left\_zed"{},\ resizeImg\_left);}}
+\DoxyCodeLine{00084\ \textcolor{comment}{//\ //\ \ \ \ \ \ \ cv::imshow("{}right\_zed"{},\ resizeImg\_right);}}
+\DoxyCodeLine{00085\ }
+\DoxyCodeLine{00086\ \textcolor{comment}{//\ \ \ \ \ \ double\ end\ =\ cv::getTickCount();}}
+\DoxyCodeLine{00087\ \textcolor{comment}{//\ \ \ \ \ \ printf("{}Pre\ Cost:\%lf\ ms.\(\backslash\)n"{},\ (end\ -\/\ start)*\ 1000/cv::getTickFrequency());}}
+\DoxyCodeLine{00088\ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00089\ \textcolor{comment}{//\ \ \ \ \ \ cv::Mat\ d\ =\ zy\_remap(resizeImg\_left,\ resizeImg\_right);}}
+\DoxyCodeLine{00090\ }
+\DoxyCodeLine{00091\ \textcolor{comment}{//\ \ \ \ \ \ end\ =\ cv::getTickCount();}}
+\DoxyCodeLine{00092\ }
+\DoxyCodeLine{00093\ \textcolor{comment}{//\ \ \ \ \ \ printf("{}Total\ Cost:\%lf\ ms.\(\backslash\)n"{},\ (end\ -\/\ start)*\ 1000/cv::getTickFrequency());}}
+\DoxyCodeLine{00094\ }
+\DoxyCodeLine{00095\ \textcolor{comment}{//\ \ \ \ \ \ //\ cv::Mat\ d\ =\ cv::Mat::zeros(100,100,\ CV\_8UC1);}}
+\DoxyCodeLine{00096\ }
+\DoxyCodeLine{00097\ \textcolor{comment}{//\ \ \ \ \ \ cv::imshow("{}Disp"{},\ d\ *\ 16);}}
+\DoxyCodeLine{00098\ \textcolor{comment}{//\ \ \ \ \ \ key\ =\ cv::waitKey(1);}}
+\DoxyCodeLine{00099\ \textcolor{comment}{//\ \ \ \ \ \}}}
+\DoxyCodeLine{00100\ }
+\DoxyCodeLine{00101\ \textcolor{comment}{//\ \ //free\_gpu\_mem();}}
+\DoxyCodeLine{00102\ \textcolor{comment}{//\ \ \ \ \ return\ 0;}}
+\DoxyCodeLine{00103\ \textcolor{comment}{//\ \}}}
+\DoxyCodeLine{00104\ }
+\DoxyCodeLine{00105\ }
+\DoxyCodeLine{00106\ cv::Mat\ zy\_remap(cv::Mat\ \&img1,\ cv::Mat\ \&img2)}
+\DoxyCodeLine{00107\ \{}
+\DoxyCodeLine{00108\ \ \ \ \ \textcolor{keywordflow}{return}\ compute\_disparity(\&img1,\ \&img2,\ NULL);}
+\DoxyCodeLine{00109\ \}}
+
+\end{DoxyCode}

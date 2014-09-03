@@ -1,0 +1,344 @@
+\doxysection{util.\+h}
+\label{lib_2include_2iCub_2stereoVision_2sgbm__cuda_2util_8h_source}\index{/home/runner/work/stereo-\/vision/stereo-\/vision/gh-\/pages/lib/include/iCub/stereoVision/sgbm\_cuda/util.h@{/home/runner/work/stereo-\/vision/stereo-\/vision/gh-\/pages/lib/include/iCub/stereoVision/sgbm\_cuda/util.h}}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ }
+\DoxyCodeLine{00020\ }
+\DoxyCodeLine{00021\ \textcolor{preprocessor}{\#ifndef\ UTIL\_H\_}}
+\DoxyCodeLine{00022\ \textcolor{preprocessor}{\#define\ UTIL\_H\_}}
+\DoxyCodeLine{00023\ }
+\DoxyCodeLine{00024\ \textcolor{preprocessor}{\#include\ <iostream>}}
+\DoxyCodeLine{00025\ \textcolor{preprocessor}{\#include\ <dirent.h>}}
+\DoxyCodeLine{00026\ \textcolor{preprocessor}{\#include\ <stdio.h>}}
+\DoxyCodeLine{00027\ }
+\DoxyCodeLine{00028\ \textcolor{preprocessor}{\#define\ FERMI\ false}}
+\DoxyCodeLine{00029\ }
+\DoxyCodeLine{00030\ \textcolor{preprocessor}{\#define\ GPU\_THREADS\_PER\_BLOCK\_FERMI\ 256}}
+\DoxyCodeLine{00031\ \textcolor{preprocessor}{\#define\ GPU\_THREADS\_PER\_BLOCK\_MAXWELL\ 64}}
+\DoxyCodeLine{00032\ }
+\DoxyCodeLine{00033\ \textcolor{comment}{/*\ Defines\ related\ to\ GPU\ Architecture\ */}}
+\DoxyCodeLine{00034\ \textcolor{preprocessor}{\#if\ FERMI}}
+\DoxyCodeLine{00035\ \textcolor{preprocessor}{\ \ \#define\ GPU\_THREADS\_PER\_BLOCK\ \ \ GPU\_THREADS\_PER\_BLOCK\_FERMI}}
+\DoxyCodeLine{00036\ \textcolor{preprocessor}{\#else}}
+\DoxyCodeLine{00037\ \textcolor{preprocessor}{\ \ \#define\ GPU\_THREADS\_PER\_BLOCK\ \ \ GPU\_THREADS\_PER\_BLOCK\_MAXWELL}}
+\DoxyCodeLine{00038\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00039\ }
+\DoxyCodeLine{00040\ \textcolor{preprocessor}{\#define\ WARP\_SIZE\ \ \ \ \ \ \ 32}}
+\DoxyCodeLine{00041\ }
+\DoxyCodeLine{00042\ \textcolor{keyword}{static}\ \textcolor{keywordtype}{void}\ CheckCudaErrorAux\ (\textcolor{keyword}{const}\ \textcolor{keywordtype}{char}\ *,\ \textcolor{keywordtype}{unsigned},\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{char}\ *,\ cudaError\_t);}
+\DoxyCodeLine{00043\ \textcolor{preprocessor}{\#define\ CUDA\_CHECK\_RETURN(value)\ CheckCudaErrorAux(\_\_FILE\_\_,\_\_LINE\_\_,\ \#value,\ value)}}
+\DoxyCodeLine{00044\ }
+\DoxyCodeLine{00049\ \textcolor{keyword}{static}\ \textcolor{keywordtype}{void}\ CheckCudaErrorAux\ (\textcolor{keyword}{const}\ \textcolor{keywordtype}{char}\ *file,\ \textcolor{keywordtype}{unsigned}\ line,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{char}\ *statement,\ cudaError\_t\ err)\ \{}
+\DoxyCodeLine{00050\ \ \ \ \ \textcolor{keywordflow}{if}\ (err\ ==\ cudaSuccess)}
+\DoxyCodeLine{00051\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{00052\ \ \ \ \ std::cerr\ <<\ statement<<\textcolor{stringliteral}{"{}\ returned\ "{}}\ <<\ cudaGetErrorString(err)\ <<\ \textcolor{stringliteral}{"{}("{}}<<err<<\ \textcolor{stringliteral}{"{})\ at\ "{}}<<file<<\textcolor{stringliteral}{"{}:"{}}<<line\ <<\ std::endl;}
+\DoxyCodeLine{00053\ \ \ \ \ exit\ (1);}
+\DoxyCodeLine{00054\ \}}
+\DoxyCodeLine{00055\ }
+\DoxyCodeLine{00056\ \textcolor{comment}{/*************************************}}
+\DoxyCodeLine{00057\ \textcolor{comment}{GPU\ Side\ defines\ (ASM\ instructions)}}
+\DoxyCodeLine{00058\ \textcolor{comment}{**************************************/}}
+\DoxyCodeLine{00059\ }
+\DoxyCodeLine{00060\ \textcolor{comment}{//\ output\ temporal\ carry\ in\ internal\ register}}
+\DoxyCodeLine{00061\ \textcolor{preprocessor}{\#define\ UADD\_\_CARRY\_OUT(c,\ a,\ b)\ \(\backslash\)}}
+\DoxyCodeLine{00062\ \textcolor{preprocessor}{\ \ asm\ volatile("{}add.cc.u32\ \%0,\ \%1,\ \%2;"{}\ :\ "{}=r"{}(c)\ :\ "{}r"{}(a)\ ,\ "{}r"{}(b))}}
+\DoxyCodeLine{00063\ }
+\DoxyCodeLine{00064\ \textcolor{comment}{//\ add\ \&\ output\ with\ temporal\ carry\ of\ internal\ register}}
+\DoxyCodeLine{00065\ \textcolor{preprocessor}{\#define\ UADD\_\_IN\_CARRY\_OUT(c,\ a,\ b)\ \(\backslash\)}}
+\DoxyCodeLine{00066\ \textcolor{preprocessor}{\ \ asm\ volatile("{}addc.cc.u32\ \%0,\ \%1,\ \%2;"{}\ :\ "{}=r"{}(c)\ :\ "{}r"{}(a)\ ,\ "{}r"{}(b))}}
+\DoxyCodeLine{00067\ }
+\DoxyCodeLine{00068\ \textcolor{comment}{//\ add\ with\ temporal\ carry\ of\ internal\ register}}
+\DoxyCodeLine{00069\ \textcolor{preprocessor}{\#define\ UADD\_\_IN\_CARRY(c,\ a,\ b)\ \(\backslash\)}}
+\DoxyCodeLine{00070\ \textcolor{preprocessor}{\ \ asm\ volatile("{}addc.u32\ \%0,\ \%1,\ \%2;"{}\ :\ "{}=r"{}(c)\ :\ "{}r"{}(a)\ ,\ "{}r"{}(b))}}
+\DoxyCodeLine{00071\ }
+\DoxyCodeLine{00072\ \textcolor{comment}{//\ packing\ and\ unpacking:\ from\ uint64\_t\ to\ uint2}}
+\DoxyCodeLine{00073\ \textcolor{preprocessor}{\#define\ V2S\_B64(v,s)\ \(\backslash\)}}
+\DoxyCodeLine{00074\ \textcolor{preprocessor}{\ \ asm("{}mov.b64\ \%0,\ \{\%1,\%2\};"{}\ :\ "{}=l"{}(s)\ :\ "{}r"{}(v.x),\ "{}r"{}(v.y))}}
+\DoxyCodeLine{00075\ }
+\DoxyCodeLine{00076\ \textcolor{comment}{//\ packing\ and\ unpacking:\ from\ uint2\ to\ uint64\_t}}
+\DoxyCodeLine{00077\ \textcolor{preprocessor}{\#define\ S2V\_B64(s,v)\ \(\backslash\)}}
+\DoxyCodeLine{00078\ \textcolor{preprocessor}{\ \ asm("{}mov.b64\ \{\%0,\%1\},\ \%2;"{}\ :\ "{}=r"{}(v.x),\ "{}=r"{}(v.y)\ :\ "{}l"{}(s))}}
+\DoxyCodeLine{00079\ }
+\DoxyCodeLine{00080\ }
+\DoxyCodeLine{00081\ \textcolor{comment}{/*************************************}}
+\DoxyCodeLine{00082\ \textcolor{comment}{DEVICE\ side\ basic\ block\ primitives}}
+\DoxyCodeLine{00083\ \textcolor{comment}{**************************************/}}
+\DoxyCodeLine{00084\ }
+\DoxyCodeLine{00085\ \textcolor{preprocessor}{\#if\ FERMI}}
+\DoxyCodeLine{00086\ \textcolor{preprocessor}{\ \ \ \ \#define\ LDG(ptr)\ \ (*\ ptr)}}
+\DoxyCodeLine{00087\ \textcolor{preprocessor}{\#else}}
+\DoxyCodeLine{00088\ \textcolor{preprocessor}{\ \ \ \ \#define\ LDG(ptr)\ \ \_\_ldg(ptr)}}
+\DoxyCodeLine{00089\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00090\ }
+\DoxyCodeLine{00091\ \textcolor{preprocessor}{\#if\ FERMI}}
+\DoxyCodeLine{00092\ \_\_shared\_\_\ \textcolor{keywordtype}{int}\ interBuff[GPU\_THREADS\_PER\_BLOCK];}
+\DoxyCodeLine{00093\ \_\_inline\_\_\ \_\_device\_\_\ \textcolor{keywordtype}{int}\ \_\_emulated\_shfl(\textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ scalarValue,\ \textcolor{keyword}{const}\ uint32\_t\ source\_lane)\ \{}
+\DoxyCodeLine{00094\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ warpIdx\ =\ threadIdx.x\ /\ WARP\_SIZE;}
+\DoxyCodeLine{00095\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ laneIdx\ =\ threadIdx.x\ \%\ WARP\_SIZE;}
+\DoxyCodeLine{00096\ \ \ \ \ \textcolor{keyword}{volatile}\ \textcolor{keywordtype}{int}\ *interShuffle\ =\ interBuff\ +\ (warpIdx\ *\ WARP\_SIZE);}
+\DoxyCodeLine{00097\ \ \ \ \ interShuffle[laneIdx]\ =\ scalarValue;}
+\DoxyCodeLine{00098\ \ \ \ \ \textcolor{keywordflow}{return}(interShuffle[source\_lane\ \%\ WARP\_SIZE]);}
+\DoxyCodeLine{00099\ \}}
+\DoxyCodeLine{00100\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00101\ }
+\DoxyCodeLine{00102\ \_\_inline\_\_\ \_\_device\_\_\ \textcolor{keywordtype}{int}\ shfl\_32(\textcolor{keywordtype}{int}\ scalarValue,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ lane)\ \{}
+\DoxyCodeLine{00103\ \textcolor{preprocessor}{\ \ \ \ \#if\ FERMI}}
+\DoxyCodeLine{00104\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \_\_emulated\_shfl(scalarValue,\ (uint32\_t)lane);}
+\DoxyCodeLine{00105\ \textcolor{preprocessor}{\ \ \ \ \#else}}
+\DoxyCodeLine{00106\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \_\_shfl(scalarValue,\ lane);}
+\DoxyCodeLine{00107\ \textcolor{preprocessor}{\ \ \ \ \#endif}}
+\DoxyCodeLine{00108\ \}}
+\DoxyCodeLine{00109\ }
+\DoxyCodeLine{00110\ \_\_inline\_\_\ \_\_device\_\_\ \textcolor{keywordtype}{int}\ shfl\_up\_32(\textcolor{keywordtype}{int}\ scalarValue,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ n)\ \{}
+\DoxyCodeLine{00111\ \textcolor{preprocessor}{\ \ \ \ \#if\ FERMI}}
+\DoxyCodeLine{00112\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ lane\ =\ threadIdx.x\ \%\ WARP\_SIZE;}
+\DoxyCodeLine{00113\ \ \ \ \ \ \ \ \ lane\ -\/=\ n;}
+\DoxyCodeLine{00114\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ shfl\_32(scalarValue,\ lane);}
+\DoxyCodeLine{00115\ \textcolor{preprocessor}{\ \ \ \ \#else}}
+\DoxyCodeLine{00116\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \_\_shfl\_up(scalarValue,\ n);}
+\DoxyCodeLine{00117\ \textcolor{preprocessor}{\ \ \ \ \#endif}}
+\DoxyCodeLine{00118\ \}}
+\DoxyCodeLine{00119\ }
+\DoxyCodeLine{00120\ \_\_inline\_\_\ \_\_device\_\_\ \textcolor{keywordtype}{int}\ shfl\_down\_32(\textcolor{keywordtype}{int}\ scalarValue,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ n)\ \{}
+\DoxyCodeLine{00121\ \textcolor{preprocessor}{\ \ \ \ \#if\ FERMI}}
+\DoxyCodeLine{00122\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ lane\ =\ threadIdx.x\ \%\ WARP\_SIZE;}
+\DoxyCodeLine{00123\ \ \ \ \ \ \ \ \ lane\ +=\ n;}
+\DoxyCodeLine{00124\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ shfl\_32(scalarValue,\ lane);}
+\DoxyCodeLine{00125\ \textcolor{preprocessor}{\ \ \ \ \#else}}
+\DoxyCodeLine{00126\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \_\_shfl\_down(scalarValue,\ n);}
+\DoxyCodeLine{00127\ \textcolor{preprocessor}{\ \ \ \ \#endif}}
+\DoxyCodeLine{00128\ \}}
+\DoxyCodeLine{00129\ }
+\DoxyCodeLine{00130\ \_\_inline\_\_\ \_\_device\_\_\ \textcolor{keywordtype}{int}\ shfl\_xor\_32(\textcolor{keywordtype}{int}\ scalarValue,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ n)\ \{}
+\DoxyCodeLine{00131\ \textcolor{preprocessor}{\ \ \ \ \#if\ FERMI}}
+\DoxyCodeLine{00132\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ lane\ =\ threadIdx.x\ \%\ WARP\_SIZE;}
+\DoxyCodeLine{00133\ \ \ \ \ \ \ \ \ lane\ =\ lane\ \string^\ n;}
+\DoxyCodeLine{00134\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ shfl\_32(scalarValue,\ lane);}
+\DoxyCodeLine{00135\ \textcolor{preprocessor}{\ \ \ \ \#else}}
+\DoxyCodeLine{00136\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \_\_shfl\_xor(scalarValue,\ n);}
+\DoxyCodeLine{00137\ \textcolor{preprocessor}{\ \ \ \ \#endif}}
+\DoxyCodeLine{00138\ \}}
+\DoxyCodeLine{00139\ }
+\DoxyCodeLine{00140\ \_\_device\_\_\ \_\_forceinline\_\_\ uint32\_t\ ld\_gbl\_ca(\textcolor{keyword}{const}\ \_\_restrict\_\_\ uint32\_t\ *addr)\ \{}
+\DoxyCodeLine{00141\ \ \ \ \ uint32\_t\ return\_value;}
+\DoxyCodeLine{00142\ \ \ \ \ \textcolor{keyword}{asm}(\textcolor{stringliteral}{"{}ld.global.ca.u32\ \%0,\ [\%1];"{}}\ :\ \textcolor{stringliteral}{"{}=r"{}}(return\_value)\ :\ \textcolor{stringliteral}{"{}l"{}}(addr));}
+\DoxyCodeLine{00143\ \ \ \ \ \textcolor{keywordflow}{return}\ return\_value;}
+\DoxyCodeLine{00144\ \}}
+\DoxyCodeLine{00145\ }
+\DoxyCodeLine{00146\ \_\_device\_\_\ \_\_forceinline\_\_\ uint32\_t\ ld\_gbl\_cs(\textcolor{keyword}{const}\ \_\_restrict\_\_\ uint32\_t\ *addr)\ \{}
+\DoxyCodeLine{00147\ \ \ \ \ uint32\_t\ return\_value;}
+\DoxyCodeLine{00148\ \ \ \ \ \textcolor{keyword}{asm}(\textcolor{stringliteral}{"{}ld.global.cs.u32\ \%0,\ [\%1];"{}}\ :\ \textcolor{stringliteral}{"{}=r"{}}(return\_value)\ :\ \textcolor{stringliteral}{"{}l"{}}(addr));}
+\DoxyCodeLine{00149\ \ \ \ \ \textcolor{keywordflow}{return}\ return\_value;}
+\DoxyCodeLine{00150\ \}}
+\DoxyCodeLine{00151\ }
+\DoxyCodeLine{00152\ \_\_device\_\_\ \_\_forceinline\_\_\ \textcolor{keywordtype}{void}\ st\_gbl\_wt(\textcolor{keyword}{const}\ \_\_restrict\_\_\ uint32\_t\ *addr,\ \textcolor{keyword}{const}\ uint32\_t\ value)\ \{}
+\DoxyCodeLine{00153\ \ \ \ \ \textcolor{keyword}{asm}(\textcolor{stringliteral}{"{}st.global.wt.u32\ [\%0],\ \%1;"{}}\ ::\ \textcolor{stringliteral}{"{}l"{}}(addr),\ \textcolor{stringliteral}{"{}r"{}}(value));}
+\DoxyCodeLine{00154\ \}}
+\DoxyCodeLine{00155\ }
+\DoxyCodeLine{00156\ \_\_device\_\_\ \_\_forceinline\_\_\ \textcolor{keywordtype}{void}\ st\_gbl\_cs(\textcolor{keyword}{const}\ \_\_restrict\_\_\ uint32\_t\ *addr,\ \textcolor{keyword}{const}\ uint32\_t\ value)\ \{}
+\DoxyCodeLine{00157\ \ \ \ \ \textcolor{keyword}{asm}(\textcolor{stringliteral}{"{}st.global.cs.u32\ [\%0],\ \%1;"{}}\ ::\ \textcolor{stringliteral}{"{}l"{}}(addr),\ \textcolor{stringliteral}{"{}r"{}}(value));}
+\DoxyCodeLine{00158\ \}}
+\DoxyCodeLine{00159\ }
+\DoxyCodeLine{00160\ \_\_device\_\_\ \_\_forceinline\_\_\ uint32\_t\ gpu\_get\_sm\_idx()\{}
+\DoxyCodeLine{00161\ \ \ \ \ uint32\_t\ smid;}
+\DoxyCodeLine{00162\ \ \ \ \ \textcolor{keyword}{asm}\ \textcolor{keyword}{volatile}(\textcolor{stringliteral}{"{}mov.u32\ \%0,\ \%\%smid;"{}}\ :\ \textcolor{stringliteral}{"{}=r"{}}(smid));}
+\DoxyCodeLine{00163\ \ \ \ \ \textcolor{keywordflow}{return}(smid);}
+\DoxyCodeLine{00164\ \}}
+\DoxyCodeLine{00165\ }
+\DoxyCodeLine{00166\ \_\_device\_\_\ \_\_forceinline\_\_\ \textcolor{keywordtype}{void}\ uint32\_to\_uchars(\textcolor{keyword}{const}\ uint32\_t\ s,\ \textcolor{keywordtype}{int}\ *u1,\ \textcolor{keywordtype}{int}\ *u2,\ \textcolor{keywordtype}{int}\ *u3,\ \textcolor{keywordtype}{int}\ *u4)\ \{}
+\DoxyCodeLine{00167\ \ \ \ \ \textcolor{comment}{//*u1\ =\ s\ \&\ 0xff;}}
+\DoxyCodeLine{00168\ \ \ \ \ *u1\ =\ \_\_byte\_perm(s,\ 0,\ 0x4440);}
+\DoxyCodeLine{00169\ \ \ \ \ \textcolor{comment}{//*u2\ =\ (s>>8)\ \&\ 0xff;}}
+\DoxyCodeLine{00170\ \ \ \ \ *u2\ =\ \_\_byte\_perm(s,\ 0,\ 0x4441);}
+\DoxyCodeLine{00171\ \ \ \ \ \textcolor{comment}{//*u3\ =\ (s>>16)\ \&\ 0xff;}}
+\DoxyCodeLine{00172\ \ \ \ \ *u3\ =\ \_\_byte\_perm(s,\ 0,\ 0x4442);}
+\DoxyCodeLine{00173\ \ \ \ \ \textcolor{comment}{//*u4\ =\ s>>24;}}
+\DoxyCodeLine{00174\ \ \ \ \ *u4\ =\ \_\_byte\_perm(s,\ 0,\ 0x4443);}
+\DoxyCodeLine{00175\ \}}
+\DoxyCodeLine{00176\ }
+\DoxyCodeLine{00177\ \_\_device\_\_\ \_\_forceinline\_\_\ uint32\_t\ uchars\_to\_uint32(\textcolor{keywordtype}{int}\ u1,\ \textcolor{keywordtype}{int}\ u2,\ \textcolor{keywordtype}{int}\ u3,\ \textcolor{keywordtype}{int}\ u4)\ \{}
+\DoxyCodeLine{00178\ \ \ \ \ \textcolor{comment}{//return\ u1\ |\ (u2<<8)\ |\ (u3<<16)\ |\ (u4<<24);}}
+\DoxyCodeLine{00179\ \ \ \ \ \textcolor{comment}{//return\ \_\_byte\_perm(u1,\ u2,\ 0x7740)\ +\ \_\_byte\_perm(u3,\ u4,\ 0x4077);}}
+\DoxyCodeLine{00180\ \ \ \ \ \textcolor{keywordflow}{return}\ u1\ |\ (u2<<8)\ |\ \_\_byte\_perm(u3,\ u4,\ 0x4077);}
+\DoxyCodeLine{00181\ \}}
+\DoxyCodeLine{00182\ }
+\DoxyCodeLine{00183\ \_\_device\_\_\ \_\_forceinline\_\_\ uint32\_t\ uchar\_to\_uint32(\textcolor{keywordtype}{int}\ u1)\ \{}
+\DoxyCodeLine{00184\ \ \ \ \ \textcolor{keywordflow}{return}\ \_\_byte\_perm(u1,\ u1,\ 0x0);}
+\DoxyCodeLine{00185\ \}}
+\DoxyCodeLine{00186\ }
+\DoxyCodeLine{00187\ \_\_device\_\_\ \_\_forceinline\_\_\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ vcmpgeu4(\textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ a,\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ b)\ \{}
+\DoxyCodeLine{00188\ \ \ \ \ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ r,\ c;}
+\DoxyCodeLine{00189\ \ \ \ \ c\ =\ a-\/b;}
+\DoxyCodeLine{00190\ \ \ \ \ \textcolor{keyword}{asm}\ (\textcolor{stringliteral}{"{}prmt.b32\ \%0,\%1,0,0xba98;"{}}\ :\ \textcolor{stringliteral}{"{}=r"{}}(r)\ :\ \textcolor{stringliteral}{"{}r"{}}(c));\textcolor{comment}{//\ build\ mask\ from\ msbs}}
+\DoxyCodeLine{00191\ \ \ \ \ \textcolor{keywordflow}{return}\ r;\ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ byte-\/wise\ unsigned\ gt-\/eq\ comparison\ with\ mask\ result}}
+\DoxyCodeLine{00192\ \}}
+\DoxyCodeLine{00193\ }
+\DoxyCodeLine{00194\ \_\_device\_\_\ \_\_forceinline\_\_\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ vminu4(\textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ a,\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ b)\ \{}
+\DoxyCodeLine{00195\ \ \ \ \ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ r,\ s;}
+\DoxyCodeLine{00196\ \ \ \ \ s\ =\ vcmpgeu4\ (b,\ a);\textcolor{comment}{//\ mask\ =\ 0xff\ if\ a\ >=\ b}}
+\DoxyCodeLine{00197\ \ \ \ \ r\ =\ a\ \&\ s;\ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ select\ a\ when\ b\ >=\ a}}
+\DoxyCodeLine{00198\ \ \ \ \ s\ =\ b\ \&\ \string~s;\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ select\ b\ when\ b\ <\ a}}
+\DoxyCodeLine{00199\ \ \ \ \ r\ =\ r\ |\ s;\ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ combine\ byte\ selections}}
+\DoxyCodeLine{00200\ \ \ \ \ \textcolor{keywordflow}{return}\ r;}
+\DoxyCodeLine{00201\ \}}
+\DoxyCodeLine{00202\ }
+\DoxyCodeLine{00203\ \_\_device\_\_\ \_\_forceinline\_\_\ \textcolor{keywordtype}{void}\ print\_uchars(\textcolor{keyword}{const}\ \textcolor{keywordtype}{char}*\ str,\ \textcolor{keyword}{const}\ uint32\_t\ s)\ \{}
+\DoxyCodeLine{00204\ \ \ \ \ \textcolor{keywordtype}{int}\ u1,\ u2,\ u3,\ u4;}
+\DoxyCodeLine{00205\ \ \ \ \ uint32\_to\_uchars(s,\ \&u1,\ \&u2,\ \&u3,\ \&u4);}
+\DoxyCodeLine{00206\ \ \ \ \ printf(\textcolor{stringliteral}{"{}\%s:\ \%d\ \%d\ \%d\ \%d\(\backslash\)n"{}},\ str,\ u1,\ u2,\ u3,\ u4);}
+\DoxyCodeLine{00207\ \}}
+\DoxyCodeLine{00208\ }
+\DoxyCodeLine{00209\ \textcolor{keyword}{template}<\textcolor{keyword}{class}\ T>}
+\DoxyCodeLine{00210\ \_\_device\_\_\ \_\_forceinline\_\_\ \textcolor{keywordtype}{int}\ popcount(T\ n)\ \{}
+\DoxyCodeLine{00211\ \textcolor{preprocessor}{\#if\ CSCT\ or\ CSCT\_RECOMPUTE}}
+\DoxyCodeLine{00212\ \ \ \ \ \textcolor{keywordflow}{return}\ \_\_popc(n);}
+\DoxyCodeLine{00213\ \textcolor{preprocessor}{\#else}}
+\DoxyCodeLine{00214\ \ \ \ \ \textcolor{keywordflow}{return}\ \_\_popcll(n);}
+\DoxyCodeLine{00215\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00216\ \}}
+\DoxyCodeLine{00217\ }
+\DoxyCodeLine{00218\ \_\_inline\_\_\ \_\_device\_\_\ uint8\_t\ minu8\_index4(\textcolor{keywordtype}{int}\ *min\_idx,\ \textcolor{keyword}{const}\ uint8\_t\ val1,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ dis,\ \textcolor{keyword}{const}\ uint8\_t\ val2,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ dis2,\ \textcolor{keyword}{const}\ uint8\_t\ val3,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ dis3,\ \textcolor{keyword}{const}\ uint8\_t\ val4,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ dis4)\ \{}
+\DoxyCodeLine{00219\ \ \ \ \ \textcolor{keywordtype}{int}\ min\_idx1\ =\ dis;}
+\DoxyCodeLine{00220\ \ \ \ \ uint8\_t\ min1\ =\ val1;}
+\DoxyCodeLine{00221\ \ \ \ \ \textcolor{keywordflow}{if}(val1\ >\ val2)\ \{}
+\DoxyCodeLine{00222\ \ \ \ \ \ \ \ \ min1\ =\ val2;}
+\DoxyCodeLine{00223\ \ \ \ \ \ \ \ \ min\_idx1\ =\ dis2;}
+\DoxyCodeLine{00224\ \ \ \ \ \}}
+\DoxyCodeLine{00225\ }
+\DoxyCodeLine{00226\ \ \ \ \ \textcolor{keywordtype}{int}\ min\_idx2\ =\ dis3;}
+\DoxyCodeLine{00227\ \ \ \ \ uint8\_t\ min2\ =\ val3;}
+\DoxyCodeLine{00228\ \ \ \ \ \textcolor{keywordflow}{if}(val3\ >\ val4)\ \{}
+\DoxyCodeLine{00229\ \ \ \ \ \ \ \ \ min2\ =\ val4;}
+\DoxyCodeLine{00230\ \ \ \ \ \ \ \ \ min\_idx2\ =\ dis4;}
+\DoxyCodeLine{00231\ \ \ \ \ \}}
+\DoxyCodeLine{00232\ }
+\DoxyCodeLine{00233\ \ \ \ \ uint8\_t\ minval\ =\ min1;}
+\DoxyCodeLine{00234\ \ \ \ \ *min\_idx\ =\ min\_idx1;}
+\DoxyCodeLine{00235\ \ \ \ \ \textcolor{keywordflow}{if}(min1\ >\ min2)\ \{}
+\DoxyCodeLine{00236\ \ \ \ \ \ \ \ \ minval\ =\ min2;}
+\DoxyCodeLine{00237\ \ \ \ \ \ \ \ \ *min\_idx\ =\ min\_idx2;}
+\DoxyCodeLine{00238\ \ \ \ \ \}}
+\DoxyCodeLine{00239\ \ \ \ \ \textcolor{keywordflow}{return}\ minval;}
+\DoxyCodeLine{00240\ \}}
+\DoxyCodeLine{00241\ }
+\DoxyCodeLine{00242\ \_\_inline\_\_\ \_\_device\_\_\ uint8\_t\ minu8\_index8(\textcolor{keywordtype}{int}\ *min\_idx,\ \textcolor{keyword}{const}\ uint8\_t\ val1,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ dis,\ \textcolor{keyword}{const}\ uint8\_t\ val2,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ dis2,\ \textcolor{keyword}{const}\ uint8\_t\ val3,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ dis3,\ \textcolor{keyword}{const}\ uint8\_t\ val4,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ dis4,\ \textcolor{keyword}{const}\ uint8\_t\ val5,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ dis5,\ \textcolor{keyword}{const}\ uint8\_t\ val6,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ dis6,\ \textcolor{keyword}{const}\ uint8\_t\ val7,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ dis7,\ \textcolor{keyword}{const}\ uint8\_t\ val8,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ dis8)\ \{}
+\DoxyCodeLine{00243\ \ \ \ \ \textcolor{keywordtype}{int}\ min\_idx1,\ min\_idx2;}
+\DoxyCodeLine{00244\ \ \ \ \ uint8\_t\ minval1,\ minval2;}
+\DoxyCodeLine{00245\ }
+\DoxyCodeLine{00246\ \ \ \ \ minval1\ =\ minu8\_index4(\&min\_idx1,\ val1,\ dis,\ val2,\ dis2,\ val3,\ dis3,\ val4,\ dis4);}
+\DoxyCodeLine{00247\ \ \ \ \ minval2\ =\ minu8\_index4(\&min\_idx2,\ val5,\ dis5,\ val6,\ dis6,\ val7,\ dis7,\ val8,\ dis8);}
+\DoxyCodeLine{00248\ }
+\DoxyCodeLine{00249\ \ \ \ \ *min\_idx\ =\ min\_idx1;}
+\DoxyCodeLine{00250\ \ \ \ \ uint8\_t\ minval\ =\ minval1;}
+\DoxyCodeLine{00251\ \ \ \ \ \textcolor{keywordflow}{if}(minval1\ >\ minval2)\ \{}
+\DoxyCodeLine{00252\ \ \ \ \ \ \ \ \ *min\_idx\ =\ min\_idx2;}
+\DoxyCodeLine{00253\ \ \ \ \ \ \ \ \ minval\ =\ minval2;}
+\DoxyCodeLine{00254\ \ \ \ \ \}}
+\DoxyCodeLine{00255\ \ \ \ \ \textcolor{keywordflow}{return}\ minval;}
+\DoxyCodeLine{00256\ \}}
+\DoxyCodeLine{00257\ }
+\DoxyCodeLine{00258\ \_\_inline\_\_\ \_\_device\_\_\ \textcolor{keywordtype}{int}\ warpReduceMinIndex2(\textcolor{keywordtype}{int}\ *val,\ \textcolor{keywordtype}{int}\ idx)\ \{}
+\DoxyCodeLine{00259\ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ d\ =\ 1;\ d\ <\ WARP\_SIZE;\ d\ *=\ 2)\ \{}
+\DoxyCodeLine{00260\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ tmp\ =\ shfl\_xor\_32(*val,\ d);}
+\DoxyCodeLine{00261\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ tmp\_idx\ =\ shfl\_xor\_32(idx,\ d);}
+\DoxyCodeLine{00262\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(*val\ >\ tmp)\ \{}
+\DoxyCodeLine{00263\ \ \ \ \ \ \ \ \ \ \ \ \ *val\ =\ tmp;}
+\DoxyCodeLine{00264\ \ \ \ \ \ \ \ \ \ \ \ \ idx\ =\ tmp\_idx;}
+\DoxyCodeLine{00265\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00266\ \ \ \ \ \}}
+\DoxyCodeLine{00267\ \ \ \ \ \textcolor{keywordflow}{return}\ idx;}
+\DoxyCodeLine{00268\ \}}
+\DoxyCodeLine{00269\ }
+\DoxyCodeLine{00270\ \_\_inline\_\_\ \_\_device\_\_\ \textcolor{keywordtype}{int}\ warpReduceMinIndex(\textcolor{keywordtype}{int}\ val,\ \textcolor{keywordtype}{int}\ idx)\ \{}
+\DoxyCodeLine{00271\ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ d\ =\ 1;\ d\ <\ WARP\_SIZE;\ d\ *=\ 2)\ \{}
+\DoxyCodeLine{00272\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ tmp\ =\ shfl\_xor\_32(val,\ d);}
+\DoxyCodeLine{00273\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ tmp\_idx\ =\ shfl\_xor\_32(idx,\ d);}
+\DoxyCodeLine{00274\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(val\ >\ tmp)\ \{}
+\DoxyCodeLine{00275\ \ \ \ \ \ \ \ \ \ \ \ \ val\ =\ tmp;}
+\DoxyCodeLine{00276\ \ \ \ \ \ \ \ \ \ \ \ \ idx\ =\ tmp\_idx;}
+\DoxyCodeLine{00277\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00278\ \ \ \ \ \}}
+\DoxyCodeLine{00279\ \ \ \ \ \textcolor{keywordflow}{return}\ idx;}
+\DoxyCodeLine{00280\ \}}
+\DoxyCodeLine{00281\ }
+\DoxyCodeLine{00282\ \_\_inline\_\_\ \_\_device\_\_\ \textcolor{keywordtype}{int}\ warpReduceMin(\textcolor{keywordtype}{int}\ val)\ \{}
+\DoxyCodeLine{00283\ \ \ \ \ val\ =\ min(val,\ shfl\_xor\_32(val,\ 1));}
+\DoxyCodeLine{00284\ \ \ \ \ val\ =\ min(val,\ shfl\_xor\_32(val,\ 2));}
+\DoxyCodeLine{00285\ \ \ \ \ val\ =\ min(val,\ shfl\_xor\_32(val,\ 4));}
+\DoxyCodeLine{00286\ \ \ \ \ val\ =\ min(val,\ shfl\_xor\_32(val,\ 8));}
+\DoxyCodeLine{00287\ \ \ \ \ val\ =\ min(val,\ shfl\_xor\_32(val,\ 16));}
+\DoxyCodeLine{00288\ \ \ \ \ \textcolor{keywordflow}{return}\ val;}
+\DoxyCodeLine{00289\ \}}
+\DoxyCodeLine{00290\ }
+\DoxyCodeLine{00291\ \_\_inline\_\_\ \_\_device\_\_\ \textcolor{keywordtype}{int}\ blockReduceMin(\textcolor{keywordtype}{int}\ val)\ \{}
+\DoxyCodeLine{00292\ \ \ \ \ \textcolor{keyword}{static}\ \_\_shared\_\_\ \textcolor{keywordtype}{int}\ shared[WARP\_SIZE];\ \textcolor{comment}{//\ Shared\ mem\ for\ WARP\_SIZE\ partial\ sums}}
+\DoxyCodeLine{00293\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ lane\ =\ threadIdx.x\ \%\ WARP\_SIZE;}
+\DoxyCodeLine{00294\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ wid\ =\ threadIdx.x\ /\ WARP\_SIZE;}
+\DoxyCodeLine{00295\ }
+\DoxyCodeLine{00296\ \ \ \ \ val\ =\ warpReduceMin(val);\ \ \ \ \ \textcolor{comment}{//\ Each\ warp\ performs\ partial\ reduction}}
+\DoxyCodeLine{00297\ }
+\DoxyCodeLine{00298\ \ \ \ \ \textcolor{keywordflow}{if}\ (lane==0)\ shared[wid]=val;\ \textcolor{comment}{//\ Write\ reduced\ value\ to\ shared\ memory}}
+\DoxyCodeLine{00299\ }
+\DoxyCodeLine{00300\ \ \ \ \ \_\_syncthreads();\ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Wait\ for\ all\ partial\ reductions}}
+\DoxyCodeLine{00301\ }
+\DoxyCodeLine{00302\ \ \ \ \ \textcolor{comment}{//read\ from\ shared\ memory\ only\ if\ that\ warp\ existed}}
+\DoxyCodeLine{00303\ \ \ \ \ val\ =\ (threadIdx.x\ <\ blockDim.x\ /\ warpSize)\ ?\ shared[lane]\ :\ INT\_MAX;}
+\DoxyCodeLine{00304\ }
+\DoxyCodeLine{00305\ \ \ \ \ \textcolor{keywordflow}{if}\ (wid==0)\ val\ =\ warpReduceMin(val);\ \textcolor{comment}{//Final\ reduce\ within\ first\ warp}}
+\DoxyCodeLine{00306\ }
+\DoxyCodeLine{00307\ \ \ \ \ \textcolor{keywordflow}{return}\ val;}
+\DoxyCodeLine{00308\ \}}
+\DoxyCodeLine{00309\ }
+\DoxyCodeLine{00310\ \_\_inline\_\_\ \_\_device\_\_\ \textcolor{keywordtype}{int}\ blockReduceMinIndex(\textcolor{keywordtype}{int}\ val,\ \textcolor{keywordtype}{int}\ idx)\ \{}
+\DoxyCodeLine{00311\ \ \ \ \ \textcolor{keyword}{static}\ \_\_shared\_\_\ \textcolor{keywordtype}{int}\ shared\_val[WARP\_SIZE];\ \textcolor{comment}{//\ Shared\ mem\ for\ WARP\_SIZE\ partial\ mins}}
+\DoxyCodeLine{00312\ \ \ \ \ \textcolor{keyword}{static}\ \_\_shared\_\_\ \textcolor{keywordtype}{int}\ shared\_idx[WARP\_SIZE];\ \textcolor{comment}{//\ Shared\ mem\ for\ WARP\_SIZE\ indexes}}
+\DoxyCodeLine{00313\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ lane\ =\ threadIdx.x\ \%\ WARP\_SIZE;}
+\DoxyCodeLine{00314\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ wid\ =\ threadIdx.x\ /\ WARP\_SIZE;}
+\DoxyCodeLine{00315\ }
+\DoxyCodeLine{00316\ \ \ \ \ idx\ =\ warpReduceMinIndex2(\&val,\ idx);\ \ \ \ \ \textcolor{comment}{//\ Each\ warp\ performs\ partial\ reduction}}
+\DoxyCodeLine{00317\ }
+\DoxyCodeLine{00318\ \ \ \ \ \textcolor{keywordflow}{if}\ (lane==0)\ \{}
+\DoxyCodeLine{00319\ \ \ \ \ \ \ \ \ shared\_val[wid]=val;}
+\DoxyCodeLine{00320\ \ \ \ \ \ \ \ \ shared\_idx[wid]=idx;}
+\DoxyCodeLine{00321\ \ \ \ \ \}}
+\DoxyCodeLine{00322\ }
+\DoxyCodeLine{00323\ \ \ \ \ \_\_syncthreads();\ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Wait\ for\ all\ partial\ reductions}}
+\DoxyCodeLine{00324\ }
+\DoxyCodeLine{00325\ \ \ \ \ \textcolor{comment}{//read\ from\ shared\ memory\ only\ if\ that\ warp\ existed}}
+\DoxyCodeLine{00326\ \ \ \ \ val\ =\ (threadIdx.x\ <\ blockDim.x\ /\ WARP\_SIZE)\ ?\ shared\_val[lane]\ :\ INT\_MAX;}
+\DoxyCodeLine{00327\ \ \ \ \ idx\ =\ (threadIdx.x\ <\ blockDim.x\ /\ WARP\_SIZE)\ ?\ shared\_idx[lane]\ :\ INT\_MAX;}
+\DoxyCodeLine{00328\ }
+\DoxyCodeLine{00329\ \ \ \ \ \textcolor{keywordflow}{if}\ (wid==0)\ \{}
+\DoxyCodeLine{00330\ \ \ \ \ \ \ \ \ idx\ =\ warpReduceMinIndex2(\&val,\ idx);\ \textcolor{comment}{//Final\ reduce\ within\ first\ warp}}
+\DoxyCodeLine{00331\ \ \ \ \ \}}
+\DoxyCodeLine{00332\ }
+\DoxyCodeLine{00333\ \ \ \ \ \textcolor{keywordflow}{return}\ idx;}
+\DoxyCodeLine{00334\ \}}
+\DoxyCodeLine{00335\ }
+\DoxyCodeLine{00336\ }
+\DoxyCodeLine{00337\ \_\_inline\_\_\ \_\_device\_\_\ \textcolor{keywordtype}{bool}\ blockAny(\textcolor{keywordtype}{bool}\ local\_condition)\ \{}
+\DoxyCodeLine{00338\ \ \ \ \ \_\_shared\_\_\ \textcolor{keywordtype}{bool}\ conditions[WARP\_SIZE];}
+\DoxyCodeLine{00339\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ lane\ =\ threadIdx.x\ \%\ WARP\_SIZE;}
+\DoxyCodeLine{00340\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ wid\ =\ threadIdx.x\ /\ WARP\_SIZE;}
+\DoxyCodeLine{00341\ }
+\DoxyCodeLine{00342\ \ \ \ \ local\_condition\ =\ \_\_any(local\_condition);\ \ \ \ \ \textcolor{comment}{//\ Each\ warp\ performs\ \_\_any}}
+\DoxyCodeLine{00343\ }
+\DoxyCodeLine{00344\ \ \ \ \ \textcolor{keywordflow}{if}\ (lane==0)\ \{}
+\DoxyCodeLine{00345\ \ \ \ \ \ \ \ \ conditions[wid]=local\_condition;}
+\DoxyCodeLine{00346\ \ \ \ \ \}}
+\DoxyCodeLine{00347\ }
+\DoxyCodeLine{00348\ \ \ \ \ \_\_syncthreads();\ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Wait\ for\ all\ partial\ \_\_any}}
+\DoxyCodeLine{00349\ }
+\DoxyCodeLine{00350\ \ \ \ \ \textcolor{comment}{//read\ from\ shared\ memory\ only\ if\ that\ warp\ existed}}
+\DoxyCodeLine{00351\ \ \ \ \ local\_condition\ =\ (threadIdx.x\ <\ blockDim.x\ /\ WARP\_SIZE)\ ?\ conditions[lane]\ :\ false;}
+\DoxyCodeLine{00352\ }
+\DoxyCodeLine{00353\ \ \ \ \ \textcolor{keywordflow}{if}\ (wid==0)\ \{}
+\DoxyCodeLine{00354\ \ \ \ \ \ \ \ \ local\_condition\ =\ \_\_any(local\_condition);\ \textcolor{comment}{//Final\ \_\_any\ within\ first\ warp}}
+\DoxyCodeLine{00355\ \ \ \ \ \}}
+\DoxyCodeLine{00356\ }
+\DoxyCodeLine{00357\ \ \ \ \ \textcolor{keywordflow}{return}\ local\_condition;}
+\DoxyCodeLine{00358\ \}}
+\DoxyCodeLine{00359\ }
+\DoxyCodeLine{00360\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{/*\ UTIL\_H\_\ */}\textcolor{preprocessor}{}}
+
+\end{DoxyCode}

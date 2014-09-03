@@ -1,0 +1,100 @@
+\doxysection{timer.\+h}
+\label{timer_8h_source}\index{/home/runner/work/stereo-\/vision/stereo-\/vision/gh-\/pages/lib/include/iCub/stereoVision/elas/timer.h@{/home/runner/work/stereo-\/vision/stereo-\/vision/gh-\/pages/lib/include/iCub/stereoVision/elas/timer.h}}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{/*}}
+\DoxyCodeLine{00002\ \textcolor{comment}{Copyright\ 2011.\ All\ rights\ reserved.}}
+\DoxyCodeLine{00003\ \textcolor{comment}{Institute\ of\ Measurement\ and\ Control\ Systems}}
+\DoxyCodeLine{00004\ \textcolor{comment}{Karlsruhe\ Institute\ of\ Technology,\ Germany}}
+\DoxyCodeLine{00005\ \textcolor{comment}{}}
+\DoxyCodeLine{00006\ \textcolor{comment}{This\ file\ is\ part\ of\ libelas.}}
+\DoxyCodeLine{00007\ \textcolor{comment}{Authors:\ Andreas\ Geiger}}
+\DoxyCodeLine{00008\ \textcolor{comment}{}}
+\DoxyCodeLine{00009\ \textcolor{comment}{libelas\ is\ free\ software;\ you\ can\ redistribute\ it\ and/or\ modify\ it\ under\ the}}
+\DoxyCodeLine{00010\ \textcolor{comment}{terms\ of\ the\ GNU\ General\ Public\ License\ as\ published\ by\ the\ Free\ Software}}
+\DoxyCodeLine{00011\ \textcolor{comment}{Foundation;\ either\ version\ 3\ of\ the\ License,\ or\ any\ later\ version.}}
+\DoxyCodeLine{00012\ \textcolor{comment}{}}
+\DoxyCodeLine{00013\ \textcolor{comment}{libelas\ is\ distributed\ in\ the\ hope\ that\ it\ will\ be\ useful,\ but\ WITHOUT\ ANY}}
+\DoxyCodeLine{00014\ \textcolor{comment}{WARRANTY;\ without\ even\ the\ implied\ warranty\ of\ MERCHANTABILITY\ or\ FITNESS\ FOR\ A}}
+\DoxyCodeLine{00015\ \textcolor{comment}{PARTICULAR\ PURPOSE.\ See\ the\ GNU\ General\ Public\ License\ for\ more\ details.}}
+\DoxyCodeLine{00016\ \textcolor{comment}{}}
+\DoxyCodeLine{00017\ \textcolor{comment}{You\ should\ have\ received\ a\ copy\ of\ the\ GNU\ General\ Public\ License\ along\ with}}
+\DoxyCodeLine{00018\ \textcolor{comment}{libelas;\ if\ not,\ write\ to\ the\ Free\ Software\ Foundation,\ Inc.,\ 51\ Franklin}}
+\DoxyCodeLine{00019\ \textcolor{comment}{Street,\ Fifth\ Floor,\ Boston,\ MA\ 02110-\/1301,\ USA\ }}
+\DoxyCodeLine{00020\ \textcolor{comment}{*/}}
+\DoxyCodeLine{00021\ }
+\DoxyCodeLine{00022\ \textcolor{preprocessor}{\#ifndef\ \_\_TIMER\_H\_\_}}
+\DoxyCodeLine{00023\ \textcolor{preprocessor}{\#define\ \_\_TIMER\_H\_\_}}
+\DoxyCodeLine{00024\ }
+\DoxyCodeLine{00025\ \textcolor{preprocessor}{\#include\ <iostream>}}
+\DoxyCodeLine{00026\ \textcolor{preprocessor}{\#include\ <iomanip>}}
+\DoxyCodeLine{00027\ \textcolor{preprocessor}{\#include\ <stdio.h>}}
+\DoxyCodeLine{00028\ \textcolor{preprocessor}{\#include\ <string.h>}}
+\DoxyCodeLine{00029\ \textcolor{preprocessor}{\#include\ <stdlib.h>}}
+\DoxyCodeLine{00030\ \textcolor{preprocessor}{\#include\ <stdint.h>}}
+\DoxyCodeLine{00031\ \textcolor{preprocessor}{\#include\ <vector>}}
+\DoxyCodeLine{00032\ \textcolor{preprocessor}{\#include\ <string>}}
+\DoxyCodeLine{00033\ \textcolor{preprocessor}{\#include\ <sys/time.h>}}
+\DoxyCodeLine{00034\ }
+\DoxyCodeLine{00035\ \textcolor{keyword}{class\ }Timer\ \{}
+\DoxyCodeLine{00036\ \ \ }
+\DoxyCodeLine{00037\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00038\ \ \ }
+\DoxyCodeLine{00039\ \ \ Timer()\ \{\}}
+\DoxyCodeLine{00040\ \ \ }
+\DoxyCodeLine{00041\ \ \ \string~Timer()\ \{\}}
+\DoxyCodeLine{00042\ \ \ }
+\DoxyCodeLine{00043\ \ \ \textcolor{keywordtype}{void}\ start\ (std::string\ title)\ \{}
+\DoxyCodeLine{00044\ \ \ \ \ desc.push\_back(title);}
+\DoxyCodeLine{00045\ \ \ \ \ push\_back\_time();}
+\DoxyCodeLine{00046\ \ \ \}}
+\DoxyCodeLine{00047\ \ \ }
+\DoxyCodeLine{00048\ \ \ \textcolor{keywordtype}{void}\ stop\ ()\ \{}
+\DoxyCodeLine{00049\ \ \ \ \ \textcolor{keywordflow}{if}\ (time.size()<=desc.size())}
+\DoxyCodeLine{00050\ \ \ \ \ \ \ push\_back\_time();}
+\DoxyCodeLine{00051\ \ \ \}}
+\DoxyCodeLine{00052\ \ \ }
+\DoxyCodeLine{00053\ \ \ \textcolor{keywordtype}{void}\ plot\ ()\ \{}
+\DoxyCodeLine{00054\ \ \ \ \ stop();}
+\DoxyCodeLine{00055\ \ \ \ \ \textcolor{keywordtype}{float}\ total\_time\ =\ 0;}
+\DoxyCodeLine{00056\ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ i=0;\ i<desc.size();\ i++)\ \{}
+\DoxyCodeLine{00057\ \ \ \ \ \ \ \textcolor{keywordtype}{float}\ curr\_time\ =\ getTimeDifferenceMilliseconds(time[i],time[i+1]);}
+\DoxyCodeLine{00058\ \ \ \ \ \ \ total\_time\ +=\ curr\_time;}
+\DoxyCodeLine{00059\ \ \ \ \ \ \ std::cout.width(30);}
+\DoxyCodeLine{00060\ \ \ \ \ \ \ std::cout\ <<\ desc[i]\ <<\ \textcolor{stringliteral}{"{}\ "{}};}
+\DoxyCodeLine{00061\ \ \ \ \ \ \ std::cout\ <<\ std::fixed\ <<\ std::setprecision(1)\ <<\ std::setw(6);}
+\DoxyCodeLine{00062\ \ \ \ \ \ \ std::cout\ <<\ curr\_time;}
+\DoxyCodeLine{00063\ \ \ \ \ \ \ std::cout\ <<\ \textcolor{stringliteral}{"{}\ ms"{}}\ <<\ std::endl;}
+\DoxyCodeLine{00064\ \ \ \ \ \}}
+\DoxyCodeLine{00065\ \ \ \ \ std::cout\ <<\ \textcolor{stringliteral}{"{}========================================"{}}\ <<\ std::endl;}
+\DoxyCodeLine{00066\ \ \ \ \ std::cout\ <<\ \textcolor{stringliteral}{"{}\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Total\ time\ "{}};}
+\DoxyCodeLine{00067\ \ \ \ \ std::cout\ <<\ std::fixed\ <<\ std::setprecision(1)\ <<\ std::setw(6);}
+\DoxyCodeLine{00068\ \ \ \ \ std::cout\ <<\ total\_time;}
+\DoxyCodeLine{00069\ \ \ \ \ std::cout\ <<\ \textcolor{stringliteral}{"{}\ ms"{}}\ <<\ std::endl\ <<\ std::endl;}
+\DoxyCodeLine{00070\ \ \ \}}
+\DoxyCodeLine{00071\ \ \ }
+\DoxyCodeLine{00072\ \ \ \textcolor{keywordtype}{void}\ reset\ ()\ \{}
+\DoxyCodeLine{00073\ \ \ \ \ desc.clear();}
+\DoxyCodeLine{00074\ \ \ \ \ time.clear();}
+\DoxyCodeLine{00075\ \ \ \}}
+\DoxyCodeLine{00076\ \ \ }
+\DoxyCodeLine{00077\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00078\ \ \ }
+\DoxyCodeLine{00079\ \ \ std::vector<std::string>\ \ desc;}
+\DoxyCodeLine{00080\ \ \ std::vector<timeval>\ \ \ \ \ \ time;}
+\DoxyCodeLine{00081\ \ \ }
+\DoxyCodeLine{00082\ \ \ \textcolor{keywordtype}{void}\ push\_back\_time\ ()\ \{}
+\DoxyCodeLine{00083\ \ \ \ \ timeval\ curr\_time;}
+\DoxyCodeLine{00084\ \ \ \ \ gettimeofday(\&curr\_time,0);}
+\DoxyCodeLine{00085\ \ \ \ \ time.push\_back(curr\_time);}
+\DoxyCodeLine{00086\ \ \ \}}
+\DoxyCodeLine{00087\ \ \ }
+\DoxyCodeLine{00088\ \ \ \textcolor{keywordtype}{float}\ getTimeDifferenceMilliseconds(timeval\ a,timeval\ b)\ \{}
+\DoxyCodeLine{00089\ \ \ \ \ \textcolor{keywordflow}{return}\ ((\textcolor{keywordtype}{float})(b.tv\_sec\ -\/a.tv\_sec\ ))*1e+3\ +}
+\DoxyCodeLine{00090\ \ \ \ \ \ \ \ \ \ \ \ ((float)(b.tv\_usec-\/a.tv\_usec))*1e-\/3;}
+\DoxyCodeLine{00091\ \ \ \}}
+\DoxyCodeLine{00092\ \};}
+\DoxyCodeLine{00093\ }
+\DoxyCodeLine{00094\ \textcolor{preprocessor}{\#endif}}
+
+\end{DoxyCode}

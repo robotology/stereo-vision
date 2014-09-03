@@ -1,0 +1,345 @@
+\doxysection{Camera Class Reference}
+\label{classCamera}\index{Camera@{Camera}}
+
+
+The base class defining a simple camera.  
+
+
+
+
+{\ttfamily \#include $<$camera.\+h$>$}
+
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\mbox{\hyperlink{classCamera_a4a02314716bac5282edd6aee6457f133}{Camera}} (string intrinsic\+File\+Path)
+\begin{DoxyCompactList}\small\item\em Costructor for initialization from file. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{classCamera_a01f94c3543f56ede7af49dc778f19331}{Camera}} ()
+\begin{DoxyCompactList}\small\item\em Default Constructor. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classCamera_a2498b18efe884472517a430db83d9c74}{calibrate}} (vector$<$ string $>$ image\+List, int board\+Width, int board\+Height)
+\begin{DoxyCompactList}\small\item\em It performs the camera calibration. \end{DoxyCompactList}\item 
+bool \mbox{\hyperlink{classCamera_a979043e0e738bf3858de6476e12b5a67}{save\+Calibration}} (string intrinsic\+File\+Path)
+\begin{DoxyCompactList}\small\item\em It saves the calibration. \end{DoxyCompactList}\item 
+Mat \mbox{\hyperlink{classCamera_ae261c6f36e0b9c6aa40917b60ae7b1fa}{undistort\+Image}} (Mat image)
+\begin{DoxyCompactList}\small\item\em It undistorts an image using the intrinsic parameters. \end{DoxyCompactList}\item 
+Mat \mbox{\hyperlink{classCamera_af1433656f08f22aa1080d0c6e7a98df6}{get\+Camera\+Matrix}} ()
+\begin{DoxyCompactList}\small\item\em It returns the 3x3 camera matrix. \end{DoxyCompactList}\item 
+Mat \mbox{\hyperlink{classCamera_a1cd15bc4fd4f0405c7e047af632b9353}{get\+Dist\+Vector}} ()
+\begin{DoxyCompactList}\small\item\em It returns the 4x1 distortion coefficients. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classCamera_ab1d197f991bc02d373d8833f7da2e7eb}{set\+Camera\+Matrix}} (Mat \&K)
+\begin{DoxyCompactList}\small\item\em It sets the camera parameters. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classCamera_a018fb29ce30458045b22eeee47f61057}{set\+Dist\+Coefficients}} (Mat \&Dist)
+\begin{DoxyCompactList}\small\item\em It sets the distortion parameters. \end{DoxyCompactList}\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+The base class defining a simple camera. 
+
+It allows to calibrate the camera and to undistort a pair of images. 
+
+Definition at line \mbox{\hyperlink{camera_8h_source_l00040}{40}} of file \mbox{\hyperlink{camera_8h_source}{camera.\+h}}.
+
+
+
+\label{doc-constructors}
+\doxysubsection{Constructor \& Destructor Documentation}
+\index{Camera@{Camera}!Camera@{Camera}}
+\index{Camera@{Camera}!Camera@{Camera}}
+\doxysubsubsection{\texorpdfstring{Camera()}{Camera()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily \label{classCamera_a4a02314716bac5282edd6aee6457f133} 
+Camera\+::\+Camera (\begin{DoxyParamCaption}\item[{string}]{intrinsic\+File\+Path}{}\end{DoxyParamCaption})}
+
+
+
+Costructor for initialization from file. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em intrisic\+File\+Name} & the path of the intrinsic parameters file. \\
+\hline
+\end{DoxyParams}
+
+
+Definition at line \mbox{\hyperlink{camera_8cpp_source_l00026}{26}} of file \mbox{\hyperlink{camera_8cpp_source}{camera.\+cpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00026\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00027\ \ \ \ \ \ \ \ \ FileStorage\ fs(intrinsicFilePath.c\_str(),\ FileStorage::READ);}
+\DoxyCodeLine{00028\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(!fs.isOpened())}
+\DoxyCodeLine{00029\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00030\ \ \ \ \ \ \ \ \ \ \ \ \ printf(\textcolor{stringliteral}{"{}Failed\ to\ open\ file\ \%s\(\backslash\)n"{}},\ intrinsicFilePath.c\_str());}
+\DoxyCodeLine{00031\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{00032\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00033\ \ \ \ \ \ \ \ \ fs[\textcolor{stringliteral}{"{}camera\_matrix"{}}]\ >>\ K;}
+\DoxyCodeLine{00034\ \ \ \ \ \ \ \ \ fs[\textcolor{stringliteral}{"{}distortion\_coefficients"{}}]\ >>\ Dist;}
+\DoxyCodeLine{00035\ }
+\DoxyCodeLine{00036\ \}}
+
+\end{DoxyCode}
+\index{Camera@{Camera}!Camera@{Camera}}
+\index{Camera@{Camera}!Camera@{Camera}}
+\doxysubsubsection{\texorpdfstring{Camera()}{Camera()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \label{classCamera_a01f94c3543f56ede7af49dc778f19331} 
+Camera\+::\+Camera (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Default Constructor. 
+
+You should initialize all the intrinsic and extrinsic parameters using the calibrate method 
+
+Definition at line \mbox{\hyperlink{camera_8h_source_l00082}{82}} of file \mbox{\hyperlink{camera_8h_source}{camera.\+h}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00082\ \{\};}
+
+\end{DoxyCode}
+
+
+\label{doc-func-members}
+\doxysubsection{Member Function Documentation}
+\index{Camera@{Camera}!calibrate@{calibrate}}
+\index{calibrate@{calibrate}!Camera@{Camera}}
+\doxysubsubsection{\texorpdfstring{calibrate()}{calibrate()}}
+{\footnotesize\ttfamily \label{classCamera_a2498b18efe884472517a430db83d9c74} 
+void Camera\+::calibrate (\begin{DoxyParamCaption}\item[{vector$<$ string $>$}]{image\+List}{, }\item[{int}]{board\+Width}{, }\item[{int}]{board\+Height}{}\end{DoxyParamCaption})}
+
+
+
+It performs the camera calibration. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em image\+List} & is the list containing the paths of the images with the chessboard patterns. \\
+\hline
+{\em board\+Width} & the number of inner corners in the width direction of the chess board pattern (see stereo\+Calibration module) \\
+\hline
+{\em board\+Height} & the number of inner corners in the height direction of the chess board pattern (see stereo\+Calibration module) \\
+\hline
+\end{DoxyParams}
+
+
+Definition at line \mbox{\hyperlink{camera_8cpp_source_l00054}{54}} of file \mbox{\hyperlink{camera_8cpp_source}{camera.\+cpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00054\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00055\ \ \ \ \ vector<vector<Point2f>\ >\ imagePoints;}
+\DoxyCodeLine{00056\ \ \ \ \ Size\ boardSize,\ imageSize;}
+\DoxyCodeLine{00057\ \ \ \ \ boardSize.width=boardWidth;}
+\DoxyCodeLine{00058\ \ \ \ \ boardSize.height=boardHeight;}
+\DoxyCodeLine{00059\ \ \ \ \ \textcolor{keywordtype}{int}\ flags=0;}
+\DoxyCodeLine{00060\ \ \ \ \ \textcolor{keywordtype}{int}\ i;}
+\DoxyCodeLine{00061\ }
+\DoxyCodeLine{00062\ \ \ \ \ \textcolor{keywordtype}{float}\ squareSize\ =\ 1.f,\ aspectRatio\ =\ 1.f;}
+\DoxyCodeLine{00063\ }
+\DoxyCodeLine{00064\ \ \ \ \ \ \ Mat\ view,\ viewGray;}
+\DoxyCodeLine{00065\ }
+\DoxyCodeLine{00066\ \ \ \ \ \textcolor{keywordflow}{for}(i\ =\ 0;\ i<(int)imageList.size();i++)}
+\DoxyCodeLine{00067\ \ \ \ \ \{}
+\DoxyCodeLine{00068\ }
+\DoxyCodeLine{00069\ \ \ \ \ \ \ \ \ \ view\ =\ cv::imread(imageList[i],\ 1);}
+\DoxyCodeLine{00070\ \ \ \ \ \ \ \ \ \ imageSize\ =\ view.size();}
+\DoxyCodeLine{00071\ \ \ \ \ \ \ \ \ \ vector<Point2f>\ pointbuf;}
+\DoxyCodeLine{00072\ \ \ \ \ \ \ \ \ \ cvtColor(view,\ viewGray,\ cv::COLOR\_BGR2GRAY);\ }
+\DoxyCodeLine{00073\ }
+\DoxyCodeLine{00074\ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ found\ =\ findChessboardCorners(\ view,\ boardSize,\ pointbuf,}
+\DoxyCodeLine{00075\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ cv::CALIB\_CB\_ADAPTIVE\_THRESH\ +\ cv::CALIB\_CB\_FAST\_CHECK\ +\ cv::CALIB\_CB\_NORMALIZE\_IMAGE);}
+\DoxyCodeLine{00076\ }
+\DoxyCodeLine{00077\ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(found)\ }
+\DoxyCodeLine{00078\ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00079\ \ \ \ \ \ \ \ \ \ \ \ \ drawChessboardCorners(\ view,\ boardSize,\ Mat(pointbuf),\ found\ );}
+\DoxyCodeLine{00080\ \ \ \ \ \ \ \ \ \ \ \ \ imagePoints.push\_back(pointbuf);}
+\DoxyCodeLine{00081\ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00082\ }
+\DoxyCodeLine{00083\ \ \ \ \ \}}
+\DoxyCodeLine{00084\ \ \ \ \ prepareandRunCalibration(imagePoints,\ imageSize,\ boardSize,\ squareSize,\ aspectRatio,\ flags,\ K,\ Dist);}
+\DoxyCodeLine{00085\ }
+\DoxyCodeLine{00086\ }
+\DoxyCodeLine{00087\ \}}
+
+\end{DoxyCode}
+\index{Camera@{Camera}!getCameraMatrix@{getCameraMatrix}}
+\index{getCameraMatrix@{getCameraMatrix}!Camera@{Camera}}
+\doxysubsubsection{\texorpdfstring{getCameraMatrix()}{getCameraMatrix()}}
+{\footnotesize\ttfamily \label{classCamera_af1433656f08f22aa1080d0c6e7a98df6} 
+Mat Camera\+::get\+Camera\+Matrix (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+
+
+It returns the 3x3 camera matrix. 
+
+\begin{DoxyReturn}{Returns}
+3x3 camera matrix. 
+\end{DoxyReturn}
+
+
+Definition at line \mbox{\hyperlink{camera_8cpp_source_l00265}{265}} of file \mbox{\hyperlink{camera_8cpp_source}{camera.\+cpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00265\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00266\ \ \ \ \ \textcolor{keywordflow}{return}\ this-\/>K;}
+\DoxyCodeLine{00267\ \}}
+
+\end{DoxyCode}
+
+
+Referenced by \mbox{\hyperlink{stereoCamera_8cpp_source_l00141}{Stereo\+Camera\+::\+Stereo\+Camera()}}.
+
+\index{Camera@{Camera}!getDistVector@{getDistVector}}
+\index{getDistVector@{getDistVector}!Camera@{Camera}}
+\doxysubsubsection{\texorpdfstring{getDistVector()}{getDistVector()}}
+{\footnotesize\ttfamily \label{classCamera_a1cd15bc4fd4f0405c7e047af632b9353} 
+Mat Camera\+::get\+Dist\+Vector (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+
+
+It returns the 4x1 distortion coefficients. 
+
+\begin{DoxyReturn}{Returns}
+4x1 distortion coefficients. 
+\end{DoxyReturn}
+
+
+Definition at line \mbox{\hyperlink{camera_8cpp_source_l00268}{268}} of file \mbox{\hyperlink{camera_8cpp_source}{camera.\+cpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00268\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00269\ \ \ \ \ \textcolor{keywordflow}{return}\ this-\/>Dist;}
+\DoxyCodeLine{00270\ \}}
+
+\end{DoxyCode}
+
+
+Referenced by \mbox{\hyperlink{stereoCamera_8cpp_source_l00141}{Stereo\+Camera\+::\+Stereo\+Camera()}}.
+
+\index{Camera@{Camera}!saveCalibration@{saveCalibration}}
+\index{saveCalibration@{saveCalibration}!Camera@{Camera}}
+\doxysubsubsection{\texorpdfstring{saveCalibration()}{saveCalibration()}}
+{\footnotesize\ttfamily \label{classCamera_a979043e0e738bf3858de6476e12b5a67} 
+bool Camera\+::save\+Calibration (\begin{DoxyParamCaption}\item[{string}]{intrinsic\+File\+Path}{}\end{DoxyParamCaption})}
+
+
+
+It saves the calibration. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em intrinsic\+File\+Path} & the path of the intrinsic parameters file \\
+\hline
+\end{DoxyParams}
+
+
+Definition at line \mbox{\hyperlink{camera_8cpp_source_l00238}{238}} of file \mbox{\hyperlink{camera_8cpp_source}{camera.\+cpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00238\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00239\ \ \ }
+\DoxyCodeLine{00240\ \ \ \ \ \textcolor{keywordflow}{if}(this-\/>K.empty())\ \{}
+\DoxyCodeLine{00241\ \ \ \ \ \ \ \ \ printf(\textcolor{stringliteral}{"{}Camera\ is\ not\ calibrated,\ run\ calibration\ method\ before..\(\backslash\)n"{}});}
+\DoxyCodeLine{00242\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00243\ \ \ \ \ \}}
+\DoxyCodeLine{00244\ \ \ \ FileStorage\ fs(\ intrinsicFilePath,\ FileStorage::WRITE\ );}
+\DoxyCodeLine{00245\ \ \ \ \ fs\ <<\ \textcolor{stringliteral}{"{}camera\_matrix"{}}\ <<\ this-\/>K;}
+\DoxyCodeLine{00246\ \ \ \ \ fs\ <<\ \textcolor{stringliteral}{"{}distortion\_coefficients"{}}\ <<\ this-\/>Dist;}
+\DoxyCodeLine{00247\ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00248\ \}}
+
+\end{DoxyCode}
+\index{Camera@{Camera}!setCameraMatrix@{setCameraMatrix}}
+\index{setCameraMatrix@{setCameraMatrix}!Camera@{Camera}}
+\doxysubsubsection{\texorpdfstring{setCameraMatrix()}{setCameraMatrix()}}
+{\footnotesize\ttfamily \label{classCamera_ab1d197f991bc02d373d8833f7da2e7eb} 
+void Camera\+::set\+Camera\+Matrix (\begin{DoxyParamCaption}\item[{Mat \&}]{K}{}\end{DoxyParamCaption})}
+
+
+
+It sets the camera parameters. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em K} & 3x3 camera matrix. \\
+\hline
+\end{DoxyParams}
+
+
+Definition at line \mbox{\hyperlink{camera_8cpp_source_l00278}{278}} of file \mbox{\hyperlink{camera_8cpp_source}{camera.\+cpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00278\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00279\ \ \ \ \ this-\/>K=K;}
+\DoxyCodeLine{00280\ \}}
+
+\end{DoxyCode}
+\index{Camera@{Camera}!setDistCoefficients@{setDistCoefficients}}
+\index{setDistCoefficients@{setDistCoefficients}!Camera@{Camera}}
+\doxysubsubsection{\texorpdfstring{setDistCoefficients()}{setDistCoefficients()}}
+{\footnotesize\ttfamily \label{classCamera_a018fb29ce30458045b22eeee47f61057} 
+void Camera\+::set\+Dist\+Coefficients (\begin{DoxyParamCaption}\item[{Mat \&}]{Dist}{}\end{DoxyParamCaption})}
+
+
+
+It sets the distortion parameters. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em D} & 4x1 camera distortion parameters. \\
+\hline
+\end{DoxyParams}
+
+
+Definition at line \mbox{\hyperlink{camera_8cpp_source_l00282}{282}} of file \mbox{\hyperlink{camera_8cpp_source}{camera.\+cpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00282\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00283\ \ \ \ \ this-\/>Dist=Dist;}
+\DoxyCodeLine{00284\ \}}
+
+\end{DoxyCode}
+\index{Camera@{Camera}!undistortImage@{undistortImage}}
+\index{undistortImage@{undistortImage}!Camera@{Camera}}
+\doxysubsubsection{\texorpdfstring{undistortImage()}{undistortImage()}}
+{\footnotesize\ttfamily \label{classCamera_ae261c6f36e0b9c6aa40917b60ae7b1fa} 
+Mat Camera\+::undistort\+Image (\begin{DoxyParamCaption}\item[{Mat}]{image}{}\end{DoxyParamCaption})}
+
+
+
+It undistorts an image using the intrinsic parameters. 
+
+\begin{DoxyNote}{Note}
+Set undistortion coefficients and camera matrix before using this method. 
+\end{DoxyNote}
+
+\begin{DoxyParams}{Parameters}
+{\em image} & the input distorted image. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+the undistorted image. 
+\end{DoxyReturn}
+
+
+Definition at line \mbox{\hyperlink{camera_8cpp_source_l00272}{272}} of file \mbox{\hyperlink{camera_8cpp_source}{camera.\+cpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00272\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00273\ \ \ \ \ Mat\ imund;}
+\DoxyCodeLine{00274\ \ \ \ \ undistort(image,imund,K,Dist);}
+\DoxyCodeLine{00275\ \ \ \ \ \textcolor{keywordflow}{return}\ imund;}
+\DoxyCodeLine{00276\ \}}
+
+\end{DoxyCode}
+
+
+The documentation for this class was generated from the following files\+:\begin{DoxyCompactItemize}
+\item 
+/home/runner/work/stereo-\/vision/stereo-\/vision/gh-\/pages/lib/include/i\+Cub/stereo\+Vision/camera.\+h\item 
+/home/runner/work/stereo-\/vision/stereo-\/vision/gh-\/pages/lib/src/camera.\+cpp\end{DoxyCompactItemize}

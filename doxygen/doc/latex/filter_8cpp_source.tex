@@ -1,0 +1,460 @@
+\doxysection{filter.\+cpp}
+\label{filter_8cpp_source}\index{/home/runner/work/stereo-\/vision/stereo-\/vision/gh-\/pages/lib/src/elas/filter.cpp@{/home/runner/work/stereo-\/vision/stereo-\/vision/gh-\/pages/lib/src/elas/filter.cpp}}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{/*}}
+\DoxyCodeLine{00002\ \textcolor{comment}{Copyright\ 2011.\ All\ rights\ reserved.}}
+\DoxyCodeLine{00003\ \textcolor{comment}{Institute\ of\ Measurement\ and\ Control\ Systems}}
+\DoxyCodeLine{00004\ \textcolor{comment}{Karlsruhe\ Institute\ of\ Technology,\ Germany}}
+\DoxyCodeLine{00005\ \textcolor{comment}{}}
+\DoxyCodeLine{00006\ \textcolor{comment}{This\ file\ is\ part\ of\ libelas.}}
+\DoxyCodeLine{00007\ \textcolor{comment}{Authors:\ Julius\ Ziegler,\ Andreas\ Geiger}}
+\DoxyCodeLine{00008\ \textcolor{comment}{}}
+\DoxyCodeLine{00009\ \textcolor{comment}{libelas\ is\ free\ software;\ you\ can\ redistribute\ it\ and/or\ modify\ it\ under\ the}}
+\DoxyCodeLine{00010\ \textcolor{comment}{terms\ of\ the\ GNU\ General\ Public\ License\ as\ published\ by\ the\ Free\ Software}}
+\DoxyCodeLine{00011\ \textcolor{comment}{Foundation;\ either\ version\ 3\ of\ the\ License,\ or\ any\ later\ version.}}
+\DoxyCodeLine{00012\ \textcolor{comment}{}}
+\DoxyCodeLine{00013\ \textcolor{comment}{libelas\ is\ distributed\ in\ the\ hope\ that\ it\ will\ be\ useful,\ but\ WITHOUT\ ANY}}
+\DoxyCodeLine{00014\ \textcolor{comment}{WARRANTY;\ without\ even\ the\ implied\ warranty\ of\ MERCHANTABILITY\ or\ FITNESS\ FOR\ A}}
+\DoxyCodeLine{00015\ \textcolor{comment}{PARTICULAR\ PURPOSE.\ See\ the\ GNU\ General\ Public\ License\ for\ more\ details.}}
+\DoxyCodeLine{00016\ \textcolor{comment}{}}
+\DoxyCodeLine{00017\ \textcolor{comment}{You\ should\ have\ received\ a\ copy\ of\ the\ GNU\ General\ Public\ License\ along\ with}}
+\DoxyCodeLine{00018\ \textcolor{comment}{libelas;\ if\ not,\ write\ to\ the\ Free\ Software\ Foundation,\ Inc.,\ 51\ Franklin}}
+\DoxyCodeLine{00019\ \textcolor{comment}{Street,\ Fifth\ Floor,\ Boston,\ MA\ 02110-\/1301,\ USA\ }}
+\DoxyCodeLine{00020\ \textcolor{comment}{*/}}
+\DoxyCodeLine{00021\ }
+\DoxyCodeLine{00022\ \textcolor{preprocessor}{\#include\ <stdio.h>}}
+\DoxyCodeLine{00023\ \textcolor{preprocessor}{\#include\ <string.h>}}
+\DoxyCodeLine{00024\ \textcolor{preprocessor}{\#include\ <stdint.h>}}
+\DoxyCodeLine{00025\ \textcolor{preprocessor}{\#include\ <cassert>}}
+\DoxyCodeLine{00026\ \textcolor{preprocessor}{\#include\ "{}filter.h"{}}}
+\DoxyCodeLine{00027\ }
+\DoxyCodeLine{00028\ \textcolor{comment}{//\ fast\ filters:\ implements\ 3x3\ and\ 5x5\ sobel\ filters\ and\ }}
+\DoxyCodeLine{00029\ \textcolor{comment}{//\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ 5x5\ blob\ and\ corner\ filters\ based\ on\ SSE2/3\ instructions}}
+\DoxyCodeLine{00030\ \textcolor{keyword}{namespace\ }filter\ \{}
+\DoxyCodeLine{00031\ \ \ }
+\DoxyCodeLine{00032\ \ \ \textcolor{comment}{//\ private\ namespace,\ public\ user\ functions\ at\ the\ bottom\ of\ this\ file}}
+\DoxyCodeLine{00033\ \ \ \textcolor{keyword}{namespace\ }detail\ \{}
+\DoxyCodeLine{00034\ \ \ \ \ \textcolor{keywordtype}{void}\ integral\_image(\ \textcolor{keyword}{const}\ uint8\_t*\ in,\ int32\_t*\ out,\ \textcolor{keywordtype}{int}\ w,\ \textcolor{keywordtype}{int}\ h\ )\ \{}
+\DoxyCodeLine{00035\ \ \ \ \ \ \ int32\_t*\ out\_top\ =\ out;}
+\DoxyCodeLine{00036\ \ \ \ \ \ \ \textcolor{keyword}{const}\ uint8\_t*\ line\_end\ =\ in\ +\ w;}
+\DoxyCodeLine{00037\ \ \ \ \ \ \ \textcolor{keyword}{const}\ uint8\_t*\ in\_end\ \ \ =\ in\ +\ w*h;}
+\DoxyCodeLine{00038\ \ \ \ \ \ \ int32\_t\ line\_sum\ =\ 0;}
+\DoxyCodeLine{00039\ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\ ;\ in\ !=\ line\_end;\ in++,\ out++\ )\ \{}
+\DoxyCodeLine{00040\ \ \ \ \ \ \ \ \ line\_sum\ +=\ *in;}
+\DoxyCodeLine{00041\ \ \ \ \ \ \ \ \ *out\ =\ line\_sum;}
+\DoxyCodeLine{00042\ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00043\ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\ ;\ in\ !=\ in\_end;\ )\ \{}
+\DoxyCodeLine{00044\ \ \ \ \ \ \ \ \ int32\_t\ line\_sum\ =\ 0;}
+\DoxyCodeLine{00045\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ uint8\_t*\ line\_end\ =\ in\ +\ w;}
+\DoxyCodeLine{00046\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\ ;\ in\ !=\ line\_end;\ in++,\ out++,\ out\_top++\ )\ \{}
+\DoxyCodeLine{00047\ \ \ \ \ \ \ \ \ \ \ line\_sum\ +=\ *in;}
+\DoxyCodeLine{00048\ \ \ \ \ \ \ \ \ \ \ *out\ =\ *out\_top\ +\ line\_sum;}
+\DoxyCodeLine{00049\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00050\ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00051\ \ \ \ \ \}}
+\DoxyCodeLine{00052\ \ \ \ \ }
+\DoxyCodeLine{00053\ \ \ \ \ \textcolor{keywordtype}{void}\ unpack\_8bit\_to\_16bit(\ \textcolor{keyword}{const}\ \_\_m128i\ a,\ \_\_m128i\&\ b0,\ \_\_m128i\&\ b1\ )\ \{}
+\DoxyCodeLine{00054\ \ \ \ \ \ \ \_\_m128i\ zero\ =\ \_mm\_setzero\_si128();}
+\DoxyCodeLine{00055\ \ \ \ \ \ \ b0\ =\ \_mm\_unpacklo\_epi8(\ a,\ zero\ );}
+\DoxyCodeLine{00056\ \ \ \ \ \ \ b1\ =\ \_mm\_unpackhi\_epi8(\ a,\ zero\ );}
+\DoxyCodeLine{00057\ \ \ \ \ \}}
+\DoxyCodeLine{00058\ \ \ \ \ }
+\DoxyCodeLine{00059\ \ \ \ \ \textcolor{keywordtype}{void}\ pack\_16bit\_to\_8bit\_saturate(\ \textcolor{keyword}{const}\ \_\_m128i\ a0,\ \textcolor{keyword}{const}\ \_\_m128i\ a1,\ \_\_m128i\&\ b\ )\ \{}
+\DoxyCodeLine{00060\ \ \ \ \ \ \ b\ =\ \_mm\_packus\_epi16(\ a0,\ a1\ );}
+\DoxyCodeLine{00061\ \ \ \ \ \}}
+\DoxyCodeLine{00062\ \ \ \ \ }
+\DoxyCodeLine{00063\ \ \ \ \ \textcolor{comment}{//\ convolve\ image\ with\ a\ (1,4,6,4,1)\ row\ vector.\ Result\ is\ accumulated\ into\ output.}}
+\DoxyCodeLine{00064\ \ \ \ \ \textcolor{comment}{//\ output\ is\ scaled\ by\ 1/128,\ then\ clamped\ to\ [-\/128,128],\ and\ finally\ shifted\ to\ [0,255].}}
+\DoxyCodeLine{00065\ \ \ \ \ \textcolor{keywordtype}{void}\ convolve\_14641\_row\_5x5\_16bit(\ \textcolor{keyword}{const}\ int16\_t*\ in,\ uint8\_t*\ out,\ \textcolor{keywordtype}{int}\ w,\ \textcolor{keywordtype}{int}\ h\ )\ \{}
+\DoxyCodeLine{00066\ \ \ \ \ \ \ assert(\ w\ \%\ 16\ ==\ 0\ \&\&\ \textcolor{stringliteral}{"{}width\ must\ be\ multiple\ of\ 16!"{}}\ );}
+\DoxyCodeLine{00067\ \ \ \ \ \ \ \textcolor{keyword}{const}\ \_\_m128i*\ i0\ =\ (\textcolor{keyword}{const}\ \_\_m128i*)(in);}
+\DoxyCodeLine{00068\ \ \ \ \ \ \ \textcolor{keyword}{const}\ int16\_t*\ i1\ =\ in+1;}
+\DoxyCodeLine{00069\ \ \ \ \ \ \ \textcolor{keyword}{const}\ int16\_t*\ i2\ =\ in+2;}
+\DoxyCodeLine{00070\ \ \ \ \ \ \ \textcolor{keyword}{const}\ int16\_t*\ i3\ =\ in+3;}
+\DoxyCodeLine{00071\ \ \ \ \ \ \ \textcolor{keyword}{const}\ int16\_t*\ i4\ =\ in+4;}
+\DoxyCodeLine{00072\ \ \ \ \ \ \ uint8\_t*\ result\ \ \ =\ out\ +\ 2;}
+\DoxyCodeLine{00073\ \ \ \ \ \ \ \textcolor{keyword}{const}\ int16\_t*\ \textcolor{keyword}{const}\ end\_input\ =\ in\ +\ w*h;}
+\DoxyCodeLine{00074\ \ \ \ \ \ \ \_\_m128i\ offs\ =\ \_mm\_set1\_epi16(\ 128\ );}
+\DoxyCodeLine{00075\ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\ ;\ i4\ <\ end\_input;\ i0\ +=\ 1,\ i1\ +=\ 8,\ i2\ +=\ 8,\ i3\ +=\ 8,\ i4\ +=\ 8,\ result\ +=\ 16\ )\ \{}
+\DoxyCodeLine{00076\ \ \ \ \ \ \ \ \ \_\_m128i\ result\_register\_lo;}
+\DoxyCodeLine{00077\ \ \ \ \ \ \ \ \ \_\_m128i\ result\_register\_hi;}
+\DoxyCodeLine{00078\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\ \textcolor{keywordtype}{int}\ i=0;\ i<2;\ i++\ )\ \{}
+\DoxyCodeLine{00079\ \ \ \ \ \ \ \ \ \ \ \_\_m128i*\ result\_register;}
+\DoxyCodeLine{00080\ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(\ i==0\ )\ result\_register\ =\ \&result\_register\_lo;}
+\DoxyCodeLine{00081\ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}\ \ \ \ \ \ \ result\_register\ =\ \&result\_register\_hi;}
+\DoxyCodeLine{00082\ \ \ \ \ \ \ \ \ \ \ \_\_m128i\ i0\_register\ =\ *i0;}
+\DoxyCodeLine{00083\ \ \ \ \ \ \ \ \ \ \ \_\_m128i\ i1\_register\ =\ \_mm\_loadu\_si128(\ (\_\_m128i*)(\ i1\ )\ );}
+\DoxyCodeLine{00084\ \ \ \ \ \ \ \ \ \ \ \_\_m128i\ i2\_register\ =\ \_mm\_loadu\_si128(\ (\_\_m128i*)(\ i2\ )\ );}
+\DoxyCodeLine{00085\ \ \ \ \ \ \ \ \ \ \ \_\_m128i\ i3\_register\ =\ \_mm\_loadu\_si128(\ (\_\_m128i*)(\ i3\ )\ );}
+\DoxyCodeLine{00086\ \ \ \ \ \ \ \ \ \ \ \_\_m128i\ i4\_register\ =\ \_mm\_loadu\_si128(\ (\_\_m128i*)(\ i4\ )\ );}
+\DoxyCodeLine{00087\ \ \ \ \ \ \ \ \ \ \ *result\_register\ =\ \_mm\_setzero\_si128();}
+\DoxyCodeLine{00088\ \ \ \ \ \ \ \ \ \ \ *result\_register\ =\ \_mm\_add\_epi16(\ i0\_register,\ *result\_register\ );}
+\DoxyCodeLine{00089\ \ \ \ \ \ \ \ \ \ \ i1\_register\ \ \ \ \ \ =\ \_mm\_add\_epi16(\ i1\_register,\ i1\_register\ \ );}
+\DoxyCodeLine{00090\ \ \ \ \ \ \ \ \ \ \ i1\_register\ \ \ \ \ \ =\ \_mm\_add\_epi16(\ i1\_register,\ i1\_register\ \ );}
+\DoxyCodeLine{00091\ \ \ \ \ \ \ \ \ \ \ *result\_register\ =\ \_mm\_add\_epi16(\ i1\_register,\ *result\_register\ );}
+\DoxyCodeLine{00092\ \ \ \ \ \ \ \ \ \ \ i2\_register\ \ \ \ \ \ =\ \_mm\_add\_epi16(\ i2\_register,\ i2\_register\ \ );}
+\DoxyCodeLine{00093\ \ \ \ \ \ \ \ \ \ \ *result\_register\ =\ \_mm\_add\_epi16(\ i2\_register,\ *result\_register\ );}
+\DoxyCodeLine{00094\ \ \ \ \ \ \ \ \ \ \ i2\_register\ \ \ \ \ \ =\ \_mm\_add\_epi16(\ i2\_register,\ i2\_register\ \ );}
+\DoxyCodeLine{00095\ \ \ \ \ \ \ \ \ \ \ *result\_register\ =\ \_mm\_add\_epi16(\ i2\_register,\ *result\_register\ );}
+\DoxyCodeLine{00096\ \ \ \ \ \ \ \ \ \ \ i3\_register\ \ \ \ \ \ =\ \_mm\_add\_epi16(\ i3\_register,\ i3\_register\ \ );}
+\DoxyCodeLine{00097\ \ \ \ \ \ \ \ \ \ \ i3\_register\ \ \ \ \ \ =\ \_mm\_add\_epi16(\ i3\_register,\ i3\_register\ \ );}
+\DoxyCodeLine{00098\ \ \ \ \ \ \ \ \ \ \ *result\_register\ =\ \_mm\_add\_epi16(\ i3\_register,\ *result\_register\ );}
+\DoxyCodeLine{00099\ \ \ \ \ \ \ \ \ \ \ *result\_register\ =\ \_mm\_add\_epi16(\ i4\_register,\ *result\_register\ );}
+\DoxyCodeLine{00100\ \ \ \ \ \ \ \ \ \ \ *result\_register\ =\ \_mm\_srai\_epi16(\ *result\_register,\ 7\ );}
+\DoxyCodeLine{00101\ \ \ \ \ \ \ \ \ \ \ *result\_register\ =\ \_mm\_add\_epi16(\ *result\_register,\ offs\ );}
+\DoxyCodeLine{00102\ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(\ i==0\ )\ \{}
+\DoxyCodeLine{00103\ \ \ \ \ \ \ \ \ \ \ \ \ i0\ +=\ 1;}
+\DoxyCodeLine{00104\ \ \ \ \ \ \ \ \ \ \ \ \ i1\ +=\ 8;}
+\DoxyCodeLine{00105\ \ \ \ \ \ \ \ \ \ \ \ \ i2\ +=\ 8;}
+\DoxyCodeLine{00106\ \ \ \ \ \ \ \ \ \ \ \ \ i3\ +=\ 8;}
+\DoxyCodeLine{00107\ \ \ \ \ \ \ \ \ \ \ \ \ i4\ +=\ 8;}
+\DoxyCodeLine{00108\ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00109\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00110\ \ \ \ \ \ \ \ \ pack\_16bit\_to\_8bit\_saturate(\ result\_register\_lo,\ result\_register\_hi,\ result\_register\_lo\ );}
+\DoxyCodeLine{00111\ \ \ \ \ \ \ \ \ \_mm\_storeu\_si128(\ ((\_\_m128i*)(\ result\ )),\ result\_register\_lo\ );}
+\DoxyCodeLine{00112\ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00113\ \ \ \ \ \}}
+\DoxyCodeLine{00114\ \ \ \ \ }
+\DoxyCodeLine{00115\ \ \ \ \ \textcolor{comment}{//\ convolve\ image\ with\ a\ (1,2,0,-\/2,-\/1)\ row\ vector.\ Result\ is\ accumulated\ into\ output.}}
+\DoxyCodeLine{00116\ \ \ \ \ \textcolor{comment}{//\ This\ one\ works\ on\ 16bit\ input\ and\ 8bit\ output.}}
+\DoxyCodeLine{00117\ \ \ \ \ \textcolor{comment}{//\ output\ is\ scaled\ by\ 1/128,\ then\ clamped\ to\ [-\/128,128],\ and\ finally\ shifted\ to\ [0,255].}}
+\DoxyCodeLine{00118\ \ \ \ \ \textcolor{keywordtype}{void}\ convolve\_12021\_row\_5x5\_16bit(\ \textcolor{keyword}{const}\ int16\_t*\ in,\ uint8\_t*\ out,\ \textcolor{keywordtype}{int}\ w,\ \textcolor{keywordtype}{int}\ h\ )\ \{}
+\DoxyCodeLine{00119\ \ \ \ \ \ \ assert(\ w\ \%\ 16\ ==\ 0\ \&\&\ \textcolor{stringliteral}{"{}width\ must\ be\ multiple\ of\ 16!"{}}\ );}
+\DoxyCodeLine{00120\ \ \ \ \ \ \ \textcolor{keyword}{const}\ \_\_m128i*\ \ i0\ =\ (\textcolor{keyword}{const}\ \_\_m128i*)(in);}
+\DoxyCodeLine{00121\ \ \ \ \ \ \ \textcolor{keyword}{const}\ int16\_t*\ \ \ \ i1\ =\ in+1;}
+\DoxyCodeLine{00122\ \ \ \ \ \ \ \textcolor{keyword}{const}\ int16\_t*\ \ \ \ i3\ =\ in+3;}
+\DoxyCodeLine{00123\ \ \ \ \ \ \ \textcolor{keyword}{const}\ int16\_t*\ \ \ \ i4\ =\ in+4;}
+\DoxyCodeLine{00124\ \ \ \ \ \ \ uint8\_t*\ result\ \ \ \ =\ out\ +\ 2;}
+\DoxyCodeLine{00125\ \ \ \ \ \ \ \textcolor{keyword}{const}\ int16\_t*\ \textcolor{keyword}{const}\ end\_input\ =\ in\ +\ w*h;}
+\DoxyCodeLine{00126\ \ \ \ \ \ \ \_\_m128i\ offs\ =\ \_mm\_set1\_epi16(\ 128\ );}
+\DoxyCodeLine{00127\ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\ ;\ i4\ <\ end\_input;\ i0\ +=\ 1,\ i1\ +=\ 8,\ i3\ +=\ 8,\ i4\ +=\ 8,\ result\ +=\ 16\ )\ \{}
+\DoxyCodeLine{00128\ \ \ \ \ \ \ \ \ \_\_m128i\ result\_register\_lo;}
+\DoxyCodeLine{00129\ \ \ \ \ \ \ \ \ \_\_m128i\ result\_register\_hi;}
+\DoxyCodeLine{00130\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\ \textcolor{keywordtype}{int}\ i=0;\ i<2;\ i++\ )\ \{}
+\DoxyCodeLine{00131\ \ \ \ \ \ \ \ \ \ \ \_\_m128i*\ result\_register;}
+\DoxyCodeLine{00132\ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(\ i==0\ )\ result\_register\ =\ \&result\_register\_lo;}
+\DoxyCodeLine{00133\ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}\ \ \ \ \ \ \ result\_register\ =\ \&result\_register\_hi;}
+\DoxyCodeLine{00134\ \ \ \ \ \ \ \ \ \ \ \_\_m128i\ i0\_register\ =\ *i0;}
+\DoxyCodeLine{00135\ \ \ \ \ \ \ \ \ \ \ \_\_m128i\ i1\_register\ =\ \_mm\_loadu\_si128(\ (\_\_m128i*)(\ i1\ )\ );}
+\DoxyCodeLine{00136\ \ \ \ \ \ \ \ \ \ \ \_\_m128i\ i3\_register\ =\ \_mm\_loadu\_si128(\ (\_\_m128i*)(\ i3\ )\ );}
+\DoxyCodeLine{00137\ \ \ \ \ \ \ \ \ \ \ \_\_m128i\ i4\_register\ =\ \_mm\_loadu\_si128(\ (\_\_m128i*)(\ i4\ )\ );}
+\DoxyCodeLine{00138\ \ \ \ \ \ \ \ \ \ \ *result\_register\ =\ \_mm\_setzero\_si128();}
+\DoxyCodeLine{00139\ \ \ \ \ \ \ \ \ \ \ *result\_register\ =\ \_mm\_add\_epi16(\ i0\_register,\ \ \ *result\_register\ );}
+\DoxyCodeLine{00140\ \ \ \ \ \ \ \ \ \ \ i1\_register\ \ \ \ \ \ =\ \_mm\_add\_epi16(\ i1\_register,\ i1\_register\ \ );}
+\DoxyCodeLine{00141\ \ \ \ \ \ \ \ \ \ \ *result\_register\ =\ \_mm\_add\_epi16(\ i1\_register,\ \ \ *result\_register\ );}
+\DoxyCodeLine{00142\ \ \ \ \ \ \ \ \ \ \ i3\_register\ \ \ \ \ \ =\ \_mm\_add\_epi16(\ i3\_register,\ i3\_register\ \ );}
+\DoxyCodeLine{00143\ \ \ \ \ \ \ \ \ \ \ *result\_register\ =\ \_mm\_sub\_epi16(\ *result\_register,\ i3\_register\ );}
+\DoxyCodeLine{00144\ \ \ \ \ \ \ \ \ \ \ *result\_register\ =\ \_mm\_sub\_epi16(\ *result\_register,\ i4\_register\ );}
+\DoxyCodeLine{00145\ \ \ \ \ \ \ \ \ \ \ *result\_register\ =\ \_mm\_srai\_epi16(\ *result\_register,\ 7\ );}
+\DoxyCodeLine{00146\ \ \ \ \ \ \ \ \ \ \ *result\_register\ =\ \_mm\_add\_epi16(\ *result\_register,\ offs\ );}
+\DoxyCodeLine{00147\ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(\ i==0\ )\ \{}
+\DoxyCodeLine{00148\ \ \ \ \ \ \ \ \ \ \ \ \ i0\ +=\ 1;}
+\DoxyCodeLine{00149\ \ \ \ \ \ \ \ \ \ \ \ \ i1\ +=\ 8;}
+\DoxyCodeLine{00150\ \ \ \ \ \ \ \ \ \ \ \ \ i3\ +=\ 8;}
+\DoxyCodeLine{00151\ \ \ \ \ \ \ \ \ \ \ \ \ i4\ +=\ 8;}
+\DoxyCodeLine{00152\ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00153\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00154\ \ \ \ \ \ \ \ \ pack\_16bit\_to\_8bit\_saturate(\ result\_register\_lo,\ result\_register\_hi,\ result\_register\_lo\ );}
+\DoxyCodeLine{00155\ \ \ \ \ \ \ \ \ \_mm\_storeu\_si128(\ ((\_\_m128i*)(\ result\ )),\ result\_register\_lo\ );}
+\DoxyCodeLine{00156\ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00157\ \ \ \ \ \}}
+\DoxyCodeLine{00158\ }
+\DoxyCodeLine{00159\ \ \ \ \ \textcolor{comment}{//\ convolve\ image\ with\ a\ (1,2,1)\ row\ vector.\ Result\ is\ accumulated\ into\ output.}}
+\DoxyCodeLine{00160\ \ \ \ \ \textcolor{comment}{//\ This\ one\ works\ on\ 16bit\ input\ and\ 8bit\ output.}}
+\DoxyCodeLine{00161\ \ \ \ \ \textcolor{comment}{//\ output\ is\ scaled\ by\ 1/4,\ then\ clamped\ to\ [-\/128,128],\ and\ finally\ shifted\ to\ [0,255].}}
+\DoxyCodeLine{00162\ \ \ \ \ \textcolor{keywordtype}{void}\ convolve\_121\_row\_3x3\_16bit(\ \textcolor{keyword}{const}\ int16\_t*\ in,\ uint8\_t*\ out,\ \textcolor{keywordtype}{int}\ w,\ \textcolor{keywordtype}{int}\ h\ )\ \{}
+\DoxyCodeLine{00163\ \ \ \ \ \ \ assert(\ w\ \%\ 16\ ==\ 0\ \&\&\ \textcolor{stringliteral}{"{}width\ must\ be\ multiple\ of\ 16!"{}}\ );}
+\DoxyCodeLine{00164\ \ \ \ \ \ \ \textcolor{keyword}{const}\ \_\_m128i*\ i0\ =\ (\textcolor{keyword}{const}\ \_\_m128i*)(in);}
+\DoxyCodeLine{00165\ \ \ \ \ \ \ \textcolor{keyword}{const}\ int16\_t*\ i1\ =\ in+1;}
+\DoxyCodeLine{00166\ \ \ \ \ \ \ \textcolor{keyword}{const}\ int16\_t*\ i2\ =\ in+2;}
+\DoxyCodeLine{00167\ \ \ \ \ \ \ uint8\_t*\ result\ \ \ =\ out\ +\ 1;}
+\DoxyCodeLine{00168\ \ \ \ \ \ \ \textcolor{keyword}{const}\ int16\_t*\ \textcolor{keyword}{const}\ end\_input\ =\ in\ +\ w*h;}
+\DoxyCodeLine{00169\ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{size\_t}\ blocked\_loops\ =\ (w*h-\/2)/16;}
+\DoxyCodeLine{00170\ \ \ \ \ \ \ \_\_m128i\ offs\ =\ \_mm\_set1\_epi16(\ 128\ );}
+\DoxyCodeLine{00171\ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\ \textcolor{keywordtype}{size\_t}\ i=0;\ i\ !=\ blocked\_loops;\ i++\ )\ \{}
+\DoxyCodeLine{00172\ \ \ \ \ \ \ \ \ \_\_m128i\ result\_register\_lo;}
+\DoxyCodeLine{00173\ \ \ \ \ \ \ \ \ \_\_m128i\ result\_register\_hi;}
+\DoxyCodeLine{00174\ \ \ \ \ \ \ \ \ \_\_m128i\ i1\_register;}
+\DoxyCodeLine{00175\ \ \ \ \ \ \ \ \ \_\_m128i\ i2\_register;}
+\DoxyCodeLine{00176\ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00177\ \ \ \ \ \ \ \ \ i1\_register\ \ \ \ \ \ \ \ =\ \_mm\_loadu\_si128(\ (\_\_m128i*)(\ i1\ )\ );}
+\DoxyCodeLine{00178\ \ \ \ \ \ \ \ \ i2\_register\ \ \ \ \ \ \ \ =\ \_mm\_loadu\_si128(\ (\_\_m128i*)(\ i2\ )\ );}
+\DoxyCodeLine{00179\ \ \ \ \ \ \ \ \ result\_register\_lo\ =\ *i0;}
+\DoxyCodeLine{00180\ \ \ \ \ \ \ \ \ i1\_register\ \ \ \ \ \ \ \ =\ \_mm\_add\_epi16(\ i1\_register,\ i1\_register\ );}
+\DoxyCodeLine{00181\ \ \ \ \ \ \ \ \ result\_register\_lo\ =\ \_mm\_add\_epi16(\ i1\_register,\ result\_register\_lo\ );}
+\DoxyCodeLine{00182\ \ \ \ \ \ \ \ \ result\_register\_lo\ =\ \_mm\_add\_epi16(\ i2\_register,\ result\_register\_lo\ );}
+\DoxyCodeLine{00183\ \ \ \ \ \ \ \ \ result\_register\_lo\ =\ \_mm\_srai\_epi16(\ result\_register\_lo,\ 2\ );}
+\DoxyCodeLine{00184\ \ \ \ \ \ \ \ \ result\_register\_lo\ =\ \_mm\_add\_epi16(\ result\_register\_lo,\ offs\ );}
+\DoxyCodeLine{00185\ }
+\DoxyCodeLine{00186\ \ \ \ \ \ \ \ \ i0++;}
+\DoxyCodeLine{00187\ \ \ \ \ \ \ \ \ i1+=8;}
+\DoxyCodeLine{00188\ \ \ \ \ \ \ \ \ i2+=8;}
+\DoxyCodeLine{00189\ }
+\DoxyCodeLine{00190\ \ \ \ \ \ \ \ \ i1\_register\ \ \ \ \ \ \ \ =\ \_mm\_loadu\_si128(\ (\_\_m128i*)(\ i1\ )\ );}
+\DoxyCodeLine{00191\ \ \ \ \ \ \ \ \ i2\_register\ \ \ \ \ \ \ \ =\ \_mm\_loadu\_si128(\ (\_\_m128i*)(\ i2\ )\ );}
+\DoxyCodeLine{00192\ \ \ \ \ \ \ \ \ result\_register\_hi\ =\ *i0;}
+\DoxyCodeLine{00193\ \ \ \ \ \ \ \ \ i1\_register\ \ \ \ \ \ \ \ =\ \_mm\_add\_epi16(\ i1\_register,\ i1\_register\ );}
+\DoxyCodeLine{00194\ \ \ \ \ \ \ \ \ result\_register\_hi\ =\ \_mm\_add\_epi16(\ i1\_register,\ result\_register\_hi\ );}
+\DoxyCodeLine{00195\ \ \ \ \ \ \ \ \ result\_register\_hi\ =\ \_mm\_add\_epi16(\ i2\_register,\ result\_register\_hi\ );}
+\DoxyCodeLine{00196\ \ \ \ \ \ \ \ \ result\_register\_hi\ =\ \_mm\_srai\_epi16(\ result\_register\_hi,\ 2\ );}
+\DoxyCodeLine{00197\ \ \ \ \ \ \ \ \ result\_register\_hi\ =\ \_mm\_add\_epi16(\ result\_register\_hi,\ offs\ );}
+\DoxyCodeLine{00198\ }
+\DoxyCodeLine{00199\ \ \ \ \ \ \ \ \ i0++;}
+\DoxyCodeLine{00200\ \ \ \ \ \ \ \ \ i1+=8;}
+\DoxyCodeLine{00201\ \ \ \ \ \ \ \ \ i2+=8;}
+\DoxyCodeLine{00202\ }
+\DoxyCodeLine{00203\ \ \ \ \ \ \ \ \ pack\_16bit\_to\_8bit\_saturate(\ result\_register\_lo,\ result\_register\_hi,\ result\_register\_lo\ );}
+\DoxyCodeLine{00204\ \ \ \ \ \ \ \ \ \_mm\_storeu\_si128(\ ((\_\_m128i*)(\ result\ )),\ result\_register\_lo\ );}
+\DoxyCodeLine{00205\ \ \ \ \ \ \ }
+\DoxyCodeLine{00206\ \ \ \ \ \ \ \ \ result\ +=\ 16;}
+\DoxyCodeLine{00207\ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00208\ \ \ \ \ \}}
+\DoxyCodeLine{00209\ \ \ \ \ }
+\DoxyCodeLine{00210\ \ \ \ \ \textcolor{comment}{//\ convolve\ image\ with\ a\ (1,0,-\/1)\ row\ vector.\ Result\ is\ accumulated\ into\ output.}}
+\DoxyCodeLine{00211\ \ \ \ \ \textcolor{comment}{//\ This\ one\ works\ on\ 16bit\ input\ and\ 8bit\ output.}}
+\DoxyCodeLine{00212\ \ \ \ \ \textcolor{comment}{//\ output\ is\ scaled\ by\ 1/4,\ then\ clamped\ to\ [-\/128,128],\ and\ finally\ shifted\ to\ [0,255].}}
+\DoxyCodeLine{00213\ \ \ \ \ \textcolor{keywordtype}{void}\ convolve\_101\_row\_3x3\_16bit(\ \textcolor{keyword}{const}\ int16\_t*\ in,\ uint8\_t*\ out,\ \textcolor{keywordtype}{int}\ w,\ \textcolor{keywordtype}{int}\ h\ )\ \{}
+\DoxyCodeLine{00214\ \ \ \ \ \ \ assert(\ w\ \%\ 16\ ==\ 0\ \&\&\ \textcolor{stringliteral}{"{}width\ must\ be\ multiple\ of\ 16!"{}}\ );}
+\DoxyCodeLine{00215\ \ \ \ \ \ \ \textcolor{keyword}{const}\ \_\_m128i*\ \ i0\ =\ (\textcolor{keyword}{const}\ \_\_m128i*)(in);}
+\DoxyCodeLine{00216\ \ \ \ \ \ \ \textcolor{keyword}{const}\ int16\_t*\ \ \ \ i2\ =\ in+2;}
+\DoxyCodeLine{00217\ \ \ \ \ \ \ uint8\_t*\ result\ \ \ \ =\ out\ +\ 1;}
+\DoxyCodeLine{00218\ \ \ \ \ \ \ \textcolor{keyword}{const}\ int16\_t*\ \textcolor{keyword}{const}\ end\_input\ =\ in\ +\ w*h;}
+\DoxyCodeLine{00219\ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{size\_t}\ blocked\_loops\ =\ (w*h-\/2)/16;}
+\DoxyCodeLine{00220\ \ \ \ \ \ \ \_\_m128i\ offs\ =\ \_mm\_set1\_epi16(\ 128\ );}
+\DoxyCodeLine{00221\ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\ \textcolor{keywordtype}{size\_t}\ i=0;\ i\ !=\ blocked\_loops;\ i++\ )\ \{}
+\DoxyCodeLine{00222\ \ \ \ \ \ \ \ \ \_\_m128i\ result\_register\_lo;}
+\DoxyCodeLine{00223\ \ \ \ \ \ \ \ \ \_\_m128i\ result\_register\_hi;}
+\DoxyCodeLine{00224\ \ \ \ \ \ \ \ \ \_\_m128i\ i2\_register;}
+\DoxyCodeLine{00225\ }
+\DoxyCodeLine{00226\ \ \ \ \ \ \ \ \ i2\_register\ =\ \_mm\_loadu\_si128(\ (\_\_m128i*)(\ i2\ )\ );}
+\DoxyCodeLine{00227\ \ \ \ \ \ \ \ \ result\_register\_lo\ \ =\ *i0;}
+\DoxyCodeLine{00228\ \ \ \ \ \ \ \ \ result\_register\_lo\ \ =\ \_mm\_sub\_epi16(\ result\_register\_lo,\ i2\_register\ );}
+\DoxyCodeLine{00229\ \ \ \ \ \ \ \ \ result\_register\_lo\ \ =\ \_mm\_srai\_epi16(\ result\_register\_lo,\ 2\ );}
+\DoxyCodeLine{00230\ \ \ \ \ \ \ \ \ result\_register\_lo\ \ =\ \_mm\_add\_epi16(\ result\_register\_lo,\ offs\ );}
+\DoxyCodeLine{00231\ \ }
+\DoxyCodeLine{00232\ \ \ \ \ \ \ \ \ i0\ +=\ 1;}
+\DoxyCodeLine{00233\ \ \ \ \ \ \ \ \ i2\ +=\ 8;}
+\DoxyCodeLine{00234\ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00235\ \ \ \ \ \ \ \ \ i2\_register\ =\ \_mm\_loadu\_si128(\ (\_\_m128i*)(\ i2\ )\ );}
+\DoxyCodeLine{00236\ \ \ \ \ \ \ \ \ result\_register\_hi\ \ =\ *i0;}
+\DoxyCodeLine{00237\ \ \ \ \ \ \ \ \ result\_register\_hi\ \ =\ \_mm\_sub\_epi16(\ result\_register\_hi,\ i2\_register\ );}
+\DoxyCodeLine{00238\ \ \ \ \ \ \ \ \ result\_register\_hi\ \ =\ \_mm\_srai\_epi16(\ result\_register\_hi,\ 2\ );}
+\DoxyCodeLine{00239\ \ \ \ \ \ \ \ \ result\_register\_hi\ \ =\ \_mm\_add\_epi16(\ result\_register\_hi,\ offs\ );}
+\DoxyCodeLine{00240\ }
+\DoxyCodeLine{00241\ \ \ \ \ \ \ \ \ i0\ +=\ 1;}
+\DoxyCodeLine{00242\ \ \ \ \ \ \ \ \ i2\ +=\ 8;}
+\DoxyCodeLine{00243\ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00244\ \ \ \ \ \ \ \ \ pack\_16bit\_to\_8bit\_saturate(\ result\_register\_lo,\ result\_register\_hi,\ result\_register\_lo\ );}
+\DoxyCodeLine{00245\ \ \ \ \ \ \ \ \ \_mm\_storeu\_si128(\ ((\_\_m128i*)(\ result\ )),\ result\_register\_lo\ );}
+\DoxyCodeLine{00246\ }
+\DoxyCodeLine{00247\ \ \ \ \ \ \ \ \ result\ +=\ 16;}
+\DoxyCodeLine{00248\ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00249\ }
+\DoxyCodeLine{00250\ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\ ;\ i2\ <\ end\_input;\ i2++,\ result++)\ \{}
+\DoxyCodeLine{00251\ \ \ \ \ \ \ \ \ *result\ =\ ((*(i2-\/2)\ -\/\ *i2)>>2)+128;}
+\DoxyCodeLine{00252\ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00253\ \ \ \ \ \}}
+\DoxyCodeLine{00254\ \ \ \ \ }
+\DoxyCodeLine{00255\ \ \ \ \ \textcolor{keywordtype}{void}\ convolve\_cols\_5x5(\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{char}*\ in,\ int16\_t*\ out\_v,\ int16\_t*\ out\_h,\ \textcolor{keywordtype}{int}\ w,\ \textcolor{keywordtype}{int}\ h\ )\ \{}
+\DoxyCodeLine{00256\ \ \ \ \ \ \ \textcolor{keyword}{using\ namespace\ }std;}
+\DoxyCodeLine{00257\ \ \ \ \ \ \ memset(\ out\_h,\ 0,\ w*h*\textcolor{keyword}{sizeof}(int16\_t)\ );}
+\DoxyCodeLine{00258\ \ \ \ \ \ \ memset(\ out\_v,\ 0,\ w*h*\textcolor{keyword}{sizeof}(int16\_t)\ );}
+\DoxyCodeLine{00259\ \ \ \ \ \ \ assert(\ w\ \%\ 16\ ==\ 0\ \&\&\ \textcolor{stringliteral}{"{}width\ must\ be\ multiple\ of\ 16!"{}}\ );}
+\DoxyCodeLine{00260\ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ w\_chunk\ \ =\ w/16;}
+\DoxyCodeLine{00261\ \ \ \ \ \ \ \_\_m128i*\ \ i0\ \ \ \ \ \ \ =\ (\_\_m128i*)(\ in\ );}
+\DoxyCodeLine{00262\ \ \ \ \ \ \ \_\_m128i*\ \ i1\ \ \ \ \ \ \ =\ (\_\_m128i*)(\ in\ )\ +\ w\_chunk*1;}
+\DoxyCodeLine{00263\ \ \ \ \ \ \ \_\_m128i*\ \ i2\ \ \ \ \ \ \ =\ (\_\_m128i*)(\ in\ )\ +\ w\_chunk*2;}
+\DoxyCodeLine{00264\ \ \ \ \ \ \ \_\_m128i*\ \ i3\ \ \ \ \ \ \ =\ (\_\_m128i*)(\ in\ )\ +\ w\_chunk*3;}
+\DoxyCodeLine{00265\ \ \ \ \ \ \ \_\_m128i*\ \ i4\ \ \ \ \ \ \ =\ (\_\_m128i*)(\ in\ )\ +\ w\_chunk*4;}
+\DoxyCodeLine{00266\ \ \ \ \ \ \ \_\_m128i*\ result\_h\ \ =\ (\_\_m128i*)(\ out\_h\ )\ +\ 4*w\_chunk;}
+\DoxyCodeLine{00267\ \ \ \ \ \ \ \_\_m128i*\ result\_v\ \ =\ (\_\_m128i*)(\ out\_v\ )\ +\ 4*w\_chunk;}
+\DoxyCodeLine{00268\ \ \ \ \ \ \ \_\_m128i*\ end\_input\ =\ (\_\_m128i*)(\ in\ )\ +\ w\_chunk*h;}
+\DoxyCodeLine{00269\ \ \ \ \ \ \ \_\_m128i\ sixes\ \ \ \ \ \ =\ \_mm\_set1\_epi16(\ 6\ );}
+\DoxyCodeLine{00270\ \ \ \ \ \ \ \_\_m128i\ fours\ \ \ \ \ \ =\ \_mm\_set1\_epi16(\ 4\ );}
+\DoxyCodeLine{00271\ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\ ;\ i4\ !=\ end\_input;\ i0++,\ i1++,\ i2++,\ i3++,\ i4++,\ result\_v+=2,\ result\_h+=2\ )\ \{\ \ \ \ \ \ }
+\DoxyCodeLine{00272\ \ \ \ \ \ \ \ \ \_\_m128i\ ilo,\ ihi;}
+\DoxyCodeLine{00273\ \ \ \ \ \ \ \ \ unpack\_8bit\_to\_16bit(\ *i0,\ ihi,\ ilo\ );}
+\DoxyCodeLine{00274\ \ \ \ \ \ \ \ \ *result\_h\ \ \ \ \ =\ \_mm\_add\_epi16(\ ihi,\ *result\_h\ );}
+\DoxyCodeLine{00275\ \ \ \ \ \ \ \ \ *(result\_h+1)\ =\ \_mm\_add\_epi16(\ ilo,\ *(result\_h+1)\ );}
+\DoxyCodeLine{00276\ \ \ \ \ \ \ \ \ *result\_v\ \ \ \ \ =\ \_mm\_add\_epi16(\ *result\_v,\ ihi\ );}
+\DoxyCodeLine{00277\ \ \ \ \ \ \ \ \ *(result\_v+1)\ =\ \_mm\_add\_epi16(\ *(result\_v+1),\ ilo\ );}
+\DoxyCodeLine{00278\ \ \ \ \ \ \ \ \ unpack\_8bit\_to\_16bit(\ *i1,\ ihi,\ ilo\ );}
+\DoxyCodeLine{00279\ \ \ \ \ \ \ \ \ *result\_h\ \ \ \ \ =\ \_mm\_add\_epi16(\ ihi,\ *result\_h\ );}
+\DoxyCodeLine{00280\ \ \ \ \ \ \ \ \ *result\_h\ \ \ \ \ =\ \_mm\_add\_epi16(\ ihi,\ *result\_h\ );}
+\DoxyCodeLine{00281\ \ \ \ \ \ \ \ \ *(result\_h+1)\ =\ \_mm\_add\_epi16(\ ilo,\ *(result\_h+1)\ );}
+\DoxyCodeLine{00282\ \ \ \ \ \ \ \ \ *(result\_h+1)\ =\ \_mm\_add\_epi16(\ ilo,\ *(result\_h+1)\ );}
+\DoxyCodeLine{00283\ \ \ \ \ \ \ \ \ ihi\ =\ \_mm\_mullo\_epi16(\ ihi,\ fours\ );}
+\DoxyCodeLine{00284\ \ \ \ \ \ \ \ \ ilo\ =\ \_mm\_mullo\_epi16(\ ilo,\ fours\ );}
+\DoxyCodeLine{00285\ \ \ \ \ \ \ \ \ *result\_v\ \ \ \ \ =\ \_mm\_add\_epi16(\ *result\_v,\ ihi\ );}
+\DoxyCodeLine{00286\ \ \ \ \ \ \ \ \ *(result\_v+1)\ =\ \_mm\_add\_epi16(\ *(result\_v+1),\ ilo\ );}
+\DoxyCodeLine{00287\ \ \ \ \ \ \ \ \ unpack\_8bit\_to\_16bit(\ *i2,\ ihi,\ ilo\ );}
+\DoxyCodeLine{00288\ \ \ \ \ \ \ \ \ ihi\ =\ \_mm\_mullo\_epi16(\ ihi,\ sixes\ );}
+\DoxyCodeLine{00289\ \ \ \ \ \ \ \ \ ilo\ =\ \_mm\_mullo\_epi16(\ ilo,\ sixes\ );}
+\DoxyCodeLine{00290\ \ \ \ \ \ \ \ \ *result\_v\ \ \ \ \ =\ \_mm\_add\_epi16(\ *result\_v,\ ihi\ );}
+\DoxyCodeLine{00291\ \ \ \ \ \ \ \ \ *(result\_v+1)\ =\ \_mm\_add\_epi16(\ *(result\_v+1),\ ilo\ );}
+\DoxyCodeLine{00292\ \ \ \ \ \ \ \ \ unpack\_8bit\_to\_16bit(\ *i3,\ ihi,\ ilo\ );}
+\DoxyCodeLine{00293\ \ \ \ \ \ \ \ \ *result\_h\ \ \ \ \ =\ \_mm\_sub\_epi16(\ *result\_h,\ ihi\ );}
+\DoxyCodeLine{00294\ \ \ \ \ \ \ \ \ *result\_h\ \ \ \ \ =\ \_mm\_sub\_epi16(\ *result\_h,\ ihi\ );}
+\DoxyCodeLine{00295\ \ \ \ \ \ \ \ \ *(result\_h+1)\ =\ \_mm\_sub\_epi16(\ *(result\_h+1),\ ilo\ );}
+\DoxyCodeLine{00296\ \ \ \ \ \ \ \ \ *(result\_h+1)\ =\ \_mm\_sub\_epi16(\ *(result\_h+1),\ ilo\ );}
+\DoxyCodeLine{00297\ \ \ \ \ \ \ \ \ ihi\ =\ \_mm\_mullo\_epi16(\ ihi,\ fours\ );}
+\DoxyCodeLine{00298\ \ \ \ \ \ \ \ \ ilo\ =\ \_mm\_mullo\_epi16(\ ilo,\ fours\ );}
+\DoxyCodeLine{00299\ \ \ \ \ \ \ \ \ *result\_v\ \ \ \ \ =\ \_mm\_add\_epi16(\ *result\_v,\ ihi\ );}
+\DoxyCodeLine{00300\ \ \ \ \ \ \ \ \ *(result\_v+1)\ =\ \_mm\_add\_epi16(\ *(result\_v+1),\ ilo\ );\ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00301\ \ \ \ \ \ \ \ \ unpack\_8bit\_to\_16bit(\ *i4,\ ihi,\ ilo\ );}
+\DoxyCodeLine{00302\ \ \ \ \ \ \ \ \ *result\_h\ \ \ \ \ =\ \_mm\_sub\_epi16(\ *result\_h,\ ihi\ );}
+\DoxyCodeLine{00303\ \ \ \ \ \ \ \ \ *(result\_h+1)\ =\ \_mm\_sub\_epi16(\ *(result\_h+1),\ ilo\ );}
+\DoxyCodeLine{00304\ \ \ \ \ \ \ \ \ *result\_v\ \ \ \ \ =\ \_mm\_add\_epi16(\ *result\_v,\ ihi\ );}
+\DoxyCodeLine{00305\ \ \ \ \ \ \ \ \ *(result\_v+1)\ =\ \_mm\_add\_epi16(\ *(result\_v+1),\ ilo\ );}
+\DoxyCodeLine{00306\ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00307\ \ \ \ \ \}}
+\DoxyCodeLine{00308\ \ \ \ \ }
+\DoxyCodeLine{00309\ \ \ \ \ \textcolor{keywordtype}{void}\ convolve\_col\_p1p1p0m1m1\_5x5(\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{char}*\ in,\ int16\_t*\ out,\ \textcolor{keywordtype}{int}\ w,\ \textcolor{keywordtype}{int}\ h\ )\ \{}
+\DoxyCodeLine{00310\ \ \ \ \ \ \ memset(\ out,\ 0,\ w*h*\textcolor{keyword}{sizeof}(int16\_t)\ );}
+\DoxyCodeLine{00311\ \ \ \ \ \ \ \textcolor{keyword}{using\ namespace\ }std;}
+\DoxyCodeLine{00312\ \ \ \ \ \ \ assert(\ w\ \%\ 16\ ==\ 0\ \&\&\ \textcolor{stringliteral}{"{}width\ must\ be\ multiple\ of\ 16!"{}}\ );}
+\DoxyCodeLine{00313\ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ w\_chunk\ \ =\ w/16;}
+\DoxyCodeLine{00314\ \ \ \ \ \ \ \_\_m128i*\ \ i0\ \ \ \ \ \ \ =\ (\_\_m128i*)(\ in\ );}
+\DoxyCodeLine{00315\ \ \ \ \ \ \ \_\_m128i*\ \ i1\ \ \ \ \ \ \ =\ (\_\_m128i*)(\ in\ )\ +\ w\_chunk*1;}
+\DoxyCodeLine{00316\ \ \ \ \ \ \ \_\_m128i*\ \ i3\ \ \ \ \ \ \ =\ (\_\_m128i*)(\ in\ )\ +\ w\_chunk*3;}
+\DoxyCodeLine{00317\ \ \ \ \ \ \ \_\_m128i*\ \ i4\ \ \ \ \ \ \ =\ (\_\_m128i*)(\ in\ )\ +\ w\_chunk*4;}
+\DoxyCodeLine{00318\ \ \ \ \ \ \ \_\_m128i*\ result\ \ \ \ =\ (\_\_m128i*)(\ out\ )\ +\ 4*w\_chunk;}
+\DoxyCodeLine{00319\ \ \ \ \ \ \ \_\_m128i*\ end\_input\ =\ (\_\_m128i*)(\ in\ )\ +\ w\_chunk*h;}
+\DoxyCodeLine{00320\ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\ ;\ i4\ !=\ end\_input;\ i0++,\ i1++,\ i3++,\ i4++,\ result+=2\ )\ \{}
+\DoxyCodeLine{00321\ \ \ \ \ \ \ \ \ \_\_m128i\ ilo0,\ ihi0;}
+\DoxyCodeLine{00322\ \ \ \ \ \ \ \ \ unpack\_8bit\_to\_16bit(\ *i0,\ ihi0,\ ilo0\ );}
+\DoxyCodeLine{00323\ \ \ \ \ \ \ \ \ \_\_m128i\ ilo1,\ ihi1;}
+\DoxyCodeLine{00324\ \ \ \ \ \ \ \ \ unpack\_8bit\_to\_16bit(\ *i1,\ ihi1,\ ilo1\ );}
+\DoxyCodeLine{00325\ \ \ \ \ \ \ \ \ *result\ \ \ \ \ =\ \_mm\_add\_epi16(\ ihi0,\ ihi1\ );}
+\DoxyCodeLine{00326\ \ \ \ \ \ \ \ \ *(result+1)\ =\ \_mm\_add\_epi16(\ ilo0,\ ilo1\ );}
+\DoxyCodeLine{00327\ \ \ \ \ \ \ \ \ \_\_m128i\ ilo,\ ihi;}
+\DoxyCodeLine{00328\ \ \ \ \ \ \ \ \ unpack\_8bit\_to\_16bit(\ *i3,\ ihi,\ ilo\ );}
+\DoxyCodeLine{00329\ \ \ \ \ \ \ \ \ *result\ \ \ \ \ =\ \_mm\_sub\_epi16(\ *result,\ ihi\ );}
+\DoxyCodeLine{00330\ \ \ \ \ \ \ \ \ *(result+1)\ =\ \_mm\_sub\_epi16(\ *(result+1),\ ilo\ );}
+\DoxyCodeLine{00331\ \ \ \ \ \ \ \ \ unpack\_8bit\_to\_16bit(\ *i4,\ ihi,\ ilo\ );}
+\DoxyCodeLine{00332\ \ \ \ \ \ \ \ \ *result\ \ \ \ \ =\ \_mm\_sub\_epi16(\ *result,\ ihi\ );}
+\DoxyCodeLine{00333\ \ \ \ \ \ \ \ \ *(result+1)\ =\ \_mm\_sub\_epi16(\ *(result+1),\ ilo\ );}
+\DoxyCodeLine{00334\ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00335\ \ \ \ \ \}}
+\DoxyCodeLine{00336\ \ \ \ \ }
+\DoxyCodeLine{00337\ \ \ \ \ \textcolor{keywordtype}{void}\ convolve\_row\_p1p1p0m1m1\_5x5(\ \textcolor{keyword}{const}\ int16\_t*\ in,\ int16\_t*\ out,\ \textcolor{keywordtype}{int}\ w,\ \textcolor{keywordtype}{int}\ h\ )\ \{}
+\DoxyCodeLine{00338\ \ \ \ \ \ \ assert(\ w\ \%\ 16\ ==\ 0\ \&\&\ \textcolor{stringliteral}{"{}width\ must\ be\ multiple\ of\ 16!"{}}\ );}
+\DoxyCodeLine{00339\ \ \ \ \ \ \ \textcolor{keyword}{const}\ \_\_m128i*\ \ i0\ =\ (\textcolor{keyword}{const}\ \_\_m128i*)(in);}
+\DoxyCodeLine{00340\ \ \ \ \ \ \ \textcolor{keyword}{const}\ int16\_t*\ \ \ \ i1\ =\ in+1;}
+\DoxyCodeLine{00341\ \ \ \ \ \ \ \textcolor{keyword}{const}\ int16\_t*\ \ \ \ i3\ =\ in+3;}
+\DoxyCodeLine{00342\ \ \ \ \ \ \ \textcolor{keyword}{const}\ int16\_t*\ \ \ \ i4\ =\ in+4;}
+\DoxyCodeLine{00343\ \ \ \ \ \ \ int16\_t*\ result\ \ \ \ =\ out\ +\ 2;}
+\DoxyCodeLine{00344\ \ \ \ \ \ \ \textcolor{keyword}{const}\ int16\_t*\ \textcolor{keyword}{const}\ end\_input\ =\ in\ +\ w*h;}
+\DoxyCodeLine{00345\ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\ ;\ i4+8\ <\ end\_input;\ i0\ +=\ 1,\ i1\ +=\ 8,\ i3\ +=\ 8,\ i4\ +=\ 8,\ result\ +=\ 8\ )\ \{}
+\DoxyCodeLine{00346\ \ \ \ \ \ \ \ \ \_\_m128i\ result\_register;}
+\DoxyCodeLine{00347\ \ \ \ \ \ \ \ \ \_\_m128i\ i0\_register\ =\ *i0;}
+\DoxyCodeLine{00348\ \ \ \ \ \ \ \ \ \_\_m128i\ i1\_register\ =\ \_mm\_loadu\_si128(\ (\_\_m128i*)(\ i1\ )\ );}
+\DoxyCodeLine{00349\ \ \ \ \ \ \ \ \ \_\_m128i\ i3\_register\ =\ \_mm\_loadu\_si128(\ (\_\_m128i*)(\ i3\ )\ );}
+\DoxyCodeLine{00350\ \ \ \ \ \ \ \ \ \_\_m128i\ i4\_register\ =\ \_mm\_loadu\_si128(\ (\_\_m128i*)(\ i4\ )\ );}
+\DoxyCodeLine{00351\ \ \ \ \ \ \ \ \ result\_register\ \ \ \ \ =\ \_mm\_add\_epi16(\ i0\_register,\ \ \ \ \ i1\_register\ );}
+\DoxyCodeLine{00352\ \ \ \ \ \ \ \ \ result\_register\ \ \ \ \ =\ \_mm\_sub\_epi16(\ result\_register,\ i3\_register\ );}
+\DoxyCodeLine{00353\ \ \ \ \ \ \ \ \ result\_register\ \ \ \ \ =\ \_mm\_sub\_epi16(\ result\_register,\ i4\_register\ );}
+\DoxyCodeLine{00354\ \ \ \ \ \ \ \ \ \_mm\_storeu\_si128(\ ((\_\_m128i*)(\ result\ )),\ result\_register\ );}
+\DoxyCodeLine{00355\ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00356\ \ \ \ \ \}}
+\DoxyCodeLine{00357\ \ \ \ \ }
+\DoxyCodeLine{00358\ \ \ \ \ \textcolor{keywordtype}{void}\ convolve\_cols\_3x3(\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{char}*\ in,\ int16\_t*\ out\_v,\ int16\_t*\ out\_h,\ \textcolor{keywordtype}{int}\ w,\ \textcolor{keywordtype}{int}\ h\ )\ \{}
+\DoxyCodeLine{00359\ \ \ \ \ \ \ \textcolor{keyword}{using\ namespace\ }std;}
+\DoxyCodeLine{00360\ \ \ \ \ \ \ assert(\ w\ \%\ 16\ ==\ 0\ \&\&\ \textcolor{stringliteral}{"{}width\ must\ be\ multiple\ of\ 16!"{}}\ );}
+\DoxyCodeLine{00361\ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ w\_chunk\ \ =\ w/16;}
+\DoxyCodeLine{00362\ \ \ \ \ \ \ \_\_m128i*\ \ i0\ \ \ \ \ \ \ =\ (\_\_m128i*)(\ in\ );}
+\DoxyCodeLine{00363\ \ \ \ \ \ \ \_\_m128i*\ \ i1\ \ \ \ \ \ \ =\ (\_\_m128i*)(\ in\ )\ +\ w\_chunk*1;}
+\DoxyCodeLine{00364\ \ \ \ \ \ \ \_\_m128i*\ \ i2\ \ \ \ \ \ \ =\ (\_\_m128i*)(\ in\ )\ +\ w\_chunk*2;}
+\DoxyCodeLine{00365\ \ \ \ \ \ \ \_\_m128i*\ result\_h\ \ =\ (\_\_m128i*)(\ out\_h\ )\ +\ 2*w\_chunk;}
+\DoxyCodeLine{00366\ \ \ \ \ \ \ \_\_m128i*\ result\_v\ \ =\ (\_\_m128i*)(\ out\_v\ )\ +\ 2*w\_chunk;}
+\DoxyCodeLine{00367\ \ \ \ \ \ \ \_\_m128i*\ end\_input\ =\ (\_\_m128i*)(\ in\ )\ +\ w\_chunk*h;}
+\DoxyCodeLine{00368\ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\ ;\ i2\ !=\ end\_input;\ i0++,\ i1++,\ i2++,\ result\_v+=2,\ result\_h+=2\ )\ \{}
+\DoxyCodeLine{00369\ \ \ \ \ \ \ \ \ *result\_h\ \ \ \ \ =\ \_mm\_setzero\_si128();}
+\DoxyCodeLine{00370\ \ \ \ \ \ \ \ \ *(result\_h+1)\ =\ \_mm\_setzero\_si128();}
+\DoxyCodeLine{00371\ \ \ \ \ \ \ \ \ *result\_v\ \ \ \ \ =\ \_mm\_setzero\_si128();}
+\DoxyCodeLine{00372\ \ \ \ \ \ \ \ \ *(result\_v+1)\ =\ \_mm\_setzero\_si128();}
+\DoxyCodeLine{00373\ \ \ \ \ \ \ \ \ \_\_m128i\ ilo,\ ihi;}
+\DoxyCodeLine{00374\ \ \ \ \ \ \ \ \ unpack\_8bit\_to\_16bit(\ *i0,\ ihi,\ ilo\ );\ }
+\DoxyCodeLine{00375\ \ \ \ \ \ \ \ \ unpack\_8bit\_to\_16bit(\ *i0,\ ihi,\ ilo\ );}
+\DoxyCodeLine{00376\ \ \ \ \ \ \ \ \ *result\_h\ \ \ \ \ =\ \_mm\_add\_epi16(\ ihi,\ *result\_h\ );}
+\DoxyCodeLine{00377\ \ \ \ \ \ \ \ \ *(result\_h+1)\ =\ \_mm\_add\_epi16(\ ilo,\ *(result\_h+1)\ );}
+\DoxyCodeLine{00378\ \ \ \ \ \ \ \ \ *result\_v\ \ \ \ \ =\ \_mm\_add\_epi16(\ *result\_v,\ ihi\ );}
+\DoxyCodeLine{00379\ \ \ \ \ \ \ \ \ *(result\_v+1)\ =\ \_mm\_add\_epi16(\ *(result\_v+1),\ ilo\ );}
+\DoxyCodeLine{00380\ \ \ \ \ \ \ \ \ unpack\_8bit\_to\_16bit(\ *i1,\ ihi,\ ilo\ );}
+\DoxyCodeLine{00381\ \ \ \ \ \ \ \ \ *result\_v\ \ \ \ \ =\ \_mm\_add\_epi16(\ *result\_v,\ ihi\ );}
+\DoxyCodeLine{00382\ \ \ \ \ \ \ \ \ *(result\_v+1)\ =\ \_mm\_add\_epi16(\ *(result\_v+1),\ ilo\ );}
+\DoxyCodeLine{00383\ \ \ \ \ \ \ \ \ *result\_v\ \ \ \ \ =\ \_mm\_add\_epi16(\ *result\_v,\ ihi\ );}
+\DoxyCodeLine{00384\ \ \ \ \ \ \ \ \ *(result\_v+1)\ =\ \_mm\_add\_epi16(\ *(result\_v+1),\ ilo\ );}
+\DoxyCodeLine{00385\ \ \ \ \ \ \ \ \ unpack\_8bit\_to\_16bit(\ *i2,\ ihi,\ ilo\ );}
+\DoxyCodeLine{00386\ \ \ \ \ \ \ \ \ *result\_h\ \ \ \ \ =\ \_mm\_sub\_epi16(\ *result\_h,\ ihi\ );}
+\DoxyCodeLine{00387\ \ \ \ \ \ \ \ \ *(result\_h+1)\ =\ \_mm\_sub\_epi16(\ *(result\_h+1),\ ilo\ );}
+\DoxyCodeLine{00388\ \ \ \ \ \ \ \ \ *result\_v\ \ \ \ \ =\ \_mm\_add\_epi16(\ *result\_v,\ ihi\ );}
+\DoxyCodeLine{00389\ \ \ \ \ \ \ \ \ *(result\_v+1)\ =\ \_mm\_add\_epi16(\ *(result\_v+1),\ ilo\ );}
+\DoxyCodeLine{00390\ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00391\ \ \ \ \ \}}
+\DoxyCodeLine{00392\ \ \ \};}
+\DoxyCodeLine{00393\ \ \ }
+\DoxyCodeLine{00394\ \ \ \textcolor{keywordtype}{void}\ sobel3x3(\ \textcolor{keyword}{const}\ uint8\_t*\ in,\ uint8\_t*\ out\_v,\ uint8\_t*\ out\_h,\ \textcolor{keywordtype}{int}\ w,\ \textcolor{keywordtype}{int}\ h\ )\ \{}
+\DoxyCodeLine{00395\ \ \ \ \ int16\_t*\ temp\_h\ =\ (int16\_t*)(\ \_mm\_malloc(\ w*h*\textcolor{keyword}{sizeof}(\ int16\_t\ ),\ 16\ )\ );}
+\DoxyCodeLine{00396\ \ \ \ \ int16\_t*\ temp\_v\ =\ (int16\_t*)(\ \_mm\_malloc(\ w*h*\textcolor{keyword}{sizeof}(\ int16\_t\ ),\ 16\ )\ );\ \ \ \ }
+\DoxyCodeLine{00397\ \ \ \ \ detail::convolve\_cols\_3x3(\ in,\ temp\_v,\ temp\_h,\ w,\ h\ );}
+\DoxyCodeLine{00398\ \ \ \ \ detail::convolve\_101\_row\_3x3\_16bit(\ temp\_v,\ out\_v,\ w,\ h\ );}
+\DoxyCodeLine{00399\ \ \ \ \ detail::convolve\_121\_row\_3x3\_16bit(\ temp\_h,\ out\_h,\ w,\ h\ );}
+\DoxyCodeLine{00400\ \ \ \ \ \_mm\_free(\ temp\_h\ );}
+\DoxyCodeLine{00401\ \ \ \ \ \_mm\_free(\ temp\_v\ );}
+\DoxyCodeLine{00402\ \ \ \}}
+\DoxyCodeLine{00403\ \ \ }
+\DoxyCodeLine{00404\ \ \ \textcolor{keywordtype}{void}\ sobel5x5(\ \textcolor{keyword}{const}\ uint8\_t*\ in,\ uint8\_t*\ out\_v,\ uint8\_t*\ out\_h,\ \textcolor{keywordtype}{int}\ w,\ \textcolor{keywordtype}{int}\ h\ )\ \{}
+\DoxyCodeLine{00405\ \ \ \ \ int16\_t*\ temp\_h\ =\ (int16\_t*)(\ \_mm\_malloc(\ w*h*\textcolor{keyword}{sizeof}(\ int16\_t\ ),\ 16\ )\ );}
+\DoxyCodeLine{00406\ \ \ \ \ int16\_t*\ temp\_v\ =\ (int16\_t*)(\ \_mm\_malloc(\ w*h*\textcolor{keyword}{sizeof}(\ int16\_t\ ),\ 16\ )\ );}
+\DoxyCodeLine{00407\ \ \ \ \ detail::convolve\_cols\_5x5(\ in,\ temp\_v,\ temp\_h,\ w,\ h\ );}
+\DoxyCodeLine{00408\ \ \ \ \ detail::convolve\_12021\_row\_5x5\_16bit(\ temp\_v,\ out\_v,\ w,\ h\ );}
+\DoxyCodeLine{00409\ \ \ \ \ detail::convolve\_14641\_row\_5x5\_16bit(\ temp\_h,\ out\_h,\ w,\ h\ );}
+\DoxyCodeLine{00410\ \ \ \ \ \_mm\_free(\ temp\_h\ );}
+\DoxyCodeLine{00411\ \ \ \ \ \_mm\_free(\ temp\_v\ );}
+\DoxyCodeLine{00412\ \ \ \}}
+\DoxyCodeLine{00413\ \ \ }
+\DoxyCodeLine{00414\ \ \ \textcolor{comment}{//\ -\/1\ -\/1\ \ 0\ \ 1\ \ 1}}
+\DoxyCodeLine{00415\ \ \ \textcolor{comment}{//\ -\/1\ -\/1\ \ 0\ \ 1\ \ 1}}
+\DoxyCodeLine{00416\ \ \ \textcolor{comment}{//\ \ 0\ \ 0\ \ 0\ \ 0\ \ 0}}
+\DoxyCodeLine{00417\ \ \ \textcolor{comment}{//\ \ 1\ \ 1\ \ 0\ -\/1\ -\/1}}
+\DoxyCodeLine{00418\ \ \ \textcolor{comment}{//\ \ 1\ \ 1\ \ 0\ -\/1\ -\/1}}
+\DoxyCodeLine{00419\ \ \ \textcolor{keywordtype}{void}\ checkerboard5x5(\ \textcolor{keyword}{const}\ uint8\_t*\ in,\ int16\_t*\ out,\ \textcolor{keywordtype}{int}\ w,\ \textcolor{keywordtype}{int}\ h\ )\ \{}
+\DoxyCodeLine{00420\ \ \ \ \ int16\_t*\ temp\ =\ (int16\_t*)(\ \_mm\_malloc(\ w*h*\textcolor{keyword}{sizeof}(\ int16\_t\ ),\ 16\ )\ );}
+\DoxyCodeLine{00421\ \ \ \ \ detail::convolve\_col\_p1p1p0m1m1\_5x5(\ in,\ temp,\ w,\ h\ );}
+\DoxyCodeLine{00422\ \ \ \ \ detail::convolve\_row\_p1p1p0m1m1\_5x5(\ temp,\ out,\ w,\ h\ );}
+\DoxyCodeLine{00423\ \ \ \ \ \_mm\_free(\ temp\ );}
+\DoxyCodeLine{00424\ \ \ \}}
+\DoxyCodeLine{00425\ \ \ }
+\DoxyCodeLine{00426\ \ \ \textcolor{comment}{//\ -\/1\ -\/1\ -\/1\ -\/1\ -\/1}}
+\DoxyCodeLine{00427\ \ \ \textcolor{comment}{//\ -\/1\ \ 1\ \ 1\ \ 1\ -\/1}}
+\DoxyCodeLine{00428\ \ \ \textcolor{comment}{//\ -\/1\ \ 1\ \ 8\ \ 1\ -\/1}}
+\DoxyCodeLine{00429\ \ \ \textcolor{comment}{//\ -\/1\ \ 1\ \ 1\ \ 1\ -\/1}}
+\DoxyCodeLine{00430\ \ \ \textcolor{comment}{//\ -\/1\ -\/1\ -\/1\ -\/1\ -\/1}}
+\DoxyCodeLine{00431\ \ \ \textcolor{keywordtype}{void}\ blob5x5(\ \textcolor{keyword}{const}\ uint8\_t*\ in,\ int16\_t*\ out,\ \textcolor{keywordtype}{int}\ w,\ \textcolor{keywordtype}{int}\ h\ )\ \{}
+\DoxyCodeLine{00432\ \ \ \ \ int32\_t*\ integral\ =\ (int32\_t*)(\ \_mm\_malloc(\ w*h*\textcolor{keyword}{sizeof}(\ int32\_t\ ),\ 16\ )\ );}
+\DoxyCodeLine{00433\ \ \ \ \ detail::integral\_image(\ in,\ integral,\ w,\ h\ );}
+\DoxyCodeLine{00434\ \ \ \ \ int16\_t*\ out\_ptr\ \ \ =\ out\ +\ 3\ +\ 3*w;}
+\DoxyCodeLine{00435\ \ \ \ \ int16\_t*\ out\_end\ \ \ =\ out\ +\ w\ *\ h\ -\/\ 2\ -\/\ 2*w;}
+\DoxyCodeLine{00436\ \ \ \ \ \textcolor{keyword}{const}\ int32\_t*\ i00\ =\ integral;}
+\DoxyCodeLine{00437\ \ \ \ \ \textcolor{keyword}{const}\ int32\_t*\ i50\ =\ integral\ +\ 5;}
+\DoxyCodeLine{00438\ \ \ \ \ \textcolor{keyword}{const}\ int32\_t*\ i05\ =\ integral\ +\ 5*w;}
+\DoxyCodeLine{00439\ \ \ \ \ \textcolor{keyword}{const}\ int32\_t*\ i55\ =\ integral\ +\ 5\ +\ 5*w;}
+\DoxyCodeLine{00440\ \ \ \ \ \textcolor{keyword}{const}\ int32\_t*\ i11\ =\ integral\ +\ 1\ +\ 1*w;}
+\DoxyCodeLine{00441\ \ \ \ \ \textcolor{keyword}{const}\ int32\_t*\ i41\ =\ integral\ +\ 4\ +\ 1*w;}
+\DoxyCodeLine{00442\ \ \ \ \ \textcolor{keyword}{const}\ int32\_t*\ i14\ =\ integral\ +\ 1\ +\ 4*w;}
+\DoxyCodeLine{00443\ \ \ \ \ \textcolor{keyword}{const}\ int32\_t*\ i44\ =\ integral\ +\ 4\ +\ 4*w;\ \ \ \ }
+\DoxyCodeLine{00444\ \ \ \ \ \textcolor{keyword}{const}\ uint8\_t*\ im22\ =\ in\ +\ 3\ +\ 3*w;}
+\DoxyCodeLine{00445\ \ \ \ \ \textcolor{keywordflow}{for}(\ ;\ out\_ptr\ !=\ out\_end;\ out\_ptr++,\ i00++,\ i50++,\ i05++,\ i55++,\ i11++,\ i41++,\ i14++,\ i44++,\ im22++\ )\ \{}
+\DoxyCodeLine{00446\ \ \ \ \ \ \ int32\_t\ result\ =\ 0;}
+\DoxyCodeLine{00447\ \ \ \ \ \ \ result\ =\ -\/(\ *i55\ -\/\ *i50\ -\/\ *i05\ +\ *i00\ );}
+\DoxyCodeLine{00448\ \ \ \ \ \ \ result\ +=\ 2*(\ *i44\ -\/\ *i41\ -\/\ *i14\ +\ *i11\ );}
+\DoxyCodeLine{00449\ \ \ \ \ \ \ result\ +=\ 7*\ *im22;}
+\DoxyCodeLine{00450\ \ \ \ \ \ \ *out\_ptr\ =\ result;}
+\DoxyCodeLine{00451\ \ \ \ \ \}}
+\DoxyCodeLine{00452\ \ \ \ \ \_mm\_free(\ integral\ );}
+\DoxyCodeLine{00453\ \ \ \}}
+\DoxyCodeLine{00454\ \};}
+
+\end{DoxyCode}

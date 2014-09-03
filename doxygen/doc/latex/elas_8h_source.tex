@@ -1,0 +1,236 @@
+\doxysection{elas.\+h}
+\label{elas_8h_source}\index{/home/runner/work/stereo-\/vision/stereo-\/vision/gh-\/pages/lib/include/iCub/stereoVision/elas/elas.h@{/home/runner/work/stereo-\/vision/stereo-\/vision/gh-\/pages/lib/include/iCub/stereoVision/elas/elas.h}}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{/*}}
+\DoxyCodeLine{00002\ \textcolor{comment}{Copyright\ 2011.\ All\ rights\ reserved.}}
+\DoxyCodeLine{00003\ \textcolor{comment}{Institute\ of\ Measurement\ and\ Control\ Systems}}
+\DoxyCodeLine{00004\ \textcolor{comment}{Karlsruhe\ Institute\ of\ Technology,\ Germany}}
+\DoxyCodeLine{00005\ \textcolor{comment}{}}
+\DoxyCodeLine{00006\ \textcolor{comment}{This\ file\ is\ part\ of\ libelas.}}
+\DoxyCodeLine{00007\ \textcolor{comment}{Authors:\ Andreas\ Geiger}}
+\DoxyCodeLine{00008\ \textcolor{comment}{}}
+\DoxyCodeLine{00009\ \textcolor{comment}{libelas\ is\ free\ software;\ you\ can\ redistribute\ it\ and/or\ modify\ it\ under\ the}}
+\DoxyCodeLine{00010\ \textcolor{comment}{terms\ of\ the\ GNU\ General\ Public\ License\ as\ published\ by\ the\ Free\ Software}}
+\DoxyCodeLine{00011\ \textcolor{comment}{Foundation;\ either\ version\ 3\ of\ the\ License,\ or\ any\ later\ version.}}
+\DoxyCodeLine{00012\ \textcolor{comment}{}}
+\DoxyCodeLine{00013\ \textcolor{comment}{libelas\ is\ distributed\ in\ the\ hope\ that\ it\ will\ be\ useful,\ but\ WITHOUT\ ANY}}
+\DoxyCodeLine{00014\ \textcolor{comment}{WARRANTY;\ without\ even\ the\ implied\ warranty\ of\ MERCHANTABILITY\ or\ FITNESS\ FOR\ A}}
+\DoxyCodeLine{00015\ \textcolor{comment}{PARTICULAR\ PURPOSE.\ See\ the\ GNU\ General\ Public\ License\ for\ more\ details.}}
+\DoxyCodeLine{00016\ \textcolor{comment}{}}
+\DoxyCodeLine{00017\ \textcolor{comment}{You\ should\ have\ received\ a\ copy\ of\ the\ GNU\ General\ Public\ License\ along\ with}}
+\DoxyCodeLine{00018\ \textcolor{comment}{libelas;\ if\ not,\ write\ to\ the\ Free\ Software\ Foundation,\ Inc.,\ 51\ Franklin}}
+\DoxyCodeLine{00019\ \textcolor{comment}{Street,\ Fifth\ Floor,\ Boston,\ MA\ 02110-\/1301,\ USA}}
+\DoxyCodeLine{00020\ \textcolor{comment}{*/}}
+\DoxyCodeLine{00021\ }
+\DoxyCodeLine{00022\ \textcolor{comment}{//\ Main\ header\ file.\ Include\ this\ to\ use\ libelas\ in\ your\ code.}}
+\DoxyCodeLine{00023\ }
+\DoxyCodeLine{00024\ \textcolor{preprocessor}{\#ifndef\ \_\_ELAS\_H\_\_}}
+\DoxyCodeLine{00025\ \textcolor{preprocessor}{\#define\ \_\_ELAS\_H\_\_}}
+\DoxyCodeLine{00026\ }
+\DoxyCodeLine{00027\ \textcolor{preprocessor}{\#include\ <iostream>}}
+\DoxyCodeLine{00028\ \textcolor{preprocessor}{\#include\ <stdio.h>}}
+\DoxyCodeLine{00029\ \textcolor{preprocessor}{\#include\ <string.h>}}
+\DoxyCodeLine{00030\ \textcolor{preprocessor}{\#include\ <stdlib.h>}}
+\DoxyCodeLine{00031\ \textcolor{preprocessor}{\#include\ <vector>}}
+\DoxyCodeLine{00032\ \textcolor{preprocessor}{\#if\ defined(\_\_aarch64\_\_)\ ||\ defined(\_M\_ARM64)}}
+\DoxyCodeLine{00033\ \textcolor{preprocessor}{\#include\ <sse2neon.h>}}
+\DoxyCodeLine{00034\ \textcolor{preprocessor}{\#else}}
+\DoxyCodeLine{00035\ \textcolor{preprocessor}{\#include\ <emmintrin.h>}}
+\DoxyCodeLine{00036\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00037\ \textcolor{preprocessor}{\#include\ <stdint.h>}}
+\DoxyCodeLine{00038\ \textcolor{comment}{//\#define\ PROFILE\ 1}}
+\DoxyCodeLine{00039\ }
+\DoxyCodeLine{00040\ \textcolor{preprocessor}{\#ifdef\ PROFILE}}
+\DoxyCodeLine{00041\ \textcolor{preprocessor}{\#include\ "{}timer.h"{}}}
+\DoxyCodeLine{00042\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00043\ }
+\DoxyCodeLine{00044\ \textcolor{keyword}{class\ }Elas\ \{}
+\DoxyCodeLine{00045\ }
+\DoxyCodeLine{00046\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00047\ }
+\DoxyCodeLine{00048\ \ \ \textcolor{keyword}{enum}\ setting\ \{ROBOTICS,MIDDLEBURY\};}
+\DoxyCodeLine{00049\ }
+\DoxyCodeLine{00050\ \ \ \textcolor{comment}{//\ parameter\ settings}}
+\DoxyCodeLine{00051\ \ \ \textcolor{keyword}{struct\ }parameters\ \{}
+\DoxyCodeLine{00052\ \ \ \ \ int32\_t\ disp\_min;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ min\ disparity}}
+\DoxyCodeLine{00053\ \ \ \ \ int32\_t\ disp\_max;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ max\ disparity}}
+\DoxyCodeLine{00054\ \ \ \ \ \textcolor{keywordtype}{float}\ \ \ support\_threshold;\ \ \ \ \ \ \textcolor{comment}{//\ max.\ uniqueness\ ratio\ (best\ vs.\ second\ best\ support\ match)}}
+\DoxyCodeLine{00055\ \ \ \ \ int32\_t\ support\_texture;\ \ \ \ \ \ \ \ \textcolor{comment}{//\ min\ texture\ for\ support\ points}}
+\DoxyCodeLine{00056\ \ \ \ \ int32\_t\ candidate\_stepsize;\ \ \ \ \ \textcolor{comment}{//\ step\ size\ of\ regular\ grid\ on\ which\ support\ points\ are\ matched}}
+\DoxyCodeLine{00057\ \ \ \ \ int32\_t\ incon\_window\_size;\ \ \ \ \ \ \textcolor{comment}{//\ window\ size\ of\ inconsistent\ support\ point\ check}}
+\DoxyCodeLine{00058\ \ \ \ \ int32\_t\ incon\_threshold;\ \ \ \ \ \ \ \ \textcolor{comment}{//\ disparity\ similarity\ threshold\ for\ support\ point\ to\ be\ considered\ consistent}}
+\DoxyCodeLine{00059\ \ \ \ \ int32\_t\ incon\_min\_support;\ \ \ \ \ \ \textcolor{comment}{//\ minimum\ number\ of\ consistent\ support\ points}}
+\DoxyCodeLine{00060\ \ \ \ \ \textcolor{keywordtype}{bool}\ \ \ \ add\_corners;\ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ add\ support\ points\ at\ image\ corners\ with\ nearest\ neighbor\ disparities}}
+\DoxyCodeLine{00061\ \ \ \ \ int32\_t\ grid\_size;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ size\ of\ neighborhood\ for\ additional\ support\ point\ extrapolation}}
+\DoxyCodeLine{00062\ \ \ \ \ \textcolor{keywordtype}{float}\ \ \ beta;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ image\ likelihood\ parameter}}
+\DoxyCodeLine{00063\ \ \ \ \ \textcolor{keywordtype}{float}\ \ \ gamma;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ prior\ constant}}
+\DoxyCodeLine{00064\ \ \ \ \ \textcolor{keywordtype}{float}\ \ \ sigma;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ prior\ sigma}}
+\DoxyCodeLine{00065\ \ \ \ \ \textcolor{keywordtype}{float}\ \ \ sradius;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ prior\ sigma\ radius}}
+\DoxyCodeLine{00066\ \ \ \ \ int32\_t\ match\_texture;\ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ min\ texture\ for\ dense\ matching}}
+\DoxyCodeLine{00067\ \ \ \ \ int32\_t\ lr\_threshold;\ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ disparity\ threshold\ for\ left/right\ consistency\ check}}
+\DoxyCodeLine{00068\ \ \ \ \ \textcolor{keywordtype}{float}\ \ \ speckle\_sim\_threshold;\ \ \textcolor{comment}{//\ similarity\ threshold\ for\ speckle\ segmentation}}
+\DoxyCodeLine{00069\ \ \ \ \ int32\_t\ speckle\_size;\ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ maximal\ size\ of\ a\ speckle\ (small\ speckles\ get\ removed)}}
+\DoxyCodeLine{00070\ \ \ \ \ int32\_t\ ipol\_gap\_width;\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ interpolate\ small\ gaps\ (left<-\/>right,\ top<-\/>bottom)}}
+\DoxyCodeLine{00071\ \ \ \ \ \textcolor{keywordtype}{bool}\ \ \ \ filter\_median;\ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ optional\ median\ filter\ (approximated)}}
+\DoxyCodeLine{00072\ \ \ \ \ \textcolor{keywordtype}{bool}\ \ \ \ filter\_adaptive\_mean;\ \ \ \textcolor{comment}{//\ optional\ adaptive\ mean\ filter\ (approximated)}}
+\DoxyCodeLine{00073\ \ \ \ \ \textcolor{keywordtype}{bool}\ \ \ \ postprocess\_only\_left;\ \ \textcolor{comment}{//\ saves\ time\ by\ not\ postprocessing\ the\ right\ image}}
+\DoxyCodeLine{00074\ \ \ \ \ \textcolor{keywordtype}{bool}\ \ \ \ subsampling;\ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ saves\ time\ by\ only\ computing\ disparities\ for\ each\ 2nd\ pixel}}
+\DoxyCodeLine{00075\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ note:\ for\ this\ option\ D1\ and\ D2\ must\ be\ passed\ with\ size}}
+\DoxyCodeLine{00076\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ \ \ \ \ \ \ width/2\ x\ height/2\ (rounded\ towards\ zero)}}
+\DoxyCodeLine{00077\ }
+\DoxyCodeLine{00078\ \ \ \ \ \textcolor{comment}{//\ constructor}}
+\DoxyCodeLine{00079\ \ \ \ \ parameters\ (setting\ s=ROBOTICS)\ \{}
+\DoxyCodeLine{00080\ }
+\DoxyCodeLine{00081\ \ \ \ \ \ \ \textcolor{comment}{//\ default\ settings\ in\ a\ robotics\ environment}}
+\DoxyCodeLine{00082\ \ \ \ \ \ \ \textcolor{comment}{//\ (do\ not\ produce\ results\ in\ half-\/occluded\ areas}}
+\DoxyCodeLine{00083\ \ \ \ \ \ \ \textcolor{comment}{//\ \ and\ are\ a\ bit\ more\ robust\ towards\ lighting\ etc.)}}
+\DoxyCodeLine{00084\ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (s==ROBOTICS)\ \{}
+\DoxyCodeLine{00085\ \ \ \ \ \ \ \ \ disp\_min\ \ \ \ \ \ \ \ \ \ \ \ \ \ =\ 0;}
+\DoxyCodeLine{00086\ \ \ \ \ \ \ \ \ disp\_max\ \ \ \ \ \ \ \ \ \ \ \ \ \ =\ 255;}
+\DoxyCodeLine{00087\ \ \ \ \ \ \ \ \ support\_threshold\ \ \ \ \ =\ 0.85;}
+\DoxyCodeLine{00088\ \ \ \ \ \ \ \ \ support\_texture\ \ \ \ \ \ \ =\ 10;}
+\DoxyCodeLine{00089\ \ \ \ \ \ \ \ \ candidate\_stepsize\ \ \ \ =\ 5;}
+\DoxyCodeLine{00090\ \ \ \ \ \ \ \ \ incon\_window\_size\ \ \ \ \ =\ 5;}
+\DoxyCodeLine{00091\ \ \ \ \ \ \ \ \ incon\_threshold\ \ \ \ \ \ \ =\ 5;}
+\DoxyCodeLine{00092\ \ \ \ \ \ \ \ \ incon\_min\_support\ \ \ \ \ =\ 5;}
+\DoxyCodeLine{00093\ \ \ \ \ \ \ \ \ add\_corners\ \ \ \ \ \ \ \ \ \ \ =\ 0;}
+\DoxyCodeLine{00094\ \ \ \ \ \ \ \ \ grid\_size\ \ \ \ \ \ \ \ \ \ \ \ \ =\ 20;}
+\DoxyCodeLine{00095\ \ \ \ \ \ \ \ \ beta\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ =\ 0.02;}
+\DoxyCodeLine{00096\ \ \ \ \ \ \ \ \ gamma\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ =\ 3;}
+\DoxyCodeLine{00097\ \ \ \ \ \ \ \ \ sigma\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ =\ 1;}
+\DoxyCodeLine{00098\ \ \ \ \ \ \ \ \ sradius\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ =\ 2;}
+\DoxyCodeLine{00099\ \ \ \ \ \ \ \ \ match\_texture\ \ \ \ \ \ \ \ \ =\ 1;}
+\DoxyCodeLine{00100\ \ \ \ \ \ \ \ \ lr\_threshold\ \ \ \ \ \ \ \ \ \ =\ 2;}
+\DoxyCodeLine{00101\ \ \ \ \ \ \ \ \ speckle\_sim\_threshold\ =\ 1;}
+\DoxyCodeLine{00102\ \ \ \ \ \ \ \ \ speckle\_size\ \ \ \ \ \ \ \ \ \ =\ 200;}
+\DoxyCodeLine{00103\ \ \ \ \ \ \ \ \ ipol\_gap\_width\ \ \ \ \ \ \ \ =\ 3;}
+\DoxyCodeLine{00104\ \ \ \ \ \ \ \ \ filter\_median\ \ \ \ \ \ \ \ \ =\ 0;}
+\DoxyCodeLine{00105\ \ \ \ \ \ \ \ \ filter\_adaptive\_mean\ \ =\ 1;}
+\DoxyCodeLine{00106\ \ \ \ \ \ \ \ \ postprocess\_only\_left\ =\ 1;}
+\DoxyCodeLine{00107\ \ \ \ \ \ \ \ \ subsampling\ \ \ \ \ \ \ \ \ \ \ =\ 0;}
+\DoxyCodeLine{00108\ }
+\DoxyCodeLine{00109\ \ \ \ \ \ \ \textcolor{comment}{//\ default\ settings\ for\ middlebury\ benchmark}}
+\DoxyCodeLine{00110\ \ \ \ \ \ \ \textcolor{comment}{//\ (interpolate\ all\ missing\ disparities)}}
+\DoxyCodeLine{00111\ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \{}
+\DoxyCodeLine{00112\ \ \ \ \ \ \ \ \ disp\_min\ \ \ \ \ \ \ \ \ \ \ \ \ \ =\ 0;}
+\DoxyCodeLine{00113\ \ \ \ \ \ \ \ \ disp\_max\ \ \ \ \ \ \ \ \ \ \ \ \ \ =\ 255;}
+\DoxyCodeLine{00114\ \ \ \ \ \ \ \ \ support\_threshold\ \ \ \ \ =\ 0.95;}
+\DoxyCodeLine{00115\ \ \ \ \ \ \ \ \ support\_texture\ \ \ \ \ \ \ =\ 10;}
+\DoxyCodeLine{00116\ \ \ \ \ \ \ \ \ candidate\_stepsize\ \ \ \ =\ 5;}
+\DoxyCodeLine{00117\ \ \ \ \ \ \ \ \ incon\_window\_size\ \ \ \ \ =\ 5;}
+\DoxyCodeLine{00118\ \ \ \ \ \ \ \ \ incon\_threshold\ \ \ \ \ \ \ =\ 5;}
+\DoxyCodeLine{00119\ \ \ \ \ \ \ \ \ incon\_min\_support\ \ \ \ \ =\ 5;}
+\DoxyCodeLine{00120\ \ \ \ \ \ \ \ \ add\_corners\ \ \ \ \ \ \ \ \ \ \ =\ 1;}
+\DoxyCodeLine{00121\ \ \ \ \ \ \ \ \ grid\_size\ \ \ \ \ \ \ \ \ \ \ \ \ =\ 20;}
+\DoxyCodeLine{00122\ \ \ \ \ \ \ \ \ beta\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ =\ 0.02;}
+\DoxyCodeLine{00123\ \ \ \ \ \ \ \ \ gamma\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ =\ 5;}
+\DoxyCodeLine{00124\ \ \ \ \ \ \ \ \ sigma\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ =\ 1;}
+\DoxyCodeLine{00125\ \ \ \ \ \ \ \ \ sradius\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ =\ 3;}
+\DoxyCodeLine{00126\ \ \ \ \ \ \ \ \ match\_texture\ \ \ \ \ \ \ \ \ =\ 0;}
+\DoxyCodeLine{00127\ \ \ \ \ \ \ \ \ lr\_threshold\ \ \ \ \ \ \ \ \ \ =\ 2;}
+\DoxyCodeLine{00128\ \ \ \ \ \ \ \ \ speckle\_sim\_threshold\ =\ 1;}
+\DoxyCodeLine{00129\ \ \ \ \ \ \ \ \ speckle\_size\ \ \ \ \ \ \ \ \ \ =\ 200;}
+\DoxyCodeLine{00130\ \ \ \ \ \ \ \ \ ipol\_gap\_width\ \ \ \ \ \ \ \ =\ 5000;}
+\DoxyCodeLine{00131\ \ \ \ \ \ \ \ \ filter\_median\ \ \ \ \ \ \ \ \ =\ 1;}
+\DoxyCodeLine{00132\ \ \ \ \ \ \ \ \ filter\_adaptive\_mean\ \ =\ 0;}
+\DoxyCodeLine{00133\ \ \ \ \ \ \ \ \ postprocess\_only\_left\ =\ 0;}
+\DoxyCodeLine{00134\ \ \ \ \ \ \ \ \ subsampling\ \ \ \ \ \ \ \ \ \ \ =\ 0;}
+\DoxyCodeLine{00135\ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00136\ \ \ \ \ \}}
+\DoxyCodeLine{00137\ \ \ \};}
+\DoxyCodeLine{00138\ }
+\DoxyCodeLine{00139\ \ \ \textcolor{comment}{//\ constructor,\ input:\ parameters}}
+\DoxyCodeLine{00140\ \ \ Elas\ (parameters\ param)\ :\ param(param)\ \{\}}
+\DoxyCodeLine{00141\ }
+\DoxyCodeLine{00142\ \ \ \textcolor{comment}{//\ deconstructor}}
+\DoxyCodeLine{00143\ \ \ \string~Elas\ ()\ \{\}}
+\DoxyCodeLine{00144\ }
+\DoxyCodeLine{00145\ \ \ \textcolor{comment}{//\ matching\ function}}
+\DoxyCodeLine{00146\ \ \ \textcolor{comment}{//\ inputs:\ pointers\ to\ left\ (I1)\ and\ right\ (I2)\ intensity\ image\ (uint8,\ input)}}
+\DoxyCodeLine{00147\ \ \ \textcolor{comment}{//\ \ \ \ \ \ \ \ \ pointers\ to\ left\ (D1)\ and\ right\ (D2)\ disparity\ image\ (float,\ output)}}
+\DoxyCodeLine{00148\ \ \ \textcolor{comment}{//\ \ \ \ \ \ \ \ \ dims[0]\ =\ width\ of\ I1\ and\ I2}}
+\DoxyCodeLine{00149\ \ \ \textcolor{comment}{//\ \ \ \ \ \ \ \ \ dims[1]\ =\ height\ of\ I1\ and\ I2}}
+\DoxyCodeLine{00150\ \ \ \textcolor{comment}{//\ \ \ \ \ \ \ \ \ dims[2]\ =\ bytes\ per\ line\ (often\ equal\ to\ width,\ but\ allowed\ to\ differ)}}
+\DoxyCodeLine{00151\ \ \ \textcolor{comment}{//\ \ \ \ \ \ \ \ \ note:\ D1\ and\ D2\ must\ be\ allocated\ before\ (bytes\ per\ line\ =\ width)}}
+\DoxyCodeLine{00152\ \ \ \textcolor{comment}{//\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ if\ subsampling\ is\ not\ active\ their\ size\ is\ width\ x\ height,}}
+\DoxyCodeLine{00153\ \ \ \textcolor{comment}{//\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ otherwise\ width/2\ x\ height/2\ (rounded\ towards\ zero)}}
+\DoxyCodeLine{00154\ \ \ \textcolor{keywordtype}{bool}\ process\ (uint8\_t*\ I1,uint8\_t*\ I2,\textcolor{keywordtype}{float}*\ D1,\textcolor{keywordtype}{float}*\ D2,\textcolor{keyword}{const}\ int32\_t*\ dims);}
+\DoxyCodeLine{00155\ }
+\DoxyCodeLine{00156\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00157\ }
+\DoxyCodeLine{00158\ \ \ \textcolor{keyword}{struct\ }support\_pt\ \{}
+\DoxyCodeLine{00159\ \ \ \ \ int32\_t\ u;}
+\DoxyCodeLine{00160\ \ \ \ \ int32\_t\ v;}
+\DoxyCodeLine{00161\ \ \ \ \ int32\_t\ d;}
+\DoxyCodeLine{00162\ \ \ \ \ support\_pt(int32\_t\ u,int32\_t\ v,int32\_t\ d):u(u),v(v),d(d)\{\}}
+\DoxyCodeLine{00163\ \ \ \};}
+\DoxyCodeLine{00164\ }
+\DoxyCodeLine{00165\ \ \ \textcolor{keyword}{struct\ }triangle\ \{}
+\DoxyCodeLine{00166\ \ \ \ \ int32\_t\ c1,c2,c3;}
+\DoxyCodeLine{00167\ \ \ \ \ \textcolor{keywordtype}{float}\ \ \ t1a,t1b,t1c;}
+\DoxyCodeLine{00168\ \ \ \ \ \textcolor{keywordtype}{float}\ \ \ t2a,t2b,t2c;}
+\DoxyCodeLine{00169\ \ \ \ \ triangle(int32\_t\ c1,int32\_t\ c2,int32\_t\ c3):c1(c1),c2(c2),c3(c3)\{\}}
+\DoxyCodeLine{00170\ \ \ \};}
+\DoxyCodeLine{00171\ }
+\DoxyCodeLine{00172\ \ \ \textcolor{keyword}{inline}\ uint32\_t\ getAddressOffsetImage\ (\textcolor{keyword}{const}\ int32\_t\&\ u,\textcolor{keyword}{const}\ int32\_t\&\ v,\textcolor{keyword}{const}\ int32\_t\&\ width)\ \{}
+\DoxyCodeLine{00173\ \ \ \ \ \textcolor{keywordflow}{return}\ v*width+u;}
+\DoxyCodeLine{00174\ \ \ \}}
+\DoxyCodeLine{00175\ }
+\DoxyCodeLine{00176\ \ \ \textcolor{keyword}{inline}\ uint32\_t\ getAddressOffsetGrid\ (\textcolor{keyword}{const}\ int32\_t\&\ x,\textcolor{keyword}{const}\ int32\_t\&\ y,\textcolor{keyword}{const}\ int32\_t\&\ d,\textcolor{keyword}{const}\ int32\_t\&\ width,\textcolor{keyword}{const}\ int32\_t\&\ disp\_num)\ \{}
+\DoxyCodeLine{00177\ \ \ \ \ \textcolor{keywordflow}{return}\ (y*width+x)*disp\_num+d;}
+\DoxyCodeLine{00178\ \ \ \}}
+\DoxyCodeLine{00179\ }
+\DoxyCodeLine{00180\ \ \ \textcolor{comment}{//\ support\ point\ functions}}
+\DoxyCodeLine{00181\ \ \ \textcolor{keywordtype}{void}\ removeInconsistentSupportPoints\ (int16\_t*\ D\_can,int32\_t\ D\_can\_width,int32\_t\ D\_can\_height);}
+\DoxyCodeLine{00182\ \ \ \textcolor{keywordtype}{void}\ removeRedundantSupportPoints\ (int16\_t*\ D\_can,int32\_t\ D\_can\_width,int32\_t\ D\_can\_height,}
+\DoxyCodeLine{00183\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ int32\_t\ redun\_max\_dist,\ int32\_t\ redun\_threshold,\ \textcolor{keywordtype}{bool}\ vertical);}
+\DoxyCodeLine{00184\ \ \ \textcolor{keywordtype}{void}\ addCornerSupportPoints\ (std::vector<support\_pt>\ \&p\_support);}
+\DoxyCodeLine{00185\ \ \ \textcolor{keyword}{inline}\ int16\_t\ computeMatchingDisparity\ (\textcolor{keyword}{const}\ int32\_t\ \&u,\textcolor{keyword}{const}\ int32\_t\ \&v,uint8\_t*\ I1\_desc,uint8\_t*\ I2\_desc,\textcolor{keyword}{const}\ \textcolor{keywordtype}{bool}\ \&right\_image);}
+\DoxyCodeLine{00186\ \ \ std::vector<support\_pt>\ computeSupportMatches\ (uint8\_t*\ I1\_desc,uint8\_t*\ I2\_desc);}
+\DoxyCodeLine{00187\ }
+\DoxyCodeLine{00188\ \ \ \textcolor{comment}{//\ triangulation\ \&\ grid}}
+\DoxyCodeLine{00189\ \ \ std::vector<triangle>\ computeDelaunayTriangulation\ (std::vector<support\_pt>\ p\_support,int32\_t\ right\_image);}
+\DoxyCodeLine{00190\ \ \ \textcolor{keywordtype}{void}\ computeDisparityPlanes\ (std::vector<support\_pt>\ p\_support,std::vector<triangle>\ \&tri,int32\_t\ right\_image);}
+\DoxyCodeLine{00191\ \ \ \textcolor{keywordtype}{void}\ createGrid\ (std::vector<support\_pt>\ p\_support,int32\_t*\ disparity\_grid,int32\_t*\ grid\_dims,\textcolor{keywordtype}{bool}\ right\_image);}
+\DoxyCodeLine{00192\ }
+\DoxyCodeLine{00193\ \ \ \textcolor{comment}{//\ matching}}
+\DoxyCodeLine{00194\ \ \ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{void}\ updatePosteriorMinimum\ (\_\_m128i*\ I2\_block\_addr,\textcolor{keyword}{const}\ int32\_t\ \&d,\textcolor{keyword}{const}\ int32\_t\ \&w,}
+\DoxyCodeLine{00195\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \_\_m128i\ \&xmm1,\_\_m128i\ \&xmm2,int32\_t\ \&val,int32\_t\ \&min\_val,int32\_t\ \&min\_d);}
+\DoxyCodeLine{00196\ \ \ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{void}\ updatePosteriorMinimum\ (\_\_m128i*\ I2\_block\_addr,\textcolor{keyword}{const}\ int32\_t\ \&d,}
+\DoxyCodeLine{00197\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \_\_m128i\ \&xmm1,\_\_m128i\ \&xmm2,int32\_t\ \&val,int32\_t\ \&min\_val,int32\_t\ \&min\_d);}
+\DoxyCodeLine{00198\ \ \ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{void}\ findMatch\ (int32\_t\ \&u,int32\_t\ \&v,\textcolor{keywordtype}{float}\ \&plane\_a,\textcolor{keywordtype}{float}\ \&plane\_b,\textcolor{keywordtype}{float}\ \&plane\_c,}
+\DoxyCodeLine{00199\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ int32\_t*\ disparity\_grid,int32\_t\ *grid\_dims,uint8\_t*\ I1\_desc,uint8\_t*\ I2\_desc,}
+\DoxyCodeLine{00200\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ int32\_t\ *P,int32\_t\ \&plane\_radius,\textcolor{keywordtype}{bool}\ \&valid,\textcolor{keywordtype}{bool}\ \&right\_image,\textcolor{keywordtype}{float}*\ D);}
+\DoxyCodeLine{00201\ \ \ \textcolor{keywordtype}{void}\ computeDisparity\ (std::vector<support\_pt>\ p\_support,std::vector<triangle>\ tri,int32\_t*\ disparity\_grid,int32\_t*\ grid\_dims,}
+\DoxyCodeLine{00202\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ uint8\_t*\ I1\_desc,uint8\_t*\ I2\_desc,\textcolor{keywordtype}{bool}\ right\_image,\textcolor{keywordtype}{float}*\ D);}
+\DoxyCodeLine{00203\ }
+\DoxyCodeLine{00204\ \ \ \textcolor{comment}{//\ L/R\ consistency\ check}}
+\DoxyCodeLine{00205\ \ \ \textcolor{keywordtype}{void}\ leftRightConsistencyCheck\ (\textcolor{keywordtype}{float}*\ D1,\textcolor{keywordtype}{float}*\ D2);}
+\DoxyCodeLine{00206\ }
+\DoxyCodeLine{00207\ \ \ \textcolor{comment}{//\ postprocessing}}
+\DoxyCodeLine{00208\ \ \ \textcolor{keywordtype}{void}\ removeSmallSegments\ (\textcolor{keywordtype}{float}*\ D);}
+\DoxyCodeLine{00209\ \ \ \textcolor{keywordtype}{void}\ gapInterpolation\ (\textcolor{keywordtype}{float}*\ D);}
+\DoxyCodeLine{00210\ }
+\DoxyCodeLine{00211\ \ \ \textcolor{comment}{//\ optional\ postprocessing}}
+\DoxyCodeLine{00212\ \ \ \textcolor{keywordtype}{void}\ adaptiveMean\ (\textcolor{keywordtype}{float}*\ D);}
+\DoxyCodeLine{00213\ \ \ \textcolor{keywordtype}{void}\ median\ (\textcolor{keywordtype}{float}*\ D);}
+\DoxyCodeLine{00214\ }
+\DoxyCodeLine{00215\ \textcolor{keyword}{protected}:}
+\DoxyCodeLine{00216\ \ \ \textcolor{comment}{//\ parameter\ set}}
+\DoxyCodeLine{00217\ \ \ parameters\ param;}
+\DoxyCodeLine{00218\ }
+\DoxyCodeLine{00219\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00220\ \ \ \textcolor{comment}{//\ memory\ aligned\ input\ images\ +\ dimensions}}
+\DoxyCodeLine{00221\ \ \ uint8\_t\ *I1,*I2;}
+\DoxyCodeLine{00222\ \ \ int32\_t\ width,height,bpl;}
+\DoxyCodeLine{00223\ }
+\DoxyCodeLine{00224\ \ \ \textcolor{comment}{//\ profiling\ timer}}
+\DoxyCodeLine{00225\ \textcolor{preprocessor}{\#ifdef\ PROFILE}}
+\DoxyCodeLine{00226\ \ \ Timer\ timer;}
+\DoxyCodeLine{00227\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00228\ \};}
+\DoxyCodeLine{00229\ }
+\DoxyCodeLine{00230\ \textcolor{preprocessor}{\#endif}}
+
+\end{DoxyCode}

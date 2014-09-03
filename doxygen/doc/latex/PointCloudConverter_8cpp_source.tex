@@ -1,0 +1,23 @@
+\doxysection{Point\+Cloud\+Converter.\+cpp}
+\label{PointCloudConverter_8cpp_source}\index{/home/runner/work/stereo-\/vision/stereo-\/vision/gh-\/pages/modules/pointCloudConversion/PointCloudConverter.cpp@{/home/runner/work/stereo-\/vision/stereo-\/vision/gh-\/pages/modules/pointCloudConversion/PointCloudConverter.cpp}}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ }
+\DoxyCodeLine{00002\ \textcolor{preprocessor}{\#include\ <yarp/os/LogStream.h>}}
+\DoxyCodeLine{00003\ \textcolor{preprocessor}{\#include\ "{}RGBD2PointCloud.hpp"{}}}
+\DoxyCodeLine{00004\ }
+\DoxyCodeLine{00005\ \textcolor{keyword}{using\ namespace\ }std;}
+\DoxyCodeLine{00006\ \textcolor{keyword}{using\ namespace\ }yarp::os;}
+\DoxyCodeLine{00007\ \textcolor{keyword}{using\ namespace\ }yarp::dev;}
+\DoxyCodeLine{00008\ }
+\DoxyCodeLine{00009\ \textcolor{keywordtype}{int}\ main(\textcolor{keywordtype}{int}\ argc,\textcolor{keywordtype}{char}\ *argv[])}
+\DoxyCodeLine{00010\ \{}
+\DoxyCodeLine{00011\ \ \ \ \ Network\ yarp;}
+\DoxyCodeLine{00012\ \ \ \ \ ResourceFinder\ rf;}
+\DoxyCodeLine{00013\ \ \ \ \ RGBD2PointCloud\ module;}
+\DoxyCodeLine{00014\ }
+\DoxyCodeLine{00015\ \ \ \ \ rf.configure(argc,argv);}
+\DoxyCodeLine{00016\ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{module}.runModule(rf);}
+\DoxyCodeLine{00017\ \}}
+
+\end{DoxyCode}

@@ -1,0 +1,1794 @@
+\doxysection{cvui.\+h}
+\label{cvui_8h_source}\index{/home/runner/work/stereo-\/vision/stereo-\/vision/gh-\/pages/modules/DisparityModule/cvui.h@{/home/runner/work/stereo-\/vision/stereo-\/vision/gh-\/pages/modules/DisparityModule/cvui.h}}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{/*}}
+\DoxyCodeLine{00002\ \textcolor{comment}{\ A\ (very)\ simple\ UI\ lib\ built\ on\ top\ of\ OpenCV\ drawing\ primitives.}}
+\DoxyCodeLine{00003\ \textcolor{comment}{\ Version:\ 2.7.0}}
+\DoxyCodeLine{00004\ \textcolor{comment}{}}
+\DoxyCodeLine{00005\ \textcolor{comment}{\ Usage:}}
+\DoxyCodeLine{00006\ \textcolor{comment}{}}
+\DoxyCodeLine{00007\ \textcolor{comment}{\ One\ (and\ only\ one)\ of\ your\ C++\ files\ must\ define\ CVUI\_IMPLEMENTATION}}
+\DoxyCodeLine{00008\ \textcolor{comment}{\ before\ the\ inclusion\ of\ cvui.h\ to\ ensure\ its\ implementaiton\ is\ compiled.}}
+\DoxyCodeLine{00009\ \textcolor{comment}{}}
+\DoxyCodeLine{00010\ \textcolor{comment}{\ E.g:}}
+\DoxyCodeLine{00011\ \textcolor{comment}{}}
+\DoxyCodeLine{00012\ \textcolor{comment}{\ \ \ \#define\ CVUI\_IMPLEMENTATION}}
+\DoxyCodeLine{00013\ \textcolor{comment}{\ \ \ \#include\ "{}cvui.h"{}}}
+\DoxyCodeLine{00014\ \textcolor{comment}{}}
+\DoxyCodeLine{00015\ \textcolor{comment}{\ \ \ int\ main()\ \{}}
+\DoxyCodeLine{00016\ \textcolor{comment}{\ \ \ \}}}
+\DoxyCodeLine{00017\ \textcolor{comment}{}}
+\DoxyCodeLine{00018\ \textcolor{comment}{\ All\ other\ files\ can\ include\ cvui.h\ without\ defining\ CVUI\_IMPLEMENTATION.}}
+\DoxyCodeLine{00019\ \textcolor{comment}{\ }}
+\DoxyCodeLine{00020\ \textcolor{comment}{\ Use\ of\ cvui\ revolves\ around\ calling\ cvui::init()\ to\ initialize\ the\ lib,\ }}
+\DoxyCodeLine{00021\ \textcolor{comment}{\ rendering\ cvui\ components\ to\ a\ cv::Mat\ (that\ you\ handle\ yourself)\ and}}
+\DoxyCodeLine{00022\ \textcolor{comment}{\ finally\ showing\ that\ cv::Mat\ on\ the\ screen\ using\ cvui::imshow(),\ which}}
+\DoxyCodeLine{00023\ \textcolor{comment}{\ is\ cvui's\ version\ of\ cv::imshow().\ Alternatively\ you\ can\ use\ cv::imshow()}}
+\DoxyCodeLine{00024\ \textcolor{comment}{\ to\ show\ things,\ but\ in\ such\ case\ you\ must\ call\ cvui::update()\ yourself}}
+\DoxyCodeLine{00025\ \textcolor{comment}{\ before\ calling\ cv::imshow().}}
+\DoxyCodeLine{00026\ \textcolor{comment}{\ }}
+\DoxyCodeLine{00027\ \textcolor{comment}{\ E.g.:}}
+\DoxyCodeLine{00028\ \textcolor{comment}{}}
+\DoxyCodeLine{00029\ \textcolor{comment}{\ \ \ \#include\ <opencv2/opencv.hpp>}}
+\DoxyCodeLine{00030\ \textcolor{comment}{\ \ \ \#define\ CVUI\_IMPLEMENTATION}}
+\DoxyCodeLine{00031\ \textcolor{comment}{\ \ \ \#include\ "{}cvui.h"{}}}
+\DoxyCodeLine{00032\ \textcolor{comment}{}}
+\DoxyCodeLine{00033\ \textcolor{comment}{\ \ \ \#define\ WINDOW1\_NAME\ "{}Window\ 1"{}}}
+\DoxyCodeLine{00034\ \textcolor{comment}{}}
+\DoxyCodeLine{00035\ \textcolor{comment}{\ \ \ int\ main()\ \{}}
+\DoxyCodeLine{00036\ \textcolor{comment}{\ \ \ \ \ cvui::init(WINDOW1\_NAME);}}
+\DoxyCodeLine{00037\ \textcolor{comment}{\ \ \ \ \ cv::Mat\ frame\ =\ cv::Mat(cv::Size(400,\ 200),\ CV\_8UC3);}}
+\DoxyCodeLine{00038\ \textcolor{comment}{}}
+\DoxyCodeLine{00039\ \textcolor{comment}{\ \ \ \ \ while(true)\ \{}}
+\DoxyCodeLine{00040\ \textcolor{comment}{\ \ \ \ \ \ \ frame\ =\ cv::Scalar(49,\ 52,\ 49);}}
+\DoxyCodeLine{00041\ \textcolor{comment}{\ \ \ \ \ \ \ cvui::text(frame,\ x,\ y,\ "{}Hello\ world!"{});}}
+\DoxyCodeLine{00042\ \textcolor{comment}{}}
+\DoxyCodeLine{00043\ \textcolor{comment}{\ \ \ \ \ \ \ cvui::imshow(WINDOW1\_NAME,\ frame);}}
+\DoxyCodeLine{00044\ \textcolor{comment}{}}
+\DoxyCodeLine{00045\ \textcolor{comment}{\ \ \ \ \ \ \ if\ (cv::waitKey(20)\ ==\ 27)\ \{}}
+\DoxyCodeLine{00046\ \textcolor{comment}{\ \ \ \ \ \ \ \ \ break;}}
+\DoxyCodeLine{00047\ \textcolor{comment}{\ \ \ \ \ \ \ \}}}
+\DoxyCodeLine{00048\ \textcolor{comment}{\ \ \ \ \}}}
+\DoxyCodeLine{00049\ \textcolor{comment}{\ \ \ \ return\ 0;}}
+\DoxyCodeLine{00050\ \textcolor{comment}{\ \ \}}}
+\DoxyCodeLine{00051\ \textcolor{comment}{}}
+\DoxyCodeLine{00052\ \textcolor{comment}{\ Read\ the\ full\ documentation\ at\ https://dovyski.github.io/cvui/}}
+\DoxyCodeLine{00053\ \textcolor{comment}{\ }}
+\DoxyCodeLine{00054\ \textcolor{comment}{\ Copyright\ (c)\ 2016\ Fernando\ Bevilacqua\ <dovyski@gmail.com>}}
+\DoxyCodeLine{00055\ \textcolor{comment}{\ Licensed\ under\ the\ MIT\ license.}}
+\DoxyCodeLine{00056\ \textcolor{comment}{*/}}
+\DoxyCodeLine{00057\ }
+\DoxyCodeLine{00058\ \textcolor{preprocessor}{\#ifndef\ \_CVUI\_H\_}}
+\DoxyCodeLine{00059\ \textcolor{preprocessor}{\#define\ \_CVUI\_H\_}}
+\DoxyCodeLine{00060\ }
+\DoxyCodeLine{00061\ \textcolor{preprocessor}{\#include\ <iostream>}}
+\DoxyCodeLine{00062\ \textcolor{preprocessor}{\#include\ <vector>}}
+\DoxyCodeLine{00063\ \textcolor{preprocessor}{\#include\ <map>}}
+\DoxyCodeLine{00064\ \textcolor{preprocessor}{\#include\ <stdarg.h>}}
+\DoxyCodeLine{00065\ }
+\DoxyCodeLine{00066\ \textcolor{preprocessor}{\#include\ <opencv2/imgproc/imgproc.hpp>}}
+\DoxyCodeLine{00067\ \textcolor{preprocessor}{\#include\ <opencv2/highgui/highgui.hpp>}}
+\DoxyCodeLine{00068\ \textcolor{preprocessor}{\#include\ <opencv2/core/core.hpp>}}
+\DoxyCodeLine{00069\ }
+\DoxyCodeLine{00070\ \textcolor{keyword}{namespace\ }cvui}
+\DoxyCodeLine{00071\ \{}
+\DoxyCodeLine{00088\ \textcolor{keywordtype}{void}\ init(\textcolor{keyword}{const}\ cv::String\&\ theWindowName,\ \textcolor{keywordtype}{int}\ theDelayWaitKey\ =\ -\/1,\ \textcolor{keywordtype}{bool}\ theCreateNamedWindow\ =\ \textcolor{keyword}{true});}
+\DoxyCodeLine{00089\ }
+\DoxyCodeLine{00106\ \textcolor{keywordtype}{void}\ init(\textcolor{keyword}{const}\ cv::String\ theWindowNames[],\ \textcolor{keywordtype}{size\_t}\ theHowManyWindows,\ \textcolor{keywordtype}{int}\ theDelayWaitKey\ =\ -\/1,\ \textcolor{keywordtype}{bool}\ theCreateNamedWindows\ =\ \textcolor{keyword}{true});}
+\DoxyCodeLine{00107\ }
+\DoxyCodeLine{00122\ \textcolor{keywordtype}{void}\ watch(\textcolor{keyword}{const}\ cv::String\&\ theWindowName,\ \textcolor{keywordtype}{bool}\ theCreateNamedWindow\ =\ \textcolor{keyword}{true});}
+\DoxyCodeLine{00123\ }
+\DoxyCodeLine{00183\ \textcolor{keywordtype}{void}\ context(\textcolor{keyword}{const}\ cv::String\&\ theWindowName);}
+\DoxyCodeLine{00184\ }
+\DoxyCodeLine{00202\ \textcolor{keywordtype}{void}\ imshow(\textcolor{keyword}{const}\ cv::String\&\ theWindowName,\ cv::InputArray\ theFrame);}
+\DoxyCodeLine{00203\ }
+\DoxyCodeLine{00211\ \textcolor{keywordtype}{int}\ lastKeyPressed();}
+\DoxyCodeLine{00212\ }
+\DoxyCodeLine{00219\ cv::Point\ mouse(\textcolor{keyword}{const}\ cv::String\&\ theWindowName\ =\ \textcolor{stringliteral}{"{}"{}});}
+\DoxyCodeLine{00220\ }
+\DoxyCodeLine{00248\ \textcolor{keywordtype}{bool}\ mouse(\textcolor{keywordtype}{int}\ theQuery);}
+\DoxyCodeLine{00249\ }
+\DoxyCodeLine{00262\ \textcolor{keywordtype}{bool}\ mouse(\textcolor{keyword}{const}\ cv::String\&\ theWindowName,\ \textcolor{keywordtype}{int}\ theQuery);}
+\DoxyCodeLine{00263\ }
+\DoxyCodeLine{00275\ \textcolor{keywordtype}{bool}\ mouse(\textcolor{keywordtype}{int}\ theButton,\ \textcolor{keywordtype}{int}\ theQuery);}
+\DoxyCodeLine{00276\ }
+\DoxyCodeLine{00286\ \textcolor{keywordtype}{bool}\ mouse(\textcolor{keyword}{const}\ cv::String\&\ theWindowName,\ \textcolor{keywordtype}{int}\ theButton,\ \textcolor{keywordtype}{int}\ theQuery);}
+\DoxyCodeLine{00287\ }
+\DoxyCodeLine{00298\ \textcolor{keywordtype}{bool}\ button(cv::Mat\&\ theWhere,\ \textcolor{keywordtype}{int}\ theX,\ \textcolor{keywordtype}{int}\ theY,\ \textcolor{keyword}{const}\ cv::String\&\ theLabel);}
+\DoxyCodeLine{00299\ }
+\DoxyCodeLine{00312\ \textcolor{keywordtype}{bool}\ button(cv::Mat\&\ theWhere,\ \textcolor{keywordtype}{int}\ theX,\ \textcolor{keywordtype}{int}\ theY,\ \textcolor{keywordtype}{int}\ theWidth,\ \textcolor{keywordtype}{int}\ theHeight,\ \textcolor{keyword}{const}\ cv::String\&\ theLabel);}
+\DoxyCodeLine{00313\ }
+\DoxyCodeLine{00331\ \textcolor{keywordtype}{bool}\ button(cv::Mat\&\ theWhere,\ \textcolor{keywordtype}{int}\ theX,\ \textcolor{keywordtype}{int}\ theY,\ cv::Mat\&\ theIdle,\ cv::Mat\&\ theOver,\ cv::Mat\&\ theDown);}
+\DoxyCodeLine{00332\ }
+\DoxyCodeLine{00344\ \textcolor{keywordtype}{void}\ image(cv::Mat\&\ theWhere,\ \textcolor{keywordtype}{int}\ theX,\ \textcolor{keywordtype}{int}\ theY,\ cv::Mat\&\ theImage);}
+\DoxyCodeLine{00345\ }
+\DoxyCodeLine{00358\ \textcolor{keywordtype}{bool}\ checkbox(cv::Mat\&\ theWhere,\ \textcolor{keywordtype}{int}\ theX,\ \textcolor{keywordtype}{int}\ theY,\ \textcolor{keyword}{const}\ cv::String\&\ theLabel,\ \textcolor{keywordtype}{bool}\ *theState,\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ theColor\ =\ 0xCECECE);}
+\DoxyCodeLine{00359\ }
+\DoxyCodeLine{00372\ \textcolor{keywordtype}{void}\ text(cv::Mat\&\ theWhere,\ \textcolor{keywordtype}{int}\ theX,\ \textcolor{keywordtype}{int}\ theY,\ \textcolor{keyword}{const}\ cv::String\&\ theText,\ \textcolor{keywordtype}{double}\ theFontScale\ =\ 0.4,\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ theColor\ =\ 0xCECECE);}
+\DoxyCodeLine{00373\ }
+\DoxyCodeLine{00391\ \textcolor{keywordtype}{void}\ printf(cv::Mat\&\ theWhere,\ \textcolor{keywordtype}{int}\ theX,\ \textcolor{keywordtype}{int}\ theY,\ \textcolor{keywordtype}{double}\ theFontScale,\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ theColor,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{char}\ *theFmt,\ ...);}
+\DoxyCodeLine{00392\ }
+\DoxyCodeLine{00410\ \textcolor{keywordtype}{void}\ printf(cv::Mat\&\ theWhere,\ \textcolor{keywordtype}{int}\ theX,\ \textcolor{keywordtype}{int}\ theY,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{char}\ *theFmt,\ ...);}
+\DoxyCodeLine{00411\ }
+\DoxyCodeLine{00424\ \textcolor{keywordtype}{int}\ counter(cv::Mat\&\ theWhere,\ \textcolor{keywordtype}{int}\ theX,\ \textcolor{keywordtype}{int}\ theY,\ \textcolor{keywordtype}{int}\ *theValue,\ \textcolor{keywordtype}{int}\ theStep\ =\ 1,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{char}\ *theFormat\ =\ \textcolor{stringliteral}{"{}\%d"{}});}
+\DoxyCodeLine{00425\ }
+\DoxyCodeLine{00438\ \textcolor{keywordtype}{double}\ counter(cv::Mat\&\ theWhere,\ \textcolor{keywordtype}{int}\ theX,\ \textcolor{keywordtype}{int}\ theY,\ \textcolor{keywordtype}{double}\ *theValue,\ \textcolor{keywordtype}{double}\ theStep\ =\ 0.5,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{char}\ *theFormat\ =\ \textcolor{stringliteral}{"{}\%.2f"{}});}
+\DoxyCodeLine{00439\ }
+\DoxyCodeLine{00474\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ T>}
+\DoxyCodeLine{00475\ \textcolor{keywordtype}{bool}\ trackbar(cv::Mat\&\ theWhere,\ \textcolor{keywordtype}{int}\ theX,\ \textcolor{keywordtype}{int}\ theY,\ \textcolor{keywordtype}{int}\ theWidth,\ T\ *theValue,\ T\ theMin,\ T\ theMax,\ \textcolor{keywordtype}{int}\ theSegments\ =\ 1,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{char}\ *theLabelFormat\ =\ \textcolor{stringliteral}{"{}\%.1Lf"{}},\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ theOptions\ =\ 0,\ T\ theDiscreteStep\ =\ 1);}
+\DoxyCodeLine{00476\ }
+\DoxyCodeLine{00489\ \textcolor{keywordtype}{void}\ window(cv::Mat\&\ theWhere,\ \textcolor{keywordtype}{int}\ theX,\ \textcolor{keywordtype}{int}\ theY,\ \textcolor{keywordtype}{int}\ theWidth,\ \textcolor{keywordtype}{int}\ theHeight,\ \textcolor{keyword}{const}\ cv::String\&\ theTitle);}
+\DoxyCodeLine{00490\ }
+\DoxyCodeLine{00504\ \textcolor{keywordtype}{void}\ rect(cv::Mat\&\ theWhere,\ \textcolor{keywordtype}{int}\ theX,\ \textcolor{keywordtype}{int}\ theY,\ \textcolor{keywordtype}{int}\ theWidth,\ \textcolor{keywordtype}{int}\ theHeight,\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ theBorderColor,\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ theFillingColor\ =\ 0xff000000);}
+\DoxyCodeLine{00505\ }
+\DoxyCodeLine{00519\ \textcolor{keywordtype}{void}\ sparkline(cv::Mat\&\ theWhere,\ std::vector<double>\&\ theValues,\ \textcolor{keywordtype}{int}\ theX,\ \textcolor{keywordtype}{int}\ theY,\ \textcolor{keywordtype}{int}\ theWidth,\ \textcolor{keywordtype}{int}\ theHeight,\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ theColor\ =\ 0x00FF00);}
+\DoxyCodeLine{00520\ }
+\DoxyCodeLine{00542\ \textcolor{keywordtype}{int}\ iarea(\textcolor{keywordtype}{int}\ theX,\ \textcolor{keywordtype}{int}\ theY,\ \textcolor{keywordtype}{int}\ theWidth,\ \textcolor{keywordtype}{int}\ theHeight);}
+\DoxyCodeLine{00543\ }
+\DoxyCodeLine{00605\ \textcolor{keywordtype}{void}\ beginRow(cv::Mat\ \&theWhere,\ \textcolor{keywordtype}{int}\ theX,\ \textcolor{keywordtype}{int}\ theY,\ \textcolor{keywordtype}{int}\ theWidth\ =\ -\/1,\ \textcolor{keywordtype}{int}\ theHeight\ =\ -\/1,\ \textcolor{keywordtype}{int}\ thePadding\ =\ 0);}
+\DoxyCodeLine{00606\ }
+\DoxyCodeLine{00615\ \textcolor{keywordtype}{void}\ endRow();}
+\DoxyCodeLine{00616\ }
+\DoxyCodeLine{00678\ \textcolor{keywordtype}{void}\ beginColumn(cv::Mat\ \&theWhere,\ \textcolor{keywordtype}{int}\ theX,\ \textcolor{keywordtype}{int}\ theY,\ \textcolor{keywordtype}{int}\ theWidth\ =\ -\/1,\ \textcolor{keywordtype}{int}\ theHeight\ =\ -\/1,\ \textcolor{keywordtype}{int}\ thePadding\ =\ 0);}
+\DoxyCodeLine{00679\ }
+\DoxyCodeLine{00688\ \textcolor{keywordtype}{void}\ endColumn();}
+\DoxyCodeLine{00689\ }
+\DoxyCodeLine{00705\ \textcolor{keywordtype}{void}\ beginRow(\textcolor{keywordtype}{int}\ theWidth\ =\ -\/1,\ \textcolor{keywordtype}{int}\ theHeight\ =\ -\/1,\ \textcolor{keywordtype}{int}\ thePadding\ =\ 0);}
+\DoxyCodeLine{00706\ }
+\DoxyCodeLine{00722\ \textcolor{keywordtype}{void}\ beginColumn(\textcolor{keywordtype}{int}\ theWidth\ =\ -\/1,\ \textcolor{keywordtype}{int}\ theHeight\ =\ -\/1,\ \textcolor{keywordtype}{int}\ thePadding\ =\ 0);}
+\DoxyCodeLine{00723\ }
+\DoxyCodeLine{00739\ \textcolor{keywordtype}{void}\ space(\textcolor{keywordtype}{int}\ theValue\ =\ 5);}
+\DoxyCodeLine{00740\ }
+\DoxyCodeLine{00756\ \textcolor{keywordtype}{void}\ text(\textcolor{keyword}{const}\ cv::String\&\ theText,\ \textcolor{keywordtype}{double}\ theFontScale\ =\ 0.4,\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ theColor\ =\ 0xCECECE);}
+\DoxyCodeLine{00757\ }
+\DoxyCodeLine{00775\ \textcolor{keywordtype}{bool}\ button(\textcolor{keywordtype}{int}\ theWidth,\ \textcolor{keywordtype}{int}\ theHeight,\ \textcolor{keyword}{const}\ cv::String\&\ theLabel);}
+\DoxyCodeLine{00776\ }
+\DoxyCodeLine{00791\ \textcolor{keywordtype}{bool}\ button(\textcolor{keyword}{const}\ cv::String\&\ theLabel);}
+\DoxyCodeLine{00792\ }
+\DoxyCodeLine{00815\ \textcolor{keywordtype}{bool}\ button(cv::Mat\&\ theIdle,\ cv::Mat\&\ theOver,\ cv::Mat\&\ theDown);}
+\DoxyCodeLine{00816\ }
+\DoxyCodeLine{00831\ \textcolor{keywordtype}{void}\ image(cv::Mat\&\ theImage);}
+\DoxyCodeLine{00832\ }
+\DoxyCodeLine{00849\ \textcolor{keywordtype}{bool}\ checkbox(\textcolor{keyword}{const}\ cv::String\&\ theLabel,\ \textcolor{keywordtype}{bool}\ *theState,\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ theColor\ =\ 0xCECECE);}
+\DoxyCodeLine{00850\ }
+\DoxyCodeLine{00873\ \textcolor{keywordtype}{void}\ printf(\textcolor{keywordtype}{double}\ theFontScale,\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ theColor,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{char}\ *theFmt,\ ...);}
+\DoxyCodeLine{00874\ }
+\DoxyCodeLine{00896\ \textcolor{keywordtype}{void}\ printf(\textcolor{keyword}{const}\ \textcolor{keywordtype}{char}\ *theFmt,\ ...);}
+\DoxyCodeLine{00897\ }
+\DoxyCodeLine{00915\ \textcolor{keywordtype}{int}\ counter(\textcolor{keywordtype}{int}\ *theValue,\ \textcolor{keywordtype}{int}\ theStep\ =\ 1,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{char}\ *theFormat\ =\ \textcolor{stringliteral}{"{}\%d"{}});}
+\DoxyCodeLine{00916\ }
+\DoxyCodeLine{00934\ \textcolor{keywordtype}{double}\ counter(\textcolor{keywordtype}{double}\ *theValue,\ \textcolor{keywordtype}{double}\ theStep\ =\ 0.5,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{char}\ *theFormat\ =\ \textcolor{stringliteral}{"{}\%.2f"{}});}
+\DoxyCodeLine{00935\ }
+\DoxyCodeLine{00975\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ T>\ \textcolor{comment}{//\ T\ can\ be\ any\ float\ type\ (float,\ double,\ long\ double)}}
+\DoxyCodeLine{00976\ \textcolor{keywordtype}{bool}\ trackbar(\textcolor{keywordtype}{int}\ theWidth,\ T\ *theValue,\ T\ theMin,\ T\ theMax,\ \textcolor{keywordtype}{int}\ theSegments\ =\ 1,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{char}\ *theLabelFormat\ =\ \textcolor{stringliteral}{"{}\%.1Lf"{}},\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ theOptions\ =\ 0,\ T\ theDiscreteStep\ =\ 1);}
+\DoxyCodeLine{00977\ }
+\DoxyCodeLine{00993\ \textcolor{keywordtype}{void}\ window(\textcolor{keywordtype}{int}\ theWidth,\ \textcolor{keywordtype}{int}\ theHeight,\ \textcolor{keyword}{const}\ cv::String\&\ theTitle);}
+\DoxyCodeLine{00994\ }
+\DoxyCodeLine{01011\ \textcolor{keywordtype}{void}\ rect(\textcolor{keywordtype}{int}\ theWidth,\ \textcolor{keywordtype}{int}\ theHeight,\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ theBorderColor,\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ theFillingColor\ =\ 0xff000000);}
+\DoxyCodeLine{01012\ }
+\DoxyCodeLine{01028\ \textcolor{keywordtype}{void}\ sparkline(std::vector<double>\&\ theValues,\ \textcolor{keywordtype}{int}\ theWidth,\ \textcolor{keywordtype}{int}\ theHeight,\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ theColor\ =\ 0x00FF00);}
+\DoxyCodeLine{01029\ }
+\DoxyCodeLine{01040\ \textcolor{keywordtype}{void}\ update(\textcolor{keyword}{const}\ cv::String\&\ theWindowName\ =\ \textcolor{stringliteral}{"{}"{}});}
+\DoxyCodeLine{01041\ }
+\DoxyCodeLine{01042\ \textcolor{comment}{//\ Internally\ used\ to\ handle\ mouse\ events}}
+\DoxyCodeLine{01043\ \textcolor{keywordtype}{void}\ handleMouse(\textcolor{keywordtype}{int}\ theEvent,\ \textcolor{keywordtype}{int}\ theX,\ \textcolor{keywordtype}{int}\ theY,\ \textcolor{keywordtype}{int}\ theFlags,\ \textcolor{keywordtype}{void}*\ theData);}
+\DoxyCodeLine{01044\ }
+\DoxyCodeLine{01045\ \textcolor{preprocessor}{\#define\ CVUI\_ANTIALISED\ cv::LINE\_AA}}
+\DoxyCodeLine{01046\ \textcolor{preprocessor}{\#define\ CVUI\_FILLED\ -\/1}}
+\DoxyCodeLine{01047\ }
+\DoxyCodeLine{01048\ \textcolor{comment}{//\ If\ we\ are\ not\ in\ a\ Windows-\/based\ environment,\ replace\ Windows-\/specific\ functions\ with}}
+\DoxyCodeLine{01049\ \textcolor{comment}{//\ their\ POSIX\ equivalents.}}
+\DoxyCodeLine{01050\ \textcolor{preprocessor}{\#if\ !defined(\_MSC\_VER)}}
+\DoxyCodeLine{01051\ \textcolor{preprocessor}{\ \ \ \ \#define\ vsprintf\_s\ vsprintf}}
+\DoxyCodeLine{01052\ \textcolor{preprocessor}{\ \ \ \ \#define\ sprintf\_s\ sprintf}}
+\DoxyCodeLine{01053\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{01054\ }
+\DoxyCodeLine{01055\ \textcolor{comment}{//\ Adjust\ things\ accoridng\ to\ platform}}
+\DoxyCodeLine{01056\ \textcolor{preprocessor}{\#ifdef\ \_MSC\_VER}}
+\DoxyCodeLine{01057\ \textcolor{preprocessor}{\ \ \ \ \#define\ \_CVUI\_COMPILE\_MESSAGE(x)\ message(x)}}
+\DoxyCodeLine{01058\ }
+\DoxyCodeLine{01059\ \ \ \ \ \textcolor{comment}{//\ If\ windows.h\ has\ already\ been\ included,\ min()\ and\ max()\ will\ be\ defined.}}
+\DoxyCodeLine{01060\ \ \ \ \ \textcolor{comment}{//\ In\ such\ case,\ a\ shit\ storm\ will\ rain\ on\ us,\ producing\ all\ kinds\ of}}
+\DoxyCodeLine{01061\ \ \ \ \ \textcolor{comment}{//\ compilation\ problems\ with\ cvui.\ If\ min/max\ are\ already\ defined,}}
+\DoxyCodeLine{01062\ \ \ \ \ \textcolor{comment}{//\ let's\ undef\ them\ for\ now\ and\ redef\ them\ at\ the\ end\ of\ this\ file.}}
+\DoxyCodeLine{01063\ \textcolor{preprocessor}{\ \ \ \ \#ifdef\ min}}
+\DoxyCodeLine{01064\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \#define\ \_\_cvui\_min\ min}}
+\DoxyCodeLine{01065\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \#undef\ min}}
+\DoxyCodeLine{01066\ \textcolor{preprocessor}{\ \ \ \ \#endif}}
+\DoxyCodeLine{01067\ \textcolor{preprocessor}{\ \ \ \ \#ifdef\ max}}
+\DoxyCodeLine{01068\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \#define\ \_\_cvui\_max\ max}}
+\DoxyCodeLine{01069\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \#undef\ max}}
+\DoxyCodeLine{01070\ \textcolor{preprocessor}{\ \ \ \ \#endif}}
+\DoxyCodeLine{01071\ \textcolor{preprocessor}{\#elif\ \_\_GNUC\_\_}}
+\DoxyCodeLine{01072\ \textcolor{preprocessor}{\ \ \ \ \#define\ \_CVUI\_COMPILE\_MESSAGE(x)\ message\ x}}
+\DoxyCodeLine{01073\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{01074\ }
+\DoxyCodeLine{01075\ \textcolor{comment}{//\ Some\ compilation\ messages}}
+\DoxyCodeLine{01076\ \textcolor{preprocessor}{\#define\ \_CVUI\_IMPLEMENTATION\_NOTICE\ "{}cvui.h:\ compiling\ implementation\ because\ of\ CVUI\_IMPLEMENTATION.\ See:\ https://dovyski.github.io/cvui/usage/"{}}}
+\DoxyCodeLine{01077\ \textcolor{preprocessor}{\#define\ \_CVUI\_NO\_IMPLEMENTATION\_NOTICE\ "{}cvui.h:\ implementation\ skipped.\ Ensure\ one\ of\ your\ C++\ files\ included\ cvui.h\ after\ a\ \#define\ CVUI\_IMPLEMENTATION.\ See:\ https://dovyski.github.io/cvui/usage/"{}}}
+\DoxyCodeLine{01078\ }
+\DoxyCodeLine{01079\ \textcolor{comment}{//\ Below\ is\ paranoic,\ dramatic\ bug-\/fixing\ action\ to\ ensure\ no\ evil\ macro}}
+\DoxyCodeLine{01080\ \textcolor{comment}{//\ have\ already\ defined\ our\ names.\ For\ some\ bizarre\ reason,\ cvui\ did\ not}}
+\DoxyCodeLine{01081\ \textcolor{comment}{//\ compile\ in\ one\ of\ my\ projects\ because\ OUT\ was\ already\ defined.\ So\ be\ it.}}
+\DoxyCodeLine{01082\ \textcolor{preprocessor}{\#undef\ VERSION}}
+\DoxyCodeLine{01083\ \textcolor{preprocessor}{\#undef\ ROW}}
+\DoxyCodeLine{01084\ \textcolor{preprocessor}{\#undef\ COLUMN}}
+\DoxyCodeLine{01085\ \textcolor{preprocessor}{\#undef\ DOWN}}
+\DoxyCodeLine{01086\ \textcolor{preprocessor}{\#undef\ CLICK}}
+\DoxyCodeLine{01087\ \textcolor{preprocessor}{\#undef\ OVER}}
+\DoxyCodeLine{01088\ \textcolor{preprocessor}{\#undef\ OUT}}
+\DoxyCodeLine{01089\ \textcolor{preprocessor}{\#undef\ UP}}
+\DoxyCodeLine{01090\ \textcolor{preprocessor}{\#undef\ IS\_DOWN}}
+\DoxyCodeLine{01091\ \textcolor{preprocessor}{\#undef\ LEFT\_BUTTON}}
+\DoxyCodeLine{01092\ \textcolor{preprocessor}{\#undef\ MIDDLE\_BUTTON}}
+\DoxyCodeLine{01093\ \textcolor{preprocessor}{\#undef\ RIGHT\_BUTTON}}
+\DoxyCodeLine{01094\ }
+\DoxyCodeLine{01095\ \textcolor{comment}{//\ Check\ for\ Unix\ stuff}}
+\DoxyCodeLine{01096\ \textcolor{preprocessor}{\#ifdef\ \_\_GNUC\_\_}}
+\DoxyCodeLine{01097\ \ \ \ \ \textcolor{comment}{//\ just\ to\ remove\ the\ warning\ under\ gcc\ that\ is\ introduced\ by\ the\ VERSION\ variable\ below}}
+\DoxyCodeLine{01098\ \ \ \ \ \textcolor{comment}{//\ (needed\ for\ those\ who\ compile\ with\ -\/Werror\ (make\ warning\ as\ errors)}}
+\DoxyCodeLine{01099\ \textcolor{preprocessor}{\ \ \ \ \#pragma\ GCC\ diagnostic\ ignored\ "{}-\/Wunused-\/variable"{}}}
+\DoxyCodeLine{01100\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{01101\ }
+\DoxyCodeLine{01102\ \textcolor{comment}{//\ Lib\ version}}
+\DoxyCodeLine{01103\ \textcolor{keyword}{static}\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{char}\ *VERSION\ =\ \textcolor{stringliteral}{"{}2.7.0"{}};}
+\DoxyCodeLine{01104\ }
+\DoxyCodeLine{01105\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ ROW\ =\ 0;}
+\DoxyCodeLine{01106\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ COLUMN\ =\ 1;}
+\DoxyCodeLine{01107\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ DOWN\ =\ 2;}
+\DoxyCodeLine{01108\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ CLICK\ =\ 3;}
+\DoxyCodeLine{01109\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ OVER\ =\ 4;}
+\DoxyCodeLine{01110\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ OUT\ =\ 5;}
+\DoxyCodeLine{01111\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ UP\ =\ 6;}
+\DoxyCodeLine{01112\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ IS\_DOWN\ =\ 7;}
+\DoxyCodeLine{01113\ }
+\DoxyCodeLine{01114\ \textcolor{comment}{//\ Constants\ regarding\ mouse\ buttons}}
+\DoxyCodeLine{01115\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ LEFT\_BUTTON\ =\ 0;}
+\DoxyCodeLine{01116\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ MIDDLE\_BUTTON\ =\ 1;}
+\DoxyCodeLine{01117\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ RIGHT\_BUTTON\ =\ 2;}
+\DoxyCodeLine{01118\ }
+\DoxyCodeLine{01119\ \textcolor{comment}{//\ Constants\ regarding\ components}}
+\DoxyCodeLine{01120\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ TRACKBAR\_HIDE\_SEGMENT\_LABELS\ =\ 1;}
+\DoxyCodeLine{01121\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ TRACKBAR\_HIDE\_STEP\_SCALE\ =\ 2;}
+\DoxyCodeLine{01122\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ TRACKBAR\_DISCRETE\ =\ 4;}
+\DoxyCodeLine{01123\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ TRACKBAR\_HIDE\_MIN\_MAX\_LABELS\ =\ 8;}
+\DoxyCodeLine{01124\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ TRACKBAR\_HIDE\_VALUE\_LABEL\ =\ 16;}
+\DoxyCodeLine{01125\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ TRACKBAR\_HIDE\_LABELS\ =\ 32;}
+\DoxyCodeLine{01126\ }
+\DoxyCodeLine{01127\ \textcolor{comment}{//\ Describes\ the\ block\ structure\ used\ by\ the\ lib\ to\ handle\ \`{}begin*()`\ and\ \`{}end*()`\ calls.}}
+\DoxyCodeLine{01128\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\{}
+\DoxyCodeLine{01129\ \ \ \ \ cv::Mat\ where;\ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ where\ the\ block\ should\ be\ rendered\ to.}}
+\DoxyCodeLine{01130\ \ \ \ \ cv::Rect\ rect;\ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ the\ size\ and\ position\ of\ the\ block.}}
+\DoxyCodeLine{01131\ \ \ \ \ cv::Rect\ fill;\ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ the\ filled\ area\ occuppied\ by\ the\ block\ as\ it\ gets\ modified\ by\ its\ inner\ components.}}
+\DoxyCodeLine{01132\ \ \ \ \ cv::Point\ anchor;\ \ \ \ \ \ \ \textcolor{comment}{//\ the\ point\ where\ the\ next\ component\ of\ the\ block\ should\ be\ rendered.}}
+\DoxyCodeLine{01133\ \ \ \ \ \textcolor{keywordtype}{int}\ padding;\ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ padding\ among\ components\ within\ this\ block.}}
+\DoxyCodeLine{01134\ \ \ \ \ \textcolor{keywordtype}{int}\ type;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ type\ of\ the\ block,\ e.g.\ ROW\ or\ COLUMN.}}
+\DoxyCodeLine{01135\ \}\ cvui\_block\_t;}
+\DoxyCodeLine{01136\ }
+\DoxyCodeLine{01137\ \textcolor{comment}{//\ Describes\ a\ component\ label,\ including\ info\ about\ a\ shortcut.}}
+\DoxyCodeLine{01138\ \textcolor{comment}{//\ If\ a\ label\ contains\ "{}Re\&start"{},\ then:}}
+\DoxyCodeLine{01139\ \textcolor{comment}{//\ -\/\ hasShortcut\ will\ be\ true}}
+\DoxyCodeLine{01140\ \textcolor{comment}{//\ -\/\ shortcut\ will\ be\ 's'}}
+\DoxyCodeLine{01141\ \textcolor{comment}{//\ -\/\ textBeforeShortcut\ will\ be\ "{}Re"{}}}
+\DoxyCodeLine{01142\ \textcolor{comment}{//\ -\/\ textAfterShortcut\ will\ be\ "{}tart"{}}}
+\DoxyCodeLine{01143\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\{}
+\DoxyCodeLine{01144\ \ \ \ \ \textcolor{keywordtype}{bool}\ hasShortcut;}
+\DoxyCodeLine{01145\ \ \ \ \ \textcolor{keywordtype}{char}\ shortcut;}
+\DoxyCodeLine{01146\ \ \ \ \ std::string\ textBeforeShortcut;}
+\DoxyCodeLine{01147\ \ \ \ \ std::string\ textAfterShortcut;}
+\DoxyCodeLine{01148\ \}\ cvui\_label\_t;}
+\DoxyCodeLine{01149\ }
+\DoxyCodeLine{01150\ \textcolor{comment}{//\ Describe\ a\ mouse\ button}}
+\DoxyCodeLine{01151\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\{}
+\DoxyCodeLine{01152\ \ \ \ \ \textcolor{keywordtype}{bool}\ justReleased;\ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ if\ the\ mouse\ button\ was\ released,\ i.e.\ click\ event.}}
+\DoxyCodeLine{01153\ \ \ \ \ \textcolor{keywordtype}{bool}\ justPressed;\ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ if\ the\ mouse\ button\ was\ just\ pressed,\ i.e.\ true\ for\ a\ frame\ when\ a\ button\ is\ down.}}
+\DoxyCodeLine{01154\ \ \ \ \ \textcolor{keywordtype}{bool}\ pressed;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ if\ the\ mouse\ button\ is\ pressed\ or\ not.}}
+\DoxyCodeLine{01155\ \}\ cvui\_mouse\_btn\_t;}
+\DoxyCodeLine{01156\ }
+\DoxyCodeLine{01157\ \textcolor{comment}{//\ Describe\ the\ information\ of\ the\ mouse\ cursor}}
+\DoxyCodeLine{01158\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\{}
+\DoxyCodeLine{01159\ \ \ \ \ cvui\_mouse\_btn\_t\ buttons[3];\ \textcolor{comment}{//\ status\ of\ each\ button.\ Use\ cvui::\{RIGHT,LEFT,MIDDLE\}\_BUTTON\ to\ access\ the\ buttons.}}
+\DoxyCodeLine{01160\ \ \ \ \ cvui\_mouse\_btn\_t\ anyButton;\ \ \textcolor{comment}{//\ represent\ the\ behavior\ of\ all\ mouse\ buttons\ combined}}
+\DoxyCodeLine{01161\ \ \ \ \ cv::Point\ position;\ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ x\ and\ y\ coordinates\ of\ the\ mouse\ at\ the\ moment.}}
+\DoxyCodeLine{01162\ \}\ cvui\_mouse\_t;}
+\DoxyCodeLine{01163\ }
+\DoxyCodeLine{01164\ \textcolor{comment}{//\ Describes\ a\ (window)\ context.}}
+\DoxyCodeLine{01165\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\{}
+\DoxyCodeLine{01166\ \ \ \ \ cv::String\ windowName;\ \ \ \ \ \ \ \textcolor{comment}{//\ name\ of\ the\ window\ related\ to\ this\ context.}}
+\DoxyCodeLine{01167\ \ \ \ \ cvui\_mouse\_t\ mouse;\ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ the\ mouse\ cursor\ related\ to\ this\ context.}}
+\DoxyCodeLine{01168\ \}\ cvui\_context\_t;}
+\DoxyCodeLine{01169\ }
+\DoxyCodeLine{01170\ \textcolor{comment}{//\ Internal\ namespace\ with\ all\ code\ that\ is\ shared\ among\ components/functions.}}
+\DoxyCodeLine{01171\ \textcolor{comment}{//\ You\ should\ probably\ not\ be\ using\ anything\ from\ here.}}
+\DoxyCodeLine{01172\ \textcolor{keyword}{namespace\ }internal}
+\DoxyCodeLine{01173\ \{}
+\DoxyCodeLine{01174\ \ \ \ \ \textcolor{keyword}{static}\ cv::String\ gDefaultContext;}
+\DoxyCodeLine{01175\ \ \ \ \ \textcolor{keyword}{static}\ cv::String\ gCurrentContext;}
+\DoxyCodeLine{01176\ \ \ \ \ \textcolor{keyword}{static}\ std::map<cv::String,\ cvui\_context\_t>\ gContexts;\ \textcolor{comment}{//\ indexed\ by\ the\ window\ name.}}
+\DoxyCodeLine{01177\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keywordtype}{char}\ gBuffer[1024];}
+\DoxyCodeLine{01178\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keywordtype}{int}\ gLastKeyPressed;\ \textcolor{comment}{//\ TODO:\ collect\ it\ per\ window}}
+\DoxyCodeLine{01179\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keywordtype}{int}\ gDelayWaitKey;}
+\DoxyCodeLine{01180\ \ \ \ \ \textcolor{keyword}{static}\ cvui\_block\_t\ gScreen;}
+\DoxyCodeLine{01181\ }
+\DoxyCodeLine{01182\ \ \ \ \ \textcolor{keyword}{struct\ }TrackbarParams\ \{}
+\DoxyCodeLine{01183\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{long}\ \textcolor{keywordtype}{double}\ min;}
+\DoxyCodeLine{01184\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{long}\ \textcolor{keywordtype}{double}\ max;}
+\DoxyCodeLine{01185\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{long}\ \textcolor{keywordtype}{double}\ step;}
+\DoxyCodeLine{01186\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ segments;}
+\DoxyCodeLine{01187\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ options;}
+\DoxyCodeLine{01188\ \ \ \ \ \ \ \ \ std::string\ labelFormat;}
+\DoxyCodeLine{01189\ }
+\DoxyCodeLine{01190\ \ \ \ \ \ \ \ \ \textcolor{keyword}{inline}\ TrackbarParams()}
+\DoxyCodeLine{01191\ \ \ \ \ \ \ \ \ \ \ \ \ :\ min(0.)}
+\DoxyCodeLine{01192\ \ \ \ \ \ \ \ \ \ \ \ \ ,\ max(25.)}
+\DoxyCodeLine{01193\ \ \ \ \ \ \ \ \ \ \ \ \ ,\ step(1.)}
+\DoxyCodeLine{01194\ \ \ \ \ \ \ \ \ \ \ \ \ ,\ segments(0)}
+\DoxyCodeLine{01195\ \ \ \ \ \ \ \ \ \ \ \ \ ,\ options(0)}
+\DoxyCodeLine{01196\ \ \ \ \ \ \ \ \ \ \ \ \ ,\ labelFormat(\textcolor{stringliteral}{"{}\%.0Lf"{}})}
+\DoxyCodeLine{01197\ \ \ \ \ \ \ \ \ \{\}}
+\DoxyCodeLine{01198\ \ \ \ \ \};}
+\DoxyCodeLine{01199\ }
+\DoxyCodeLine{01200\ \ \ \ \ \textcolor{keyword}{static}\ cvui\_block\_t\ gStack[100];\ \textcolor{comment}{//\ TODO:\ make\ it\ dynamic?}}
+\DoxyCodeLine{01201\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keywordtype}{int}\ gStackCount\ =\ -\/1;}
+\DoxyCodeLine{01202\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ gTrackbarMarginX\ =\ 14;}
+\DoxyCodeLine{01203\ }
+\DoxyCodeLine{01204\ \ \ \ \ \textcolor{keywordtype}{bool}\ isMouseButton(cvui\_mouse\_btn\_t\&\ theButton,\ \textcolor{keywordtype}{int}\ theQuery);}
+\DoxyCodeLine{01205\ \ \ \ \ \textcolor{keywordtype}{void}\ resetMouseButton(cvui\_mouse\_btn\_t\&\ theButton);}
+\DoxyCodeLine{01206\ \ \ \ \ \textcolor{keywordtype}{void}\ init(\textcolor{keyword}{const}\ cv::String\&\ theWindowName,\ \textcolor{keywordtype}{int}\ theDelayWaitKey);}
+\DoxyCodeLine{01207\ \ \ \ \ cvui\_context\_t\&\ getContext(\textcolor{keyword}{const}\ cv::String\&\ theWindowName\ =\ \textcolor{stringliteral}{"{}"{}});}
+\DoxyCodeLine{01208\ \ \ \ \ \textcolor{keywordtype}{bool}\ bitsetHas(\textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ theBitset,\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ theValue);}
+\DoxyCodeLine{01209\ \ \ \ \ \textcolor{keywordtype}{void}\ error(\textcolor{keywordtype}{int}\ theId,\ std::string\ theMessage);}
+\DoxyCodeLine{01210\ \ \ \ \ \textcolor{keywordtype}{void}\ updateLayoutFlow(cvui\_block\_t\&\ theBlock,\ cv::Size\ theSize);}
+\DoxyCodeLine{01211\ \ \ \ \ \textcolor{keywordtype}{bool}\ blockStackEmpty();}
+\DoxyCodeLine{01212\ \ \ \ \ cvui\_block\_t\&\ topBlock();}
+\DoxyCodeLine{01213\ \ \ \ \ cvui\_block\_t\&\ pushBlock();}
+\DoxyCodeLine{01214\ \ \ \ \ cvui\_block\_t\&\ popBlock();}
+\DoxyCodeLine{01215\ \ \ \ \ \textcolor{keywordtype}{void}\ begin(\textcolor{keywordtype}{int}\ theType,\ cv::Mat\ \&theWhere,\ \textcolor{keywordtype}{int}\ theX,\ \textcolor{keywordtype}{int}\ theY,\ \textcolor{keywordtype}{int}\ theWidth,\ \textcolor{keywordtype}{int}\ theHeight,\ \textcolor{keywordtype}{int}\ thePadding);}
+\DoxyCodeLine{01216\ \ \ \ \ \textcolor{keywordtype}{void}\ end(\textcolor{keywordtype}{int}\ theType);}
+\DoxyCodeLine{01217\ \ \ \ \ cvui\_label\_t\ createLabel(\textcolor{keyword}{const}\ std::string\ \&theLabel);}
+\DoxyCodeLine{01218\ \ \ \ \ \textcolor{keywordtype}{int}\ iarea(\textcolor{keywordtype}{int}\ theX,\ \textcolor{keywordtype}{int}\ theY,\ \textcolor{keywordtype}{int}\ theWidth,\ \textcolor{keywordtype}{int}\ theHeight);}
+\DoxyCodeLine{01219\ \ \ \ \ \textcolor{keywordtype}{bool}\ button(cvui\_block\_t\&\ theBlock,\ \textcolor{keywordtype}{int}\ theX,\ \textcolor{keywordtype}{int}\ theY,\ \textcolor{keywordtype}{int}\ theWidth,\ \textcolor{keywordtype}{int}\ theHeight,\ \textcolor{keyword}{const}\ cv::String\&\ theLabel,\ \textcolor{keywordtype}{bool}\ theUpdateLayout);}
+\DoxyCodeLine{01220\ \ \ \ \ \textcolor{keywordtype}{bool}\ button(cvui\_block\_t\&\ theBlock,\ \textcolor{keywordtype}{int}\ theX,\ \textcolor{keywordtype}{int}\ theY,\ \textcolor{keyword}{const}\ cv::String\&\ theLabel);}
+\DoxyCodeLine{01221\ \ \ \ \ \textcolor{keywordtype}{bool}\ button(cvui\_block\_t\&\ theBlock,\ \textcolor{keywordtype}{int}\ theX,\ \textcolor{keywordtype}{int}\ theY,\ cv::Mat\&\ theIdle,\ cv::Mat\&\ theOver,\ cv::Mat\&\ theDown,\ \textcolor{keywordtype}{bool}\ theUpdateLayout);}
+\DoxyCodeLine{01222\ \ \ \ \ \textcolor{keywordtype}{void}\ image(cvui\_block\_t\&\ theBlock,\ \textcolor{keywordtype}{int}\ theX,\ \textcolor{keywordtype}{int}\ theY,\ cv::Mat\&\ theImage);}
+\DoxyCodeLine{01223\ \ \ \ \ \textcolor{keywordtype}{bool}\ checkbox(cvui\_block\_t\&\ theBlock,\ \textcolor{keywordtype}{int}\ theX,\ \textcolor{keywordtype}{int}\ theY,\ \textcolor{keyword}{const}\ cv::String\&\ theLabel,\ \textcolor{keywordtype}{bool}\ *theState,\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ theColor);}
+\DoxyCodeLine{01224\ \ \ \ \ \textcolor{keywordtype}{void}\ text(cvui\_block\_t\&\ theBlock,\ \textcolor{keywordtype}{int}\ theX,\ \textcolor{keywordtype}{int}\ theY,\ \textcolor{keyword}{const}\ cv::String\&\ theText,\ \textcolor{keywordtype}{double}\ theFontScale,\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ theColor,\ \textcolor{keywordtype}{bool}\ theUpdateLayout);}
+\DoxyCodeLine{01225\ \ \ \ \ \textcolor{keywordtype}{int}\ counter(cvui\_block\_t\&\ theBlock,\ \textcolor{keywordtype}{int}\ theX,\ \textcolor{keywordtype}{int}\ theY,\ \textcolor{keywordtype}{int}\ *theValue,\ \textcolor{keywordtype}{int}\ theStep,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{char}\ *theFormat);}
+\DoxyCodeLine{01226\ \ \ \ \ \textcolor{keywordtype}{double}\ counter(cvui\_block\_t\&\ theBlock,\ \textcolor{keywordtype}{int}\ theX,\ \textcolor{keywordtype}{int}\ theY,\ \textcolor{keywordtype}{double}\ *theValue,\ \textcolor{keywordtype}{double}\ theStep,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{char}\ *theFormat);}
+\DoxyCodeLine{01227\ \ \ \ \ \textcolor{keywordtype}{void}\ window(cvui\_block\_t\&\ theBlock,\ \textcolor{keywordtype}{int}\ theX,\ \textcolor{keywordtype}{int}\ theY,\ \textcolor{keywordtype}{int}\ theWidth,\ \textcolor{keywordtype}{int}\ theHeight,\ \textcolor{keyword}{const}\ cv::String\&\ theTitle);}
+\DoxyCodeLine{01228\ \ \ \ \ \textcolor{keywordtype}{void}\ rect(cvui\_block\_t\&\ theBlock,\ \textcolor{keywordtype}{int}\ theX,\ \textcolor{keywordtype}{int}\ theY,\ \textcolor{keywordtype}{int}\ theWidth,\ \textcolor{keywordtype}{int}\ theHeight,\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ theBorderColor,\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ theFillingColor);}
+\DoxyCodeLine{01229\ \ \ \ \ \textcolor{keywordtype}{void}\ sparkline(cvui\_block\_t\&\ theBlock,\ std::vector<double>\&\ theValues,\ \textcolor{keywordtype}{int}\ theX,\ \textcolor{keywordtype}{int}\ theY,\ \textcolor{keywordtype}{int}\ theWidth,\ \textcolor{keywordtype}{int}\ theHeight,\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ theColor);}
+\DoxyCodeLine{01230\ \ \ \ \ \textcolor{keywordtype}{bool}\ trackbar(cvui\_block\_t\ \&theBlock,\ \textcolor{keywordtype}{int}\ theX,\ \textcolor{keywordtype}{int}\ theY,\ \textcolor{keywordtype}{int}\ theWidth,\ \textcolor{keywordtype}{long}\ \textcolor{keywordtype}{double}\ *theValue,\ \textcolor{keyword}{const}\ TrackbarParams\&\ theParams);}
+\DoxyCodeLine{01231\ \ \ \ \ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{void}\ trackbarForceValuesAsMultiplesOfSmallStep(\textcolor{keyword}{const}\ TrackbarParams\ \&\ theParams,\ \textcolor{keywordtype}{long}\ \textcolor{keywordtype}{double}\ *theValue);}
+\DoxyCodeLine{01232\ \ \ \ \ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{long}\ \textcolor{keywordtype}{double}\ trackbarXPixelToValue(\textcolor{keyword}{const}\ TrackbarParams\ \&\ theParams,\ cv::Rect\ \&\ theBounding,\ \textcolor{keywordtype}{int}\ thePixelX);}
+\DoxyCodeLine{01233\ \ \ \ \ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{int}\ trackbarValueToXPixel(\textcolor{keyword}{const}\ TrackbarParams\ \&\ theParams,\ cv::Rect\ \&\ theBounding,\ \textcolor{keywordtype}{long}\ \textcolor{keywordtype}{double}\ theValue);}
+\DoxyCodeLine{01234\ \ \ \ \ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{double}\ clamp01(\textcolor{keywordtype}{double}\ value);}
+\DoxyCodeLine{01235\ \ \ \ \ \textcolor{keywordtype}{void}\ findMinMax(std::vector<double>\&\ theValues,\ \textcolor{keywordtype}{double}\ *theMin,\ \textcolor{keywordtype}{double}\ *theMax);}
+\DoxyCodeLine{01236\ \ \ \ \ cv::Scalar\ hexToScalar(\textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ theColor);}
+\DoxyCodeLine{01237\ \ \ \ \ \textcolor{keywordtype}{void}\ resetRenderingBuffer(cvui\_block\_t\&\ theScreen);}
+\DoxyCodeLine{01238\ }
+\DoxyCodeLine{01239\ \ \ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ T>\ \textcolor{comment}{//\ T\ can\ be\ any\ floating\ point\ type\ (float,\ double,\ long\ double)}}
+\DoxyCodeLine{01240\ \ \ \ \ TrackbarParams\ makeTrackbarParams(T\ min,\ T\ max,\ \textcolor{keywordtype}{int}\ theDecimals\ =\ 1,\ \textcolor{keywordtype}{int}\ theSegments\ =\ 1,\ T\ theStep\ =\ -\/1.,\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ theOptions\ =\ 0,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{char}\ *theFormat\ =\ \textcolor{stringliteral}{"{}\%.1Lf"{}});}
+\DoxyCodeLine{01241\ }
+\DoxyCodeLine{01242\ \ \ \ \ \textcolor{keyword}{template}<\textcolor{keyword}{typename}\ T>}
+\DoxyCodeLine{01243\ \ \ \ \ \textcolor{keywordtype}{bool}\ trackbar(T\ *theValue,\ \textcolor{keyword}{const}\ TrackbarParams\&\ theParams);}
+\DoxyCodeLine{01244\ }
+\DoxyCodeLine{01245\ \ \ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ T>\ \textcolor{comment}{//\ T\ can\ be\ any\ numeric\ type\ (int,\ double,\ unsigned\ int,\ etc)}}
+\DoxyCodeLine{01246\ \ \ \ \ \textcolor{keywordtype}{bool}\ trackbar(cv::Mat\&\ theWhere,\ \textcolor{keywordtype}{int}\ theX,\ \textcolor{keywordtype}{int}\ theY,\ \textcolor{keywordtype}{int}\ theWidth,\ T\ *theValue,\ \textcolor{keyword}{const}\ TrackbarParams\&\ theParams);}
+\DoxyCodeLine{01247\ }
+\DoxyCodeLine{01248\ \ \ \ \ \textcolor{keyword}{template}<\textcolor{keyword}{typename}\ num\_type>}
+\DoxyCodeLine{01249\ \ \ \ \ TrackbarParams\ makeTrackbarParams(num\_type\ theMin,\ num\_type\ theMax,\ num\_type\ theStep,\ \textcolor{keywordtype}{int}\ theSegments,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{char}\ *theLabelFormat,\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ theOptions)\ \{}
+\DoxyCodeLine{01250\ \ \ \ \ \ \ \ \ TrackbarParams\ aParams;}
+\DoxyCodeLine{01251\ }
+\DoxyCodeLine{01252\ \ \ \ \ \ \ \ \ aParams.min\ =\ (\textcolor{keywordtype}{long}\ double)theMin;}
+\DoxyCodeLine{01253\ \ \ \ \ \ \ \ \ aParams.max\ =\ (\textcolor{keywordtype}{long}\ double)theMax;}
+\DoxyCodeLine{01254\ \ \ \ \ \ \ \ \ aParams.step\ =\ (\textcolor{keywordtype}{long}\ double)theStep;}
+\DoxyCodeLine{01255\ \ \ \ \ \ \ \ \ aParams.options\ =\ theOptions;}
+\DoxyCodeLine{01256\ \ \ \ \ \ \ \ \ aParams.segments\ =\ theSegments;}
+\DoxyCodeLine{01257\ \ \ \ \ \ \ \ \ aParams.labelFormat\ =\ theLabelFormat;}
+\DoxyCodeLine{01258\ \ \ \ \ }
+\DoxyCodeLine{01259\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ aParams;}
+\DoxyCodeLine{01260\ \ \ \ \ \}}
+\DoxyCodeLine{01261\ }
+\DoxyCodeLine{01262\ \ \ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ num\_type>}
+\DoxyCodeLine{01263\ \ \ \ \ \textcolor{keywordtype}{bool}\ trackbar(\textcolor{keywordtype}{int}\ theWidth,\ num\_type\ *theValue,\ \textcolor{keyword}{const}\ TrackbarParams\&\ theParams)\ \{}
+\DoxyCodeLine{01264\ \ \ \ \ \ \ \ \ cvui\_block\_t\&\ aBlock\ =\ internal::topBlock();}
+\DoxyCodeLine{01265\ }
+\DoxyCodeLine{01266\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{long}\ \textcolor{keywordtype}{double}\ aValueAsDouble\ =\ \textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{long}\ \textcolor{keywordtype}{double}\textcolor{keyword}{>}(*theValue);}
+\DoxyCodeLine{01267\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ aResult\ =\ internal::trackbar(aBlock,\ aBlock.anchor.x,\ aBlock.anchor.y,\ theWidth,\ \&aValueAsDouble,\ theParams);}
+\DoxyCodeLine{01268\ \ \ \ \ \ \ \ \ *theValue\ =\ \textcolor{keyword}{static\_cast<}num\_type\textcolor{keyword}{>}(aValueAsDouble);}
+\DoxyCodeLine{01269\ }
+\DoxyCodeLine{01270\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ aResult;}
+\DoxyCodeLine{01271\ \ \ \ \ \}}
+\DoxyCodeLine{01272\ }
+\DoxyCodeLine{01273\ \ \ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ num\_type>}
+\DoxyCodeLine{01274\ \ \ \ \ \textcolor{keywordtype}{bool}\ trackbar(cv::Mat\&\ theWhere,\ \textcolor{keywordtype}{int}\ theX,\ \textcolor{keywordtype}{int}\ theY,\ \textcolor{keywordtype}{int}\ theWidth,\ num\_type\ *theValue,\ \textcolor{keyword}{const}\ TrackbarParams\&\ theParams)\ \{}
+\DoxyCodeLine{01275\ \ \ \ \ \ \ \ \ gScreen.where\ =\ theWhere;}
+\DoxyCodeLine{01276\ }
+\DoxyCodeLine{01277\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{long}\ \textcolor{keywordtype}{double}\ aValueAsDouble\ =\ \textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{long}\ \textcolor{keywordtype}{double}\textcolor{keyword}{>}(*theValue);}
+\DoxyCodeLine{01278\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ aResult\ =\ internal::trackbar(gScreen,\ theX,\ theY,\ theWidth,\ \&aValueAsDouble,\ theParams);}
+\DoxyCodeLine{01279\ \ \ \ \ \ \ \ \ *theValue\ =\ \textcolor{keyword}{static\_cast<}num\_type\textcolor{keyword}{>}(aValueAsDouble);}
+\DoxyCodeLine{01280\ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{01281\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ aResult;}
+\DoxyCodeLine{01282\ \ \ \ \ \}}
+\DoxyCodeLine{01283\ \}}
+\DoxyCodeLine{01284\ }
+\DoxyCodeLine{01285\ \textcolor{comment}{//\ Internal\ namespace\ that\ contains\ all\ rendering\ functions.}}
+\DoxyCodeLine{01286\ \textcolor{keyword}{namespace\ }render\ \{}
+\DoxyCodeLine{01287\ \ \ \ \ \textcolor{keywordtype}{void}\ text(cvui\_block\_t\&\ theBlock,\ \textcolor{keyword}{const}\ cv::String\&\ theText,\ cv::Point\&\ thePos,\ \textcolor{keywordtype}{double}\ theFontScale,\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ theColor);}
+\DoxyCodeLine{01288\ \ \ \ \ \textcolor{keywordtype}{void}\ button(cvui\_block\_t\&\ theBlock,\ \textcolor{keywordtype}{int}\ theState,\ cv::Rect\&\ theShape,\ \textcolor{keyword}{const}\ cv::String\&\ theLabel);}
+\DoxyCodeLine{01289\ \ \ \ \ \textcolor{keywordtype}{void}\ buttonLabel(cvui\_block\_t\&\ theBlock,\ \textcolor{keywordtype}{int}\ theState,\ cv::Rect\ theRect,\ \textcolor{keyword}{const}\ cv::String\&\ theLabel,\ cv::Size\&\ theTextSize);}
+\DoxyCodeLine{01290\ \ \ \ \ \textcolor{keywordtype}{void}\ image(cvui\_block\_t\&\ theBlock,\ cv::Rect\&\ theRect,\ cv::Mat\&\ theImage);}
+\DoxyCodeLine{01291\ \ \ \ \ \textcolor{keywordtype}{void}\ counter(cvui\_block\_t\&\ theBlock,\ cv::Rect\&\ theShape,\ \textcolor{keyword}{const}\ cv::String\&\ theValue);}
+\DoxyCodeLine{01292\ \ \ \ \ \textcolor{keywordtype}{void}\ trackbarHandle(cvui\_block\_t\&\ theBlock,\ \textcolor{keywordtype}{int}\ theState,\ cv::Rect\&\ theShape,\ \textcolor{keywordtype}{double}\ theValue,\ \textcolor{keyword}{const}\ internal::TrackbarParams\ \&theParams,\ cv::Rect\&\ theWorkingArea);}
+\DoxyCodeLine{01293\ \ \ \ \ \textcolor{keywordtype}{void}\ trackbarPath(cvui\_block\_t\&\ theBlock,\ \textcolor{keywordtype}{int}\ theState,\ cv::Rect\&\ theShape,\ \textcolor{keywordtype}{double}\ theValue,\ \textcolor{keyword}{const}\ internal::TrackbarParams\ \&theParams,\ cv::Rect\&\ theWorkingArea);}
+\DoxyCodeLine{01294\ \ \ \ \ \textcolor{keywordtype}{void}\ trackbarSteps(cvui\_block\_t\&\ theBlock,\ \textcolor{keywordtype}{int}\ theState,\ cv::Rect\&\ theShape,\ \textcolor{keywordtype}{double}\ theValue,\ \textcolor{keyword}{const}\ internal::TrackbarParams\ \&theParams,\ cv::Rect\&\ theWorkingArea);}
+\DoxyCodeLine{01295\ \ \ \ \ \textcolor{keywordtype}{void}\ trackbarSegmentLabel(cvui\_block\_t\&\ theBlock,\ cv::Rect\&\ theShape,\ \textcolor{keyword}{const}\ internal::TrackbarParams\ \&theParams,\ \textcolor{keywordtype}{long}\ \textcolor{keywordtype}{double}\ theValue,\ cv::Rect\&\ theWorkingArea,\ \textcolor{keywordtype}{bool}\ theShowLabel);}
+\DoxyCodeLine{01296\ \ \ \ \ \textcolor{keywordtype}{void}\ trackbarSegments(cvui\_block\_t\&\ theBlock,\ \textcolor{keywordtype}{int}\ theState,\ cv::Rect\&\ theShape,\ \textcolor{keywordtype}{double}\ theValue,\ \textcolor{keyword}{const}\ internal::TrackbarParams\ \&theParams,\ cv::Rect\&\ theWorkingArea);}
+\DoxyCodeLine{01297\ \ \ \ \ \textcolor{keywordtype}{void}\ trackbar(cvui\_block\_t\&\ theBlock,\ \textcolor{keywordtype}{int}\ theState,\ cv::Rect\&\ theShape,\ \textcolor{keywordtype}{double}\ theValue,\ \textcolor{keyword}{const}\ internal::TrackbarParams\ \&theParams);}
+\DoxyCodeLine{01298\ \ \ \ \ \textcolor{keywordtype}{void}\ checkbox(cvui\_block\_t\&\ theBlock,\ \textcolor{keywordtype}{int}\ theState,\ cv::Rect\&\ theShape);}
+\DoxyCodeLine{01299\ \ \ \ \ \textcolor{keywordtype}{void}\ checkboxLabel(cvui\_block\_t\&\ theBlock,\ cv::Rect\&\ theRect,\ \textcolor{keyword}{const}\ cv::String\&\ theLabel,\ cv::Size\&\ theTextSize,\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ theColor);}
+\DoxyCodeLine{01300\ \ \ \ \ \textcolor{keywordtype}{void}\ checkboxCheck(cvui\_block\_t\&\ theBlock,\ cv::Rect\&\ theShape);}
+\DoxyCodeLine{01301\ \ \ \ \ \textcolor{keywordtype}{void}\ window(cvui\_block\_t\&\ theBlock,\ cv::Rect\&\ theTitleBar,\ cv::Rect\&\ theContent,\ \textcolor{keyword}{const}\ cv::String\&\ theTitle);}
+\DoxyCodeLine{01302\ \ \ \ \ \textcolor{keywordtype}{void}\ rect(cvui\_block\_t\&\ theBlock,\ cv::Rect\&\ thePos,\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ theBorderColor,\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ theFillingColor);}
+\DoxyCodeLine{01303\ \ \ \ \ \textcolor{keywordtype}{void}\ sparkline(cvui\_block\_t\&\ theBlock,\ std::vector<double>\&\ theValues,\ cv::Rect\ \&theRect,\ \textcolor{keywordtype}{double}\ theMin,\ \textcolor{keywordtype}{double}\ theMax,\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ theColor);}
+\DoxyCodeLine{01304\ }
+\DoxyCodeLine{01305\ \ \ \ \ \textcolor{keywordtype}{int}\ putText(cvui\_block\_t\&\ theBlock,\ \textcolor{keywordtype}{int}\ theState,\ cv::Scalar\ aColor,\ \textcolor{keyword}{const}\ std::string\&\ theText,\ \textcolor{keyword}{const}\ cv::Point\ \&\ thePosition);}
+\DoxyCodeLine{01306\ \ \ \ \ \textcolor{keywordtype}{int}\ putTextCentered(cvui\_block\_t\&\ theBlock,\ \textcolor{keyword}{const}\ cv::Point\ \&\ position,\ \textcolor{keyword}{const}\ std::string\ \&text);}
+\DoxyCodeLine{01307\ \}}
+\DoxyCodeLine{01308\ }
+\DoxyCodeLine{01309\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ num\_type>}
+\DoxyCodeLine{01310\ \textcolor{keywordtype}{bool}\ trackbar(cv::Mat\&\ theWhere,\ \textcolor{keywordtype}{int}\ theX,\ \textcolor{keywordtype}{int}\ theY,\ \textcolor{keywordtype}{int}\ theWidth,\ num\_type\ *theValue,\ num\_type\ theMin,\ num\_type\ theMax,\ \textcolor{keywordtype}{int}\ theSegments,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{char}\ *theLabelFormat,\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ theOptions,\ num\_type\ theDiscreteStep)\ \{}
+\DoxyCodeLine{01311\ \ \ \ \ internal::TrackbarParams\ aParams\ =\ internal::makeTrackbarParams(theMin,\ theMax,\ theDiscreteStep,\ theSegments,\ theLabelFormat,\ theOptions);}
+\DoxyCodeLine{01312\ \ \ \ \ \textcolor{keywordflow}{return}\ trackbar<num\_type>(theWhere,\ theX,\ theY,\ theWidth,\ theValue,\ aParams);}
+\DoxyCodeLine{01313\ \}}
+\DoxyCodeLine{01314\ }
+\DoxyCodeLine{01315\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ num\_type>}
+\DoxyCodeLine{01316\ \textcolor{keywordtype}{bool}\ trackbar(\textcolor{keywordtype}{int}\ theWidth,\ num\_type\ *theValue,\ num\_type\ theMin,\ num\_type\ theMax,\ \textcolor{keywordtype}{int}\ theSegments,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{char}\ *theLabelFormat,\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ theOptions,\ num\_type\ theDiscreteStep)\ \{}
+\DoxyCodeLine{01317\ \ \ \ \ internal::TrackbarParams\ aParams\ =\ internal::makeTrackbarParams(theMin,\ theMax,\ theDiscreteStep,\ theSegments,\ theLabelFormat,\ theOptions);}
+\DoxyCodeLine{01318\ \ \ \ \ \textcolor{keywordflow}{return}\ trackbar<num\_type>(theWidth,\ theValue,\ aParams);}
+\DoxyCodeLine{01319\ \}}
+\DoxyCodeLine{01320\ }
+\DoxyCodeLine{01321\ \}\ \textcolor{comment}{//\ namespace\ cvui}}
+\DoxyCodeLine{01322\ }
+\DoxyCodeLine{01323\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{//\ \_CVUI\_H\_}}
+\DoxyCodeLine{01324\ }
+\DoxyCodeLine{01325\ \textcolor{comment}{//\ Below\ this\ line\ is\ the\ implementation\ of\ all\ functions\ declared\ above.}}
+\DoxyCodeLine{01326\ }
+\DoxyCodeLine{01327\ \textcolor{preprocessor}{\#if\ !defined(CVUI\_IMPLEMENTATION)\ \&\&\ !defined(CVUI\_DISABLE\_COMPILATION\_NOTICES)}}
+\DoxyCodeLine{01328\ \ \ \ \ \textcolor{comment}{//\ cvui.h\ is\ being\ included\ without\ CVUI\_IMEPLEMENTATION.\ Let's\ output\ a\ compile\ notice\ about\ it}}
+\DoxyCodeLine{01329\ \ \ \ \ \textcolor{comment}{//\ to\ help\ those\ trying\ to\ debug\ possible\ cvui\ compilation\ errors.}}
+\DoxyCodeLine{01330\ \textcolor{preprocessor}{\ \ \ \ \#pragma\ \_CVUI\_COMPILE\_MESSAGE(\_CVUI\_NO\_IMPLEMENTATION\_NOTICE)}}
+\DoxyCodeLine{01331\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{01332\ }
+\DoxyCodeLine{01333\ \textcolor{comment}{//\#ifdef\ CVUI\_IMPLEMENTATION}}
+\DoxyCodeLine{01334\ }
+\DoxyCodeLine{01335\ \textcolor{comment}{//\ Show\ some\ helping\ hand\ in\ case\ cvui.h\ does\ not\ compile\ because\ of\ inclusion\ in\ multiple\ files.}}
+\DoxyCodeLine{01336\ \textcolor{preprocessor}{\#ifndef\ CVUI\_DISABLE\_COMPILATION\_NOTICES}}
+\DoxyCodeLine{01337\ \textcolor{preprocessor}{\ \ \ \ \#pragma\ \_CVUI\_COMPILE\_MESSAGE(\_CVUI\_IMPLEMENTATION\_NOTICE)}}
+\DoxyCodeLine{01338\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{01339\ }
+\DoxyCodeLine{01340\ \textcolor{keyword}{namespace\ }cvui}
+\DoxyCodeLine{01341\ \{}
+\DoxyCodeLine{01342\ }
+\DoxyCodeLine{01343\ \textcolor{comment}{//\ This\ is\ an\ internal\ namespace\ with\ all\ code}}
+\DoxyCodeLine{01344\ \textcolor{comment}{//\ that\ is\ shared\ among\ components/functions}}
+\DoxyCodeLine{01345\ \textcolor{keyword}{namespace\ }internal}
+\DoxyCodeLine{01346\ \{}
+\DoxyCodeLine{01347\ \ \ \ \ \textcolor{keywordtype}{bool}\ isMouseButton(cvui\_mouse\_btn\_t\&\ theButton,\ \textcolor{keywordtype}{int}\ theQuery)\ \{}
+\DoxyCodeLine{01348\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ aRet\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{01349\ }
+\DoxyCodeLine{01350\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{switch}\ (theQuery)\ \{}
+\DoxyCodeLine{01351\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ cvui::CLICK:}
+\DoxyCodeLine{01352\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ cvui::UP:}
+\DoxyCodeLine{01353\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ aRet\ =\ theButton.justReleased;\ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{01354\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ cvui::DOWN:}
+\DoxyCodeLine{01355\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ aRet\ =\ theButton.justPressed;\ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{01356\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ cvui::IS\_DOWN:}
+\DoxyCodeLine{01357\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ aRet\ =\ theButton.pressed;\ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{01358\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01359\ }
+\DoxyCodeLine{01360\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ aRet;}
+\DoxyCodeLine{01361\ \ \ \ \ \}}
+\DoxyCodeLine{01362\ }
+\DoxyCodeLine{01363\ \ \ \ \ \textcolor{keywordtype}{void}\ resetMouseButton(cvui\_mouse\_btn\_t\&\ theButton)\ \{}
+\DoxyCodeLine{01364\ \ \ \ \ \ \ \ \ theButton.justPressed\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{01365\ \ \ \ \ \ \ \ \ theButton.justReleased\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{01366\ \ \ \ \ \ \ \ \ theButton.pressed\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{01367\ \ \ \ \ \}}
+\DoxyCodeLine{01368\ }
+\DoxyCodeLine{01369\ \ \ \ \ \textcolor{keywordtype}{void}\ init(\textcolor{keyword}{const}\ cv::String\&\ theWindowName,\ \textcolor{keywordtype}{int}\ theDelayWaitKey)\ \{}
+\DoxyCodeLine{01370\ \ \ \ \ \ \ \ \ internal::gDefaultContext\ =\ theWindowName;}
+\DoxyCodeLine{01371\ \ \ \ \ \ \ \ \ internal::gCurrentContext\ =\ theWindowName;}
+\DoxyCodeLine{01372\ \ \ \ \ \ \ \ \ internal::gDelayWaitKey\ =\ theDelayWaitKey;}
+\DoxyCodeLine{01373\ \ \ \ \ \ \ \ \ internal::gLastKeyPressed\ =\ -\/1;}
+\DoxyCodeLine{01374\ \ \ \ \ \}}
+\DoxyCodeLine{01375\ }
+\DoxyCodeLine{01376\ \ \ \ \ cvui\_context\_t\&\ getContext(\textcolor{keyword}{const}\ cv::String\&\ theWindowName)\ \{}
+\DoxyCodeLine{01377\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!theWindowName.empty())\ \{}
+\DoxyCodeLine{01378\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Get\ context\ in\ particular}}
+\DoxyCodeLine{01379\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ internal::gContexts[theWindowName];}
+\DoxyCodeLine{01380\ }
+\DoxyCodeLine{01381\ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (!internal::gCurrentContext.empty())\ \{}
+\DoxyCodeLine{01382\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ No\ window\ provided,\ return\ currently\ active\ context.}}
+\DoxyCodeLine{01383\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ internal::gContexts[internal::gCurrentContext];}
+\DoxyCodeLine{01384\ }
+\DoxyCodeLine{01385\ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (!internal::gDefaultContext.empty())\ \{}
+\DoxyCodeLine{01386\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ We\ have\ no\ active\ context,\ so\ let's\ use\ the\ default\ one.}}
+\DoxyCodeLine{01387\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ internal::gContexts[internal::gDefaultContext];}
+\DoxyCodeLine{01388\ }
+\DoxyCodeLine{01389\ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \{}
+\DoxyCodeLine{01390\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Apparently\ we\ have\ no\ window\ at\ all!\ <o>}}
+\DoxyCodeLine{01391\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ This\ should\ not\ happen.\ Probably\ cvui::init()\ was\ never\ called.}}
+\DoxyCodeLine{01392\ \ \ \ \ \ \ \ \ \ \ \ \ internal::error(5,\ \textcolor{stringliteral}{"{}Unable\ to\ read\ context.\ Did\ you\ forget\ to\ call\ cvui::init()?"{}});}
+\DoxyCodeLine{01393\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ internal::gContexts[\textcolor{stringliteral}{"{}first"{}}];\ \textcolor{comment}{//\ return\ to\ make\ the\ compiler\ happy.}}
+\DoxyCodeLine{01394\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01395\ \ \ \ \ \}}
+\DoxyCodeLine{01396\ }
+\DoxyCodeLine{01397\ \ \ \ \ \textcolor{keywordtype}{bool}\ bitsetHas(\textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ theBitset,\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ theValue)\ \{}
+\DoxyCodeLine{01398\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ (theBitset\ \&\ theValue)\ !=\ 0;}
+\DoxyCodeLine{01399\ \ \ \ \ \}}
+\DoxyCodeLine{01400\ }
+\DoxyCodeLine{01401\ \ \ \ \ \textcolor{keywordtype}{void}\ error(\textcolor{keywordtype}{int}\ theId,\ std::string\ theMessage)\ \{}
+\DoxyCodeLine{01402\ \ \ \ \ \ \ \ \ std::cout\ <<\ \textcolor{stringliteral}{"{}[CVUI]\ Fatal\ error\ (code\ "{}}\ <<\ theId\ <<\ \textcolor{stringliteral}{"{}):\ "{}}\ <<\ theMessage\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n"{}};}
+\DoxyCodeLine{01403\ \ \ \ \ \ \ \ \ cv::waitKey(100000);}
+\DoxyCodeLine{01404\ \ \ \ \ \ \ \ \ exit(-\/1);}
+\DoxyCodeLine{01405\ \ \ \ \ \}}
+\DoxyCodeLine{01406\ }
+\DoxyCodeLine{01407\ \ \ \ \ \textcolor{keywordtype}{void}\ updateLayoutFlow(cvui\_block\_t\&\ theBlock,\ cv::Size\ theSize)\ \{}
+\DoxyCodeLine{01408\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ aValue;}
+\DoxyCodeLine{01409\ }
+\DoxyCodeLine{01410\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (theBlock.type\ ==\ ROW)\ \{}
+\DoxyCodeLine{01411\ \ \ \ \ \ \ \ \ \ \ \ \ aValue\ =\ theSize.width\ +\ theBlock.padding;}
+\DoxyCodeLine{01412\ }
+\DoxyCodeLine{01413\ \ \ \ \ \ \ \ \ \ \ \ \ theBlock.anchor.x\ +=\ aValue;}
+\DoxyCodeLine{01414\ \ \ \ \ \ \ \ \ \ \ \ \ theBlock.fill.width\ +=\ aValue;}
+\DoxyCodeLine{01415\ \ \ \ \ \ \ \ \ \ \ \ \ theBlock.fill.height\ =\ std::max(theSize.height,\ theBlock.fill.height);}
+\DoxyCodeLine{01416\ }
+\DoxyCodeLine{01417\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01418\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (theBlock.type\ ==\ COLUMN)\ \{}
+\DoxyCodeLine{01419\ \ \ \ \ \ \ \ \ \ \ \ \ aValue\ =\ theSize.height\ +\ theBlock.padding;}
+\DoxyCodeLine{01420\ }
+\DoxyCodeLine{01421\ \ \ \ \ \ \ \ \ \ \ \ \ theBlock.anchor.y\ +=\ aValue;}
+\DoxyCodeLine{01422\ \ \ \ \ \ \ \ \ \ \ \ \ theBlock.fill.height\ +=\ aValue;}
+\DoxyCodeLine{01423\ \ \ \ \ \ \ \ \ \ \ \ \ theBlock.fill.width\ =\ std::max(theSize.width,\ theBlock.fill.width);}
+\DoxyCodeLine{01424\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01425\ \ \ \ \ \}}
+\DoxyCodeLine{01426\ }
+\DoxyCodeLine{01427\ \ \ \ \ \textcolor{keywordtype}{bool}\ blockStackEmpty()\ \{}
+\DoxyCodeLine{01428\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ gStackCount\ ==\ -\/1;}
+\DoxyCodeLine{01429\ \ \ \ \ \}}
+\DoxyCodeLine{01430\ }
+\DoxyCodeLine{01431\ \ \ \ \ cvui\_block\_t\&\ topBlock()\ \{}
+\DoxyCodeLine{01432\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (gStackCount\ <\ 0)\ \{}
+\DoxyCodeLine{01433\ \ \ \ \ \ \ \ \ \ \ \ \ error(3,\ \textcolor{stringliteral}{"{}You\ are\ using\ a\ function\ that\ should\ be\ enclosed\ by\ begin*()\ and\ end*(),\ but\ you\ probably\ forgot\ to\ call\ begin*()."{}});}
+\DoxyCodeLine{01434\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01435\ }
+\DoxyCodeLine{01436\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ gStack[gStackCount];}
+\DoxyCodeLine{01437\ \ \ \ \ \}}
+\DoxyCodeLine{01438\ }
+\DoxyCodeLine{01439\ \ \ \ \ cvui\_block\_t\&\ pushBlock()\ \{}
+\DoxyCodeLine{01440\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ gStack[++gStackCount];}
+\DoxyCodeLine{01441\ \ \ \ \ \}}
+\DoxyCodeLine{01442\ }
+\DoxyCodeLine{01443\ \ \ \ \ cvui\_block\_t\&\ popBlock()\ \{}
+\DoxyCodeLine{01444\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Check\ if\ there\ is\ anything\ to\ be\ popped\ out\ from\ the\ stack.}}
+\DoxyCodeLine{01445\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (gStackCount\ <\ 0)\ \{}
+\DoxyCodeLine{01446\ \ \ \ \ \ \ \ \ \ \ \ \ error(1,\ \textcolor{stringliteral}{"{}Mismatch\ in\ the\ number\ of\ begin*()/end*()\ calls.\ You\ are\ calling\ one\ more\ than\ the\ other."{}});}
+\DoxyCodeLine{01447\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01448\ }
+\DoxyCodeLine{01449\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ gStack[gStackCount-\/-\/];}
+\DoxyCodeLine{01450\ \ \ \ \ \}}
+\DoxyCodeLine{01451\ }
+\DoxyCodeLine{01452\ \ \ \ \ \textcolor{keywordtype}{void}\ begin(\textcolor{keywordtype}{int}\ theType,\ cv::Mat\ \&theWhere,\ \textcolor{keywordtype}{int}\ theX,\ \textcolor{keywordtype}{int}\ theY,\ \textcolor{keywordtype}{int}\ theWidth,\ \textcolor{keywordtype}{int}\ theHeight,\ \textcolor{keywordtype}{int}\ thePadding)\ \{}
+\DoxyCodeLine{01453\ \ \ \ \ \ \ \ \ cvui\_block\_t\&\ aBlock\ =\ internal::pushBlock();}
+\DoxyCodeLine{01454\ }
+\DoxyCodeLine{01455\ \ \ \ \ \ \ \ \ aBlock.where\ =\ theWhere;}
+\DoxyCodeLine{01456\ }
+\DoxyCodeLine{01457\ \ \ \ \ \ \ \ \ aBlock.rect.x\ =\ theX;}
+\DoxyCodeLine{01458\ \ \ \ \ \ \ \ \ aBlock.rect.y\ =\ theY;}
+\DoxyCodeLine{01459\ \ \ \ \ \ \ \ \ aBlock.rect.width\ =\ theWidth;}
+\DoxyCodeLine{01460\ \ \ \ \ \ \ \ \ aBlock.rect.height\ =\ theHeight;}
+\DoxyCodeLine{01461\ }
+\DoxyCodeLine{01462\ \ \ \ \ \ \ \ \ aBlock.fill\ =\ aBlock.rect;}
+\DoxyCodeLine{01463\ \ \ \ \ \ \ \ \ aBlock.fill.width\ =\ 0;}
+\DoxyCodeLine{01464\ \ \ \ \ \ \ \ \ aBlock.fill.height\ =\ 0;}
+\DoxyCodeLine{01465\ }
+\DoxyCodeLine{01466\ \ \ \ \ \ \ \ \ aBlock.anchor.x\ =\ theX;}
+\DoxyCodeLine{01467\ \ \ \ \ \ \ \ \ aBlock.anchor.y\ =\ theY;}
+\DoxyCodeLine{01468\ }
+\DoxyCodeLine{01469\ \ \ \ \ \ \ \ \ aBlock.padding\ =\ thePadding;}
+\DoxyCodeLine{01470\ \ \ \ \ \ \ \ \ aBlock.type\ =\ theType;}
+\DoxyCodeLine{01471\ \ \ \ \ \}}
+\DoxyCodeLine{01472\ }
+\DoxyCodeLine{01473\ \ \ \ \ \textcolor{keywordtype}{void}\ end(\textcolor{keywordtype}{int}\ theType)\ \{}
+\DoxyCodeLine{01474\ \ \ \ \ \ \ \ \ cvui\_block\_t\&\ aBlock\ =\ popBlock();}
+\DoxyCodeLine{01475\ }
+\DoxyCodeLine{01476\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (aBlock.type\ !=\ theType)\ \{}
+\DoxyCodeLine{01477\ \ \ \ \ \ \ \ \ \ \ \ \ error(4,\ \textcolor{stringliteral}{"{}Calling\ wrong\ type\ of\ end*().\ E.g.\ endColumn()\ instead\ of\ endRow().\ Check\ if\ your\ begin*()\ calls\ are\ matched\ with\ their\ appropriate\ end*()\ calls."{}});}
+\DoxyCodeLine{01478\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01479\ }
+\DoxyCodeLine{01480\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ If\ we\ still\ have\ blocks\ in\ the\ stack,\ we\ must\ update}}
+\DoxyCodeLine{01481\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ the\ current\ top\ with\ the\ dimensions\ that\ were\ filled\ by}}
+\DoxyCodeLine{01482\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ the\ newly\ popped\ block.}}
+\DoxyCodeLine{01483\ }
+\DoxyCodeLine{01484\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!blockStackEmpty())\ \{}
+\DoxyCodeLine{01485\ \ \ \ \ \ \ \ \ \ \ \ \ cvui\_block\_t\&\ aTop\ =\ topBlock();}
+\DoxyCodeLine{01486\ \ \ \ \ \ \ \ \ \ \ \ \ cv::Size\ aSize;}
+\DoxyCodeLine{01487\ }
+\DoxyCodeLine{01488\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ If\ the\ block\ has\ rect.width\ <\ 0\ or\ rect.heigth\ <\ 0,\ it\ means\ the}}
+\DoxyCodeLine{01489\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ user\ don't\ want\ to\ calculate\ the\ block's\ width/height.\ It's\ up\ to}}
+\DoxyCodeLine{01490\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ us\ do\ to\ the\ math.\ In\ that\ case,\ we\ use\ the\ block's\ fill\ rect\ to\ find}}
+\DoxyCodeLine{01491\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ out\ the\ occupied\ space.\ If\ the\ block's\ width/height\ is\ greater\ than}}
+\DoxyCodeLine{01492\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ zero,\ then\ the\ user\ is\ very\ specific\ about\ the\ desired\ size.\ In\ that}}
+\DoxyCodeLine{01493\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ case,\ we\ use\ the\ provided\ width/height,\ no\ matter\ what\ the\ fill\ rect}}
+\DoxyCodeLine{01494\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ actually\ is.}}
+\DoxyCodeLine{01495\ \ \ \ \ \ \ \ \ \ \ \ \ aSize.width\ =\ aBlock.rect.width\ <\ 0\ ?\ aBlock.fill.width\ :\ aBlock.rect.width;}
+\DoxyCodeLine{01496\ \ \ \ \ \ \ \ \ \ \ \ \ aSize.height\ =\ aBlock.rect.height\ <\ 0\ ?\ aBlock.fill.height\ :\ aBlock.rect.height;}
+\DoxyCodeLine{01497\ }
+\DoxyCodeLine{01498\ \ \ \ \ \ \ \ \ \ \ \ \ updateLayoutFlow(aTop,\ aSize);}
+\DoxyCodeLine{01499\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01500\ \ \ \ \ \}}
+\DoxyCodeLine{01501\ }
+\DoxyCodeLine{01502\ \ \ \ \ \textcolor{comment}{//\ Find\ the\ min\ and\ max\ values\ of\ a\ vector}}
+\DoxyCodeLine{01503\ \ \ \ \ \textcolor{keywordtype}{void}\ findMinMax(std::vector<double>\&\ theValues,\ \textcolor{keywordtype}{double}\ *theMin,\ \textcolor{keywordtype}{double}\ *theMax)\ \{}
+\DoxyCodeLine{01504\ \ \ \ \ \ \ \ \ std::vector<double>::size\_type\ aSize\ =\ theValues.size(),\ i;}
+\DoxyCodeLine{01505\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ aMin\ =\ theValues[0],\ aMax\ =\ theValues[0];}
+\DoxyCodeLine{01506\ }
+\DoxyCodeLine{01507\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (i\ =\ 0;\ i\ <\ aSize;\ i++)\ \{}
+\DoxyCodeLine{01508\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (theValues[i]\ <\ aMin)\ \{}
+\DoxyCodeLine{01509\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ aMin\ =\ theValues[i];}
+\DoxyCodeLine{01510\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01511\ }
+\DoxyCodeLine{01512\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (theValues[i]\ >\ aMax)\ \{}
+\DoxyCodeLine{01513\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ aMax\ =\ theValues[i];}
+\DoxyCodeLine{01514\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01515\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01516\ }
+\DoxyCodeLine{01517\ \ \ \ \ \ \ \ \ *theMin\ =\ aMin;}
+\DoxyCodeLine{01518\ \ \ \ \ \ \ \ \ *theMax\ =\ aMax;}
+\DoxyCodeLine{01519\ \ \ \ \ \}}
+\DoxyCodeLine{01520\ }
+\DoxyCodeLine{01521\ \ \ \ \ cvui\_label\_t\ createLabel(\textcolor{keyword}{const}\ std::string\ \&theLabel)\ \{}
+\DoxyCodeLine{01522\ \ \ \ \ \ \ \ \ cvui\_label\_t\ aLabel;}
+\DoxyCodeLine{01523\ \ \ \ \ \ \ \ \ std::stringstream\ aBefore,\ aAfter;}
+\DoxyCodeLine{01524\ }
+\DoxyCodeLine{01525\ \ \ \ \ \ \ \ \ aLabel.hasShortcut\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{01526\ \ \ \ \ \ \ \ \ aLabel.shortcut\ =\ 0;}
+\DoxyCodeLine{01527\ \ \ \ \ \ \ \ \ aLabel.textBeforeShortcut\ =\ \textcolor{stringliteral}{"{}"{}};}
+\DoxyCodeLine{01528\ \ \ \ \ \ \ \ \ aLabel.textAfterShortcut\ =\ \textcolor{stringliteral}{"{}"{}};}
+\DoxyCodeLine{01529\ }
+\DoxyCodeLine{01530\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{size\_t}\ i\ =\ 0;\ i\ <\ theLabel.size();\ i++)\ \{}
+\DoxyCodeLine{01531\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{char}\ c\ =\ theLabel[i];}
+\DoxyCodeLine{01532\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ ((c\ ==\ \textcolor{charliteral}{'\&'})\ \&\&\ (i\ <\ theLabel.size()\ -\/\ 1))\ \{}
+\DoxyCodeLine{01533\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ aLabel.hasShortcut\ =\ \textcolor{keyword}{true};}
+\DoxyCodeLine{01534\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ aLabel.shortcut\ =\ theLabel[i\ +\ 1];}
+\DoxyCodeLine{01535\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ++i;}
+\DoxyCodeLine{01536\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01537\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (!aLabel.hasShortcut)\ \{}
+\DoxyCodeLine{01538\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ aBefore\ <<\ c;}
+\DoxyCodeLine{01539\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01540\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}\ \{}
+\DoxyCodeLine{01541\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ aAfter\ <<\ c;}
+\DoxyCodeLine{01542\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01543\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01544\ }
+\DoxyCodeLine{01545\ \ \ \ \ \ \ \ \ aLabel.textBeforeShortcut\ =\ aBefore.str();}
+\DoxyCodeLine{01546\ \ \ \ \ \ \ \ \ aLabel.textAfterShortcut\ =\ aAfter.str();}
+\DoxyCodeLine{01547\ }
+\DoxyCodeLine{01548\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ aLabel;}
+\DoxyCodeLine{01549\ \ \ \ \ \}}
+\DoxyCodeLine{01550\ }
+\DoxyCodeLine{01551\ \ \ \ \ cv::Scalar\ hexToScalar(\textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ theColor)\ \{}
+\DoxyCodeLine{01552\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ aAlpha\ =\ (theColor\ >>\ 24)\ \&\ 0xff;}
+\DoxyCodeLine{01553\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ aRed\ =\ (theColor\ >>\ 16)\ \&\ 0xff;}
+\DoxyCodeLine{01554\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ aGreen\ =\ (theColor\ >>\ 8)\ \&\ 0xff;}
+\DoxyCodeLine{01555\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ aBlue\ =\ theColor\ \&\ 0xff;}
+\DoxyCodeLine{01556\ }
+\DoxyCodeLine{01557\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ cv::Scalar(aBlue,\ aGreen,\ aRed,\ aAlpha);}
+\DoxyCodeLine{01558\ \ \ \ \ \}}
+\DoxyCodeLine{01559\ }
+\DoxyCodeLine{01560\ \ \ \ \ \textcolor{keywordtype}{void}\ resetRenderingBuffer(cvui\_block\_t\&\ theScreen)\ \{}
+\DoxyCodeLine{01561\ \ \ \ \ \ \ \ \ theScreen.rect.x\ =\ 0;}
+\DoxyCodeLine{01562\ \ \ \ \ \ \ \ \ theScreen.rect.y\ =\ 0;}
+\DoxyCodeLine{01563\ \ \ \ \ \ \ \ \ theScreen.rect.width\ =\ 0;}
+\DoxyCodeLine{01564\ \ \ \ \ \ \ \ \ theScreen.rect.height\ =\ 0;}
+\DoxyCodeLine{01565\ }
+\DoxyCodeLine{01566\ \ \ \ \ \ \ \ \ theScreen.fill\ =\ theScreen.rect;}
+\DoxyCodeLine{01567\ \ \ \ \ \ \ \ \ theScreen.fill.width\ =\ 0;}
+\DoxyCodeLine{01568\ \ \ \ \ \ \ \ \ theScreen.fill.height\ =\ 0;}
+\DoxyCodeLine{01569\ }
+\DoxyCodeLine{01570\ \ \ \ \ \ \ \ \ theScreen.anchor.x\ =\ 0;}
+\DoxyCodeLine{01571\ \ \ \ \ \ \ \ \ theScreen.anchor.y\ =\ 0;}
+\DoxyCodeLine{01572\ }
+\DoxyCodeLine{01573\ \ \ \ \ \ \ \ \ theScreen.padding\ =\ 0;}
+\DoxyCodeLine{01574\ \ \ \ \ \}}
+\DoxyCodeLine{01575\ }
+\DoxyCodeLine{01576\ }
+\DoxyCodeLine{01577\ \ \ \ \ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{double}\ clamp01(\textcolor{keywordtype}{double}\ value)}
+\DoxyCodeLine{01578\ \ \ \ \ \{}
+\DoxyCodeLine{01579\ \ \ \ \ \ \ \ \ value\ =\ value\ >\ 1.\ ?\ 1.\ :\ value;}
+\DoxyCodeLine{01580\ \ \ \ \ \ \ \ \ value\ =\ value\ <\ 0.\ ?\ 0.\ :\ value;}
+\DoxyCodeLine{01581\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ value;}
+\DoxyCodeLine{01582\ \ \ \ \ \}}
+\DoxyCodeLine{01583\ }
+\DoxyCodeLine{01584\ \ \ \ \ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{void}\ trackbarForceValuesAsMultiplesOfSmallStep(\textcolor{keyword}{const}\ TrackbarParams\ \&\ theParams,\ \textcolor{keywordtype}{long}\ \textcolor{keywordtype}{double}\ *theValue)}
+\DoxyCodeLine{01585\ \ \ \ \ \{}
+\DoxyCodeLine{01586\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (bitsetHas(theParams.options,\ TRACKBAR\_DISCRETE)\ \&\&\ theParams.step\ !=\ 0.)\ \{}
+\DoxyCodeLine{01587\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{long}\ \textcolor{keywordtype}{double}\ k\ =\ (*theValue\ -\/\ theParams.min)\ /\ theParams.step;}
+\DoxyCodeLine{01588\ \ \ \ \ \ \ \ \ \ \ \ \ k\ =\ (\textcolor{keywordtype}{long}\ double)cvRound((\textcolor{keywordtype}{double})k);}
+\DoxyCodeLine{01589\ \ \ \ \ \ \ \ \ \ \ \ \ *theValue\ =\ theParams.min\ +\ theParams.step\ *\ k;}
+\DoxyCodeLine{01590\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01591\ \ \ \ \ \}}
+\DoxyCodeLine{01592\ }
+\DoxyCodeLine{01593\ \ \ \ \ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{long}\ \textcolor{keywordtype}{double}\ trackbarXPixelToValue(\textcolor{keyword}{const}\ TrackbarParams\ \&\ theParams,\ cv::Rect\ \&\ theBounding,\ \textcolor{keywordtype}{int}\ thePixelX)}
+\DoxyCodeLine{01594\ \ \ \ \ \{}
+\DoxyCodeLine{01595\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{long}\ \textcolor{keywordtype}{double}\ ratio\ =\ (thePixelX\ -\/\ (\textcolor{keywordtype}{long}\ double)(theBounding.x\ +\ gTrackbarMarginX))\ /\ (\textcolor{keywordtype}{long}\ \textcolor{keywordtype}{double})(theBounding.width\ -\/\ 2\ *\ gTrackbarMarginX);}
+\DoxyCodeLine{01596\ \ \ \ \ \ \ \ \ ratio\ =\ clamp01(ratio);}
+\DoxyCodeLine{01597\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{long}\ \textcolor{keywordtype}{double}\ value\ =\ theParams.min\ +\ ratio\ *\ (theParams.max\ -\/\ theParams.min);}
+\DoxyCodeLine{01598\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ value;}
+\DoxyCodeLine{01599\ \ \ \ \ \}}
+\DoxyCodeLine{01600\ }
+\DoxyCodeLine{01601\ \ \ \ \ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{int}\ trackbarValueToXPixel(\textcolor{keyword}{const}\ TrackbarParams\ \&\ theParams,\ cv::Rect\ \&\ theBounding,\ \textcolor{keywordtype}{long}\ \textcolor{keywordtype}{double}\ theValue)}
+\DoxyCodeLine{01602\ \ \ \ \ \{}
+\DoxyCodeLine{01603\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{long}\ \textcolor{keywordtype}{double}\ aRatio\ =\ (theValue\ -\/\ theParams.min)\ /\ (theParams.max\ -\/\ theParams.min);}
+\DoxyCodeLine{01604\ \ \ \ \ \ \ \ \ aRatio\ =\ clamp01(aRatio);}
+\DoxyCodeLine{01605\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{long}\ \textcolor{keywordtype}{double}\ thePixelsX\ =\ (\textcolor{keywordtype}{long}\ double)theBounding.x\ +\ gTrackbarMarginX\ +\ aRatio\ *\ (\textcolor{keywordtype}{long}\ \textcolor{keywordtype}{double})(theBounding.width\ -\/\ 2\ *\ gTrackbarMarginX);}
+\DoxyCodeLine{01606\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ (\textcolor{keywordtype}{int})thePixelsX;}
+\DoxyCodeLine{01607\ \ \ \ \ \}}
+\DoxyCodeLine{01608\ }
+\DoxyCodeLine{01609\ \ \ \ \ \textcolor{keywordtype}{int}\ iarea(\textcolor{keywordtype}{int}\ theX,\ \textcolor{keywordtype}{int}\ theY,\ \textcolor{keywordtype}{int}\ theWidth,\ \textcolor{keywordtype}{int}\ theHeight)\ \{}
+\DoxyCodeLine{01610\ \ \ \ \ \ \ \ \ cvui\_mouse\_t\&\ aMouse\ =\ internal::getContext().mouse;}
+\DoxyCodeLine{01611\ }
+\DoxyCodeLine{01612\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ By\ default,\ return\ that\ the\ mouse\ is\ out\ of\ the\ interaction\ area.}}
+\DoxyCodeLine{01613\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ aRet\ =\ cvui::OUT;}
+\DoxyCodeLine{01614\ }
+\DoxyCodeLine{01615\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Check\ if\ the\ mouse\ is\ over\ the\ interaction\ area.}}
+\DoxyCodeLine{01616\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ aMouseIsOver\ =\ cv::Rect(theX,\ theY,\ theWidth,\ theHeight).contains(aMouse.position);}
+\DoxyCodeLine{01617\ }
+\DoxyCodeLine{01618\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (aMouseIsOver)\ \{}
+\DoxyCodeLine{01619\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (aMouse.anyButton.pressed)\ \{}
+\DoxyCodeLine{01620\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ aRet\ =\ cvui::DOWN;}
+\DoxyCodeLine{01621\ \ \ \ \ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \{}
+\DoxyCodeLine{01622\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ aRet\ =\ cvui::OVER;}
+\DoxyCodeLine{01623\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01624\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01625\ }
+\DoxyCodeLine{01626\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Tell\ if\ the\ button\ was\ clicked\ or\ not}}
+\DoxyCodeLine{01627\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (aMouseIsOver\ \&\&\ aMouse.anyButton.justReleased)\ \{}
+\DoxyCodeLine{01628\ \ \ \ \ \ \ \ \ \ \ \ \ aRet\ =\ cvui::CLICK;}
+\DoxyCodeLine{01629\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01630\ }
+\DoxyCodeLine{01631\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ aRet;}
+\DoxyCodeLine{01632\ \ \ \ \ \}}
+\DoxyCodeLine{01633\ }
+\DoxyCodeLine{01634\ \ \ \ \ \textcolor{keywordtype}{bool}\ button(cvui\_block\_t\&\ theBlock,\ \textcolor{keywordtype}{int}\ theX,\ \textcolor{keywordtype}{int}\ theY,\ \textcolor{keywordtype}{int}\ theWidth,\ \textcolor{keywordtype}{int}\ theHeight,\ \textcolor{keyword}{const}\ cv::String\&\ theLabel,\ \textcolor{keywordtype}{bool}\ theUpdateLayout)\ \{}
+\DoxyCodeLine{01635\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Calculate\ the\ space\ that\ the\ label\ will\ fill}}
+\DoxyCodeLine{01636\ \ \ \ \ \ \ \ \ cv::Size\ aTextSize\ =\ getTextSize(theLabel,\ cv::FONT\_HERSHEY\_SIMPLEX,\ 0.4,\ 1,\ \textcolor{keyword}{nullptr});}
+\DoxyCodeLine{01637\ }
+\DoxyCodeLine{01638\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Make\ the\ button\ bit\ enough\ to\ house\ the\ label}}
+\DoxyCodeLine{01639\ \ \ \ \ \ \ \ \ cv::Rect\ aRect(theX,\ theY,\ theWidth,\ theHeight);}
+\DoxyCodeLine{01640\ }
+\DoxyCodeLine{01641\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Render\ the\ button\ according\ to\ mouse\ interaction,\ e.g.\ OVER,\ DOWN,\ OUT.}}
+\DoxyCodeLine{01642\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ aStatus\ =\ cvui::iarea(theX,\ theY,\ aRect.width,\ aRect.height);}
+\DoxyCodeLine{01643\ \ \ \ \ \ \ \ \ render::button(theBlock,\ aStatus,\ aRect,\ theLabel);}
+\DoxyCodeLine{01644\ \ \ \ \ \ \ \ \ render::buttonLabel(theBlock,\ aStatus,\ aRect,\ theLabel,\ aTextSize);}
+\DoxyCodeLine{01645\ }
+\DoxyCodeLine{01646\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Update\ the\ layout\ flow\ according\ to\ button\ size}}
+\DoxyCodeLine{01647\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ if\ we\ were\ told\ to\ update.}}
+\DoxyCodeLine{01648\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (theUpdateLayout)\ \{}
+\DoxyCodeLine{01649\ \ \ \ \ \ \ \ \ \ \ \ \ cv::Size\ aSize(theWidth,\ theHeight);}
+\DoxyCodeLine{01650\ \ \ \ \ \ \ \ \ \ \ \ \ updateLayoutFlow(theBlock,\ aSize);}
+\DoxyCodeLine{01651\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01652\ }
+\DoxyCodeLine{01653\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ aWasShortcutPressed\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{01654\ }
+\DoxyCodeLine{01655\ \ \ \ \ \ \ \ \ \textcolor{comment}{//Handle\ keyboard\ shortcuts}}
+\DoxyCodeLine{01656\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (internal::gLastKeyPressed\ !=\ -\/1)\ \{}
+\DoxyCodeLine{01657\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ TODO:\ replace\ with\ something\ like\ strpos().\ I\ think\ it\ has\ better\ performance.}}
+\DoxyCodeLine{01658\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ aLabel\ =\ internal::createLabel(theLabel);}
+\DoxyCodeLine{01659\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (aLabel.hasShortcut\ \&\&\ (tolower(aLabel.shortcut)\ ==\ tolower((\textcolor{keywordtype}{char})internal::gLastKeyPressed)))\ \{}
+\DoxyCodeLine{01660\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ aWasShortcutPressed\ =\ \textcolor{keyword}{true};}
+\DoxyCodeLine{01661\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01662\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01663\ }
+\DoxyCodeLine{01664\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Return\ true\ if\ the\ button\ was\ clicked}}
+\DoxyCodeLine{01665\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ aStatus\ ==\ cvui::CLICK\ ||\ aWasShortcutPressed;}
+\DoxyCodeLine{01666\ \ \ \ \ \}}
+\DoxyCodeLine{01667\ }
+\DoxyCodeLine{01668\ \ \ \ \ \textcolor{keywordtype}{bool}\ button(cvui\_block\_t\&\ theBlock,\ \textcolor{keywordtype}{int}\ theX,\ \textcolor{keywordtype}{int}\ theY,\ \textcolor{keyword}{const}\ cv::String\&\ theLabel)\ \{}
+\DoxyCodeLine{01669\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Calculate\ the\ space\ that\ the\ label\ will\ fill}}
+\DoxyCodeLine{01670\ \ \ \ \ \ \ \ \ cv::Size\ aTextSize\ =\ getTextSize(theLabel,\ cv::FONT\_HERSHEY\_SIMPLEX,\ 0.4,\ 1,\ \textcolor{keyword}{nullptr});}
+\DoxyCodeLine{01671\ }
+\DoxyCodeLine{01672\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Create\ a\ button\ based\ on\ the\ size\ of\ the\ text}}
+\DoxyCodeLine{01673\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ internal::button(theBlock,\ theX,\ theY,\ aTextSize.width\ +\ 30,\ aTextSize.height\ +\ 18,\ theLabel,\ \textcolor{keyword}{true});}
+\DoxyCodeLine{01674\ \ \ \ \ \}}
+\DoxyCodeLine{01675\ }
+\DoxyCodeLine{01676\ \ \ \ \ \textcolor{keywordtype}{bool}\ button(cvui\_block\_t\&\ theBlock,\ \textcolor{keywordtype}{int}\ theX,\ \textcolor{keywordtype}{int}\ theY,\ cv::Mat\&\ theIdle,\ cv::Mat\&\ theOver,\ cv::Mat\&\ theDown,\ \textcolor{keywordtype}{bool}\ theUpdateLayout)\ \{}
+\DoxyCodeLine{01677\ \ \ \ \ \ \ \ \ cv::Rect\ aRect(theX,\ theY,\ theIdle.cols,\ theIdle.rows);}
+\DoxyCodeLine{01678\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ aStatus\ =\ cvui::iarea(theX,\ theY,\ aRect.width,\ aRect.height);}
+\DoxyCodeLine{01679\ }
+\DoxyCodeLine{01680\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{switch}\ (aStatus)\ \{}
+\DoxyCodeLine{01681\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ cvui::OUT:\ render::image(theBlock,\ aRect,\ theIdle);\ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{01682\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ cvui::OVER:\ render::image(theBlock,\ aRect,\ theOver);\ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{01683\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ cvui::DOWN:\ render::image(theBlock,\ aRect,\ theDown);\ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{01684\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01685\ }
+\DoxyCodeLine{01686\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Update\ the\ layout\ flow\ according\ to\ button\ size}}
+\DoxyCodeLine{01687\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ if\ we\ were\ told\ to\ update.}}
+\DoxyCodeLine{01688\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (theUpdateLayout)\ \{}
+\DoxyCodeLine{01689\ \ \ \ \ \ \ \ \ \ \ \ \ cv::Size\ aSize(aRect.width,\ aRect.height);}
+\DoxyCodeLine{01690\ \ \ \ \ \ \ \ \ \ \ \ \ updateLayoutFlow(theBlock,\ aSize);}
+\DoxyCodeLine{01691\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01692\ }
+\DoxyCodeLine{01693\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Return\ true\ if\ the\ button\ was\ clicked}}
+\DoxyCodeLine{01694\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ aStatus\ ==\ cvui::CLICK;}
+\DoxyCodeLine{01695\ \ \ \ \ \}}
+\DoxyCodeLine{01696\ }
+\DoxyCodeLine{01697\ \ \ \ \ \textcolor{keywordtype}{void}\ image(cvui\_block\_t\&\ theBlock,\ \textcolor{keywordtype}{int}\ theX,\ \textcolor{keywordtype}{int}\ theY,\ cv::Mat\&\ theImage)\ \{}
+\DoxyCodeLine{01698\ \ \ \ \ \ \ \ \ cv::Rect\ aRect(theX,\ theY,\ theImage.cols,\ theImage.rows);}
+\DoxyCodeLine{01699\ }
+\DoxyCodeLine{01700\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ TODO:\ check\ for\ render\ outside\ the\ frame\ area}}
+\DoxyCodeLine{01701\ \ \ \ \ \ \ \ \ render::image(theBlock,\ aRect,\ theImage);}
+\DoxyCodeLine{01702\ }
+\DoxyCodeLine{01703\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Update\ the\ layout\ flow\ according\ to\ image\ size}}
+\DoxyCodeLine{01704\ \ \ \ \ \ \ \ \ cv::Size\ aSize(theImage.cols,\ theImage.rows);}
+\DoxyCodeLine{01705\ \ \ \ \ \ \ \ \ updateLayoutFlow(theBlock,\ aSize);}
+\DoxyCodeLine{01706\ \ \ \ \ \}}
+\DoxyCodeLine{01707\ }
+\DoxyCodeLine{01708\ \ \ \ \ \textcolor{keywordtype}{bool}\ checkbox(cvui\_block\_t\&\ theBlock,\ \textcolor{keywordtype}{int}\ theX,\ \textcolor{keywordtype}{int}\ theY,\ \textcolor{keyword}{const}\ cv::String\&\ theLabel,\ \textcolor{keywordtype}{bool}\ *theState,\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ theColor)\ \{}
+\DoxyCodeLine{01709\ \ \ \ \ \ \ \ \ cvui\_mouse\_t\&\ aMouse\ =\ internal::getContext().mouse;}
+\DoxyCodeLine{01710\ \ \ \ \ \ \ \ \ cv::Rect\ aRect(theX,\ theY,\ 15,\ 15);}
+\DoxyCodeLine{01711\ \ \ \ \ \ \ \ \ cv::Size\ aTextSize\ =\ getTextSize(theLabel,\ cv::FONT\_HERSHEY\_SIMPLEX,\ 0.4,\ 1,\ \textcolor{keyword}{nullptr});}
+\DoxyCodeLine{01712\ \ \ \ \ \ \ \ \ cv::Rect\ aHitArea(theX,\ theY,\ aRect.width\ +\ aTextSize.width\ +\ 6,\ aRect.height);}
+\DoxyCodeLine{01713\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ aMouseIsOver\ =\ aHitArea.contains(aMouse.position);}
+\DoxyCodeLine{01714\ }
+\DoxyCodeLine{01715\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (aMouseIsOver)\ \{}
+\DoxyCodeLine{01716\ \ \ \ \ \ \ \ \ \ \ \ \ render::checkbox(theBlock,\ cvui::OVER,\ aRect);}
+\DoxyCodeLine{01717\ }
+\DoxyCodeLine{01718\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (aMouse.anyButton.justReleased)\ \{}
+\DoxyCodeLine{01719\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ *theState\ =\ !(*theState);}
+\DoxyCodeLine{01720\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01721\ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \{}
+\DoxyCodeLine{01722\ \ \ \ \ \ \ \ \ \ \ \ \ render::checkbox(theBlock,\ cvui::OUT,\ aRect);}
+\DoxyCodeLine{01723\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01724\ }
+\DoxyCodeLine{01725\ \ \ \ \ \ \ \ \ render::checkboxLabel(theBlock,\ aRect,\ theLabel,\ aTextSize,\ theColor);}
+\DoxyCodeLine{01726\ }
+\DoxyCodeLine{01727\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (*theState)\ \{}
+\DoxyCodeLine{01728\ \ \ \ \ \ \ \ \ \ \ \ \ render::checkboxCheck(theBlock,\ aRect);}
+\DoxyCodeLine{01729\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01730\ }
+\DoxyCodeLine{01731\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Update\ the\ layout\ flow}}
+\DoxyCodeLine{01732\ \ \ \ \ \ \ \ \ cv::Size\ aSize(aHitArea.width,\ aHitArea.height);}
+\DoxyCodeLine{01733\ \ \ \ \ \ \ \ \ updateLayoutFlow(theBlock,\ aSize);}
+\DoxyCodeLine{01734\ }
+\DoxyCodeLine{01735\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ *theState;}
+\DoxyCodeLine{01736\ \ \ \ \ \}}
+\DoxyCodeLine{01737\ }
+\DoxyCodeLine{01738\ \ \ \ \ \textcolor{keywordtype}{void}\ text(cvui\_block\_t\&\ theBlock,\ \textcolor{keywordtype}{int}\ theX,\ \textcolor{keywordtype}{int}\ theY,\ \textcolor{keyword}{const}\ cv::String\&\ theText,\ \textcolor{keywordtype}{double}\ theFontScale,\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ theColor,\ \textcolor{keywordtype}{bool}\ theUpdateLayout)\ \{}
+\DoxyCodeLine{01739\ \ \ \ \ \ \ \ \ cv::Size\ aTextSize\ =\ cv::getTextSize(theText,\ cv::FONT\_HERSHEY\_SIMPLEX,\ theFontScale,\ 1,\ \textcolor{keyword}{nullptr});}
+\DoxyCodeLine{01740\ \ \ \ \ \ \ \ \ cv::Point\ aPos(theX,\ theY\ +\ aTextSize.height);}
+\DoxyCodeLine{01741\ }
+\DoxyCodeLine{01742\ \ \ \ \ \ \ \ \ render::text(theBlock,\ theText,\ aPos,\ theFontScale,\ theColor);}
+\DoxyCodeLine{01743\ }
+\DoxyCodeLine{01744\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (theUpdateLayout)\ \{}
+\DoxyCodeLine{01745\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Add\ an\ extra\ pixel\ to\ the\ height\ to\ overcome\ OpenCV\ font\ size\ problems.}}
+\DoxyCodeLine{01746\ \ \ \ \ \ \ \ \ \ \ \ \ aTextSize.height\ +=\ 1;}
+\DoxyCodeLine{01747\ }
+\DoxyCodeLine{01748\ \ \ \ \ \ \ \ \ \ \ \ \ updateLayoutFlow(theBlock,\ aTextSize);}
+\DoxyCodeLine{01749\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01750\ \ \ \ \ \}}
+\DoxyCodeLine{01751\ }
+\DoxyCodeLine{01752\ \ \ \ \ \textcolor{keywordtype}{int}\ counter(cvui\_block\_t\&\ theBlock,\ \textcolor{keywordtype}{int}\ theX,\ \textcolor{keywordtype}{int}\ theY,\ \textcolor{keywordtype}{int}\ *theValue,\ \textcolor{keywordtype}{int}\ theStep,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{char}\ *theFormat)\ \{}
+\DoxyCodeLine{01753\ \ \ \ \ \ \ \ \ cv::Rect\ aContentArea(theX\ +\ 22,\ theY,\ 48,\ 22);}
+\DoxyCodeLine{01754\ }
+\DoxyCodeLine{01755\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (internal::button(theBlock,\ theX,\ theY,\ 22,\ 22,\ \textcolor{stringliteral}{"{}-\/"{}},\ \textcolor{keyword}{false}))\ \{}
+\DoxyCodeLine{01756\ \ \ \ \ \ \ \ \ \ \ \ \ *theValue\ -\/=\ theStep;}
+\DoxyCodeLine{01757\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01758\ }
+\DoxyCodeLine{01759\ \ \ \ \ \ \ \ \ sprintf\_s(internal::gBuffer,\ theFormat,\ *theValue);}
+\DoxyCodeLine{01760\ \ \ \ \ \ \ \ \ render::counter(theBlock,\ aContentArea,\ internal::gBuffer);}
+\DoxyCodeLine{01761\ }
+\DoxyCodeLine{01762\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (internal::button(theBlock,\ aContentArea.x\ +\ aContentArea.width,\ theY,\ 22,\ 22,\ \textcolor{stringliteral}{"{}+"{}},\ \textcolor{keyword}{false}))\ \{}
+\DoxyCodeLine{01763\ \ \ \ \ \ \ \ \ \ \ \ \ *theValue\ +=\ theStep;}
+\DoxyCodeLine{01764\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01765\ }
+\DoxyCodeLine{01766\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Update\ the\ layout\ flow}}
+\DoxyCodeLine{01767\ \ \ \ \ \ \ \ \ cv::Size\ aSize(22\ *\ 2\ +\ aContentArea.width,\ aContentArea.height);}
+\DoxyCodeLine{01768\ \ \ \ \ \ \ \ \ updateLayoutFlow(theBlock,\ aSize);}
+\DoxyCodeLine{01769\ }
+\DoxyCodeLine{01770\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ *theValue;}
+\DoxyCodeLine{01771\ \ \ \ \ \}}
+\DoxyCodeLine{01772\ }
+\DoxyCodeLine{01773\ \ \ \ \ \textcolor{keywordtype}{double}\ counter(cvui\_block\_t\&\ theBlock,\ \textcolor{keywordtype}{int}\ theX,\ \textcolor{keywordtype}{int}\ theY,\ \textcolor{keywordtype}{double}\ *theValue,\ \textcolor{keywordtype}{double}\ theStep,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{char}\ *theFormat)\ \{}
+\DoxyCodeLine{01774\ \ \ \ \ \ \ \ \ cv::Rect\ aContentArea(theX\ +\ 22,\ theY,\ 48,\ 22);}
+\DoxyCodeLine{01775\ }
+\DoxyCodeLine{01776\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (internal::button(theBlock,\ theX,\ theY,\ 22,\ 22,\ \textcolor{stringliteral}{"{}-\/"{}},\ \textcolor{keyword}{false}))\ \{}
+\DoxyCodeLine{01777\ \ \ \ \ \ \ \ \ \ \ \ \ *theValue\ -\/=\ theStep;}
+\DoxyCodeLine{01778\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01779\ }
+\DoxyCodeLine{01780\ \ \ \ \ \ \ \ \ sprintf\_s(internal::gBuffer,\ theFormat,\ *theValue);}
+\DoxyCodeLine{01781\ \ \ \ \ \ \ \ \ render::counter(theBlock,\ aContentArea,\ internal::gBuffer);}
+\DoxyCodeLine{01782\ }
+\DoxyCodeLine{01783\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (internal::button(theBlock,\ aContentArea.x\ +\ aContentArea.width,\ theY,\ 22,\ 22,\ \textcolor{stringliteral}{"{}+"{}},\ \textcolor{keyword}{false}))\ \{}
+\DoxyCodeLine{01784\ \ \ \ \ \ \ \ \ \ \ \ \ *theValue\ +=\ theStep;}
+\DoxyCodeLine{01785\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01786\ }
+\DoxyCodeLine{01787\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Update\ the\ layout\ flow}}
+\DoxyCodeLine{01788\ \ \ \ \ \ \ \ \ cv::Size\ aSize(22\ *\ 2\ +\ aContentArea.width,\ aContentArea.height);}
+\DoxyCodeLine{01789\ \ \ \ \ \ \ \ \ updateLayoutFlow(theBlock,\ aSize);}
+\DoxyCodeLine{01790\ }
+\DoxyCodeLine{01791\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ *theValue;}
+\DoxyCodeLine{01792\ \ \ \ \ \}}
+\DoxyCodeLine{01793\ }
+\DoxyCodeLine{01794\ \ \ \ \ \textcolor{keywordtype}{bool}\ trackbar(cvui\_block\_t\&\ theBlock,\ \textcolor{keywordtype}{int}\ theX,\ \textcolor{keywordtype}{int}\ theY,\ \textcolor{keywordtype}{int}\ theWidth,\ \textcolor{keywordtype}{long}\ \textcolor{keywordtype}{double}\ *theValue,\ \textcolor{keyword}{const}\ TrackbarParams\ \&\ theParams)\ \{}
+\DoxyCodeLine{01795\ \ \ \ \ \ \ \ \ cvui\_mouse\_t\&\ aMouse\ =\ internal::getContext().mouse;}
+\DoxyCodeLine{01796\ \ \ \ \ \ \ \ \ cv::Rect\ aContentArea(theX,\ theY,\ theWidth,\ 45);}
+\DoxyCodeLine{01797\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{long}\ \textcolor{keywordtype}{double}\ aValue\ =\ *theValue;}
+\DoxyCodeLine{01798\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ aMouseIsOver\ =\ aContentArea.contains(aMouse.position);}
+\DoxyCodeLine{01799\ }
+\DoxyCodeLine{01800\ \ \ \ \ \ \ \ \ render::trackbar(theBlock,\ aMouseIsOver\ ?\ OVER\ :\ OUT,\ aContentArea,\ *theValue,\ theParams);}
+\DoxyCodeLine{01801\ }
+\DoxyCodeLine{01802\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (aMouse.anyButton.pressed\ \&\&\ aMouseIsOver)\ \{}
+\DoxyCodeLine{01803\ \ \ \ \ \ \ \ \ \ \ \ \ *theValue\ =\ internal::trackbarXPixelToValue(theParams,\ aContentArea,\ aMouse.position.x);}
+\DoxyCodeLine{01804\ }
+\DoxyCodeLine{01805\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (bitsetHas(theParams.options,\ TRACKBAR\_DISCRETE))\ \{}
+\DoxyCodeLine{01806\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ internal::trackbarForceValuesAsMultiplesOfSmallStep(theParams,\ theValue);}
+\DoxyCodeLine{01807\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01808\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01809\ }
+\DoxyCodeLine{01810\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Update\ the\ layout\ flow}}
+\DoxyCodeLine{01811\ \ \ \ \ \ \ \ \ cv::Size\ aSize\ =\ aContentArea.size();}
+\DoxyCodeLine{01812\ \ \ \ \ \ \ \ \ updateLayoutFlow(theBlock,\ aSize);}
+\DoxyCodeLine{01813\ }
+\DoxyCodeLine{01814\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ (*theValue\ !=\ aValue);}
+\DoxyCodeLine{01815\ \ \ \ \ \}}
+\DoxyCodeLine{01816\ }
+\DoxyCodeLine{01817\ }
+\DoxyCodeLine{01818\ \ \ \ \ \textcolor{keywordtype}{void}\ window(cvui\_block\_t\&\ theBlock,\ \textcolor{keywordtype}{int}\ theX,\ \textcolor{keywordtype}{int}\ theY,\ \textcolor{keywordtype}{int}\ theWidth,\ \textcolor{keywordtype}{int}\ theHeight,\ \textcolor{keyword}{const}\ cv::String\&\ theTitle)\ \{}
+\DoxyCodeLine{01819\ \ \ \ \ \ \ \ \ cv::Rect\ aTitleBar(theX,\ theY,\ theWidth,\ 20);}
+\DoxyCodeLine{01820\ \ \ \ \ \ \ \ \ cv::Rect\ aContent(theX,\ theY\ +\ aTitleBar.height,\ theWidth,\ theHeight\ -\/\ aTitleBar.height);}
+\DoxyCodeLine{01821\ }
+\DoxyCodeLine{01822\ \ \ \ \ \ \ \ \ render::window(theBlock,\ aTitleBar,\ aContent,\ theTitle);}
+\DoxyCodeLine{01823\ }
+\DoxyCodeLine{01824\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Update\ the\ layout\ flow}}
+\DoxyCodeLine{01825\ \ \ \ \ \ \ \ \ cv::Size\ aSize(theWidth,\ theHeight);}
+\DoxyCodeLine{01826\ \ \ \ \ \ \ \ \ updateLayoutFlow(theBlock,\ aSize);}
+\DoxyCodeLine{01827\ \ \ \ \ \}}
+\DoxyCodeLine{01828\ }
+\DoxyCodeLine{01829\ \ \ \ \ \textcolor{keywordtype}{void}\ rect(cvui\_block\_t\&\ theBlock,\ \textcolor{keywordtype}{int}\ theX,\ \textcolor{keywordtype}{int}\ theY,\ \textcolor{keywordtype}{int}\ theWidth,\ \textcolor{keywordtype}{int}\ theHeight,\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ theBorderColor,\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ theFillingColor)\ \{}
+\DoxyCodeLine{01830\ \ \ \ \ \ \ \ \ cv::Point\ aAnchor(theX,\ theY);}
+\DoxyCodeLine{01831\ \ \ \ \ \ \ \ \ cv::Rect\ aRect(theX,\ theY,\ theWidth,\ theHeight);}
+\DoxyCodeLine{01832\ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{01833\ \ \ \ \ \ \ \ \ aRect.x\ =\ aRect.width\ <\ 0\ ?\ aAnchor.x\ +\ aRect.width\ :\ aAnchor.x;}
+\DoxyCodeLine{01834\ \ \ \ \ \ \ \ \ aRect.y\ =\ aRect.height\ <\ 0\ ?\ aAnchor.y\ +\ aRect.height\ :\ aAnchor.y;}
+\DoxyCodeLine{01835\ \ \ \ \ \ \ \ \ aRect.width\ =\ std::abs(aRect.width);}
+\DoxyCodeLine{01836\ \ \ \ \ \ \ \ \ aRect.height\ =\ std::abs(aRect.height);}
+\DoxyCodeLine{01837\ }
+\DoxyCodeLine{01838\ \ \ \ \ \ \ \ \ render::rect(theBlock,\ aRect,\ theBorderColor,\ theFillingColor);}
+\DoxyCodeLine{01839\ }
+\DoxyCodeLine{01840\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Update\ the\ layout\ flow}}
+\DoxyCodeLine{01841\ \ \ \ \ \ \ \ \ cv::Size\ aSize(aRect.width,\ aRect.height);}
+\DoxyCodeLine{01842\ \ \ \ \ \ \ \ \ updateLayoutFlow(theBlock,\ aSize);}
+\DoxyCodeLine{01843\ \ \ \ \ \}}
+\DoxyCodeLine{01844\ }
+\DoxyCodeLine{01845\ \ \ \ \ \textcolor{keywordtype}{void}\ sparkline(cvui\_block\_t\&\ theBlock,\ std::vector<double>\&\ theValues,\ \textcolor{keywordtype}{int}\ theX,\ \textcolor{keywordtype}{int}\ theY,\ \textcolor{keywordtype}{int}\ theWidth,\ \textcolor{keywordtype}{int}\ theHeight,\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ theColor)\ \{}
+\DoxyCodeLine{01846\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ aMin,\ aMax;}
+\DoxyCodeLine{01847\ \ \ \ \ \ \ \ \ cv::Rect\ aRect(theX,\ theY,\ theWidth,\ theHeight);}
+\DoxyCodeLine{01848\ \ \ \ \ \ \ \ \ std::vector<double>::size\_type\ aHowManyValues\ =\ theValues.size();}
+\DoxyCodeLine{01849\ }
+\DoxyCodeLine{01850\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (aHowManyValues\ >=\ 2)\ \{}
+\DoxyCodeLine{01851\ \ \ \ \ \ \ \ \ \ \ \ \ internal::findMinMax(theValues,\ \&aMin,\ \&aMax);}
+\DoxyCodeLine{01852\ \ \ \ \ \ \ \ \ \ \ \ \ render::sparkline(theBlock,\ theValues,\ aRect,\ aMin,\ aMax,\ theColor);}
+\DoxyCodeLine{01853\ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \{}
+\DoxyCodeLine{01854\ \ \ \ \ \ \ \ \ \ \ \ \ internal::text(theBlock,\ theX,\ theY,\ aHowManyValues\ ==\ 0\ ?\ \textcolor{stringliteral}{"{}No\ data."{}}\ :\ \textcolor{stringliteral}{"{}Insufficient\ data\ points."{}},\ 0.4,\ 0xCECECE,\ \textcolor{keyword}{false});}
+\DoxyCodeLine{01855\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01856\ }
+\DoxyCodeLine{01857\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Update\ the\ layout\ flow}}
+\DoxyCodeLine{01858\ \ \ \ \ \ \ \ \ cv::Size\ aSize(theWidth,\ theHeight);}
+\DoxyCodeLine{01859\ \ \ \ \ \ \ \ \ updateLayoutFlow(theBlock,\ aSize);}
+\DoxyCodeLine{01860\ \ \ \ \ \}}
+\DoxyCodeLine{01861\ \}\ \textcolor{comment}{//\ namespace\ internal}}
+\DoxyCodeLine{01862\ }
+\DoxyCodeLine{01863\ \textcolor{comment}{//\ This\ is\ an\ internal\ namespace\ with\ all\ functions}}
+\DoxyCodeLine{01864\ \textcolor{comment}{//\ that\ actually\ render\ each\ one\ of\ the\ UI\ components}}
+\DoxyCodeLine{01865\ \textcolor{keyword}{namespace\ }render}
+\DoxyCodeLine{01866\ \{}
+\DoxyCodeLine{01867\ \ \ \ \ \textcolor{keywordtype}{void}\ text(cvui\_block\_t\&\ theBlock,\ \textcolor{keyword}{const}\ cv::String\&\ theText,\ cv::Point\&\ thePos,\ \textcolor{keywordtype}{double}\ theFontScale,\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ theColor)\ \{}
+\DoxyCodeLine{01868\ \ \ \ \ \ \ \ \ cv::putText(theBlock.where,\ theText,\ thePos,\ cv::FONT\_HERSHEY\_SIMPLEX,\ theFontScale,\ internal::hexToScalar(theColor),\ 1,\ CVUI\_ANTIALISED);}
+\DoxyCodeLine{01869\ \ \ \ \ \}}
+\DoxyCodeLine{01870\ }
+\DoxyCodeLine{01871\ \ \ \ \ \textcolor{keywordtype}{void}\ button(cvui\_block\_t\&\ theBlock,\ \textcolor{keywordtype}{int}\ theState,\ cv::Rect\&\ theShape,\ \textcolor{keyword}{const}\ cv::String\&\ theLabel)\ \{}
+\DoxyCodeLine{01872\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Outline}}
+\DoxyCodeLine{01873\ \ \ \ \ \ \ \ \ cv::rectangle(theBlock.where,\ theShape,\ cv::Scalar(0x29,\ 0x29,\ 0x29));}
+\DoxyCodeLine{01874\ }
+\DoxyCodeLine{01875\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Border}}
+\DoxyCodeLine{01876\ \ \ \ \ \ \ \ \ theShape.x++;\ theShape.y++;\ theShape.width\ -\/=\ 2;\ theShape.height\ -\/=\ 2;}
+\DoxyCodeLine{01877\ \ \ \ \ \ \ \ \ cv::rectangle(theBlock.where,\ theShape,\ cv::Scalar(0x4A,\ 0x4A,\ 0x4A));}
+\DoxyCodeLine{01878\ }
+\DoxyCodeLine{01879\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Inside}}
+\DoxyCodeLine{01880\ \ \ \ \ \ \ \ \ theShape.x++;\ theShape.y++;\ theShape.width\ -\/=\ 2;\ theShape.height\ -\/=\ 2;}
+\DoxyCodeLine{01881\ \ \ \ \ \ \ \ \ cv::rectangle(theBlock.where,\ theShape,\ theState\ ==\ OUT\ ?\ cv::Scalar(0x42,\ 0x42,\ 0x42)\ :\ (theState\ ==\ OVER\ ?\ cv::Scalar(0x52,\ 0x52,\ 0x52)\ :\ cv::Scalar(0x32,\ 0x32,\ 0x32)),\ CVUI\_FILLED);}
+\DoxyCodeLine{01882\ \ \ \ \ \}}
+\DoxyCodeLine{01883\ }
+\DoxyCodeLine{01884\ \ \ \ \ \textcolor{keywordtype}{int}\ putText(cvui\_block\_t\&\ theBlock,\ \textcolor{keywordtype}{int}\ theState,\ cv::Scalar\ aColor,\ \textcolor{keyword}{const}\ std::string\&\ theText,\ \textcolor{keyword}{const}\ cv::Point\ \&\ thePosition)\ \{}
+\DoxyCodeLine{01885\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ aFontSize\ =\ theState\ ==\ cvui::DOWN\ ?\ 0.39\ :\ 0.4;}
+\DoxyCodeLine{01886\ \ \ \ \ \ \ \ \ cv::Size\ aSize;}
+\DoxyCodeLine{01887\ }
+\DoxyCodeLine{01888\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (theText\ !=\ \textcolor{stringliteral}{"{}"{}})\ \{}
+\DoxyCodeLine{01889\ \ \ \ \ \ \ \ \ \ \ \ \ cv::putText(theBlock.where,\ theText,\ thePosition,\ cv::FONT\_HERSHEY\_SIMPLEX,\ aFontSize,\ aColor,\ 1,\ CVUI\_ANTIALISED);}
+\DoxyCodeLine{01890\ \ \ \ \ \ \ \ \ \ \ \ \ aSize\ =\ cv::getTextSize(theText,\ cv::FONT\_HERSHEY\_SIMPLEX,\ aFontSize,\ 1,\ \textcolor{keyword}{nullptr});}
+\DoxyCodeLine{01891\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01892\ }
+\DoxyCodeLine{01893\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ aSize.width;}
+\DoxyCodeLine{01894\ \ \ \ \ \}}
+\DoxyCodeLine{01895\ }
+\DoxyCodeLine{01896\ \ \ \ \ \textcolor{keywordtype}{int}\ putTextCentered(cvui\_block\_t\&\ theBlock,\ \textcolor{keyword}{const}\ cv::Point\ \&\ position,\ \textcolor{keyword}{const}\ std::string\ \&text)\ \{}
+\DoxyCodeLine{01897\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ aFontScale\ =\ 0.3;}
+\DoxyCodeLine{01898\ }
+\DoxyCodeLine{01899\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ size\ =\ cv::getTextSize(text,\ cv::FONT\_HERSHEY\_SIMPLEX,\ aFontScale,\ 1,\ \textcolor{keyword}{nullptr});}
+\DoxyCodeLine{01900\ \ \ \ \ \ \ \ \ cv::Point\ positionDecentered(position.x\ -\/\ size.width\ /\ 2,\ position.y);}
+\DoxyCodeLine{01901\ \ \ \ \ \ \ \ \ cv::putText(theBlock.where,\ text,\ positionDecentered,\ cv::FONT\_HERSHEY\_SIMPLEX,\ aFontScale,\ cv::Scalar(0xCE,\ 0xCE,\ 0xCE),\ 1,\ CVUI\_ANTIALISED);}
+\DoxyCodeLine{01902\ }
+\DoxyCodeLine{01903\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ size.width;}
+\DoxyCodeLine{01904\ \ \ \ \ \};}
+\DoxyCodeLine{01905\ }
+\DoxyCodeLine{01906\ \ \ \ \ \textcolor{keywordtype}{void}\ buttonLabel(cvui\_block\_t\&\ theBlock,\ \textcolor{keywordtype}{int}\ theState,\ cv::Rect\ theRect,\ \textcolor{keyword}{const}\ cv::String\&\ theLabel,\ cv::Size\&\ theTextSize)\ \{}
+\DoxyCodeLine{01907\ \ \ \ \ \ \ \ \ cv::Point\ aPos(theRect.x\ +\ theRect.width\ /\ 2\ -\/\ theTextSize.width\ /\ 2,\ theRect.y\ +\ theRect.height\ /\ 2\ +\ theTextSize.height\ /\ 2);}
+\DoxyCodeLine{01908\ \ \ \ \ \ \ \ \ cv::Scalar\ aColor\ =\ cv::Scalar(0xCE,\ 0xCE,\ 0xCE);}
+\DoxyCodeLine{01909\ }
+\DoxyCodeLine{01910\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ aLabel\ =\ internal::createLabel(theLabel);}
+\DoxyCodeLine{01911\ }
+\DoxyCodeLine{01912\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!aLabel.hasShortcut)\ \{}
+\DoxyCodeLine{01913\ \ \ \ \ \ \ \ \ \ \ \ \ putText(theBlock,\ theState,\ aColor,\ theLabel,\ aPos);}
+\DoxyCodeLine{01914\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01915\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}\ \{}
+\DoxyCodeLine{01916\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ aWidth\ =\ putText(theBlock,\ theState,\ aColor,\ aLabel.textBeforeShortcut,\ aPos);}
+\DoxyCodeLine{01917\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ aStart\ =\ aPos.x\ +\ aWidth;}
+\DoxyCodeLine{01918\ \ \ \ \ \ \ \ \ \ \ \ \ aPos.x\ +=\ aWidth;}
+\DoxyCodeLine{01919\ }
+\DoxyCodeLine{01920\ \ \ \ \ \ \ \ \ \ \ \ \ std::string\ aShortcut;}
+\DoxyCodeLine{01921\ \ \ \ \ \ \ \ \ \ \ \ \ aShortcut.push\_back(aLabel.shortcut);}
+\DoxyCodeLine{01922\ }
+\DoxyCodeLine{01923\ \ \ \ \ \ \ \ \ \ \ \ \ aWidth\ =\ putText(theBlock,\ theState,\ aColor,\ aShortcut,\ aPos);}
+\DoxyCodeLine{01924\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ aEnd\ =\ aStart\ +\ aWidth;}
+\DoxyCodeLine{01925\ \ \ \ \ \ \ \ \ \ \ \ \ aPos.x\ +=\ aWidth;}
+\DoxyCodeLine{01926\ }
+\DoxyCodeLine{01927\ \ \ \ \ \ \ \ \ \ \ \ \ putText(theBlock,\ theState,\ aColor,\ aLabel.textAfterShortcut,\ aPos);}
+\DoxyCodeLine{01928\ \ \ \ \ \ \ \ \ \ \ \ \ cv::line(theBlock.where,\ cv::Point(aStart,\ aPos.y\ +\ 3),\ cv::Point(aEnd,\ aPos.y\ +\ 3),\ aColor,\ 1,\ CVUI\_ANTIALISED);}
+\DoxyCodeLine{01929\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01930\ \ \ \ \ \}}
+\DoxyCodeLine{01931\ }
+\DoxyCodeLine{01932\ \ \ \ \ \textcolor{keywordtype}{void}\ image(cvui\_block\_t\&\ theBlock,\ cv::Rect\&\ theRect,\ cv::Mat\&\ theImage)\ \{}
+\DoxyCodeLine{01933\ \ \ \ \ \ \ \ \ theImage.copyTo(theBlock.where(theRect));}
+\DoxyCodeLine{01934\ \ \ \ \ \}}
+\DoxyCodeLine{01935\ }
+\DoxyCodeLine{01936\ \ \ \ \ \textcolor{keywordtype}{void}\ counter(cvui\_block\_t\&\ theBlock,\ cv::Rect\&\ theShape,\ \textcolor{keyword}{const}\ cv::String\&\ theValue)\ \{}
+\DoxyCodeLine{01937\ \ \ \ \ \ \ \ \ cv::rectangle(theBlock.where,\ theShape,\ cv::Scalar(0x29,\ 0x29,\ 0x29),\ CVUI\_FILLED);\ \textcolor{comment}{//\ fill}}
+\DoxyCodeLine{01938\ \ \ \ \ \ \ \ \ cv::rectangle(theBlock.where,\ theShape,\ cv::Scalar(0x45,\ 0x45,\ 0x45));\ \textcolor{comment}{//\ border}}
+\DoxyCodeLine{01939\ }
+\DoxyCodeLine{01940\ \ \ \ \ \ \ \ \ cv::Size\ aTextSize\ =\ getTextSize(theValue,\ cv::FONT\_HERSHEY\_SIMPLEX,\ 0.4,\ 1,\ \textcolor{keyword}{nullptr});}
+\DoxyCodeLine{01941\ }
+\DoxyCodeLine{01942\ \ \ \ \ \ \ \ \ cv::Point\ aPos(theShape.x\ +\ theShape.width\ /\ 2\ -\/\ aTextSize.width\ /\ 2,\ theShape.y\ +\ aTextSize.height\ /\ 2\ +\ theShape.height\ /\ 2);}
+\DoxyCodeLine{01943\ \ \ \ \ \ \ \ \ cv::putText(theBlock.where,\ theValue,\ aPos,\ cv::FONT\_HERSHEY\_SIMPLEX,\ 0.4,\ cv::Scalar(0xCE,\ 0xCE,\ 0xCE),\ 1,\ CVUI\_ANTIALISED);}
+\DoxyCodeLine{01944\ \ \ \ \ \}}
+\DoxyCodeLine{01945\ }
+\DoxyCodeLine{01946\ \ \ \ \ \textcolor{keywordtype}{void}\ trackbarHandle(cvui\_block\_t\&\ theBlock,\ \textcolor{keywordtype}{int}\ theState,\ cv::Rect\&\ theShape,\ \textcolor{keywordtype}{double}\ theValue,\ \textcolor{keyword}{const}\ internal::TrackbarParams\ \&theParams,\ cv::Rect\&\ theWorkingArea)\ \{}
+\DoxyCodeLine{01947\ \ \ \ \ \ \ \ \ cv::Point\ aBarTopLeft(theWorkingArea.x,\ theWorkingArea.y\ +\ theWorkingArea.height\ /\ 2);}
+\DoxyCodeLine{01948\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ aBarHeight\ =\ 7;}
+\DoxyCodeLine{01949\ }
+\DoxyCodeLine{01950\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Draw\ the\ rectangle\ representing\ the\ handle}}
+\DoxyCodeLine{01951\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ aPixelX\ =\ internal::trackbarValueToXPixel(theParams,\ theShape,\ theValue);}
+\DoxyCodeLine{01952\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ aIndicatorWidth\ =\ 5;}
+\DoxyCodeLine{01953\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ aIndicatorHeight\ =\ 8;}
+\DoxyCodeLine{01954\ \ \ \ \ \ \ \ \ cv::Point\ aPoint1(aPixelX\ -\/\ aIndicatorWidth,\ aBarTopLeft.y\ -\/\ aIndicatorHeight-\/4);}
+\DoxyCodeLine{01955\ \ \ \ \ \ \ \ \ cv::Point\ aPoint2(aPixelX\ +\ aIndicatorWidth,\ aBarTopLeft.y\ +\ aBarHeight\ +\ aIndicatorHeight-\/4);}
+\DoxyCodeLine{01956\ \ \ \ \ \ \ \ \ cv::Rect\ aRect(aPoint1,\ aPoint2);}
+\DoxyCodeLine{01957\ }
+\DoxyCodeLine{01958\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ aFillColor\ =\ theState\ ==\ OVER\ ?\ 0x4084DF\ :\ 0x4084DF;}
+\DoxyCodeLine{01959\ }
+\DoxyCodeLine{01960\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ rect(theBlock,\ aRect,\ 0x212121,\ 0x212121);}}
+\DoxyCodeLine{01961\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ aRect.x\ +=\ 1;\ aRect.y\ +=\ 1;\ aRect.width\ -\/=\ 2;\ aRect.height\ -\/=\ 2;}}
+\DoxyCodeLine{01962\ \ \ \ \ \ \ \ \ rect(theBlock,\ aRect,\ aFillColor,\ aFillColor);}
+\DoxyCodeLine{01963\ }
+\DoxyCodeLine{01964\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ aShowLabel\ =\ internal::bitsetHas(theParams.options,\ cvui::TRACKBAR\_HIDE\_VALUE\_LABEL)\ ==\ \textcolor{keyword}{false};}
+\DoxyCodeLine{01965\ }
+\DoxyCodeLine{01966\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Draw\ the\ handle\ label}}
+\DoxyCodeLine{01967\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (aShowLabel)\ \{}
+\DoxyCodeLine{01968\ \ \ \ \ \ \ \ \ \ \ \ \ cv::Point\ aTextPos(aPixelX,\ aPoint2.y\ +\ 11);}
+\DoxyCodeLine{01969\ \ \ \ \ \ \ \ \ \ \ \ \ sprintf\_s(internal::gBuffer,\ theParams.labelFormat.c\_str(),\ \textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{long}\ \textcolor{keywordtype}{double}\textcolor{keyword}{>}(theValue));}
+\DoxyCodeLine{01970\ \ \ \ \ \ \ \ \ \ \ \ \ putTextCentered(theBlock,\ aTextPos,\ internal::gBuffer);}
+\DoxyCodeLine{01971\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01972\ \ \ \ \ \}}
+\DoxyCodeLine{01973\ }
+\DoxyCodeLine{01974\ \ \ \ \ \textcolor{keywordtype}{void}\ trackbarPath(cvui\_block\_t\&\ theBlock,\ \textcolor{keywordtype}{int}\ theState,\ cv::Rect\&\ theShape,\ \textcolor{keywordtype}{double}\ theValue,\ \textcolor{keyword}{const}\ internal::TrackbarParams\ \&theParams,\ cv::Rect\&\ theWorkingArea)\ \{}
+\DoxyCodeLine{01975\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ aBarHeight\ =\ 22;}
+\DoxyCodeLine{01976\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ cv::Point\ aBarTopLeft(theWorkingArea.x,\ theWorkingArea.y\ +\ theWorkingArea.height\ /\ 2);}}
+\DoxyCodeLine{01977\ \ \ \ \ \ \ \ \ cv::Point\ aBarTopLeft(theWorkingArea.x,\ theWorkingArea.y\ +\ 10);}
+\DoxyCodeLine{01978\ \ \ \ \ \ \ \ \ cv::Rect\ aRect(aBarTopLeft,\ cv::Size(theWorkingArea.width,\ aBarHeight));}
+\DoxyCodeLine{01979\ }
+\DoxyCodeLine{01980\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ aBorderColor\ =\ theState\ ==\ OVER\ ?\ 0x4e4e4e\ :\ 0x3e3e3e;}
+\DoxyCodeLine{01981\ }
+\DoxyCodeLine{01982\ \ \ \ \ \ \ \ \ rect(theBlock,\ aRect,\ aBorderColor,\ 0x25354e);}
+\DoxyCodeLine{01983\ \ \ \ \ \ \ \ \ cv::line(theBlock.where,\ cv::Point(aRect.x\ +\ 1,\ aRect.y\ +\ aBarHeight\ -\/\ 2),\ cv::Point(aRect.x\ +\ aRect.width\ -\/\ 2,\ aRect.y\ +\ aBarHeight\ -\/\ 2),\ cv::Scalar(0x0e,\ 0x0e,\ 0x0e));}
+\DoxyCodeLine{01984\ \ \ \ \ \}}
+\DoxyCodeLine{01985\ }
+\DoxyCodeLine{01986\ \ \ \ \ \textcolor{keywordtype}{void}\ trackbarSteps(cvui\_block\_t\&\ theBlock,\ \textcolor{keywordtype}{int}\ theState,\ cv::Rect\&\ theShape,\ \textcolor{keywordtype}{double}\ theValue,\ \textcolor{keyword}{const}\ internal::TrackbarParams\ \&theParams,\ cv::Rect\&\ theWorkingArea)\ \{}
+\DoxyCodeLine{01987\ \ \ \ \ \ \ \ \ cv::Point\ aBarTopLeft(theWorkingArea.x,\ theWorkingArea.y\ +\ theWorkingArea.height\ /\ 2);}
+\DoxyCodeLine{01988\ \ \ \ \ \ \ \ \ cv::Scalar\ aColor(0x51,\ 0x51,\ 0x51);}
+\DoxyCodeLine{01989\ }
+\DoxyCodeLine{01990\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ aDiscrete\ =\ internal::bitsetHas(theParams.options,\ cvui::TRACKBAR\_DISCRETE);}
+\DoxyCodeLine{01991\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{long}\ \textcolor{keywordtype}{double}\ aFixedStep\ =\ aDiscrete\ ?\ theParams.step\ :\ (theParams.max\ -\/\ theParams.min)\ /\ 20;}
+\DoxyCodeLine{01992\ }
+\DoxyCodeLine{01993\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ TODO:\ check\ min,\ max\ and\ step\ to\ prevent\ infinite\ loop.}}
+\DoxyCodeLine{01994\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{long}\ \textcolor{keywordtype}{double}\ aValue\ =\ theParams.min;\ aValue\ <=\ theParams.max;\ aValue\ +=\ aFixedStep)\ \{}
+\DoxyCodeLine{01995\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ aPixelX\ =\ internal::trackbarValueToXPixel(theParams,\ theShape,\ aValue);}
+\DoxyCodeLine{01996\ \ \ \ \ \ \ \ \ \ \ \ \ cv::Point\ aPoint1(aPixelX,\ aBarTopLeft.y);}
+\DoxyCodeLine{01997\ \ \ \ \ \ \ \ \ \ \ \ \ cv::Point\ aPoint2(aPixelX,\ aBarTopLeft.y\ -\/\ 3);}
+\DoxyCodeLine{01998\ \ \ \ \ \ \ \ \ \ \ \ \ cv::line(theBlock.where,\ aPoint1,\ aPoint2,\ aColor);}
+\DoxyCodeLine{01999\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{02000\ \ \ \ \ \}}
+\DoxyCodeLine{02001\ }
+\DoxyCodeLine{02002\ \ \ \ \ \textcolor{keywordtype}{void}\ trackbarSegmentLabel(cvui\_block\_t\&\ theBlock,\ cv::Rect\&\ theShape,\ \textcolor{keyword}{const}\ internal::TrackbarParams\ \&theParams,\ \textcolor{keywordtype}{long}\ \textcolor{keywordtype}{double}\ theValue,\ cv::Rect\&\ theWorkingArea,\ \textcolor{keywordtype}{bool}\ theShowLabel)\ \{}
+\DoxyCodeLine{02003\ \ \ \ \ \ \ \ \ cv::Scalar\ aColor(0x51,\ 0x51,\ 0x51);}
+\DoxyCodeLine{02004\ \ \ \ \ \ \ \ \ cv::Point\ aBarTopLeft(theWorkingArea.x,\ theWorkingArea.y\ +\ theWorkingArea.height\ /\ 2);}
+\DoxyCodeLine{02005\ }
+\DoxyCodeLine{02006\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ aPixelX\ =\ internal::trackbarValueToXPixel(theParams,\ theShape,\ theValue);}
+\DoxyCodeLine{02007\ }
+\DoxyCodeLine{02008\ \ \ \ \ \ \ \ \ cv::Point\ aPoint1(aPixelX,\ aBarTopLeft.y);}
+\DoxyCodeLine{02009\ \ \ \ \ \ \ \ \ cv::Point\ aPoint2(aPixelX,\ aBarTopLeft.y\ -\/\ 8);}
+\DoxyCodeLine{02010\ \ \ \ \ \ \ \ \ cv::line(theBlock.where,\ aPoint1,\ aPoint2,\ aColor);}
+\DoxyCodeLine{02011\ }
+\DoxyCodeLine{02012\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (theShowLabel)}
+\DoxyCodeLine{02013\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{02014\ \ \ \ \ \ \ \ \ \ \ \ \ sprintf\_s(internal::gBuffer,\ theParams.labelFormat.c\_str(),\ theValue);}
+\DoxyCodeLine{02015\ \ \ \ \ \ \ \ \ \ \ \ \ cv::Point\ aTextPos(aPixelX,\ aBarTopLeft.y\ -\/\ 11);}
+\DoxyCodeLine{02016\ \ \ \ \ \ \ \ \ \ \ \ \ putTextCentered(theBlock,\ aTextPos,\ internal::gBuffer);}
+\DoxyCodeLine{02017\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{02018\ \ \ \}}
+\DoxyCodeLine{02019\ }
+\DoxyCodeLine{02020\ \ \ \ \ \textcolor{keywordtype}{void}\ trackbarSegments(cvui\_block\_t\&\ theBlock,\ \textcolor{keywordtype}{int}\ theState,\ cv::Rect\&\ theShape,\ \textcolor{keywordtype}{double}\ theValue,\ \textcolor{keyword}{const}\ internal::TrackbarParams\ \&theParams,\ cv::Rect\&\ theWorkingArea)\ \{}
+\DoxyCodeLine{02021\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ aSegments\ =\ theParams.segments\ <\ 1\ ?\ 1\ :\ theParams.segments;}
+\DoxyCodeLine{02022\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{long}\ \textcolor{keywordtype}{double}\ aSegmentLength\ =\ (\textcolor{keywordtype}{long}\ double)(theParams.max\ -\/\ theParams.min)\ /\ (\textcolor{keywordtype}{long}\ double)aSegments;}
+\DoxyCodeLine{02023\ }
+\DoxyCodeLine{02024\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ aHasMinMaxLabels\ =\ internal::bitsetHas(theParams.options,\ TRACKBAR\_HIDE\_MIN\_MAX\_LABELS)\ ==\ \textcolor{keyword}{false};}
+\DoxyCodeLine{02025\ }
+\DoxyCodeLine{02026\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Render\ the\ min\ value\ label}}
+\DoxyCodeLine{02027\ \ \ \ \ \ \ \ \ trackbarSegmentLabel(theBlock,\ theShape,\ theParams,\ theParams.min,\ theWorkingArea,\ aHasMinMaxLabels);}
+\DoxyCodeLine{02028\ }
+\DoxyCodeLine{02029\ \ \ \ \ \ \ \ \ \textcolor{comment}{//Draw\ large\ steps\ and\ labels}}
+\DoxyCodeLine{02030\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ aHasSegmentLabels\ =\ internal::bitsetHas(theParams.options,\ TRACKBAR\_HIDE\_SEGMENT\_LABELS)\ ==\ \textcolor{keyword}{false};}
+\DoxyCodeLine{02031\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ TODO:\ check\ min,\ max\ and\ step\ to\ prevent\ infinite\ loop.}}
+\DoxyCodeLine{02032\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{long}\ \textcolor{keywordtype}{double}\ aValue\ =\ theParams.min;\ aValue\ <=\ theParams.max;\ aValue\ +=\ aSegmentLength)\ \{}
+\DoxyCodeLine{02033\ \ \ \ \ \ \ \ \ \ \ \ \ trackbarSegmentLabel(theBlock,\ theShape,\ theParams,\ aValue,\ theWorkingArea,\ aHasSegmentLabels);}
+\DoxyCodeLine{02034\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{02035\ }
+\DoxyCodeLine{02036\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Render\ the\ max\ value\ label}}
+\DoxyCodeLine{02037\ \ \ \ \ \ \ \ \ trackbarSegmentLabel(theBlock,\ theShape,\ theParams,\ theParams.max,\ theWorkingArea,\ aHasMinMaxLabels);}
+\DoxyCodeLine{02038\ \ \ \ \ \}}
+\DoxyCodeLine{02039\ }
+\DoxyCodeLine{02040\ \ \ \ \ \textcolor{keywordtype}{void}\ trackbar(cvui\_block\_t\&\ theBlock,\ \textcolor{keywordtype}{int}\ theState,\ cv::Rect\&\ theShape,\ \textcolor{keywordtype}{double}\ theValue,\ \textcolor{keyword}{const}\ internal::TrackbarParams\ \&theParams)\ \{}
+\DoxyCodeLine{02041\ \ \ \ \ \ \ \ \ cv::Rect\ aWorkingArea(theShape.x\ +\ internal::gTrackbarMarginX,\ theShape.y,\ theShape.width\ -\/\ 2\ *\ internal::gTrackbarMarginX,\ theShape.height);}
+\DoxyCodeLine{02042\ }
+\DoxyCodeLine{02043\ \ \ \ \ \ \ \ \ trackbarPath(theBlock,\ theState,\ theShape,\ theValue,\ theParams,\ aWorkingArea);}
+\DoxyCodeLine{02044\ }
+\DoxyCodeLine{02045\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ aHideAllLabels\ =\ internal::bitsetHas(theParams.options,\ cvui::TRACKBAR\_HIDE\_LABELS);}
+\DoxyCodeLine{02046\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ aShowSteps\ =\ internal::bitsetHas(theParams.options,\ cvui::TRACKBAR\_HIDE\_STEP\_SCALE)\ ==\ \textcolor{keyword}{false};}
+\DoxyCodeLine{02047\ }
+\DoxyCodeLine{02048\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (aShowSteps\ \&\&\ !aHideAllLabels)\ \{}
+\DoxyCodeLine{02049\ \ \ \ \ \ \ \ \ \ \ \ \ trackbarSteps(theBlock,\ theState,\ theShape,\ theValue,\ theParams,\ aWorkingArea);}
+\DoxyCodeLine{02050\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{02051\ }
+\DoxyCodeLine{02052\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!aHideAllLabels)\ \{}
+\DoxyCodeLine{02053\ \ \ \ \ \ \ \ \ \ \ \ \ trackbarSegments(theBlock,\ theState,\ theShape,\ theValue,\ theParams,\ aWorkingArea);}
+\DoxyCodeLine{02054\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{02055\ }
+\DoxyCodeLine{02056\ \ \ \ \ \ \ \ \ trackbarHandle(theBlock,\ theState,\ theShape,\ theValue,\ theParams,\ aWorkingArea);}
+\DoxyCodeLine{02057\ \ \ \ \ \}}
+\DoxyCodeLine{02058\ }
+\DoxyCodeLine{02059\ \ \ \ \ \textcolor{keywordtype}{void}\ checkbox(cvui\_block\_t\&\ theBlock,\ \textcolor{keywordtype}{int}\ theState,\ cv::Rect\&\ theShape)\ \{}
+\DoxyCodeLine{02060\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Outline}}
+\DoxyCodeLine{02061\ \ \ \ \ \ \ \ \ cv::rectangle(theBlock.where,\ theShape,\ theState\ ==\ OUT\ ?\ cv::Scalar(0x63,\ 0x63,\ 0x63)\ :\ cv::Scalar(0x80,\ 0x80,\ 0x80));}
+\DoxyCodeLine{02062\ }
+\DoxyCodeLine{02063\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Border}}
+\DoxyCodeLine{02064\ \ \ \ \ \ \ \ \ theShape.x++;\ theShape.y++;\ theShape.width\ -\/=\ 2;\ theShape.height\ -\/=\ 2;}
+\DoxyCodeLine{02065\ \ \ \ \ \ \ \ \ cv::rectangle(theBlock.where,\ theShape,\ cv::Scalar(0x17,\ 0x17,\ 0x17));}
+\DoxyCodeLine{02066\ }
+\DoxyCodeLine{02067\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Inside}}
+\DoxyCodeLine{02068\ \ \ \ \ \ \ \ \ theShape.x++;\ theShape.y++;\ theShape.width\ -\/=\ 2;\ theShape.height\ -\/=\ 2;}
+\DoxyCodeLine{02069\ \ \ \ \ \ \ \ \ cv::rectangle(theBlock.where,\ theShape,\ cv::Scalar(0x29,\ 0x29,\ 0x29),\ CVUI\_FILLED);}
+\DoxyCodeLine{02070\ \ \ \ \ \}}
+\DoxyCodeLine{02071\ }
+\DoxyCodeLine{02072\ \ \ \ \ \textcolor{keywordtype}{void}\ checkboxLabel(cvui\_block\_t\&\ theBlock,\ cv::Rect\&\ theRect,\ \textcolor{keyword}{const}\ cv::String\&\ theLabel,\ cv::Size\&\ theTextSize,\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ theColor)\ \{}
+\DoxyCodeLine{02073\ \ \ \ \ \ \ \ \ cv::Point\ aPos(theRect.x\ +\ theRect.width\ +\ 6,\ theRect.y\ +\ theTextSize.height\ +\ theRect.height\ /\ 2\ -\/\ theTextSize.height\ /\ 2\ -\/\ 1);}
+\DoxyCodeLine{02074\ \ \ \ \ \ \ \ \ text(theBlock,\ theLabel,\ aPos,\ 0.4,\ theColor);}
+\DoxyCodeLine{02075\ \ \ \ \ \}}
+\DoxyCodeLine{02076\ }
+\DoxyCodeLine{02077\ \ \ \ \ \textcolor{keywordtype}{void}\ checkboxCheck(cvui\_block\_t\&\ theBlock,\ cv::Rect\&\ theShape)\ \{}
+\DoxyCodeLine{02078\ \ \ \ \ \ \ \ \ theShape.x++;\ theShape.y++;\ theShape.width\ -\/=\ 2;\ theShape.height\ -\/=\ 2;}
+\DoxyCodeLine{02079\ \ \ \ \ \ \ \ \ cv::rectangle(theBlock.where,\ theShape,\ cv::Scalar(0xFF,\ 0xBF,\ 0x75),\ CVUI\_FILLED);}
+\DoxyCodeLine{02080\ \ \ \ \ \}}
+\DoxyCodeLine{02081\ }
+\DoxyCodeLine{02082\ \ \ \ \ \textcolor{keywordtype}{void}\ window(cvui\_block\_t\&\ theBlock,\ cv::Rect\&\ theTitleBar,\ cv::Rect\&\ theContent,\ \textcolor{keyword}{const}\ cv::String\&\ theTitle)\ \{}
+\DoxyCodeLine{02083\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ aTransparecy\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{02084\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ aAlpha\ =\ 0.3;}
+\DoxyCodeLine{02085\ \ \ \ \ \ \ \ \ cv::Mat\ aOverlay;}
+\DoxyCodeLine{02086\ }
+\DoxyCodeLine{02087\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Render\ the\ title\ bar.}}
+\DoxyCodeLine{02088\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ First\ the\ border}}
+\DoxyCodeLine{02089\ \ \ \ \ \ \ \ \ cv::rectangle(theBlock.where,\ theTitleBar,\ cv::Scalar(0x4A,\ 0x4A,\ 0x4A));}
+\DoxyCodeLine{02090\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ then\ the\ inside}}
+\DoxyCodeLine{02091\ \ \ \ \ \ \ \ \ theTitleBar.x++;\ theTitleBar.y++;\ theTitleBar.width\ -\/=\ 2;\ theTitleBar.height\ -\/=\ 2;}
+\DoxyCodeLine{02092\ \ \ \ \ \ \ \ \ cv::rectangle(theBlock.where,\ theTitleBar,\ cv::Scalar(0x21,\ 0x21,\ 0x21),\ CVUI\_FILLED);}
+\DoxyCodeLine{02093\ }
+\DoxyCodeLine{02094\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Render\ title\ text.}}
+\DoxyCodeLine{02095\ \ \ \ \ \ \ \ \ cv::Point\ aPos(theTitleBar.x\ +\ 5,\ theTitleBar.y\ +\ 12);}
+\DoxyCodeLine{02096\ \ \ \ \ \ \ \ \ cv::putText(theBlock.where,\ theTitle,\ aPos,\ cv::FONT\_HERSHEY\_SIMPLEX,\ 0.4,\ cv::Scalar(0xCE,\ 0xCE,\ 0xCE),\ 1,\ CVUI\_ANTIALISED);}
+\DoxyCodeLine{02097\ }
+\DoxyCodeLine{02098\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Render\ the\ body.}}
+\DoxyCodeLine{02099\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ First\ the\ border.}}
+\DoxyCodeLine{02100\ \ \ \ \ \ \ \ \ cv::rectangle(theBlock.where,\ theContent,\ cv::Scalar(0x4A,\ 0x4A,\ 0x4A));}
+\DoxyCodeLine{02101\ }
+\DoxyCodeLine{02102\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Then\ the\ filling.}}
+\DoxyCodeLine{02103\ \ \ \ \ \ \ \ \ theContent.x++;\ theContent.y++;\ theContent.width\ -\/=\ 2;\ theContent.height\ -\/=\ 2;}
+\DoxyCodeLine{02104\ \ \ \ \ \ \ \ \ cv::rectangle(aOverlay,\ theContent,\ cv::Scalar(0x31,\ 0x31,\ 0x31),\ CVUI\_FILLED);}
+\DoxyCodeLine{02105\ }
+\DoxyCodeLine{02106\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (aTransparecy)\ \{}
+\DoxyCodeLine{02107\ \ \ \ \ \ \ \ \ \ \ \ \ theBlock.where.copyTo(aOverlay);}
+\DoxyCodeLine{02108\ \ \ \ \ \ \ \ \ \ \ \ \ cv::rectangle(aOverlay,\ theContent,\ cv::Scalar(0x31,\ 0x31,\ 0x31),\ CVUI\_FILLED);}
+\DoxyCodeLine{02109\ \ \ \ \ \ \ \ \ \ \ \ \ cv::addWeighted(aOverlay,\ aAlpha,\ theBlock.where,\ 1.0\ -\/\ aAlpha,\ 0.0,\ theBlock.where);}
+\DoxyCodeLine{02110\ }
+\DoxyCodeLine{02111\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{02112\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}\ \{}
+\DoxyCodeLine{02113\ \ \ \ \ \ \ \ \ \ \ \ \ cv::rectangle(theBlock.where,\ theContent,\ cv::Scalar(0x31,\ 0x31,\ 0x31),\ CVUI\_FILLED);}
+\DoxyCodeLine{02114\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{02115\ \ \ \ \ \}}
+\DoxyCodeLine{02116\ }
+\DoxyCodeLine{02117\ \ \ \ \ \textcolor{keywordtype}{void}\ rect(cvui\_block\_t\&\ theBlock,\ cv::Rect\&\ thePos,\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ theBorderColor,\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ theFillingColor)\ \{}
+\DoxyCodeLine{02118\ \ \ \ \ \ \ \ \ cv::Scalar\ aBorder\ =\ internal::hexToScalar(theBorderColor);}
+\DoxyCodeLine{02119\ \ \ \ \ \ \ \ \ cv::Scalar\ aFilling\ =\ internal::hexToScalar(theFillingColor);}
+\DoxyCodeLine{02120\ }
+\DoxyCodeLine{02121\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ aHasFilling\ =\ aFilling[3]\ !=\ 0xff;}
+\DoxyCodeLine{02122\ }
+\DoxyCodeLine{02123\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (aHasFilling)\ \{}
+\DoxyCodeLine{02124\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (aFilling[3]\ ==\ 0x00)\ \{}
+\DoxyCodeLine{02125\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ full\ opacity}}
+\DoxyCodeLine{02126\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ cv::rectangle(theBlock.where,\ thePos,\ aFilling,\ CVUI\_FILLED,\ CVUI\_ANTIALISED);}
+\DoxyCodeLine{02127\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{02128\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}\ \{}
+\DoxyCodeLine{02129\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ cv::Rect\ aClippedRect\ =\ thePos\ \&\ cv::Rect(cv::Point(0,\ 0),\ theBlock.where.size());}
+\DoxyCodeLine{02130\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ aAlpha\ =\ 1.00\ -\/\ \textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{double}\textcolor{keyword}{>}(aFilling[3])\ /\ 255;}
+\DoxyCodeLine{02131\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ cv::Mat\ aOverlay(aClippedRect.size(),\ theBlock.where.type(),\ aFilling);}
+\DoxyCodeLine{02132\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ cv::addWeighted(aOverlay,\ aAlpha,\ theBlock.where(aClippedRect),\ 1.00\ -\/\ aAlpha,\ 0.0,\ theBlock.where(aClippedRect));}
+\DoxyCodeLine{02133\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{02134\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{02135\ }
+\DoxyCodeLine{02136\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Render\ the\ border}}
+\DoxyCodeLine{02137\ \ \ \ \ \ \ \ \ cv::rectangle(theBlock.where,\ thePos,\ aBorder,\ 1,\ CVUI\_ANTIALISED);}
+\DoxyCodeLine{02138\ \ \ \ \ \}}
+\DoxyCodeLine{02139\ }
+\DoxyCodeLine{02140\ \ \ \ \ \textcolor{keywordtype}{void}\ sparkline(cvui\_block\_t\&\ theBlock,\ std::vector<double>\&\ theValues,\ cv::Rect\ \&theRect,\ \textcolor{keywordtype}{double}\ theMin,\ \textcolor{keywordtype}{double}\ theMax,\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ theColor)\ \{}
+\DoxyCodeLine{02141\ \ \ \ \ \ \ \ \ std::vector<double>::size\_type\ aSize\ =\ theValues.size(),\ i;}
+\DoxyCodeLine{02142\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ aGap,\ aPosX,\ aScale\ =\ 0,\ x,\ y;}
+\DoxyCodeLine{02143\ }
+\DoxyCodeLine{02144\ \ \ \ \ \ \ \ \ aScale\ =\ theMax\ -\/\ theMin;}
+\DoxyCodeLine{02145\ \ \ \ \ \ \ \ \ aGap\ =\ (double)theRect.width\ /\ aSize;}
+\DoxyCodeLine{02146\ \ \ \ \ \ \ \ \ aPosX\ =\ theRect.x;}
+\DoxyCodeLine{02147\ }
+\DoxyCodeLine{02148\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (i\ =\ 0;\ i\ <=\ aSize\ -\/\ 2;\ i++)\ \{}
+\DoxyCodeLine{02149\ \ \ \ \ \ \ \ \ \ \ \ \ x\ =\ aPosX;}
+\DoxyCodeLine{02150\ \ \ \ \ \ \ \ \ \ \ \ \ y\ =\ (theValues[i]\ -\/\ theMin)\ /\ aScale\ *\ -\/(theRect.height\ -\/\ 5)\ +\ theRect.y\ +\ theRect.height\ -\/\ 5;}
+\DoxyCodeLine{02151\ \ \ \ \ \ \ \ \ \ \ \ \ cv::Point\ aPoint1((\textcolor{keywordtype}{int})x,\ (\textcolor{keywordtype}{int})y);}
+\DoxyCodeLine{02152\ }
+\DoxyCodeLine{02153\ \ \ \ \ \ \ \ \ \ \ \ \ x\ =\ aPosX\ +\ aGap;}
+\DoxyCodeLine{02154\ \ \ \ \ \ \ \ \ \ \ \ \ y\ =\ (theValues[i\ +\ 1]\ -\/\ theMin)\ /\ aScale\ *\ -\/(theRect.height\ -\/\ 5)\ +\ theRect.y\ +\ theRect.height\ -\/\ 5;}
+\DoxyCodeLine{02155\ \ \ \ \ \ \ \ \ \ \ \ \ cv::Point\ aPoint2((\textcolor{keywordtype}{int})x,\ (\textcolor{keywordtype}{int})y);}
+\DoxyCodeLine{02156\ }
+\DoxyCodeLine{02157\ \ \ \ \ \ \ \ \ \ \ \ \ cv::line(theBlock.where,\ aPoint1,\ aPoint2,\ internal::hexToScalar(theColor));}
+\DoxyCodeLine{02158\ \ \ \ \ \ \ \ \ \ \ \ \ aPosX\ +=\ aGap;}
+\DoxyCodeLine{02159\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{02160\ \ \ \ \ \}}
+\DoxyCodeLine{02161\ \}\ \textcolor{comment}{//\ namespace\ render}}
+\DoxyCodeLine{02162\ }
+\DoxyCodeLine{02163\ \textcolor{keywordtype}{void}\ init(\textcolor{keyword}{const}\ cv::String\&\ theWindowName,\ \textcolor{keywordtype}{int}\ theDelayWaitKey,\ \textcolor{keywordtype}{bool}\ theCreateNamedWindow)\ \{}
+\DoxyCodeLine{02164\ \ \ \ \ internal::init(theWindowName,\ theDelayWaitKey);}
+\DoxyCodeLine{02165\ \ \ \ \ watch(theWindowName,\ theCreateNamedWindow);}
+\DoxyCodeLine{02166\ \}}
+\DoxyCodeLine{02167\ }
+\DoxyCodeLine{02168\ \textcolor{keywordtype}{void}\ init(\textcolor{keyword}{const}\ cv::String\ theWindowNames[],\ \textcolor{keywordtype}{size\_t}\ theHowManyWindows,\ \textcolor{keywordtype}{int}\ theDelayWaitKey,\ \textcolor{keywordtype}{bool}\ theCreateNamedWindows)\ \{}
+\DoxyCodeLine{02169\ \ \ \ \ internal::init(theWindowNames[0],\ theDelayWaitKey);}
+\DoxyCodeLine{02170\ }
+\DoxyCodeLine{02171\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{size\_t}\ i\ =\ 0;\ i\ <\ theHowManyWindows;\ i++)\ \{}
+\DoxyCodeLine{02172\ \ \ \ \ \ \ \ \ watch(theWindowNames[i],\ theCreateNamedWindows);}
+\DoxyCodeLine{02173\ \ \ \ \ \}}
+\DoxyCodeLine{02174\ \}}
+\DoxyCodeLine{02175\ }
+\DoxyCodeLine{02176\ \textcolor{keywordtype}{void}\ watch(\textcolor{keyword}{const}\ cv::String\&\ theWindowName,\ \textcolor{keywordtype}{bool}\ theCreateNamedWindow)\ \{}
+\DoxyCodeLine{02177\ \ \ \ \ cvui\_context\_t\ aContex;}
+\DoxyCodeLine{02178\ }
+\DoxyCodeLine{02179\ \ \ \ \ \textcolor{keywordflow}{if}\ (theCreateNamedWindow)\ \{}
+\DoxyCodeLine{02180\ \ \ \ \ \ \ \ \ cv::namedWindow(theWindowName);}
+\DoxyCodeLine{02181\ \ \ \ \ \}}
+\DoxyCodeLine{02182\ }
+\DoxyCodeLine{02183\ \ \ \ \ aContex.windowName\ =\ theWindowName;}
+\DoxyCodeLine{02184\ \ \ \ \ aContex.mouse.position.x\ =\ 0;}
+\DoxyCodeLine{02185\ \ \ \ \ aContex.mouse.position.y\ =\ 0;}
+\DoxyCodeLine{02186\ \ \ \ \ }
+\DoxyCodeLine{02187\ \ \ \ \ internal::resetMouseButton(aContex.mouse.anyButton);}
+\DoxyCodeLine{02188\ \ \ \ \ internal::resetMouseButton(aContex.mouse.buttons[RIGHT\_BUTTON]);}
+\DoxyCodeLine{02189\ \ \ \ \ internal::resetMouseButton(aContex.mouse.buttons[MIDDLE\_BUTTON]);}
+\DoxyCodeLine{02190\ \ \ \ \ internal::resetMouseButton(aContex.mouse.buttons[LEFT\_BUTTON]);}
+\DoxyCodeLine{02191\ }
+\DoxyCodeLine{02192\ \ \ \ \ internal::gContexts[theWindowName]\ =\ aContex;}
+\DoxyCodeLine{02193\ \ \ \ \ cv::setMouseCallback(theWindowName,\ handleMouse,\ \&internal::gContexts[theWindowName]);}
+\DoxyCodeLine{02194\ \}}
+\DoxyCodeLine{02195\ }
+\DoxyCodeLine{02196\ \textcolor{keywordtype}{void}\ context(\textcolor{keyword}{const}\ cv::String\&\ theWindowName)\ \{}
+\DoxyCodeLine{02197\ \ \ \ \ internal::gCurrentContext\ =\ theWindowName;}
+\DoxyCodeLine{02198\ \}}
+\DoxyCodeLine{02199\ }
+\DoxyCodeLine{02200\ \textcolor{keywordtype}{void}\ imshow(\textcolor{keyword}{const}\ cv::String\&\ theWindowName,\ cv::InputArray\ theFrame)\ \{}
+\DoxyCodeLine{02201\ \ \ \ \ cvui::update(theWindowName);}
+\DoxyCodeLine{02202\ \ \ \ \ cv::imshow(theWindowName,\ theFrame);}
+\DoxyCodeLine{02203\ \}}
+\DoxyCodeLine{02204\ }
+\DoxyCodeLine{02205\ \textcolor{keywordtype}{int}\ lastKeyPressed()\ \{}
+\DoxyCodeLine{02206\ \ \ \ \ \textcolor{keywordflow}{return}\ internal::gLastKeyPressed;}
+\DoxyCodeLine{02207\ \}}
+\DoxyCodeLine{02208\ }
+\DoxyCodeLine{02209\ cv::Point\ mouse(\textcolor{keyword}{const}\ cv::String\&\ theWindowName)\ \{}
+\DoxyCodeLine{02210\ \ \ \ \ \textcolor{keywordflow}{return}\ internal::getContext(theWindowName).mouse.position;}
+\DoxyCodeLine{02211\ \}}
+\DoxyCodeLine{02212\ }
+\DoxyCodeLine{02213\ \textcolor{keywordtype}{bool}\ mouse(\textcolor{keywordtype}{int}\ theQuery)\ \{}
+\DoxyCodeLine{02214\ \ \ \ \ \textcolor{keywordflow}{return}\ mouse(\textcolor{stringliteral}{"{}"{}},\ theQuery);}
+\DoxyCodeLine{02215\ \}}
+\DoxyCodeLine{02216\ }
+\DoxyCodeLine{02217\ \textcolor{keywordtype}{bool}\ mouse(\textcolor{keyword}{const}\ cv::String\&\ theWindowName,\ \textcolor{keywordtype}{int}\ theQuery)\ \{}
+\DoxyCodeLine{02218\ \ \ \ \ cvui\_mouse\_btn\_t\&\ aButton\ =\ internal::getContext(theWindowName).mouse.anyButton;}
+\DoxyCodeLine{02219\ \ \ \ \ \textcolor{keywordtype}{bool}\ aRet\ =\ internal::isMouseButton(aButton,\ theQuery);}
+\DoxyCodeLine{02220\ }
+\DoxyCodeLine{02221\ \ \ \ \ \textcolor{keywordflow}{return}\ aRet;}
+\DoxyCodeLine{02222\ \}}
+\DoxyCodeLine{02223\ }
+\DoxyCodeLine{02224\ \textcolor{keywordtype}{bool}\ mouse(\textcolor{keywordtype}{int}\ theButton,\ \textcolor{keywordtype}{int}\ theQuery)\ \{}
+\DoxyCodeLine{02225\ \ \ \ \ \textcolor{keywordflow}{return}\ mouse(\textcolor{stringliteral}{"{}"{}},\ theButton,\ theQuery);}
+\DoxyCodeLine{02226\ \}}
+\DoxyCodeLine{02227\ }
+\DoxyCodeLine{02228\ \textcolor{keywordtype}{bool}\ mouse(\textcolor{keyword}{const}\ cv::String\&\ theWindowName,\ \textcolor{keywordtype}{int}\ theButton,\ \textcolor{keywordtype}{int}\ theQuery)\ \{}
+\DoxyCodeLine{02229\ \ \ \ \ \textcolor{keywordflow}{if}\ (theButton\ !=\ RIGHT\_BUTTON\ \&\&\ theButton\ !=\ MIDDLE\_BUTTON\ \&\&\ theButton\ !=\ LEFT\_BUTTON)\ \{}
+\DoxyCodeLine{02230\ \ \ \ \ \ \ \ \ internal::error(6,\ \textcolor{stringliteral}{"{}Invalid\ mouse\ button.\ Are\ you\ using\ one\ of\ the\ available:\ cvui::\{RIGHT,MIDDLE,LEFT\}\_BUTTON\ ?"{}});}
+\DoxyCodeLine{02231\ \ \ \ \ \}}
+\DoxyCodeLine{02232\ }
+\DoxyCodeLine{02233\ \ \ \ \ cvui\_mouse\_btn\_t\&\ aButton\ =\ internal::getContext(theWindowName).mouse.buttons[theButton];}
+\DoxyCodeLine{02234\ \ \ \ \ \textcolor{keywordtype}{bool}\ aRet\ =\ internal::isMouseButton(aButton,\ theQuery);}
+\DoxyCodeLine{02235\ }
+\DoxyCodeLine{02236\ \ \ \ \ \textcolor{keywordflow}{return}\ aRet;}
+\DoxyCodeLine{02237\ \}}
+\DoxyCodeLine{02238\ }
+\DoxyCodeLine{02239\ \textcolor{keywordtype}{bool}\ button(cv::Mat\&\ theWhere,\ \textcolor{keywordtype}{int}\ theX,\ \textcolor{keywordtype}{int}\ theY,\ \textcolor{keyword}{const}\ cv::String\&\ theLabel)\ \{}
+\DoxyCodeLine{02240\ \ \ \ \ internal::gScreen.where\ =\ theWhere;}
+\DoxyCodeLine{02241\ \ \ \ \ \textcolor{keywordflow}{return}\ internal::button(internal::gScreen,\ theX,\ theY,\ theLabel);}
+\DoxyCodeLine{02242\ \}}
+\DoxyCodeLine{02243\ }
+\DoxyCodeLine{02244\ \textcolor{keywordtype}{bool}\ button(cv::Mat\&\ theWhere,\ \textcolor{keywordtype}{int}\ theX,\ \textcolor{keywordtype}{int}\ theY,\ \textcolor{keywordtype}{int}\ theWidth,\ \textcolor{keywordtype}{int}\ theHeight,\ \textcolor{keyword}{const}\ cv::String\&\ theLabel)\ \{}
+\DoxyCodeLine{02245\ \ \ \ \ internal::gScreen.where\ =\ theWhere;}
+\DoxyCodeLine{02246\ \ \ \ \ \textcolor{keywordflow}{return}\ internal::button(internal::gScreen,\ theX,\ theY,\ theWidth,\ theHeight,\ theLabel,\ \textcolor{keyword}{true});}
+\DoxyCodeLine{02247\ \}}
+\DoxyCodeLine{02248\ }
+\DoxyCodeLine{02249\ \textcolor{keywordtype}{bool}\ button(cv::Mat\&\ theWhere,\ \textcolor{keywordtype}{int}\ theX,\ \textcolor{keywordtype}{int}\ theY,\ cv::Mat\&\ theIdle,\ cv::Mat\&\ theOver,\ cv::Mat\&\ theDown)\ \{}
+\DoxyCodeLine{02250\ \ \ \ \ internal::gScreen.where\ =\ theWhere;}
+\DoxyCodeLine{02251\ \ \ \ \ \textcolor{keywordflow}{return}\ internal::button(internal::gScreen,\ theX,\ theY,\ theIdle,\ theOver,\ theDown,\ \textcolor{keyword}{true});}
+\DoxyCodeLine{02252\ \}}
+\DoxyCodeLine{02253\ }
+\DoxyCodeLine{02254\ \textcolor{keywordtype}{void}\ image(cv::Mat\&\ theWhere,\ \textcolor{keywordtype}{int}\ theX,\ \textcolor{keywordtype}{int}\ theY,\ cv::Mat\&\ theImage)\ \{}
+\DoxyCodeLine{02255\ \ \ \ \ internal::gScreen.where\ =\ theWhere;}
+\DoxyCodeLine{02256\ \ \ \ \ \textcolor{keywordflow}{return}\ internal::image(internal::gScreen,\ theX,\ theY,\ theImage);}
+\DoxyCodeLine{02257\ \}}
+\DoxyCodeLine{02258\ }
+\DoxyCodeLine{02259\ \textcolor{keywordtype}{bool}\ checkbox(cv::Mat\&\ theWhere,\ \textcolor{keywordtype}{int}\ theX,\ \textcolor{keywordtype}{int}\ theY,\ \textcolor{keyword}{const}\ cv::String\&\ theLabel,\ \textcolor{keywordtype}{bool}\ *theState,\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ theColor)\ \{}
+\DoxyCodeLine{02260\ \ \ \ \ internal::gScreen.where\ =\ theWhere;}
+\DoxyCodeLine{02261\ \ \ \ \ \textcolor{keywordflow}{return}\ internal::checkbox(internal::gScreen,\ theX,\ theY,\ theLabel,\ theState,\ theColor);}
+\DoxyCodeLine{02262\ \}}
+\DoxyCodeLine{02263\ }
+\DoxyCodeLine{02264\ \textcolor{keywordtype}{void}\ text(cv::Mat\&\ theWhere,\ \textcolor{keywordtype}{int}\ theX,\ \textcolor{keywordtype}{int}\ theY,\ \textcolor{keyword}{const}\ cv::String\&\ theText,\ \textcolor{keywordtype}{double}\ theFontScale,\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ theColor)\ \{}
+\DoxyCodeLine{02265\ \ \ \ \ internal::gScreen.where\ =\ theWhere;}
+\DoxyCodeLine{02266\ \ \ \ \ internal::text(internal::gScreen,\ theX,\ theY,\ theText,\ theFontScale,\ theColor,\ \textcolor{keyword}{true});}
+\DoxyCodeLine{02267\ \}}
+\DoxyCodeLine{02268\ }
+\DoxyCodeLine{02269\ \textcolor{keywordtype}{void}\ printf(cv::Mat\&\ theWhere,\ \textcolor{keywordtype}{int}\ theX,\ \textcolor{keywordtype}{int}\ theY,\ \textcolor{keywordtype}{double}\ theFontScale,\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ theColor,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{char}\ *theFmt,\ ...)\ \{}
+\DoxyCodeLine{02270\ \ \ \ \ va\_list\ aArgs;}
+\DoxyCodeLine{02271\ }
+\DoxyCodeLine{02272\ \ \ \ \ va\_start(aArgs,\ theFmt);}
+\DoxyCodeLine{02273\ \ \ \ \ vsprintf\_s(internal::gBuffer,\ theFmt,\ aArgs);}
+\DoxyCodeLine{02274\ \ \ \ \ va\_end(aArgs);}
+\DoxyCodeLine{02275\ }
+\DoxyCodeLine{02276\ \ \ \ \ internal::gScreen.where\ =\ theWhere;}
+\DoxyCodeLine{02277\ \ \ \ \ internal::text(internal::gScreen,\ theX,\ theY,\ internal::gBuffer,\ theFontScale,\ theColor,\ \textcolor{keyword}{true});}
+\DoxyCodeLine{02278\ \}}
+\DoxyCodeLine{02279\ }
+\DoxyCodeLine{02280\ \textcolor{keywordtype}{void}\ printf(cv::Mat\&\ theWhere,\ \textcolor{keywordtype}{int}\ theX,\ \textcolor{keywordtype}{int}\ theY,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{char}\ *theFmt,\ ...)\ \{}
+\DoxyCodeLine{02281\ \ \ \ \ va\_list\ aArgs;}
+\DoxyCodeLine{02282\ }
+\DoxyCodeLine{02283\ \ \ \ \ va\_start(aArgs,\ theFmt);}
+\DoxyCodeLine{02284\ \ \ \ \ vsprintf\_s(internal::gBuffer,\ theFmt,\ aArgs);}
+\DoxyCodeLine{02285\ \ \ \ \ va\_end(aArgs);}
+\DoxyCodeLine{02286\ }
+\DoxyCodeLine{02287\ \ \ \ \ internal::gScreen.where\ =\ theWhere;}
+\DoxyCodeLine{02288\ \ \ \ \ internal::text(internal::gScreen,\ theX,\ theY,\ internal::gBuffer,\ 0.4,\ 0xCECECE,\ \textcolor{keyword}{true});}
+\DoxyCodeLine{02289\ \}}
+\DoxyCodeLine{02290\ }
+\DoxyCodeLine{02291\ \textcolor{keywordtype}{int}\ counter(cv::Mat\&\ theWhere,\ \textcolor{keywordtype}{int}\ theX,\ \textcolor{keywordtype}{int}\ theY,\ \textcolor{keywordtype}{int}\ *theValue,\ \textcolor{keywordtype}{int}\ theStep,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{char}\ *theFormat)\ \{}
+\DoxyCodeLine{02292\ \ \ \ \ internal::gScreen.where\ =\ theWhere;}
+\DoxyCodeLine{02293\ \ \ \ \ \textcolor{keywordflow}{return}\ internal::counter(internal::gScreen,\ theX,\ theY,\ theValue,\ theStep,\ theFormat);}
+\DoxyCodeLine{02294\ \}}
+\DoxyCodeLine{02295\ }
+\DoxyCodeLine{02296\ \textcolor{keywordtype}{double}\ counter(cv::Mat\&\ theWhere,\ \textcolor{keywordtype}{int}\ theX,\ \textcolor{keywordtype}{int}\ theY,\ \textcolor{keywordtype}{double}\ *theValue,\ \textcolor{keywordtype}{double}\ theStep,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{char}\ *theFormat)\ \{}
+\DoxyCodeLine{02297\ \ \ \ \ internal::gScreen.where\ =\ theWhere;}
+\DoxyCodeLine{02298\ \ \ \ \ \textcolor{keywordflow}{return}\ internal::counter(internal::gScreen,\ theX,\ theY,\ theValue,\ theStep,\ theFormat);}
+\DoxyCodeLine{02299\ \}}
+\DoxyCodeLine{02300\ }
+\DoxyCodeLine{02301\ \textcolor{keywordtype}{void}\ window(cv::Mat\&\ theWhere,\ \textcolor{keywordtype}{int}\ theX,\ \textcolor{keywordtype}{int}\ theY,\ \textcolor{keywordtype}{int}\ theWidth,\ \textcolor{keywordtype}{int}\ theHeight,\ \textcolor{keyword}{const}\ cv::String\&\ theTitle)\ \{}
+\DoxyCodeLine{02302\ \ \ \ \ internal::gScreen.where\ =\ theWhere;}
+\DoxyCodeLine{02303\ \ \ \ \ internal::window(internal::gScreen,\ theX,\ theY,\ theWidth,\ theHeight,\ theTitle);}
+\DoxyCodeLine{02304\ \}}
+\DoxyCodeLine{02305\ }
+\DoxyCodeLine{02306\ \textcolor{keywordtype}{void}\ rect(cv::Mat\&\ theWhere,\ \textcolor{keywordtype}{int}\ theX,\ \textcolor{keywordtype}{int}\ theY,\ \textcolor{keywordtype}{int}\ theWidth,\ \textcolor{keywordtype}{int}\ theHeight,\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ theBorderColor,\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ theFillingColor)\ \{}
+\DoxyCodeLine{02307\ \ \ \ \ internal::gScreen.where\ =\ theWhere;}
+\DoxyCodeLine{02308\ \ \ \ \ internal::rect(internal::gScreen,\ theX,\ theY,\ theWidth,\ theHeight,\ theBorderColor,\ theFillingColor);}
+\DoxyCodeLine{02309\ \}}
+\DoxyCodeLine{02310\ }
+\DoxyCodeLine{02311\ \textcolor{keywordtype}{void}\ sparkline(cv::Mat\&\ theWhere,\ std::vector<double>\&\ theValues,\ \textcolor{keywordtype}{int}\ theX,\ \textcolor{keywordtype}{int}\ theY,\ \textcolor{keywordtype}{int}\ theWidth,\ \textcolor{keywordtype}{int}\ theHeight,\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ theColor)\ \{}
+\DoxyCodeLine{02312\ \ \ \ \ internal::gScreen.where\ =\ theWhere;}
+\DoxyCodeLine{02313\ \ \ \ \ internal::sparkline(internal::gScreen,\ theValues,\ theX,\ theY,\ theWidth,\ theHeight,\ theColor);}
+\DoxyCodeLine{02314\ \}}
+\DoxyCodeLine{02315\ }
+\DoxyCodeLine{02316\ \textcolor{keywordtype}{int}\ iarea(\textcolor{keywordtype}{int}\ theX,\ \textcolor{keywordtype}{int}\ theY,\ \textcolor{keywordtype}{int}\ theWidth,\ \textcolor{keywordtype}{int}\ theHeight)\ \{}
+\DoxyCodeLine{02317\ \ \ \ \ \textcolor{keywordflow}{return}\ internal::iarea(theX,\ theY,\ theWidth,\ theHeight);}
+\DoxyCodeLine{02318\ \}}
+\DoxyCodeLine{02319\ }
+\DoxyCodeLine{02320\ \textcolor{keywordtype}{void}\ beginRow(cv::Mat\ \&theWhere,\ \textcolor{keywordtype}{int}\ theX,\ \textcolor{keywordtype}{int}\ theY,\ \textcolor{keywordtype}{int}\ theWidth,\ \textcolor{keywordtype}{int}\ theHeight,\ \textcolor{keywordtype}{int}\ thePadding)\ \{}
+\DoxyCodeLine{02321\ \ \ \ \ internal::begin(ROW,\ theWhere,\ theX,\ theY,\ theWidth,\ theHeight,\ thePadding);}
+\DoxyCodeLine{02322\ \}}
+\DoxyCodeLine{02323\ }
+\DoxyCodeLine{02324\ \textcolor{keywordtype}{void}\ endRow()\ \{}
+\DoxyCodeLine{02325\ \ \ \ \ internal::end(ROW);}
+\DoxyCodeLine{02326\ \}}
+\DoxyCodeLine{02327\ }
+\DoxyCodeLine{02328\ \textcolor{keywordtype}{void}\ beginColumn(cv::Mat\ \&theWhere,\ \textcolor{keywordtype}{int}\ theX,\ \textcolor{keywordtype}{int}\ theY,\ \textcolor{keywordtype}{int}\ theWidth,\ \textcolor{keywordtype}{int}\ theHeight,\ \textcolor{keywordtype}{int}\ thePadding)\ \{}
+\DoxyCodeLine{02329\ \ \ \ \ internal::begin(COLUMN,\ theWhere,\ theX,\ theY,\ theWidth,\ theHeight,\ thePadding);}
+\DoxyCodeLine{02330\ \}}
+\DoxyCodeLine{02331\ }
+\DoxyCodeLine{02332\ \textcolor{keywordtype}{void}\ endColumn()\ \{}
+\DoxyCodeLine{02333\ \ \ \ \ internal::end(COLUMN);}
+\DoxyCodeLine{02334\ \}}
+\DoxyCodeLine{02335\ }
+\DoxyCodeLine{02336\ \textcolor{keywordtype}{void}\ beginRow(\textcolor{keywordtype}{int}\ theWidth,\ \textcolor{keywordtype}{int}\ theHeight,\ \textcolor{keywordtype}{int}\ thePadding)\ \{}
+\DoxyCodeLine{02337\ \ \ \ \ cvui\_block\_t\&\ aBlock\ =\ internal::topBlock();}
+\DoxyCodeLine{02338\ \ \ \ \ internal::begin(ROW,\ aBlock.where,\ aBlock.anchor.x,\ aBlock.anchor.y,\ theWidth,\ theHeight,\ thePadding);}
+\DoxyCodeLine{02339\ \}}
+\DoxyCodeLine{02340\ }
+\DoxyCodeLine{02341\ \textcolor{keywordtype}{void}\ beginColumn(\textcolor{keywordtype}{int}\ theWidth,\ \textcolor{keywordtype}{int}\ theHeight,\ \textcolor{keywordtype}{int}\ thePadding)\ \{}
+\DoxyCodeLine{02342\ \ \ \ \ cvui\_block\_t\&\ aBlock\ =\ internal::topBlock();}
+\DoxyCodeLine{02343\ \ \ \ \ internal::begin(COLUMN,\ aBlock.where,\ aBlock.anchor.x,\ aBlock.anchor.y,\ theWidth,\ theHeight,\ thePadding);}
+\DoxyCodeLine{02344\ \}}
+\DoxyCodeLine{02345\ }
+\DoxyCodeLine{02346\ \textcolor{keywordtype}{void}\ space(\textcolor{keywordtype}{int}\ theValue)\ \{}
+\DoxyCodeLine{02347\ \ \ \ \ cvui\_block\_t\&\ aBlock\ =\ internal::topBlock();}
+\DoxyCodeLine{02348\ \ \ \ \ cv::Size\ aSize(theValue,\ theValue);}
+\DoxyCodeLine{02349\ }
+\DoxyCodeLine{02350\ \ \ \ \ internal::updateLayoutFlow(aBlock,\ aSize);}
+\DoxyCodeLine{02351\ \}}
+\DoxyCodeLine{02352\ }
+\DoxyCodeLine{02353\ \textcolor{keywordtype}{bool}\ button(\textcolor{keyword}{const}\ cv::String\&\ theLabel)\ \{}
+\DoxyCodeLine{02354\ \ \ \ \ cvui\_block\_t\&\ aBlock\ =\ internal::topBlock();}
+\DoxyCodeLine{02355\ \ \ \ \ \textcolor{keywordflow}{return}\ internal::button(aBlock,\ aBlock.anchor.x,\ aBlock.anchor.y,\ theLabel);}
+\DoxyCodeLine{02356\ \}}
+\DoxyCodeLine{02357\ }
+\DoxyCodeLine{02358\ \textcolor{keywordtype}{bool}\ button(\textcolor{keywordtype}{int}\ theWidth,\ \textcolor{keywordtype}{int}\ theHeight,\ \textcolor{keyword}{const}\ cv::String\&\ theLabel)\ \{}
+\DoxyCodeLine{02359\ \ \ \ \ cvui\_block\_t\&\ aBlock\ =\ internal::topBlock();}
+\DoxyCodeLine{02360\ \ \ \ \ \textcolor{keywordflow}{return}\ internal::button(aBlock,\ aBlock.anchor.x,\ aBlock.anchor.y,\ theWidth,\ theHeight,\ theLabel,\ \textcolor{keyword}{true});}
+\DoxyCodeLine{02361\ \}}
+\DoxyCodeLine{02362\ }
+\DoxyCodeLine{02363\ \textcolor{keywordtype}{bool}\ button(cv::Mat\&\ theIdle,\ cv::Mat\&\ theOver,\ cv::Mat\&\ theDown)\ \{}
+\DoxyCodeLine{02364\ \ \ \ \ cvui\_block\_t\&\ aBlock\ =\ internal::topBlock();}
+\DoxyCodeLine{02365\ \ \ \ \ \textcolor{keywordflow}{return}\ internal::button(aBlock,\ aBlock.anchor.x,\ aBlock.anchor.y,\ theIdle,\ theOver,\ theDown,\ \textcolor{keyword}{true});}
+\DoxyCodeLine{02366\ \}}
+\DoxyCodeLine{02367\ }
+\DoxyCodeLine{02368\ \textcolor{keywordtype}{void}\ image(cv::Mat\&\ theImage)\ \{}
+\DoxyCodeLine{02369\ \ \ \ \ cvui\_block\_t\&\ aBlock\ =\ internal::topBlock();}
+\DoxyCodeLine{02370\ \ \ \ \ \textcolor{keywordflow}{return}\ internal::image(aBlock,\ aBlock.anchor.x,\ aBlock.anchor.y,\ theImage);}
+\DoxyCodeLine{02371\ \}}
+\DoxyCodeLine{02372\ }
+\DoxyCodeLine{02373\ \textcolor{keywordtype}{bool}\ checkbox(\textcolor{keyword}{const}\ cv::String\&\ theLabel,\ \textcolor{keywordtype}{bool}\ *theState,\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ theColor)\ \{}
+\DoxyCodeLine{02374\ \ \ \ \ cvui\_block\_t\&\ aBlock\ =\ internal::topBlock();}
+\DoxyCodeLine{02375\ \ \ \ \ \textcolor{keywordflow}{return}\ internal::checkbox(aBlock,\ aBlock.anchor.x,\ aBlock.anchor.y,\ theLabel,\ theState,\ theColor);}
+\DoxyCodeLine{02376\ \}}
+\DoxyCodeLine{02377\ }
+\DoxyCodeLine{02378\ \textcolor{keywordtype}{void}\ text(\textcolor{keyword}{const}\ cv::String\&\ theText,\ \textcolor{keywordtype}{double}\ theFontScale,\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ theColor)\ \{}
+\DoxyCodeLine{02379\ \ \ \ \ cvui\_block\_t\&\ aBlock\ =\ internal::topBlock();}
+\DoxyCodeLine{02380\ \ \ \ \ internal::text(aBlock,\ aBlock.anchor.x,\ aBlock.anchor.y,\ theText,\ theFontScale,\ theColor,\ \textcolor{keyword}{true});}
+\DoxyCodeLine{02381\ \}}
+\DoxyCodeLine{02382\ }
+\DoxyCodeLine{02383\ \textcolor{keywordtype}{void}\ printf(\textcolor{keywordtype}{double}\ theFontScale,\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ theColor,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{char}\ *theFmt,\ ...)\ \{}
+\DoxyCodeLine{02384\ \ \ \ \ cvui\_block\_t\&\ aBlock\ =\ internal::topBlock();}
+\DoxyCodeLine{02385\ \ \ \ \ va\_list\ aArgs;}
+\DoxyCodeLine{02386\ }
+\DoxyCodeLine{02387\ \ \ \ \ va\_start(aArgs,\ theFmt);}
+\DoxyCodeLine{02388\ \ \ \ \ vsprintf\_s(internal::gBuffer,\ theFmt,\ aArgs);}
+\DoxyCodeLine{02389\ \ \ \ \ va\_end(aArgs);}
+\DoxyCodeLine{02390\ }
+\DoxyCodeLine{02391\ \ \ \ \ internal::text(aBlock,\ aBlock.anchor.x,\ aBlock.anchor.y,\ internal::gBuffer,\ theFontScale,\ theColor,\ \textcolor{keyword}{true});}
+\DoxyCodeLine{02392\ \}}
+\DoxyCodeLine{02393\ }
+\DoxyCodeLine{02394\ \textcolor{keywordtype}{void}\ printf(\textcolor{keyword}{const}\ \textcolor{keywordtype}{char}\ *theFmt,\ ...)\ \{}
+\DoxyCodeLine{02395\ \ \ \ \ cvui\_block\_t\&\ aBlock\ =\ internal::topBlock();}
+\DoxyCodeLine{02396\ \ \ \ \ va\_list\ aArgs;}
+\DoxyCodeLine{02397\ }
+\DoxyCodeLine{02398\ \ \ \ \ va\_start(aArgs,\ theFmt);}
+\DoxyCodeLine{02399\ \ \ \ \ vsprintf\_s(internal::gBuffer,\ theFmt,\ aArgs);}
+\DoxyCodeLine{02400\ \ \ \ \ va\_end(aArgs);}
+\DoxyCodeLine{02401\ }
+\DoxyCodeLine{02402\ \ \ \ \ internal::text(aBlock,\ aBlock.anchor.x,\ aBlock.anchor.y,\ internal::gBuffer,\ 0.4,\ 0xCECECE,\ \textcolor{keyword}{true});}
+\DoxyCodeLine{02403\ \}}
+\DoxyCodeLine{02404\ }
+\DoxyCodeLine{02405\ \textcolor{keywordtype}{int}\ counter(\textcolor{keywordtype}{int}\ *theValue,\ \textcolor{keywordtype}{int}\ theStep,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{char}\ *theFormat)\ \{}
+\DoxyCodeLine{02406\ \ \ \ \ cvui\_block\_t\&\ aBlock\ =\ internal::topBlock();}
+\DoxyCodeLine{02407\ \ \ \ \ \textcolor{keywordflow}{return}\ internal::counter(aBlock,\ aBlock.anchor.x,\ aBlock.anchor.y,\ theValue,\ theStep,\ theFormat);}
+\DoxyCodeLine{02408\ \}}
+\DoxyCodeLine{02409\ }
+\DoxyCodeLine{02410\ \textcolor{keywordtype}{double}\ counter(\textcolor{keywordtype}{double}\ *theValue,\ \textcolor{keywordtype}{double}\ theStep,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{char}\ *theFormat)\ \{}
+\DoxyCodeLine{02411\ \ \ \ \ cvui\_block\_t\&\ aBlock\ =\ internal::topBlock();}
+\DoxyCodeLine{02412\ \ \ \ \ \textcolor{keywordflow}{return}\ internal::counter(aBlock,\ aBlock.anchor.x,\ aBlock.anchor.y,\ theValue,\ theStep,\ theFormat);}
+\DoxyCodeLine{02413\ \}}
+\DoxyCodeLine{02414\ }
+\DoxyCodeLine{02415\ \textcolor{keywordtype}{void}\ window(\textcolor{keywordtype}{int}\ theWidth,\ \textcolor{keywordtype}{int}\ theHeight,\ \textcolor{keyword}{const}\ cv::String\&\ theTitle)\ \{}
+\DoxyCodeLine{02416\ \ \ \ \ cvui\_block\_t\&\ aBlock\ =\ internal::topBlock();}
+\DoxyCodeLine{02417\ \ \ \ \ internal::window(aBlock,\ aBlock.anchor.x,\ aBlock.anchor.y,\ theWidth,\ theHeight,\ theTitle);}
+\DoxyCodeLine{02418\ \}}
+\DoxyCodeLine{02419\ }
+\DoxyCodeLine{02420\ \textcolor{keywordtype}{void}\ rect(\textcolor{keywordtype}{int}\ theWidth,\ \textcolor{keywordtype}{int}\ theHeight,\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ theBorderColor,\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ theFillingColor)\ \{}
+\DoxyCodeLine{02421\ \ \ \ \ cvui\_block\_t\&\ aBlock\ =\ internal::topBlock();}
+\DoxyCodeLine{02422\ \ \ \ \ internal::rect(aBlock,\ aBlock.anchor.x,\ aBlock.anchor.y,\ theWidth,\ theHeight,\ theBorderColor,\ theFillingColor);}
+\DoxyCodeLine{02423\ \}}
+\DoxyCodeLine{02424\ }
+\DoxyCodeLine{02425\ \textcolor{keywordtype}{void}\ sparkline(std::vector<double>\&\ theValues,\ \textcolor{keywordtype}{int}\ theWidth,\ \textcolor{keywordtype}{int}\ theHeight,\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ theColor)\ \{}
+\DoxyCodeLine{02426\ \ \ \ \ cvui\_block\_t\&\ aBlock\ =\ internal::topBlock();}
+\DoxyCodeLine{02427\ \ \ \ \ internal::sparkline(aBlock,\ theValues,\ aBlock.anchor.x,\ aBlock.anchor.y,\ theWidth,\ theHeight,\ theColor);}
+\DoxyCodeLine{02428\ \}}
+\DoxyCodeLine{02429\ }
+\DoxyCodeLine{02430\ \textcolor{keywordtype}{void}\ update(\textcolor{keyword}{const}\ cv::String\&\ theWindowName)\ \{}
+\DoxyCodeLine{02431\ \ \ \ \ cvui\_context\_t\&\ aContext\ =\ internal::getContext(theWindowName);}
+\DoxyCodeLine{02432\ }
+\DoxyCodeLine{02433\ \ \ \ \ aContext.mouse.anyButton.justReleased\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{02434\ \ \ \ \ aContext.mouse.anyButton.justPressed\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{02435\ }
+\DoxyCodeLine{02436\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ i\ =\ cvui::LEFT\_BUTTON;\ i\ <=\ cvui::RIGHT\_BUTTON;\ i++)\ \{}
+\DoxyCodeLine{02437\ \ \ \ \ \ \ \ \ aContext.mouse.buttons[i].justReleased\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{02438\ \ \ \ \ \ \ \ \ aContext.mouse.buttons[i].justPressed\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{02439\ \ \ \ \ \}}
+\DoxyCodeLine{02440\ \ \ \ \ }
+\DoxyCodeLine{02441\ \ \ \ \ internal::resetRenderingBuffer(internal::gScreen);}
+\DoxyCodeLine{02442\ }
+\DoxyCodeLine{02443\ \ \ \ \ \textcolor{comment}{//\ If\ we\ were\ told\ to\ keep\ track\ of\ the\ keyboard\ shortcuts,\ we}}
+\DoxyCodeLine{02444\ \ \ \ \ \textcolor{comment}{//\ proceed\ to\ handle\ opencv\ event\ queue.}}
+\DoxyCodeLine{02445\ \ \ \ \ \textcolor{keywordflow}{if}\ (internal::gDelayWaitKey\ >\ 0)\ \{}
+\DoxyCodeLine{02446\ \ \ \ \ \ \ \ \ internal::gLastKeyPressed\ =\ cv::waitKey(internal::gDelayWaitKey);}
+\DoxyCodeLine{02447\ \ \ \ \ \}}
+\DoxyCodeLine{02448\ }
+\DoxyCodeLine{02449\ \ \ \ \ \textcolor{keywordflow}{if}\ (!internal::blockStackEmpty())\ \{}
+\DoxyCodeLine{02450\ \ \ \ \ \ \ \ \ internal::error(2,\ \textcolor{stringliteral}{"{}Calling\ update()\ before\ finishing\ all\ begin*()/end*()\ calls.\ Did\ you\ forget\ to\ call\ a\ begin*()\ or\ an\ end*()?\ Check\ if\ every\ begin*()\ has\ an\ appropriate\ end*()\ call\ before\ you\ call\ update()."{}});}
+\DoxyCodeLine{02451\ \ \ \ \ \}}
+\DoxyCodeLine{02452\ \}}
+\DoxyCodeLine{02453\ }
+\DoxyCodeLine{02454\ \textcolor{keywordtype}{void}\ handleMouse(\textcolor{keywordtype}{int}\ theEvent,\ \textcolor{keywordtype}{int}\ theX,\ \textcolor{keywordtype}{int}\ theY,\ \textcolor{keywordtype}{int}\ theFlags,\ \textcolor{keywordtype}{void}*\ theData)\ \{}
+\DoxyCodeLine{02455\ \ \ \ \ \textcolor{keywordtype}{int}\ aButtons[3]\ =\ \{\ cvui::LEFT\_BUTTON,\ cvui::MIDDLE\_BUTTON,\ cvui::RIGHT\_BUTTON\ \};}
+\DoxyCodeLine{02456\ \ \ \ \ \textcolor{keywordtype}{int}\ aEventsDown[3]\ =\ \{\ cv::EVENT\_LBUTTONDOWN,\ cv::EVENT\_MBUTTONDOWN,\ cv::EVENT\_RBUTTONDOWN\ \};}
+\DoxyCodeLine{02457\ \ \ \ \ \textcolor{keywordtype}{int}\ aEventsUp[3]\ =\ \{\ cv::EVENT\_LBUTTONUP,\ cv::EVENT\_MBUTTONUP,\ cv::EVENT\_RBUTTONUP\ \};}
+\DoxyCodeLine{02458\ \ \ \ \ }
+\DoxyCodeLine{02459\ \ \ \ \ cvui\_context\_t\ *aContext\ =\ (cvui\_context\_t\ *)theData;}
+\DoxyCodeLine{02460\ \ \ \ \ }
+\DoxyCodeLine{02461\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ i\ =\ 0;\ i\ <\ 3;\ i++)\ \{}
+\DoxyCodeLine{02462\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ aBtn\ =\ aButtons[i];}
+\DoxyCodeLine{02463\ }
+\DoxyCodeLine{02464\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (theEvent\ ==\ aEventsDown[i])\ \{}
+\DoxyCodeLine{02465\ \ \ \ \ \ \ \ \ \ \ \ \ aContext-\/>mouse.anyButton.justPressed\ =\ \textcolor{keyword}{true};}
+\DoxyCodeLine{02466\ \ \ \ \ \ \ \ \ \ \ \ \ aContext-\/>mouse.anyButton.pressed\ =\ \textcolor{keyword}{true};}
+\DoxyCodeLine{02467\ \ \ \ \ \ \ \ \ \ \ \ \ aContext-\/>mouse.buttons[aBtn].justPressed\ =\ \textcolor{keyword}{true};}
+\DoxyCodeLine{02468\ \ \ \ \ \ \ \ \ \ \ \ \ aContext-\/>mouse.buttons[aBtn].pressed\ =\ \textcolor{keyword}{true};}
+\DoxyCodeLine{02469\ }
+\DoxyCodeLine{02470\ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (theEvent\ ==\ aEventsUp[i])\ \{}
+\DoxyCodeLine{02471\ \ \ \ \ \ \ \ \ \ \ \ \ aContext-\/>mouse.anyButton.justReleased\ =\ \textcolor{keyword}{true};}
+\DoxyCodeLine{02472\ \ \ \ \ \ \ \ \ \ \ \ \ aContext-\/>mouse.anyButton.pressed\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{02473\ \ \ \ \ \ \ \ \ \ \ \ \ aContext-\/>mouse.buttons[aBtn].justReleased\ =\ \textcolor{keyword}{true};}
+\DoxyCodeLine{02474\ \ \ \ \ \ \ \ \ \ \ \ \ aContext-\/>mouse.buttons[aBtn].pressed\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{02475\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{02476\ \ \ \ \ \}}
+\DoxyCodeLine{02477\ \ \ \ \ }
+\DoxyCodeLine{02478\ \ \ \ \ aContext-\/>mouse.position.x\ =\ theX;}
+\DoxyCodeLine{02479\ \ \ \ \ aContext-\/>mouse.position.y\ =\ theY;}
+\DoxyCodeLine{02480\ \}}
+\DoxyCodeLine{02481\ }
+\DoxyCodeLine{02482\ \}\ \textcolor{comment}{//\ namespace\ cvui}}
+\DoxyCodeLine{02483\ }
+\DoxyCodeLine{02484\ \textcolor{comment}{/******************************************************************************/}}
+\DoxyCodeLine{02485\ }
+\DoxyCodeLine{02486\ \textcolor{comment}{//\ customized\ part\ of\ the\ library,\ wrapping\ cvui\ in\ "{}cvuiw"{}\ and\ }}
+\DoxyCodeLine{02487\ \textcolor{comment}{//\ implementing\ a\ custom\ "{}radioButtons()"{}\ function\ to\ draw\ and\ }}
+\DoxyCodeLine{02488\ \textcolor{comment}{//\ handle\ radiobutton-\/like\ object,\ by\ means\ of\ the\ elements\ already}}
+\DoxyCodeLine{02489\ \textcolor{comment}{//\ available\ in\ the\ original\ cvui.h}}
+\DoxyCodeLine{02490\ }
+\DoxyCodeLine{02491\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ MAX\_RADIO\_BUTTONS\ =\ 10;}
+\DoxyCodeLine{02492\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ TRACKBAR\_WIDTH\ =\ 300;}
+\DoxyCodeLine{02493\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ TRACKBAR\_OFFSET\ =\ 45;}
+\DoxyCodeLine{02494\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ RADIOBUTTON\_OFFSET\ =\ 30;}
+\DoxyCodeLine{02495\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ BUTTON\_OFFSET\ =\ 40;}
+\DoxyCodeLine{02496\ }
+\DoxyCodeLine{02497\ \textcolor{keyword}{namespace\ }cvuiw\ \{}
+\DoxyCodeLine{02498\ }
+\DoxyCodeLine{02499\ \ \ \ \ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\{}
+\DoxyCodeLine{02500\ }
+\DoxyCodeLine{02501\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ *\ prev\_states;}
+\DoxyCodeLine{02502\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ *\ states;}
+\DoxyCodeLine{02503\ }
+\DoxyCodeLine{02504\ \ \ \ \ \}\ radioStates;\ \ }
+\DoxyCodeLine{02505\ }
+\DoxyCodeLine{02506\ \ \ \ \ std::vector<radioStates>\ radio\_states(MAX\_RADIO\_BUTTONS);}
+\DoxyCodeLine{02507\ \ \ \ \ \textcolor{keywordtype}{int}\ cur\_radio\ =\ 0;}
+\DoxyCodeLine{02508\ \ \ \ \ \textcolor{keywordtype}{int}\ cur\_trackbar\ =\ 0;}
+\DoxyCodeLine{02509\ \ \ \ \ \textcolor{keywordtype}{int}\ cur\_button\_lines\ =\ 0;}
+\DoxyCodeLine{02510\ }
+\DoxyCodeLine{02511\ \ \ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{class}\ T>\ T\ radioToValue(\textcolor{keywordtype}{bool}\ *\ states,\ std::vector<T>\ values)}
+\DoxyCodeLine{02512\ \ \ \ \ \{}
+\DoxyCodeLine{02513\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ i\ =\ 0;\ i\ <\ values.size();\ i++)}
+\DoxyCodeLine{02514\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(states[i])}
+\DoxyCodeLine{02515\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ values.at(i);}
+\DoxyCodeLine{02516\ }
+\DoxyCodeLine{02517\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{throw}\ \textcolor{stringliteral}{"{}No\ state\ found\ as\ bool\ in\ cvui::radiobutton()!"{}};}
+\DoxyCodeLine{02518\ \ \ \ \ \}}
+\DoxyCodeLine{02519\ }
+\DoxyCodeLine{02520\ \ \ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{class}\ T>\ \textcolor{keywordtype}{int}\ radioToIndex(\textcolor{keywordtype}{bool}\ *\ \ states,\ std::vector<T>\ values)}
+\DoxyCodeLine{02521\ \ \ \ \ \{}
+\DoxyCodeLine{02522\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ i\ =\ 0;\ i\ <\ values.size();\ i++)}
+\DoxyCodeLine{02523\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(states[i])}
+\DoxyCodeLine{02524\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ i;}
+\DoxyCodeLine{02525\ }
+\DoxyCodeLine{02526\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{throw}\ \textcolor{stringliteral}{"{}No\ state\ found\ as\ bool\ in\ cvui::radiobutton()!"{}};}
+\DoxyCodeLine{02527\ \ \ \ \ \}}
+\DoxyCodeLine{02528\ }
+\DoxyCodeLine{02529\ \ \ \ \ \textcolor{keywordtype}{bool}\ *\ prev\_states\ =\ NULL;}
+\DoxyCodeLine{02530\ }
+\DoxyCodeLine{02531\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ getLastRadioIndex()}
+\DoxyCodeLine{02532\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{02533\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ i\ =\ 0;\ ;\ i++)}
+\DoxyCodeLine{02534\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(radio\_states.at(cur\_radio-\/1).states[i])}
+\DoxyCodeLine{02535\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ i;}
+\DoxyCodeLine{02536\ }
+\DoxyCodeLine{02537\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ -\/1;}
+\DoxyCodeLine{02538\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{02539\ }
+\DoxyCodeLine{02540\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ getRadioIndex(\textcolor{keywordtype}{int}\ ind)}
+\DoxyCodeLine{02541\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{02542\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ i\ =\ 0;\ ;\ i++)}
+\DoxyCodeLine{02543\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(radio\_states.at(ind).states[i])}
+\DoxyCodeLine{02544\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ i;}
+\DoxyCodeLine{02545\ }
+\DoxyCodeLine{02546\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ -\/1;}
+\DoxyCodeLine{02547\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{02548\ }
+\DoxyCodeLine{02549\ }
+\DoxyCodeLine{02550\ \ \ \ \ \textcolor{keywordtype}{bool}\ radioButtons(cv::Mat\ frame,\ std::string\ name,\ \textcolor{keyword}{const}\ std::vector<std::string>\ names,\ \textcolor{keyword}{const}\ std::vector<int>\ X,\ \textcolor{keywordtype}{int}\ default\_value)}
+\DoxyCodeLine{02551\ \ \ \ \ \{}
+\DoxyCodeLine{02552\ }
+\DoxyCodeLine{02553\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ selected\ =\ -\/1;}
+\DoxyCodeLine{02554\ }
+\DoxyCodeLine{02555\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ if\ this\ radiobutton\ states\ have\ }}
+\DoxyCodeLine{02556\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ not\ been\ initialized\ yet,\ does\ it}}
+\DoxyCodeLine{02557\ }
+\DoxyCodeLine{02558\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(radio\_states.at(cur\_radio).states\ ==\ NULL)}
+\DoxyCodeLine{02559\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{02560\ }
+\DoxyCodeLine{02561\ \ \ \ \ \ \ \ \ \ \ \ \ radio\_states.at(cur\_radio).states\ =\ \textcolor{keyword}{new}\ \textcolor{keywordtype}{bool}[names.size()];}
+\DoxyCodeLine{02562\ \ \ \ \ \ \ \ \ \ \ \ \ radio\_states.at(cur\_radio).prev\_states\ =\ \textcolor{keyword}{new}\ \textcolor{keywordtype}{bool}[names.size()];}
+\DoxyCodeLine{02563\ }
+\DoxyCodeLine{02564\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ i\ =\ 0;\ i\ <\ names.size();\ i++)}
+\DoxyCodeLine{02565\ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{02566\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ radio\_states.at(cur\_radio).states[i]\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{02567\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ radio\_states.at(cur\_radio).prev\_states[i]\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{02568\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{02569\ }
+\DoxyCodeLine{02570\ \ \ \ \ \ \ \ \ \ \ \ \ radio\_states.at(cur\_radio).states[default\_value]\ =\ \textcolor{keyword}{true};}
+\DoxyCodeLine{02571\ \ \ \ \ \ \ \ \ \ \ \ \ radio\_states.at(cur\_radio).prev\_states[default\_value]\ =\ \textcolor{keyword}{true};}
+\DoxyCodeLine{02572\ }
+\DoxyCodeLine{02573\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{02574\ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{02575\ \ \ \ \ \ \ \ \ cvui::text(frame,\ 10,\ 23\ +\ TRACKBAR\_OFFSET*cur\_trackbar\ +\ RADIOBUTTON\_OFFSET*cur\_radio\ +\ BUTTON\_OFFSET*cur\_button\_lines,\ name);}
+\DoxyCodeLine{02576\ }
+\DoxyCodeLine{02577\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ i\ =\ 0;\ i\ <\ names.size();\ i++)}
+\DoxyCodeLine{02578\ \ \ \ \ \ \ \ \ \ \ \ \ radio\_states.at(cur\_radio).states[i]\ =\ cvui::checkbox(frame,\ \ 130\ +\ X.at(i),\ 21\ +\ TRACKBAR\_OFFSET*cur\_trackbar\ +\ RADIOBUTTON\_OFFSET*cur\_radio\ +\ BUTTON\_OFFSET*cur\_button\_lines,\ names.at(i),\ \&radio\_states.at(cur\_radio).states[i]);}
+\DoxyCodeLine{02579\ }
+\DoxyCodeLine{02580\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ i\ =\ 0;\ i\ <\ names.size();\ i++)}
+\DoxyCodeLine{02581\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(!radio\_states.at(cur\_radio).prev\_states[i]\ \&\&\ radio\_states.at(cur\_radio).states[i])}
+\DoxyCodeLine{02582\ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{02583\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ selected\ =\ i;}
+\DoxyCodeLine{02584\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{02585\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{02586\ }
+\DoxyCodeLine{02587\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(selected\ !=\ -\/1)}
+\DoxyCodeLine{02588\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{02589\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ i\ =\ 0;\ i\ <\ names.size();\ i++)}
+\DoxyCodeLine{02590\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ radio\_states.at(cur\_radio).states[i]\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{02591\ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{02592\ \ \ \ \ \ \ \ \ \ \ \ \ radio\_states.at(cur\_radio).states[selected]\ =\ \textcolor{keyword}{true};}
+\DoxyCodeLine{02593\ }
+\DoxyCodeLine{02594\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ i\ =\ 0;\ i\ <\ names.size();\ i++)}
+\DoxyCodeLine{02595\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ radio\_states.at(cur\_radio).prev\_states[i]\ =\ radio\_states.at(cur\_radio).states[i];}
+\DoxyCodeLine{02596\ }
+\DoxyCodeLine{02597\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{02598\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{02599\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{02600\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ i\ =\ 0;\ i\ <\ names.size();\ i++)}
+\DoxyCodeLine{02601\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ radio\_states.at(cur\_radio).states[i]\ =\ radio\_states.at(cur\_radio).prev\_states[i];}
+\DoxyCodeLine{02602\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{02603\ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{02604\ \ \ \ \ \ \ \ \ cur\_radio++;}
+\DoxyCodeLine{02605\ }
+\DoxyCodeLine{02606\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ selected\ !=\ -\/1;}
+\DoxyCodeLine{02607\ \ \ \ \ \}}
+\DoxyCodeLine{02608\ }
+\DoxyCodeLine{02609\ \ \ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{class}\ T>\ \textcolor{keywordtype}{bool}\ trackbar(\textcolor{keyword}{const}\ \textcolor{keywordtype}{char}\ *\ theName,\ cv::Mat\ \&theWhere,\ T\ *theValue,\ T\ theMin,\ T\ theMax,\ \textcolor{keywordtype}{int}\ theSegments\ =\ 1,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{char}\ *theLabelFormat\ =\ \textcolor{stringliteral}{"{}\%.1Lf"{}},\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ theOptions\ =\ 0,\ T\ theDiscreteStep\ =\ 1)}
+\DoxyCodeLine{02610\ \ \ \ \ \{}
+\DoxyCodeLine{02611\ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{02612\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ status\ =\ cvui::trackbar(theWhere,\ 0,\ 5+TRACKBAR\_OFFSET*cur\_trackbar\ +\ RADIOBUTTON\_OFFSET*cur\_radio\ +\ BUTTON\_OFFSET*cur\_button\_lines,\ TRACKBAR\_WIDTH,\ theValue,\ theMin,\ theMax,\ theSegments,\ theLabelFormat,\ theOptions,\ theDiscreteStep);}
+\DoxyCodeLine{02613\ \ \ \ \ \ \ \ \ cvui::text(theWhere,\ \ 295,\ 21+TRACKBAR\_OFFSET*cur\_trackbar\ +\ RADIOBUTTON\_OFFSET*cur\_radio\ +\ BUTTON\_OFFSET*cur\_button\_lines,\ theName);}
+\DoxyCodeLine{02614\ }
+\DoxyCodeLine{02615\ \ \ \ \ \ \ \ \ cur\_trackbar++;}
+\DoxyCodeLine{02616\ }
+\DoxyCodeLine{02617\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ status;}
+\DoxyCodeLine{02618\ }
+\DoxyCodeLine{02619\ \ \ \ \ \}}
+\DoxyCodeLine{02620\ }
+\DoxyCodeLine{02621\ \ \ \ \ \textcolor{keywordtype}{bool}\ button(cv::Mat\ theWhere,\ std::string\ label,\ \textcolor{keywordtype}{int}\ theX,\ \textcolor{keywordtype}{int}\ button\_line)}
+\DoxyCodeLine{02622\ \ \ \ \ \{}
+\DoxyCodeLine{02623\ }
+\DoxyCodeLine{02624\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(button\_line\ >=\ cur\_button\_lines)}
+\DoxyCodeLine{02625\ \ \ \ \ \ \ \ \ \ \ \ \ cur\_button\_lines++;}
+\DoxyCodeLine{02626\ }
+\DoxyCodeLine{02627\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ button\_height\ =\ TRACKBAR\_OFFSET*cur\_trackbar\ +\ RADIOBUTTON\_OFFSET*cur\_radio\ +\ BUTTON\_OFFSET*button\_line\ +\ 20;}
+\DoxyCodeLine{02628\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ cvui::button(theWhere,\ theX,\ button\_height,\ label);}
+\DoxyCodeLine{02629\ \ \ \ \ \}}
+\DoxyCodeLine{02630\ }
+\DoxyCodeLine{02631\ \ \ \ \ \textcolor{keywordtype}{void}\ reset()}
+\DoxyCodeLine{02632\ \ \ \ \ \{}
+\DoxyCodeLine{02633\ \ \ \ \ \ \ \ \ cur\_radio\ =\ 0;}
+\DoxyCodeLine{02634\ \ \ \ \ \ \ \ \ cur\_trackbar\ =\ 0;}
+\DoxyCodeLine{02635\ \ \ \ \ \ \ \ \ cur\_button\_lines\ =\ 0;}
+\DoxyCodeLine{02636\ \ \ \ \ \}}
+\DoxyCodeLine{02637\ }
+\DoxyCodeLine{02638\ \ \ \ \ \textcolor{keywordtype}{int}\ estimateHeight(\textcolor{keywordtype}{int}\ trackbars,\ \textcolor{keywordtype}{int}\ radioButtons,\ \textcolor{keywordtype}{int}\ button\_lines)}
+\DoxyCodeLine{02639\ \ \ \ \ \{}
+\DoxyCodeLine{02640\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ TRACKBAR\_OFFSET*trackbars\ +\ RADIOBUTTON\_OFFSET*radioButtons\ +\ BUTTON\_OFFSET*button\_lines\ +\ 20;}
+\DoxyCodeLine{02641\ \ \ \ \ \}}
+\DoxyCodeLine{02642\ }
+\DoxyCodeLine{02643\ \}\ \textcolor{comment}{//\ namespace\ cvuiw}}
+\DoxyCodeLine{02644\ }
+\DoxyCodeLine{02645\ }
+\DoxyCodeLine{02646\ \textcolor{comment}{//\ Final\ adjustments\ that\ are\ platform-\/dependent}}
+\DoxyCodeLine{02647\ \textcolor{preprocessor}{\#ifdef\ \_MSC\_VER}}
+\DoxyCodeLine{02648\ \ \ \ \ \textcolor{comment}{//\ Check\ if\ we\ salved\ the\ definitions\ of\ min\ and\ max,\ which\ could\ have}}
+\DoxyCodeLine{02649\ \ \ \ \ \textcolor{comment}{//\ been\ defined\ by\ windows.h.\ If\ that\ is\ the\ case,\ we\ have\ undef'd}}
+\DoxyCodeLine{02650\ \ \ \ \ \textcolor{comment}{//\ them\ at\ the\ begining\ of\ this\ file,\ so\ we\ need\ to\ restore\ the\ existing}}
+\DoxyCodeLine{02651\ \ \ \ \ \textcolor{comment}{//\ macros\ now.\ We\ want\ to\ do\ good,\ not\ make\ world\ burn.\ You're\ welcome.}}
+\DoxyCodeLine{02652\ \textcolor{preprocessor}{\ \ \ \ \#ifdef\ \_\_cvui\_min}}
+\DoxyCodeLine{02653\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \#define\ min\ \_\_cvui\_min}}
+\DoxyCodeLine{02654\ \textcolor{preprocessor}{\ \ \ \ \#endif}}
+\DoxyCodeLine{02655\ \textcolor{preprocessor}{\ \ \ \ \#ifdef\ \_\_cvui\_max}}
+\DoxyCodeLine{02656\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \#define\ max\ \_\_cvui\_max}}
+\DoxyCodeLine{02657\ \textcolor{preprocessor}{\ \ \ \ \#endif}}
+\DoxyCodeLine{02658\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{02659\ }
+\DoxyCodeLine{02660\ \textcolor{comment}{//\#endif\ //\ CVUI\_IMPLEMENTATION}}
+
+\end{DoxyCode}

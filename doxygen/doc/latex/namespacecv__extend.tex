@@ -1,0 +1,224 @@
+\doxysection{cv\+\_\+extend Namespace Reference}
+\label{namespacecv__extend}\index{cv\_extend@{cv\_extend}}
+
+
+This sofrware and program is distributed under MIT License.  
+
+
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+void \mbox{\hyperlink{namespacecv__extend_a2bfc33f05bbb6e235e984b33647abe30}{bilateral\+Filter}} (cv\+::\+Input\+Array \+\_\+src, cv\+::\+Output\+Array \+\_\+dst, double sigma\+Color, double sigma\+Space)
+\begin{DoxyCompactList}\small\item\em Implementation. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{namespacecv__extend_ad63779611742d7ce3b6cf45184734e39}{bilateral\+Filter\+Impl}} (cv\+::\+Mat1d src, cv\+::\+Mat1d dst, double sigma\+Color, double sigma\+Space)
+\item 
+{\footnotesize template$<$typename T, typename T\+\_\+, typename T\+\_\+\+\_\+$>$ }\\T \mbox{\hyperlink{namespacecv__extend_a27b3ee63437f807a97f75586e4478638}{clamp}} (const T\+\_\+ min, const T\+\_\+\+\_\+ max, const T x)
+\item 
+{\footnotesize template$<$typename T$>$ }\\T \mbox{\hyperlink{namespacecv__extend_a7c5f8aaf3530641456744f464f3ed816}{trilinear\+\_\+interpolation}} (const cv\+::\+Mat mat, const double y, const double x, const double z)
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+This sofrware and program is distributed under MIT License. 
+
+Original alogorithm \+: \href{http://people.csail.mit.edu/sparis/bf/}{\texttt{http\+://people.\+csail.\+mit.\+edu/sparis/bf/}} Please cite above paper for research purpose.
+
+The MIT License (MIT)
+
+Copyright (c) 2015 Yuichi Takeda
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "{}\+Software"{}), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions\+:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "{}\+AS IS"{}, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE. 
+
+\label{doc-func-members}
+\doxysubsection{Function Documentation}
+\index{cv\_extend@{cv\_extend}!bilateralFilter@{bilateralFilter}}
+\index{bilateralFilter@{bilateralFilter}!cv\_extend@{cv\_extend}}
+\doxysubsubsection{\texorpdfstring{bilateralFilter()}{bilateralFilter()}}
+{\footnotesize\ttfamily \label{namespacecv__extend_a2bfc33f05bbb6e235e984b33647abe30} 
+void cv\+\_\+extend\+::bilateral\+Filter (\begin{DoxyParamCaption}\item[{cv\+::\+Input\+Array}]{src}{, }\item[{cv\+::\+Output\+Array}]{dst}{, }\item[{double}]{sigma\+Color}{, }\item[{double}]{sigma\+Space}{}\end{DoxyParamCaption})}
+
+
+
+Implementation. 
+
+
+
+Definition at line \mbox{\hyperlink{DisparityModule_2fastBilateral_8hpp_source_l00092}{92}} of file \mbox{\hyperlink{DisparityModule_2fastBilateral_8hpp_source}{fast\+Bilateral.\+hpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00094\ \{}
+\DoxyCodeLine{00095\ \ \ \ \ cv::Mat\ src\ =\ \_src.getMat();}
+\DoxyCodeLine{00096\ }
+\DoxyCodeLine{00097\ \ \ \ \ CV\_Assert(src.channels()\ ==\ 1);}
+\DoxyCodeLine{00098\ }
+\DoxyCodeLine{00099\ \ \ \ \ \textcolor{comment}{//\ bilateralFilterImpl\ runs\ with\ double\ depth,\ single\ channel}}
+\DoxyCodeLine{00100\ \ \ \ \ \textcolor{keywordflow}{if}\ (\ src.depth()\ !=\ CV\_64FC1\ )\ \{}
+\DoxyCodeLine{00101\ \ \ \ \ \ \ \ \ src\ =\ cv::Mat(\_src.size(),\ CV\_64FC1);}
+\DoxyCodeLine{00102\ \ \ \ \ \ \ \ \ \_src.getMat().convertTo(src,\ CV\_64FC1);}
+\DoxyCodeLine{00103\ \ \ \ \ \}}
+\DoxyCodeLine{00104\ }
+\DoxyCodeLine{00105\ \ \ \ \ cv::Mat\ dst\_tmp\ =\ cv::Mat(\_src.size(),\ CV\_64FC1);}
+\DoxyCodeLine{00106\ \ \ \ \ bilateralFilterImpl(src,\ dst\_tmp,\ sigmaColor,\ sigmaSpace);}
+\DoxyCodeLine{00107\ }
+\DoxyCodeLine{00108\ \ \ \ \ \_dst.create(dst\_tmp.size(),\ \_src.type());}
+\DoxyCodeLine{00109\ \ \ \ \ dst\_tmp.convertTo(\_dst.getMat(),\ \_src.type());}
+\DoxyCodeLine{00110\ }
+\DoxyCodeLine{00111\ \}}
+
+\end{DoxyCode}
+\index{cv\_extend@{cv\_extend}!bilateralFilterImpl@{bilateralFilterImpl}}
+\index{bilateralFilterImpl@{bilateralFilterImpl}!cv\_extend@{cv\_extend}}
+\doxysubsubsection{\texorpdfstring{bilateralFilterImpl()}{bilateralFilterImpl()}}
+{\footnotesize\ttfamily \label{namespacecv__extend_ad63779611742d7ce3b6cf45184734e39} 
+void cv\+\_\+extend\+::bilateral\+Filter\+Impl (\begin{DoxyParamCaption}\item[{cv\+::\+Mat1d}]{src}{, }\item[{cv\+::\+Mat1d}]{dst}{, }\item[{double}]{sigma\+Color}{, }\item[{double}]{sigma\+Space}{}\end{DoxyParamCaption})}
+
+
+
+Definition at line \mbox{\hyperlink{DisparityModule_2fastBilateral_8hpp_source_l00113}{113}} of file \mbox{\hyperlink{DisparityModule_2fastBilateral_8hpp_source}{fast\+Bilateral.\+hpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00115\ \{}
+\DoxyCodeLine{00116\ \ \ \ \ \textcolor{keyword}{using\ namespace\ }cv;}
+\DoxyCodeLine{00117\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{size\_t}\ height\ =\ src.rows,\ width\ =\ src.cols;}
+\DoxyCodeLine{00118\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{size\_t}\ padding\_xy\ =\ 2,\ padding\_z\ =\ 2;}
+\DoxyCodeLine{00119\ \ \ \ \ \textcolor{keywordtype}{double}\ src\_min,\ src\_max;}
+\DoxyCodeLine{00120\ \ \ \ \ cv::minMaxLoc(src,\ \&src\_min,\ \&src\_max);}
+\DoxyCodeLine{00121\ }
+\DoxyCodeLine{00122\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{size\_t}\ small\_height\ =\ \textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{size\_t}\textcolor{keyword}{>}((height-\/1)/sigma\_space)\ +\ 1\ +\ 2\ *\ padding\_xy;}
+\DoxyCodeLine{00123\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{size\_t}\ small\_width\ \ =\ \textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{size\_t}\textcolor{keyword}{>}((width-\/1)/sigma\_space)\ +\ 1\ +\ 2\ *\ padding\_xy;}
+\DoxyCodeLine{00124\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{size\_t}\ small\_depth\ \ =\ \textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{size\_t}\textcolor{keyword}{>}((src\_max-\/src\_min)/sigma\_color)\ +\ 1\ +\ 2\ *\ padding\_xy;}
+\DoxyCodeLine{00125\ }
+\DoxyCodeLine{00126\ \ \ \ \ \textcolor{keywordtype}{int}\ data\_size[]\ =\ \{\textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{int}\textcolor{keyword}{>}(small\_height),\ \textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{int}\textcolor{keyword}{>}(small\_width),\ \textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{int}\textcolor{keyword}{>}(small\_depth)\};}
+\DoxyCodeLine{00127\ \ \ \ \ cv::Mat\ data(3,\ data\_size,\ CV\_64FC2);}
+\DoxyCodeLine{00128\ \ \ \ \ data.setTo(0);}
+\DoxyCodeLine{00129\ }
+\DoxyCodeLine{00130\ \ \ \ \ \textcolor{comment}{//\ down\ sample}}
+\DoxyCodeLine{00131\ \ \ \ \ \textcolor{keywordflow}{for}\ (\ \textcolor{keywordtype}{int}\ y\ =\ 0;\ y\ <\ height;\ ++y\ )\ \{}
+\DoxyCodeLine{00132\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\ \textcolor{keywordtype}{int}\ x\ =\ 0;\ x\ <\ width;\ ++x)\ \{}
+\DoxyCodeLine{00133\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{size\_t}\ small\_x\ =\ \textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{size\_t}\textcolor{keyword}{>}(\ x/sigma\_space\ +\ 0.5)\ +\ padding\_xy;}
+\DoxyCodeLine{00134\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{size\_t}\ small\_y\ =\ \textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{size\_t}\textcolor{keyword}{>}(\ y/sigma\_space\ +\ 0.5)\ +\ padding\_xy;}
+\DoxyCodeLine{00135\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ z\ =\ src.at<\textcolor{keywordtype}{double}>(y,x)\ -\/\ src\_min;}
+\DoxyCodeLine{00136\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{size\_t}\ small\_z\ =\ \textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{size\_t}\textcolor{keyword}{>}(\ z/sigma\_color\ +\ 0.5\ )\ +\ padding\_z;}
+\DoxyCodeLine{00137\ }
+\DoxyCodeLine{00138\ \ \ \ \ \ \ \ \ \ \ \ \ cv::Vec2d\ v\ =\ data.at<cv::Vec2d>(small\_y,\ small\_x,\ small\_z);}
+\DoxyCodeLine{00139\ \ \ \ \ \ \ \ \ \ \ \ \ v[0]\ +=\ src.at<\textcolor{keywordtype}{double}>(y,x);}
+\DoxyCodeLine{00140\ \ \ \ \ \ \ \ \ \ \ \ \ v[1]\ +=\ 1.0;}
+\DoxyCodeLine{00141\ \ \ \ \ \ \ \ \ \ \ \ \ data.at<cv::Vec2d>(small\_y,\ small\_x,\ small\_z)\ =\ v;}
+\DoxyCodeLine{00142\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00143\ \ \ \ \ \}}
+\DoxyCodeLine{00144\ }
+\DoxyCodeLine{00145\ \ \ \ \ \textcolor{comment}{//\ convolution}}
+\DoxyCodeLine{00146\ \ \ \ \ cv::Mat\ buffer(3,\ data\_size,\ CV\_64FC2);}
+\DoxyCodeLine{00147\ \ \ \ \ buffer.setTo(0);}
+\DoxyCodeLine{00148\ \ \ \ \ \textcolor{keywordtype}{int}\ offset[3];}
+\DoxyCodeLine{00149\ \ \ \ \ offset[0]\ =\ \&(data.at<cv::Vec2d>(1,0,0))\ -\/\ \&(data.at<cv::Vec2d>(0,0,0));}
+\DoxyCodeLine{00150\ \ \ \ \ offset[1]\ =\ \&(data.at<cv::Vec2d>(0,1,0))\ -\/\ \&(data.at<cv::Vec2d>(0,0,0));}
+\DoxyCodeLine{00151\ \ \ \ \ offset[2]\ =\ \&(data.at<cv::Vec2d>(0,0,1))\ -\/\ \&(data.at<cv::Vec2d>(0,0,0));}
+\DoxyCodeLine{00152\ }
+\DoxyCodeLine{00153\ \ \ \ \ \textcolor{keywordflow}{for}\ (\ \textcolor{keywordtype}{int}\ dim\ =\ 0;\ dim\ <\ 3;\ ++dim\ )\ \{\ \textcolor{comment}{//\ dim\ =\ 3\ stands\ for\ x,\ y,\ and\ depth}}
+\DoxyCodeLine{00154\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ off\ =\ offset[dim];}
+\DoxyCodeLine{00155\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\ \textcolor{keywordtype}{int}\ ittr\ =\ 0;\ ittr\ <\ 2;\ ++ittr\ )\ \{}
+\DoxyCodeLine{00156\ \ \ \ \ \ \ \ \ \ \ \ \ cv::swap(data,\ buffer);}
+\DoxyCodeLine{00157\ }
+\DoxyCodeLine{00158\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\ \textcolor{keywordtype}{int}\ y\ =\ 1;\ y\ <\ small\_height-\/1;\ ++y\ )\ \{}
+\DoxyCodeLine{00159\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\ \textcolor{keywordtype}{int}\ x\ =\ 1;\ x\ <\ small\_width-\/1;\ ++x\ )\ \{}
+\DoxyCodeLine{00160\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ cv::Vec2d\ *d\_ptr\ =\ \&(data.at<cv::Vec2d>(y,x,1));}
+\DoxyCodeLine{00161\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ cv::Vec2d\ *b\_ptr\ =\ \&(buffer.at<cv::Vec2d>(y,x,1));}
+\DoxyCodeLine{00162\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\ \textcolor{keywordtype}{int}\ z\ =\ 1;\ z\ <\ small\_depth-\/1;\ ++z,\ ++d\_ptr,\ ++b\_ptr\ )\ \{}
+\DoxyCodeLine{00163\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ cv::Vec2d\ b\_prev\ =\ *(b\_ptr-\/off),\ b\_curr\ =\ *b\_ptr,\ b\_next\ =\ *(b\_ptr+off);}
+\DoxyCodeLine{00164\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ *d\_ptr\ =\ (b\_prev\ +\ b\_next\ +\ 2.0\ *\ b\_curr)\ /\ 4.0;}
+\DoxyCodeLine{00165\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}\ \textcolor{comment}{//\ z}}
+\DoxyCodeLine{00166\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}\ \textcolor{comment}{//\ x}}
+\DoxyCodeLine{00167\ \ \ \ \ \ \ \ \ \ \ \ \ \}\ \textcolor{comment}{//\ y}}
+\DoxyCodeLine{00168\ }
+\DoxyCodeLine{00169\ \ \ \ \ \ \ \ \ \}\ \textcolor{comment}{//\ ittr}}
+\DoxyCodeLine{00170\ \ \ \ \ \}\ \textcolor{comment}{//\ dim}}
+\DoxyCodeLine{00171\ }
+\DoxyCodeLine{00172\ \ \ \ \ \textcolor{comment}{//\ upsample}}
+\DoxyCodeLine{00173\ }
+\DoxyCodeLine{00174\ \ \ \ \ \textcolor{keywordflow}{for}\ (\ cv::MatIterator\_<cv::Vec2d>\ d\ =\ data.begin<cv::Vec2d>();\ d\ !=\ data.end<cv::Vec2d>();\ ++d\ )}
+\DoxyCodeLine{00175\ \ \ \ \ \{}
+\DoxyCodeLine{00176\ \ \ \ \ \ \ \ \ (*d)[0]\ /=\ (*d)[1]\ !=\ 0\ ?\ (*d)[1]\ :\ 1;}
+\DoxyCodeLine{00177\ \ \ \ \ \}}
+\DoxyCodeLine{00178\ }
+\DoxyCodeLine{00179\ \ \ \ \ \textcolor{keywordflow}{for}\ (\ \textcolor{keywordtype}{int}\ y\ =\ 0;\ y\ <\ height;\ ++y\ )\ \{}
+\DoxyCodeLine{00180\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\ \textcolor{keywordtype}{int}\ x\ =\ 0;\ x\ <\ width;\ ++x\ )\ \{}
+\DoxyCodeLine{00181\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ z\ =\ src.at<\textcolor{keywordtype}{double}>(y,x)\ -\/\ src\_min;}
+\DoxyCodeLine{00182\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ px\ =\ \textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{double}\textcolor{keyword}{>}(x)\ /\ sigma\_space\ +\ padding\_xy;}
+\DoxyCodeLine{00183\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ py\ =\ \textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{double}\textcolor{keyword}{>}(y)\ /\ sigma\_space\ +\ padding\_xy;}
+\DoxyCodeLine{00184\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ pz\ =\ \textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{double}\textcolor{keyword}{>}(z)\ /\ sigma\_color\ +\ padding\_z;}
+\DoxyCodeLine{00185\ \ \ \ \ \ \ \ \ \ \ \ \ dst.at<\textcolor{keywordtype}{double}>(y,x)\ =\ trilinear\_interpolation<cv::Vec2d>(data,\ py,\ px,\ pz)[0];}
+\DoxyCodeLine{00186\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00187\ \ \ \ \ \}}
+\DoxyCodeLine{00188\ }
+\DoxyCodeLine{00189\ \}}
+
+\end{DoxyCode}
+\index{cv\_extend@{cv\_extend}!clamp@{clamp}}
+\index{clamp@{clamp}!cv\_extend@{cv\_extend}}
+\doxysubsubsection{\texorpdfstring{clamp()}{clamp()}}
+{\footnotesize\ttfamily \label{namespacecv__extend_a27b3ee63437f807a97f75586e4478638} 
+template$<$typename T, typename T\+\_\+, typename T\+\_\+\+\_\+$>$ \\
+T cv\+\_\+extend\+::clamp (\begin{DoxyParamCaption}\item[{const T\+\_\+}]{min}{, }\item[{const T\+\_\+\+\_\+}]{max}{, }\item[{const T}]{x}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Definition at line \mbox{\hyperlink{DisparityModule_2fastBilateral_8hpp_source_l00045}{45}} of file \mbox{\hyperlink{DisparityModule_2fastBilateral_8hpp_source}{fast\+Bilateral.\+hpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00046\ \{}
+\DoxyCodeLine{00047\ \ \ \ \ \textcolor{keywordflow}{return}}
+\DoxyCodeLine{00048\ \ \ \ \ \ \ \ \ (\ x\ <\ \textcolor{keyword}{static\_cast<}T\textcolor{keyword}{>}(min)\ )\ ?\ \textcolor{keyword}{static\_cast<}T\textcolor{keyword}{>}(min)\ :}
+\DoxyCodeLine{00049\ \ \ \ \ \ \ \ \ (\ x\ <\ static\_cast<T>(max)\ )\ ?\ static\_cast<T>(x)\ :}
+\DoxyCodeLine{00050\ \ \ \ \ \ \ \ \ static\_cast<T>(max);}
+\DoxyCodeLine{00051\ \}}
+
+\end{DoxyCode}
+\index{cv\_extend@{cv\_extend}!trilinear\_interpolation@{trilinear\_interpolation}}
+\index{trilinear\_interpolation@{trilinear\_interpolation}!cv\_extend@{cv\_extend}}
+\doxysubsubsection{\texorpdfstring{trilinear\_interpolation()}{trilinear\_interpolation()}}
+{\footnotesize\ttfamily \label{namespacecv__extend_a7c5f8aaf3530641456744f464f3ed816} 
+template$<$typename T$>$ \\
+T cv\+\_\+extend\+::trilinear\+\_\+interpolation (\begin{DoxyParamCaption}\item[{const cv\+::\+Mat}]{mat}{, }\item[{const double}]{y}{, }\item[{const double}]{x}{, }\item[{const double}]{z}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Definition at line \mbox{\hyperlink{DisparityModule_2fastBilateral_8hpp_source_l00056}{56}} of file \mbox{\hyperlink{DisparityModule_2fastBilateral_8hpp_source}{fast\+Bilateral.\+hpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00060\ \{}
+\DoxyCodeLine{00061\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{size\_t}\ height\ =\ mat.size[0];}
+\DoxyCodeLine{00062\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{size\_t}\ width\ \ =\ mat.size[1];}
+\DoxyCodeLine{00063\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{size\_t}\ depth\ \ =\ mat.size[2];}
+\DoxyCodeLine{00064\ }
+\DoxyCodeLine{00065\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{size\_t}\ y\_index\ \ =\ clamp(0,\ height-\/1,\ \textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{size\_t}\textcolor{keyword}{>}(y));}
+\DoxyCodeLine{00066\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{size\_t}\ yy\_index\ =\ clamp(0,\ height-\/1,\ y\_index+1);}
+\DoxyCodeLine{00067\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{size\_t}\ x\_index\ \ =\ clamp(0,\ width-\/1,\ \textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{size\_t}\textcolor{keyword}{>}(x));}
+\DoxyCodeLine{00068\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{size\_t}\ xx\_index\ =\ clamp(0,\ width-\/1,\ x\_index+1);}
+\DoxyCodeLine{00069\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{size\_t}\ z\_index\ \ =\ clamp(0,\ depth-\/1,\ \textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{size\_t}\textcolor{keyword}{>}(z));}
+\DoxyCodeLine{00070\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{size\_t}\ zz\_index\ =\ clamp(0,\ depth-\/1,\ z\_index+1);}
+\DoxyCodeLine{00071\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ y\_alpha\ =\ y\ -\/\ y\_index;}
+\DoxyCodeLine{00072\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ x\_alpha\ =\ x\ -\/\ x\_index;}
+\DoxyCodeLine{00073\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ z\_alpha\ =\ z\ -\/\ z\_index;}
+\DoxyCodeLine{00074\ }
+\DoxyCodeLine{00075\ \ \ \ \ \textcolor{keywordflow}{return}}
+\DoxyCodeLine{00076\ \ \ \ \ \ \ \ \ (1.0-\/y\_alpha)\ *\ (1.0-\/x\_alpha)\ *\ (1.0-\/z\_alpha)\ *\ mat.at<T>(y\_index,\ x\_index,\ z\_index)\ +}
+\DoxyCodeLine{00077\ \ \ \ \ \ \ \ \ (1.0-\/y\_alpha)\ *\ x\_alpha\ \ \ \ \ \ \ *\ (1.0-\/z\_alpha)\ *\ mat.at<T>(y\_index,\ xx\_index,\ z\_index)\ +}
+\DoxyCodeLine{00078\ \ \ \ \ \ \ \ \ y\_alpha\ \ \ \ \ \ \ *\ (1.0-\/x\_alpha)\ *\ (1.0-\/z\_alpha)\ *\ mat.at<T>(yy\_index,\ x\_index,\ z\_index)\ +}
+\DoxyCodeLine{00079\ \ \ \ \ \ \ \ \ y\_alpha\ \ \ \ \ \ \ *\ x\_alpha\ \ \ \ \ \ \ *\ (1.0-\/z\_alpha)\ *\ mat.at<T>(yy\_index,\ xx\_index,\ z\_index)\ +}
+\DoxyCodeLine{00080\ \ \ \ \ \ \ \ \ (1.0-\/y\_alpha)\ *\ (1.0-\/x\_alpha)\ *\ z\_alpha\ \ \ \ \ \ \ *\ mat.at<T>(y\_index,\ x\_index,\ zz\_index)\ +}
+\DoxyCodeLine{00081\ \ \ \ \ \ \ \ \ (1.0-\/y\_alpha)\ *\ x\_alpha\ \ \ \ \ \ \ *\ z\_alpha\ \ \ \ \ \ \ *\ mat.at<T>(y\_index,\ xx\_index,\ zz\_index)\ +}
+\DoxyCodeLine{00082\ \ \ \ \ \ \ \ \ y\_alpha\ \ \ \ \ \ \ *\ (1.0-\/x\_alpha)\ *\ z\_alpha\ \ \ \ \ \ \ *\ mat.at<T>(yy\_index,\ x\_index,\ zz\_index)\ +}
+\DoxyCodeLine{00083\ \ \ \ \ \ \ \ \ y\_alpha\ \ \ \ \ \ \ *\ x\_alpha\ \ \ \ \ \ \ *\ z\_alpha\ \ \ \ \ \ \ *\ mat.at<T>(yy\_index,\ xx\_index,\ zz\_index);}
+\DoxyCodeLine{00084\ }
+\DoxyCodeLine{00085\ \}}
+
+\end{DoxyCode}

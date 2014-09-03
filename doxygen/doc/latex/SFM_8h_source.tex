@@ -1,0 +1,146 @@
+\doxysection{SFM.\+h}
+\label{SFM_8h_source}\index{/home/runner/work/stereo-\/vision/stereo-\/vision/gh-\/pages/modules/SFM/SFM.h@{/home/runner/work/stereo-\/vision/stereo-\/vision/gh-\/pages/modules/SFM/SFM.h}}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{/*}}
+\DoxyCodeLine{00002\ \textcolor{comment}{\ *\ Copyright\ (C)\ 2015\ RobotCub\ Consortium}}
+\DoxyCodeLine{00003\ \textcolor{comment}{\ *\ Author:\ Sean\ Ryan\ Fanello,\ Giulia\ Pasquale}}
+\DoxyCodeLine{00004\ \textcolor{comment}{\ *\ email:\ \ \ sean.fanello@iit.it\ giulia.pasquale@iit.it}}
+\DoxyCodeLine{00005\ \textcolor{comment}{\ *\ website:\ www.robotcub.org}}
+\DoxyCodeLine{00006\ \textcolor{comment}{\ *\ Permission\ is\ granted\ to\ copy,\ distribute,\ and/or\ modify\ this\ program}}
+\DoxyCodeLine{00007\ \textcolor{comment}{\ *\ under\ the\ terms\ of\ the\ GNU\ General\ Public\ License,\ version\ 2\ or\ any}}
+\DoxyCodeLine{00008\ \textcolor{comment}{\ *\ later\ version\ published\ by\ the\ Free\ Software\ Foundation.}}
+\DoxyCodeLine{00009\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00010\ \textcolor{comment}{\ *\ A\ copy\ of\ the\ license\ can\ be\ found\ at}}
+\DoxyCodeLine{00011\ \textcolor{comment}{\ *\ http://www.robotcub.org/icub/license/gpl.txt}}
+\DoxyCodeLine{00012\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00013\ \textcolor{comment}{\ *\ This\ program\ is\ distributed\ in\ the\ hope\ that\ it\ will\ be\ useful,\ but}}
+\DoxyCodeLine{00014\ \textcolor{comment}{\ *\ WITHOUT\ ANY\ WARRANTY;\ without\ even\ the\ implied\ warranty\ of}}
+\DoxyCodeLine{00015\ \textcolor{comment}{\ *\ MERCHANTABILITY\ or\ FITNESS\ FOR\ A\ PARTICULAR\ PURPOSE.\ See\ the\ GNU\ General}}
+\DoxyCodeLine{00016\ \textcolor{comment}{\ *\ Public\ License\ for\ more\ details}}
+\DoxyCodeLine{00017\ \textcolor{comment}{*/}}
+\DoxyCodeLine{00018\ }
+\DoxyCodeLine{00231\ }
+\DoxyCodeLine{00232\ \textcolor{preprocessor}{\#include\ <cstdio>}}
+\DoxyCodeLine{00233\ \textcolor{preprocessor}{\#include\ <mutex>}}
+\DoxyCodeLine{00234\ \textcolor{preprocessor}{\#include\ <condition\_variable>}}
+\DoxyCodeLine{00235\ \textcolor{preprocessor}{\#include\ <string>}}
+\DoxyCodeLine{00236\ \textcolor{preprocessor}{\#include\ <iostream>}}
+\DoxyCodeLine{00237\ \textcolor{preprocessor}{\#include\ <fstream>}}
+\DoxyCodeLine{00238\ \textcolor{preprocessor}{\#include\ <set>}}
+\DoxyCodeLine{00239\ \textcolor{preprocessor}{\#include\ <deque>}}
+\DoxyCodeLine{00240\ }
+\DoxyCodeLine{00241\ \textcolor{preprocessor}{\#include\ <yarp/os/all.h>}}
+\DoxyCodeLine{00242\ \textcolor{preprocessor}{\#include\ <yarp/dev/all.h>}}
+\DoxyCodeLine{00243\ \textcolor{preprocessor}{\#include\ <yarp/sig/all.h>}}
+\DoxyCodeLine{00244\ \textcolor{preprocessor}{\#include\ <yarp/math/Math.h>}}
+\DoxyCodeLine{00245\ }
+\DoxyCodeLine{00246\ \textcolor{preprocessor}{\#include\ <iCub/ctrl/math.h>}}
+\DoxyCodeLine{00247\ \textcolor{preprocessor}{\#include\ <iCub/iKin/iKinFwd.h>}}
+\DoxyCodeLine{00248\ \textcolor{preprocessor}{\#include\ <iCub/stereoVision/stereoCamera.h>}}
+\DoxyCodeLine{00249\ }
+\DoxyCodeLine{00250\ \textcolor{preprocessor}{\#include\ "{}fastBilateral.hpp"{}}}
+\DoxyCodeLine{00251\ }
+\DoxyCodeLine{00252\ \textcolor{preprocessor}{\#ifdef\ USING\_GPU}}
+\DoxyCodeLine{00253\ \textcolor{preprocessor}{\ \ \ \ \#include\ <iCub/stereoVision/utils.h>}}
+\DoxyCodeLine{00254\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00255\ }
+\DoxyCodeLine{00256\ \textcolor{preprocessor}{\#define\ LEFT\ \ \ \ 0}}
+\DoxyCodeLine{00257\ \textcolor{preprocessor}{\#define\ RIGHT\ \ \ 1}}
+\DoxyCodeLine{00258\ }
+\DoxyCodeLine{00259\ \textcolor{keyword}{using\ namespace\ }std;}
+\DoxyCodeLine{00260\ \textcolor{keyword}{using\ namespace\ }yarp::os;}
+\DoxyCodeLine{00261\ \textcolor{keyword}{using\ namespace\ }yarp::dev;}
+\DoxyCodeLine{00262\ \textcolor{keyword}{using\ namespace\ }yarp::sig;}
+\DoxyCodeLine{00263\ \textcolor{keyword}{using\ namespace\ }yarp::math;}
+\DoxyCodeLine{00264\ \textcolor{keyword}{using\ namespace\ }iCub::ctrl;}
+\DoxyCodeLine{00265\ \textcolor{keyword}{using\ namespace\ }iCub::iKin;}
+\DoxyCodeLine{00266\ }
+\DoxyCodeLine{00267\ }
+\DoxyCodeLine{00268\ \textcolor{keyword}{class\ }SFM:\ \textcolor{keyword}{public}\ yarp::os::RFModule}
+\DoxyCodeLine{00269\ \{}
+\DoxyCodeLine{00270\ \ \ \ \ StereoCamera*\ stereo;}
+\DoxyCodeLine{00271\ \ \ \ \ Mat\ \ \ \ \ \ \ \ \ \ \ outputDm;}
+\DoxyCodeLine{00272\ \ \ \ \ Mat\ leftMat,\ rightMat;}
+\DoxyCodeLine{00273\ }
+\DoxyCodeLine{00274\ \textcolor{preprocessor}{\#ifdef\ USING\_GPU}}
+\DoxyCodeLine{00275\ \ \ \ \ \textcolor{comment}{/*\ pointer\ to\ the\ utilities\ class\ */}}
+\DoxyCodeLine{00276\ \ \ \ \ Utilities\ *utils;}
+\DoxyCodeLine{00277\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00278\ }
+\DoxyCodeLine{00279\ \ \ \ \ yarp::os::Port\ rpc;}
+\DoxyCodeLine{00280\ \ \ \ \ yarp::os::BufferedPort<yarp::sig::ImageOf<yarp::sig::PixelRgb>\ >\ leftImgPort;}
+\DoxyCodeLine{00281\ \ \ \ \ yarp::os::BufferedPort<yarp::sig::ImageOf<yarp::sig::PixelRgb>\ >\ rightImgPort;}
+\DoxyCodeLine{00282\ \ \ \ \ BufferedPort<ImageOf<PixelRgbFloat>\ >\ worldCartPort;}
+\DoxyCodeLine{00283\ \ \ \ \ BufferedPort<ImageOf<PixelRgbFloat>\ >\ worldCylPort;}
+\DoxyCodeLine{00284\ \ \ \ \ Port\ handlerPort;}
+\DoxyCodeLine{00285\ }
+\DoxyCodeLine{00286\ \ \ \ \ BufferedPort<ImageOf<PixelMono>\ >\ outDisp;}
+\DoxyCodeLine{00287\ \ \ \ \ BufferedPort<ImageOf<PixelBgr>\ >\ \ outMatch;}
+\DoxyCodeLine{00288\ }
+\DoxyCodeLine{00289\ \ \ \ \ BufferedPort<ImageOf<PixelRgb>\ >\ \ outLeftRectImgPort;}
+\DoxyCodeLine{00290\ \ \ \ \ BufferedPort<ImageOf<PixelRgb>\ >\ \ outRightRectImgPort;}
+\DoxyCodeLine{00291\ }
+\DoxyCodeLine{00292\ \ \ \ \ \textcolor{keywordtype}{int}\ numberOfTrials;}
+\DoxyCodeLine{00293\ \ \ \ \ \textcolor{keywordtype}{string}\ camCalibFile;}
+\DoxyCodeLine{00294\ \ \ \ \ \textcolor{keywordtype}{bool}\ useBestDisp;}
+\DoxyCodeLine{00295\ \ \ \ \ \textcolor{keywordtype}{int}\ uniquenessRatio;}
+\DoxyCodeLine{00296\ \ \ \ \ \textcolor{keywordtype}{int}\ speckleWindowSize;}
+\DoxyCodeLine{00297\ \ \ \ \ \textcolor{keywordtype}{int}\ speckleRange;}
+\DoxyCodeLine{00298\ \ \ \ \ \textcolor{keywordtype}{int}\ numberOfDisparities;}
+\DoxyCodeLine{00299\ \ \ \ \ \textcolor{keywordtype}{int}\ SADWindowSize;}
+\DoxyCodeLine{00300\ \ \ \ \ \textcolor{keywordtype}{int}\ minDisparity;}
+\DoxyCodeLine{00301\ \ \ \ \ \textcolor{keywordtype}{int}\ preFilterCap;}
+\DoxyCodeLine{00302\ \ \ \ \ \textcolor{keywordtype}{int}\ disp12MaxDiff;}
+\DoxyCodeLine{00303\ \ \ \ \ \textcolor{keywordtype}{bool}\ doSFM;}
+\DoxyCodeLine{00304\ \ \ \ \ \textcolor{keywordtype}{bool}\ calibUpdated;}
+\DoxyCodeLine{00305\ \ \ \ \ \textcolor{keywordtype}{double}\ sigmaColorBLF;}
+\DoxyCodeLine{00306\ \ \ \ \ \textcolor{keywordtype}{double}\ sigmaSpaceBLF;}
+\DoxyCodeLine{00307\ \ \ \ \ \textcolor{keywordtype}{bool}\ doBLF;}
+\DoxyCodeLine{00308\ \ \ \ \ mutex\ mutexRecalibration;}
+\DoxyCodeLine{00309\ \ \ \ \ mutex\ mutexDisp;}
+\DoxyCodeLine{00310\ \ \ \ \ mutex\ mtx\_calibEndEvent;}
+\DoxyCodeLine{00311\ \ \ \ \ condition\_variable\ cv\_calibEndEvent;}
+\DoxyCodeLine{00312\ }
+\DoxyCodeLine{00313\ \ \ \ \ PolyDriver\ headCtrl,gazeCtrl;}
+\DoxyCodeLine{00314\ \ \ \ \ IEncoders*\ iencs;}
+\DoxyCodeLine{00315\ \ \ \ \ IGazeControl*\ igaze;}
+\DoxyCodeLine{00316\ \ \ \ \ yarp::sig::Vector\ eyes0,eyes;}
+\DoxyCodeLine{00317\ \ \ \ \ \textcolor{keywordtype}{int}\ nHeadAxes;}
+\DoxyCodeLine{00318\ \ \ \ \ Mat\ HL\_root;}
+\DoxyCodeLine{00319\ \ \ \ \ Mat\ HR\_root;}
+\DoxyCodeLine{00320\ \ \ \ \ Mat\ R0,T0;}
+\DoxyCodeLine{00321\ }
+\DoxyCodeLine{00322\ \ \ \ \ \textcolor{keywordtype}{bool}\ loadIntrinsics(yarp::os::ResourceFinder\ \&rf,\ Mat\ \&KL,\ Mat\ \&KR,\ Mat\ \&DistL,\ Mat\ \&DistR);}
+\DoxyCodeLine{00323\ \ \ \ \ Mat\ buildRotTras(\textcolor{keyword}{const}\ Mat\&\ R,\ \textcolor{keyword}{const}\ Mat\&\ T);}
+\DoxyCodeLine{00324\ \ \ \ \ Matrix\ getCameraHGazeCtrl(\textcolor{keywordtype}{int}\ camera);}
+\DoxyCodeLine{00325\ \ \ \ \ \textcolor{keywordtype}{void}\ convert(Matrix\&\ matrix,\ Mat\&\ mat);}
+\DoxyCodeLine{00326\ \ \ \ \ \textcolor{keywordtype}{void}\ convert(Mat\&\ mat,\ Matrix\&\ matrix);}
+\DoxyCodeLine{00327\ \ \ \ \ \textcolor{keywordtype}{void}\ fillWorld3D(ImageOf<PixelRgbFloat>\ \&worldCartImg,\ ImageOf<PixelRgbFloat>\ \&worldCylImg);}
+\DoxyCodeLine{00328\ \ \ \ \ \textcolor{keywordtype}{void}\ floodFill(\textcolor{keyword}{const}\ Point\ \&seed,\textcolor{keyword}{const}\ Point3f\ \&p0,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ dist,\ set<int>\ \&visited,\ Bottle\ \&res);}
+\DoxyCodeLine{00329\ \ \ \ \ \textcolor{keywordtype}{bool}\ loadExtrinsics(yarp::os::ResourceFinder\&\ rf,\ Mat\&\ Ro,\ Mat\&\ To,\ yarp::sig::Vector\&\ eyes);}
+\DoxyCodeLine{00330\ \ \ \ \ \textcolor{keywordtype}{bool}\ updateExtrinsics(Mat\&\ Rot,\ Mat\&\ Tr,\ yarp::sig::Vector\&\ eyes,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{string}\&\ groupname);}
+\DoxyCodeLine{00331\ \ \ \ \ \textcolor{keywordtype}{void}\ updateViaGazeCtrl(\textcolor{keyword}{const}\ \textcolor{keywordtype}{bool}\ update);}
+\DoxyCodeLine{00332\ \ \ \ \ \textcolor{keywordtype}{void}\ updateViaKinematics(\textcolor{keyword}{const}\ yarp::sig::Vector\&\ deyes);}
+\DoxyCodeLine{00333\ \ \ \ \ \textcolor{keywordtype}{bool}\ init;}
+\DoxyCodeLine{00334\ }
+\DoxyCodeLine{00335\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00336\ }
+\DoxyCodeLine{00337\ \ \ \ \ \textcolor{keywordtype}{bool}\ configure(ResourceFinder\ \&rf);}
+\DoxyCodeLine{00338\ \ \ \ \ \textcolor{keywordtype}{bool}\ close();}
+\DoxyCodeLine{00339\ \ \ \ \ \textcolor{keywordtype}{bool}\ updateModule();}
+\DoxyCodeLine{00340\ \ \ \ \ \textcolor{keywordtype}{double}\ getPeriod();}
+\DoxyCodeLine{00341\ \ \ \ \ \textcolor{keywordtype}{bool}\ interruptModule();}
+\DoxyCodeLine{00342\ \ \ \ \ \textcolor{keywordtype}{bool}\ respond(\textcolor{keyword}{const}\ Bottle\&\ command,\ Bottle\&\ reply);}
+\DoxyCodeLine{00343\ }
+\DoxyCodeLine{00344\ \ \ \ \ \textcolor{keywordtype}{void}\ setDispParameters(\textcolor{keywordtype}{bool}\ \_useBestDisp,\ \textcolor{keywordtype}{int}\ \_uniquenessRatio,\ \textcolor{keywordtype}{int}\ \_speckleWindowSize,}
+\DoxyCodeLine{00345\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ \_speckleRange,\ \textcolor{keywordtype}{int}\ \_numberOfDisparities,\ \textcolor{keywordtype}{int}\ \_SADWindowSize,}
+\DoxyCodeLine{00346\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ \_minDisparity,\ \textcolor{keywordtype}{int}\ \_preFilterCap,\ \textcolor{keywordtype}{int}\ \_disp12MaxDiff);}
+\DoxyCodeLine{00347\ \ \ \ \ Point3f\ get3DPoints(\textcolor{keywordtype}{int}\ u,\ \textcolor{keywordtype}{int}\ v,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{string}\ \&drive=\textcolor{stringliteral}{"{}LEFT"{}});}
+\DoxyCodeLine{00348\ \ \ \ \ Point3f\ get3DPointsAndDisp(\textcolor{keywordtype}{int}\ u,\ \textcolor{keywordtype}{int}\ v,\ \textcolor{keywordtype}{int}\ \&uR,\ \textcolor{keywordtype}{int}\ \&vR,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{string}\ \&drive);}
+\DoxyCodeLine{00349\ }
+\DoxyCodeLine{00350\ \ \ \ \ Point3f\ get3DPointMatch(\textcolor{keywordtype}{double}\ u1,\ \textcolor{keywordtype}{double}\ v1,\ \textcolor{keywordtype}{double}\ u2,\ \textcolor{keywordtype}{double}\ v2,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{string}\ \&drive=\textcolor{stringliteral}{"{}LEFT"{}});}
+\DoxyCodeLine{00351\ \ \ \ \ Point2f\ projectPoint(\textcolor{keyword}{const}\ \textcolor{keywordtype}{string}\ \&camera,\ \textcolor{keywordtype}{double}\ x,\ \textcolor{keywordtype}{double}\ y,\ \textcolor{keywordtype}{double}\ z);}
+\DoxyCodeLine{00352\ \};}
+
+\end{DoxyCode}

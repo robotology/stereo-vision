@@ -1,0 +1,173 @@
+\doxysection{image.\+h}
+\label{image_8h_source}\index{/home/runner/work/stereo-\/vision/stereo-\/vision/gh-\/pages/lib/include/iCub/stereoVision/elas/image.h@{/home/runner/work/stereo-\/vision/stereo-\/vision/gh-\/pages/lib/include/iCub/stereoVision/elas/image.h}}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{/*}}
+\DoxyCodeLine{00002\ \textcolor{comment}{Copyright\ 2011.\ All\ rights\ reserved.}}
+\DoxyCodeLine{00003\ \textcolor{comment}{Institute\ of\ Measurement\ and\ Control\ Systems}}
+\DoxyCodeLine{00004\ \textcolor{comment}{Karlsruhe\ Institute\ of\ Technology,\ Germany}}
+\DoxyCodeLine{00005\ \textcolor{comment}{}}
+\DoxyCodeLine{00006\ \textcolor{comment}{This\ file\ is\ part\ of\ libelas.}}
+\DoxyCodeLine{00007\ \textcolor{comment}{Authors:\ Andreas\ Geiger}}
+\DoxyCodeLine{00008\ \textcolor{comment}{}}
+\DoxyCodeLine{00009\ \textcolor{comment}{libelas\ is\ free\ software;\ you\ can\ redistribute\ it\ and/or\ modify\ it\ under\ the}}
+\DoxyCodeLine{00010\ \textcolor{comment}{terms\ of\ the\ GNU\ General\ Public\ License\ as\ published\ by\ the\ Free\ Software}}
+\DoxyCodeLine{00011\ \textcolor{comment}{Foundation;\ either\ version\ 3\ of\ the\ License,\ or\ any\ later\ version.}}
+\DoxyCodeLine{00012\ \textcolor{comment}{}}
+\DoxyCodeLine{00013\ \textcolor{comment}{libelas\ is\ distributed\ in\ the\ hope\ that\ it\ will\ be\ useful,\ but\ WITHOUT\ ANY}}
+\DoxyCodeLine{00014\ \textcolor{comment}{WARRANTY;\ without\ even\ the\ implied\ warranty\ of\ MERCHANTABILITY\ or\ FITNESS\ FOR\ A}}
+\DoxyCodeLine{00015\ \textcolor{comment}{PARTICULAR\ PURPOSE.\ See\ the\ GNU\ General\ Public\ License\ for\ more\ details.}}
+\DoxyCodeLine{00016\ \textcolor{comment}{}}
+\DoxyCodeLine{00017\ \textcolor{comment}{You\ should\ have\ received\ a\ copy\ of\ the\ GNU\ General\ Public\ License\ along\ with}}
+\DoxyCodeLine{00018\ \textcolor{comment}{libelas;\ if\ not,\ write\ to\ the\ Free\ Software\ Foundation,\ Inc.,\ 51\ Franklin}}
+\DoxyCodeLine{00019\ \textcolor{comment}{Street,\ Fifth\ Floor,\ Boston,\ MA\ 02110-\/1301,\ USA\ }}
+\DoxyCodeLine{00020\ \textcolor{comment}{*/}}
+\DoxyCodeLine{00021\ }
+\DoxyCodeLine{00022\ \textcolor{comment}{//\ basic\ image\ I/O,\ based\ on\ Pedro\ Felzenszwalb's\ code}}
+\DoxyCodeLine{00023\ }
+\DoxyCodeLine{00024\ \textcolor{preprocessor}{\#ifndef\ IMAGE\_H}}
+\DoxyCodeLine{00025\ \textcolor{preprocessor}{\#define\ IMAGE\_H}}
+\DoxyCodeLine{00026\ }
+\DoxyCodeLine{00027\ \textcolor{preprocessor}{\#include\ <cstdlib>}}
+\DoxyCodeLine{00028\ \textcolor{preprocessor}{\#include\ <climits>}}
+\DoxyCodeLine{00029\ \textcolor{preprocessor}{\#include\ <cstring>}}
+\DoxyCodeLine{00030\ \textcolor{preprocessor}{\#include\ <fstream>}}
+\DoxyCodeLine{00031\ }
+\DoxyCodeLine{00032\ \textcolor{comment}{//\ use\ imRef\ to\ access\ image\ data.}}
+\DoxyCodeLine{00033\ \textcolor{preprocessor}{\#define\ imRef(im,\ x,\ y)\ (im-\/>access[y][x])}}
+\DoxyCodeLine{00034\ \ \ }
+\DoxyCodeLine{00035\ \textcolor{comment}{//\ use\ imPtr\ to\ get\ pointer\ to\ image\ data.}}
+\DoxyCodeLine{00036\ \textcolor{preprocessor}{\#define\ imPtr(im,\ x,\ y)\ \&(im-\/>access[y][x])}}
+\DoxyCodeLine{00037\ }
+\DoxyCodeLine{00038\ \textcolor{preprocessor}{\#define\ BUF\_SIZE\ 256}}
+\DoxyCodeLine{00039\ }
+\DoxyCodeLine{00040\ \textcolor{keyword}{typedef}\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{char}\ uchar;}
+\DoxyCodeLine{00041\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\{\ uchar\ r,\ g,\ b;\ \}\ rgb;}
+\DoxyCodeLine{00042\ }
+\DoxyCodeLine{00043\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{bool}\ operator==(\textcolor{keyword}{const}\ rgb\ \&a,\ \textcolor{keyword}{const}\ rgb\ \&b)\ \{}
+\DoxyCodeLine{00044\ \ \ \textcolor{keywordflow}{return}\ ((a.r\ ==\ b.r)\ \&\&\ (a.g\ ==\ b.g)\ \&\&\ (a.b\ ==\ b.b));}
+\DoxyCodeLine{00045\ \}}
+\DoxyCodeLine{00046\ }
+\DoxyCodeLine{00047\ \textcolor{comment}{//\ image\ class}}
+\DoxyCodeLine{00048\ \textcolor{keyword}{template}\ <\textcolor{keyword}{class}\ T>\ \textcolor{keyword}{class\ }image\ \{}
+\DoxyCodeLine{00049\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00050\ }
+\DoxyCodeLine{00051\ \ \ \textcolor{comment}{//\ create\ image}}
+\DoxyCodeLine{00052\ \ \ image(\textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ width,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ height,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{bool}\ init\ =\ \textcolor{keyword}{false});}
+\DoxyCodeLine{00053\ }
+\DoxyCodeLine{00054\ \ \ \textcolor{comment}{//\ delete\ image}}
+\DoxyCodeLine{00055\ \ \ \string~image();}
+\DoxyCodeLine{00056\ }
+\DoxyCodeLine{00057\ \ \ \textcolor{comment}{//\ init\ image}}
+\DoxyCodeLine{00058\ \ \ \textcolor{keywordtype}{void}\ init(\textcolor{keyword}{const}\ T\ \&val);}
+\DoxyCodeLine{00059\ }
+\DoxyCodeLine{00060\ \ \ \textcolor{comment}{//\ deep\ copy}}
+\DoxyCodeLine{00061\ \ \ image<T>\ *copy()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00062\ \ \ }
+\DoxyCodeLine{00063\ \ \ \textcolor{comment}{//\ get\ image\ width/height}}
+\DoxyCodeLine{00064\ \ \ \textcolor{keywordtype}{int}\ width()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ w;\ \}}
+\DoxyCodeLine{00065\ \ \ \textcolor{keywordtype}{int}\ height()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ h;\ \}}
+\DoxyCodeLine{00066\ \ \ }
+\DoxyCodeLine{00067\ \ \ \textcolor{comment}{//\ image\ data}}
+\DoxyCodeLine{00068\ \ \ T\ *data;}
+\DoxyCodeLine{00069\ \ \ }
+\DoxyCodeLine{00070\ \ \ \textcolor{comment}{//\ row\ pointers}}
+\DoxyCodeLine{00071\ \ \ T\ **access;}
+\DoxyCodeLine{00072\ \ \ }
+\DoxyCodeLine{00073\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00074\ \ \ \textcolor{keywordtype}{int}\ w,\ h;}
+\DoxyCodeLine{00075\ \};}
+\DoxyCodeLine{00076\ }
+\DoxyCodeLine{00077\ \textcolor{keyword}{template}\ <\textcolor{keyword}{class}\ T>\ image<T>::image(\textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ width,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ height,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{bool}\ init)\ \{}
+\DoxyCodeLine{00078\ \ \ w\ =\ width;}
+\DoxyCodeLine{00079\ \ \ h\ =\ height;}
+\DoxyCodeLine{00080\ \ \ data\ =\ \textcolor{keyword}{new}\ T[w\ *\ h];\ \ \textcolor{comment}{//\ allocate\ space\ for\ image\ data}}
+\DoxyCodeLine{00081\ \ \ access\ =\ \textcolor{keyword}{new}\ T*[h];\ \ \ \textcolor{comment}{//\ allocate\ space\ for\ row\ pointers}}
+\DoxyCodeLine{00082\ \ \ }
+\DoxyCodeLine{00083\ \ \ \textcolor{comment}{//\ initialize\ row\ pointers}}
+\DoxyCodeLine{00084\ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ i\ =\ 0;\ i\ <\ h;\ i++)}
+\DoxyCodeLine{00085\ \ \ \ \ access[i]\ =\ data\ +\ (i\ *\ w);\ \ }
+\DoxyCodeLine{00086\ \ \ }
+\DoxyCodeLine{00087\ \ \ \textcolor{comment}{//\ init\ to\ zero}}
+\DoxyCodeLine{00088\ \ \ \textcolor{keywordflow}{if}\ (init)}
+\DoxyCodeLine{00089\ \ \ \ \ memset(data,\ 0,\ w\ *\ h\ *\ \textcolor{keyword}{sizeof}(T));}
+\DoxyCodeLine{00090\ \}}
+\DoxyCodeLine{00091\ }
+\DoxyCodeLine{00092\ \textcolor{keyword}{template}\ <\textcolor{keyword}{class}\ T>\ image<T>::\string~image()\ \{}
+\DoxyCodeLine{00093\ \ \ \textcolor{keyword}{delete}\ []\ data;\ }
+\DoxyCodeLine{00094\ \ \ \textcolor{keyword}{delete}\ []\ access;}
+\DoxyCodeLine{00095\ \}}
+\DoxyCodeLine{00096\ }
+\DoxyCodeLine{00097\ \textcolor{keyword}{template}\ <\textcolor{keyword}{class}\ T>\ \textcolor{keywordtype}{void}\ image<T>::init(\textcolor{keyword}{const}\ T\ \&val)\ \{}
+\DoxyCodeLine{00098\ \ \ T\ *ptr\ =\ imPtr(\textcolor{keyword}{this},\ 0,\ 0);}
+\DoxyCodeLine{00099\ \ \ T\ *end\ =\ imPtr(\textcolor{keyword}{this},\ w-\/1,\ h-\/1);}
+\DoxyCodeLine{00100\ \ \ \textcolor{keywordflow}{while}\ (ptr\ <=\ end)}
+\DoxyCodeLine{00101\ \ \ \ \ *ptr++\ =\ val;}
+\DoxyCodeLine{00102\ \}}
+\DoxyCodeLine{00103\ }
+\DoxyCodeLine{00104\ }
+\DoxyCodeLine{00105\ \textcolor{keyword}{template}\ <\textcolor{keyword}{class}\ T>\ image<T>\ *image<T>::copy()\textcolor{keyword}{\ const\ }\{}
+\DoxyCodeLine{00106\ \ \ image<T>\ *im\ =\ \textcolor{keyword}{new}\ image<T>(w,\ h,\ \textcolor{keyword}{false});}
+\DoxyCodeLine{00107\ \ \ memcpy(im-\/>data,\ data,\ w\ *\ h\ *\ \textcolor{keyword}{sizeof}(T));}
+\DoxyCodeLine{00108\ \ \ \textcolor{keywordflow}{return}\ im;}
+\DoxyCodeLine{00109\ \}}
+\DoxyCodeLine{00110\ }
+\DoxyCodeLine{00111\ \textcolor{keyword}{class\ }pnm\_error\ \{\};}
+\DoxyCodeLine{00112\ }
+\DoxyCodeLine{00113\ \textcolor{keywordtype}{void}\ pnm\_read(std::ifstream\ \&file,\ \textcolor{keywordtype}{char}\ *buf)\ \{}
+\DoxyCodeLine{00114\ \ \ \textcolor{keywordtype}{char}\ doc[BUF\_SIZE];}
+\DoxyCodeLine{00115\ \ \ \textcolor{keywordtype}{char}\ c;}
+\DoxyCodeLine{00116\ \ \ }
+\DoxyCodeLine{00117\ \ \ file\ >>\ c;}
+\DoxyCodeLine{00118\ \ \ \textcolor{keywordflow}{while}\ (c\ ==\ \textcolor{charliteral}{'\#'})\ \{}
+\DoxyCodeLine{00119\ \ \ \ \ file.getline(doc,\ BUF\_SIZE);}
+\DoxyCodeLine{00120\ \ \ \ \ file\ >>\ c;}
+\DoxyCodeLine{00121\ \ \ \}}
+\DoxyCodeLine{00122\ \ \ file.putback(c);}
+\DoxyCodeLine{00123\ \ \ }
+\DoxyCodeLine{00124\ \ \ file.width(BUF\_SIZE);}
+\DoxyCodeLine{00125\ \ \ file\ >>\ buf;}
+\DoxyCodeLine{00126\ \ \ file.ignore();}
+\DoxyCodeLine{00127\ \}}
+\DoxyCodeLine{00128\ }
+\DoxyCodeLine{00129\ image<uchar>\ *loadPGM(\textcolor{keyword}{const}\ \textcolor{keywordtype}{char}\ *name)\ \{}
+\DoxyCodeLine{00130\ \ \ \textcolor{keywordtype}{char}\ buf[BUF\_SIZE];}
+\DoxyCodeLine{00131\ \ \ }
+\DoxyCodeLine{00132\ \ \ \textcolor{comment}{//\ read\ header}}
+\DoxyCodeLine{00133\ \ \ std::ifstream\ file(name,\ std::ios::in\ |\ std::ios::binary);}
+\DoxyCodeLine{00134\ \ \ pnm\_read(file,\ buf);}
+\DoxyCodeLine{00135\ \ \ \textcolor{keywordflow}{if}\ (strncmp(buf,\ \textcolor{stringliteral}{"{}P5"{}},\ 2))\ \{}
+\DoxyCodeLine{00136\ \ \ \ \ std::cout\ <<\ \textcolor{stringliteral}{"{}ERROR:\ Could\ not\ read\ file\ "{}}\ <<\ name\ <<\ std::endl;}
+\DoxyCodeLine{00137\ \ \ \ \ \textcolor{keywordflow}{throw}\ pnm\_error();}
+\DoxyCodeLine{00138\ \ \ \}}
+\DoxyCodeLine{00139\ }
+\DoxyCodeLine{00140\ \ \ pnm\_read(file,\ buf);}
+\DoxyCodeLine{00141\ \ \ \textcolor{keywordtype}{int}\ width\ =\ atoi(buf);}
+\DoxyCodeLine{00142\ \ \ pnm\_read(file,\ buf);}
+\DoxyCodeLine{00143\ \ \ \textcolor{keywordtype}{int}\ height\ =\ atoi(buf);}
+\DoxyCodeLine{00144\ }
+\DoxyCodeLine{00145\ \ \ pnm\_read(file,\ buf);}
+\DoxyCodeLine{00146\ \ \ \textcolor{keywordflow}{if}\ (atoi(buf)\ >\ UCHAR\_MAX)\ \{}
+\DoxyCodeLine{00147\ \ \ \ \ std::cout\ <<\ \textcolor{stringliteral}{"{}ERROR:\ Could\ not\ read\ file\ "{}}\ <<\ name\ <<\ std::endl;}
+\DoxyCodeLine{00148\ \ \ \ \ \textcolor{keywordflow}{throw}\ pnm\_error();}
+\DoxyCodeLine{00149\ \ \ \}}
+\DoxyCodeLine{00150\ }
+\DoxyCodeLine{00151\ \ \ \textcolor{comment}{//\ read\ data}}
+\DoxyCodeLine{00152\ \ \ image<uchar>\ *im\ =\ \textcolor{keyword}{new}\ image<uchar>(width,\ height);}
+\DoxyCodeLine{00153\ \ \ file.read((\textcolor{keywordtype}{char}\ *)imPtr(im,\ 0,\ 0),\ width\ *\ height\ *\ \textcolor{keyword}{sizeof}(uchar));}
+\DoxyCodeLine{00154\ }
+\DoxyCodeLine{00155\ \ \ \textcolor{keywordflow}{return}\ im;}
+\DoxyCodeLine{00156\ \}}
+\DoxyCodeLine{00157\ }
+\DoxyCodeLine{00158\ \textcolor{keywordtype}{void}\ savePGM(image<uchar>\ *im,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{char}\ *name)\ \{}
+\DoxyCodeLine{00159\ \ \ \textcolor{keywordtype}{int}\ width\ =\ im-\/>width();}
+\DoxyCodeLine{00160\ \ \ \textcolor{keywordtype}{int}\ height\ =\ im-\/>height();}
+\DoxyCodeLine{00161\ \ \ std::ofstream\ file(name,\ std::ios::out\ |\ std::ios::binary);}
+\DoxyCodeLine{00162\ }
+\DoxyCodeLine{00163\ \ \ file\ <<\ \textcolor{stringliteral}{"{}P5\(\backslash\)n"{}}\ <<\ width\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ height\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n"{}}\ <<\ UCHAR\_MAX\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n"{}};}
+\DoxyCodeLine{00164\ \ \ file.write((\textcolor{keywordtype}{char}\ *)imPtr(im,\ 0,\ 0),\ width\ *\ height\ *\ \textcolor{keyword}{sizeof}(uchar));}
+\DoxyCodeLine{00165\ \}}
+\DoxyCodeLine{00166\ }
+\DoxyCodeLine{00167\ \textcolor{preprocessor}{\#endif}}
+
+\end{DoxyCode}

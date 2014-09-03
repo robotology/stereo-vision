@@ -1,0 +1,435 @@
+\doxysection{RGBD2\+Point\+Cloud.\+cpp}
+\label{RGBD2PointCloud_8cpp_source}\index{/home/runner/work/stereo-\/vision/stereo-\/vision/gh-\/pages/modules/pointCloudConversion/RGBD2PointCloud.cpp@{/home/runner/work/stereo-\/vision/stereo-\/vision/gh-\/pages/modules/pointCloudConversion/RGBD2PointCloud.cpp}}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{preprocessor}{\#include\ <cmath>}}
+\DoxyCodeLine{00002\ \textcolor{preprocessor}{\#include\ <string>}}
+\DoxyCodeLine{00003\ \textcolor{preprocessor}{\#include\ <iostream>}}
+\DoxyCodeLine{00004\ \textcolor{preprocessor}{\#include\ <yarp/conf/numeric.h>}}
+\DoxyCodeLine{00005\ }
+\DoxyCodeLine{00006\ \textcolor{preprocessor}{\#include\ <yarp/os/all.h>}}
+\DoxyCodeLine{00007\ \textcolor{preprocessor}{\#include\ <yarp/dev/all.h>}}
+\DoxyCodeLine{00008\ \textcolor{preprocessor}{\#include\ <yarp/sig/all.h>}}
+\DoxyCodeLine{00009\ \textcolor{preprocessor}{\#include\ <yarp/math/Math.h>}}
+\DoxyCodeLine{00010\ \textcolor{preprocessor}{\#include\ <yarp/conf/system.h>}}
+\DoxyCodeLine{00011\ \textcolor{preprocessor}{\#include\ <yarp/sig/Image.h>}}
+\DoxyCodeLine{00012\ \textcolor{preprocessor}{\#include\ <yarp/sig/Vector.h>}}
+\DoxyCodeLine{00013\ }
+\DoxyCodeLine{00014\ \textcolor{preprocessor}{\#include\ "{}RGBD2PointCloud.hpp"{}}}
+\DoxyCodeLine{00015\ \textcolor{preprocessor}{\#include\ <yarp/os/NetFloat32.h>}}
+\DoxyCodeLine{00016\ }
+\DoxyCodeLine{00017\ YARP\_BEGIN\_PACK}
+\DoxyCodeLine{00018\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\{}
+\DoxyCodeLine{00019\ \ \ \ \ yarp::os::NetFloat32\ \ x;}
+\DoxyCodeLine{00020\ \ \ \ \ yarp::os::NetFloat32\ \ y;}
+\DoxyCodeLine{00021\ \ \ \ \ yarp::os::NetFloat32\ \ z;}
+\DoxyCodeLine{00022\ \ \ \ \ \textcolor{keywordtype}{char}\ \ \ \ \ \ \ \ rgba[4];}
+\DoxyCodeLine{00023\ \}\ PC\_Point;}
+\DoxyCodeLine{00024\ YARP\_END\_PACK}
+\DoxyCodeLine{00025\ }
+\DoxyCodeLine{00026\ \textcolor{keyword}{using\ namespace\ }std;}
+\DoxyCodeLine{00027\ \textcolor{keyword}{using\ namespace\ }yarp::os;}
+\DoxyCodeLine{00028\ \textcolor{keyword}{using\ namespace\ }yarp::sig;}
+\DoxyCodeLine{00029\ \textcolor{keyword}{using\ namespace\ }yarp::dev;}
+\DoxyCodeLine{00030\ \textcolor{keyword}{using\ namespace\ }yarp::math;}
+\DoxyCodeLine{00031\ }
+\DoxyCodeLine{00032\ RGBD2PointCloud::RGBD2PointCloud()}
+\DoxyCodeLine{00033\ \{}
+\DoxyCodeLine{00034\ \ \ \ \ use\_RGBD\_client\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00035\ \ \ \ \ width\ \ \ \ \ \ \ \ \ \ \ =\ 0;}
+\DoxyCodeLine{00036\ \ \ \ \ height\ \ \ \ \ \ \ \ \ \ =\ 0;}
+\DoxyCodeLine{00037\ \ \ \ \ rosPC\_data.header.seq\ =\ 0;}
+\DoxyCodeLine{00038\ \ \ \ \ frame\_id\ =\ \textcolor{stringliteral}{"{}/depth\_center"{}};}
+\DoxyCodeLine{00039\ \ \ \ \ scaleFactor\ =\ 1;}
+\DoxyCodeLine{00040\ \ \ \ \ mirrorX\ =\ 1;}
+\DoxyCodeLine{00041\ \ \ \ \ mirrorY\ =\ 1;}
+\DoxyCodeLine{00042\ \ \ \ \ mirrorZ\ =\ 1;}
+\DoxyCodeLine{00043\ \ \ \ \ publishTF\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00044\ \}}
+\DoxyCodeLine{00045\ }
+\DoxyCodeLine{00046\ RGBD2PointCloud::\string~RGBD2PointCloud()}
+\DoxyCodeLine{00047\ \{}
+\DoxyCodeLine{00048\ }
+\DoxyCodeLine{00049\ \}}
+\DoxyCodeLine{00050\ }
+\DoxyCodeLine{00051\ Bottle\ RGBD2PointCloud::get\_3D\_points(\textcolor{keyword}{const}\ vector<Vector>\ \&pixels,\ \textcolor{keywordtype}{bool}\ color)}
+\DoxyCodeLine{00052\ \{}
+\DoxyCodeLine{00053\ \ \ \ \ \textcolor{keywordtype}{int}\ index;}
+\DoxyCodeLine{00054\ \ \ \ \ Bottle\ point\_cloud;}
+\DoxyCodeLine{00055\ \ \ \ \ Bottle\ \&points=point\_cloud.addList();}
+\DoxyCodeLine{00056\ \ \ \ \ uint32\_t\ c;}
+\DoxyCodeLine{00057\ }
+\DoxyCodeLine{00058\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{size\_t}\ i=0;\ i<pixels.size();\ i++)}
+\DoxyCodeLine{00059\ \ \ \ \ \{}
+\DoxyCodeLine{00060\ \ \ \ \ \ \ \ \ Vector\ pixel=pixels[i];}
+\DoxyCodeLine{00061\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ u=pixel[0];}
+\DoxyCodeLine{00062\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ v=pixel[1];}
+\DoxyCodeLine{00063\ \ \ \ \ \ \ \ \ index=rosPC\_data.width*(v)\ +\ u;}
+\DoxyCodeLine{00064\ }
+\DoxyCodeLine{00065\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{char}\ *pointer\ =\ (\textcolor{keywordtype}{char}*)\ \&rosPC\_data.data[0];}
+\DoxyCodeLine{00066\ \ \ \ \ \ \ \ \ PC\_Point\ *iter\ =\ (PC\_Point*)\ \&pointer[index*\textcolor{keyword}{sizeof}(PC\_Point)];}
+\DoxyCodeLine{00067\ }
+\DoxyCodeLine{00068\ \ \ \ \ \ \ \ \ Bottle\ \&pp=points.addList();}
+\DoxyCodeLine{00069\ \ \ \ \ \ \ \ \ pp.addFloat64(iter-\/>x);}
+\DoxyCodeLine{00070\ \ \ \ \ \ \ \ \ pp.addFloat64(iter-\/>y);}
+\DoxyCodeLine{00071\ \ \ \ \ \ \ \ \ pp.addFloat64(iter-\/>z);}
+\DoxyCodeLine{00072\ }
+\DoxyCodeLine{00073\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (color)}
+\DoxyCodeLine{00074\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00075\ \ \ \ \ \ \ \ \ \ \ \ \ uint8\_t\ a\ =\ iter-\/>rgba[2];}
+\DoxyCodeLine{00076\ \ \ \ \ \ \ \ \ \ \ \ \ pp.addInt32(a);}
+\DoxyCodeLine{00077\ \ \ \ \ \ \ \ \ \ \ \ \ a\ =\ iter-\/>rgba[1];}
+\DoxyCodeLine{00078\ \ \ \ \ \ \ \ \ \ \ \ \ pp.addInt32(a);}
+\DoxyCodeLine{00079\ \ \ \ \ \ \ \ \ \ \ \ \ a\ =\ iter-\/>rgba[0];}
+\DoxyCodeLine{00080\ \ \ \ \ \ \ \ \ \ \ \ \ pp.addInt32(a);}
+\DoxyCodeLine{00081\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00082\ \ \ \ \ \}}
+\DoxyCodeLine{00083\ }
+\DoxyCodeLine{00084\ \ \ \ \ \textcolor{keywordflow}{return}\ point\_cloud;}
+\DoxyCodeLine{00085\ \}}
+\DoxyCodeLine{00086\ }
+\DoxyCodeLine{00087\ \textcolor{keywordtype}{bool}\ RGBD2PointCloud::attach(RpcServer\ \&source)}
+\DoxyCodeLine{00088\ \{}
+\DoxyCodeLine{00089\ \ \ \ \ \textcolor{keywordflow}{return}\ this-\/>yarp().attachAsServer(source);}
+\DoxyCodeLine{00090\ \}}
+\DoxyCodeLine{00091\ }
+\DoxyCodeLine{00092\ \textcolor{keywordtype}{bool}\ RGBD2PointCloud::configure(ResourceFinder\&\ rf)}
+\DoxyCodeLine{00093\ \{}
+\DoxyCodeLine{00094\ \ \ \ \ \textcolor{comment}{//looking\ for\ ROS\ parameters}}
+\DoxyCodeLine{00095\ \ \ \ \ \textcolor{keywordtype}{string}\ \ topicName,\ nodeName;}
+\DoxyCodeLine{00096\ \ \ \ \ Bottle\&\ rosParam\ =\ rf.findGroup(\textcolor{stringliteral}{"{}ROS"{}});}
+\DoxyCodeLine{00097\ \textcolor{comment}{//\ \ \ \ \ if(!rosParam.isNull())}}
+\DoxyCodeLine{00098\ \ \ \ \ \{}
+\DoxyCodeLine{00099\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (rosParam.check(\textcolor{stringliteral}{"{}ROS\_topicName"{}}))}
+\DoxyCodeLine{00100\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00101\ \ \ \ \ \ \ \ \ \ \ \ \ topicName\ =\ rosParam.find(\textcolor{stringliteral}{"{}ROS\_topicName"{}}).asString();}
+\DoxyCodeLine{00102\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00103\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{00104\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00105\ \ \ \ \ \ \ \ \ \ \ \ \ topicName\ =\ \textcolor{stringliteral}{"{}/RGBD2PointCloud"{}};}
+\DoxyCodeLine{00106\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00107\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (rosParam.check(\textcolor{stringliteral}{"{}ROS\_nodeName"{}}))}
+\DoxyCodeLine{00108\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00109\ \ \ \ \ \ \ \ \ \ \ \ \ nodeName\ =\ rosParam.find(\textcolor{stringliteral}{"{}ROS\_nodeName"{}}).asString();}
+\DoxyCodeLine{00110\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00111\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{00112\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00113\ \ \ \ \ \ \ \ \ \ \ \ \ nodeName\ =\ \textcolor{stringliteral}{"{}/RGBD2PointCloudNode"{}};}
+\DoxyCodeLine{00114\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00115\ }
+\DoxyCodeLine{00116\ \ \ \ \ \}}
+\DoxyCodeLine{00117\ \ \ \ \ }
+\DoxyCodeLine{00118\ \ \ \ \ }
+\DoxyCodeLine{00119\ \ \ \ \ \textcolor{keywordflow}{if}(rf.check(\textcolor{stringliteral}{"{}help"{}}))}
+\DoxyCodeLine{00120\ \ \ \ \ \{}
+\DoxyCodeLine{00121\ \ \ \ \ \ \ \ \ yInfo()\ <<\ \textcolor{stringliteral}{"{}\ Required\ parameters:"{}};}
+\DoxyCodeLine{00122\ \ \ \ \ \ \ \ \ yInfo()\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)tremoteImagePort:\ remote\ port\ streaming\ rgb\ images"{}};}
+\DoxyCodeLine{00123\ \ \ \ \ \ \ \ \ yInfo()\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)tremoteDepthPort:\ remote\ port\ streaming\ depth\ images"{}};}
+\DoxyCodeLine{00124\ \ \ \ \ \ \ \ \ yInfo()\ <<\ \textcolor{stringliteral}{"{}\ Optional\ parameters:"{}};}
+\DoxyCodeLine{00125\ \ \ \ \ \ \ \ \ yInfo()\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)tscale:\ scale\ factor\ to\ apply\ to\ depth\ data.\ For\ Gazebo\ has\ to\ be\ 1,\ for\ xtion\ sensor\ 0.001\ in\ order\ to\ scale\ data\ to\ [m]"{}};}
+\DoxyCodeLine{00126\ \ \ \ \ \ \ \ \ yInfo()\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)tmirrorX,\ mirrorY,\ mirrorZ:\ add\ it\ to\ mirror\ the\ resulting\ point\ cloud\ on\ the\ corresponding\ axes\ (no\ param,\ just\ '-\/-\/mirrorx')"{}};}
+\DoxyCodeLine{00127\ \ \ \ \ \ \ \ \ yInfo()\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)ttf:\ if\ present\ a\ tf\ will\ be\ published.\ This\ requires\ 7\ parameters"{}};}
+\DoxyCodeLine{00128\ \ \ \ \ \ \ \ \ yInfo()\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)t\ \ reference\ frame\ name,\(\backslash\)n\(\backslash\)t\ \ x,y,z\ translations\ [m],\ \(\backslash\)n\(\backslash\)t\ \ roll,\ pitch,\ yaw\ rotations\ [rad]\(\backslash\)n"{}};}
+\DoxyCodeLine{00129\ \ \ \ \ \ \ \ \ yInfo()\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)t\ \ For\ example\ -\/-\/tf\ base\_link\ 0.1\ 0.0\ 0.0\ \ \ 1.56\ 0.0\ 0.0\ \ \ -\/-\/\ no\ parenthesis"{}};}
+\DoxyCodeLine{00130\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00131\ \ \ \ \ \}}
+\DoxyCodeLine{00132\ }
+\DoxyCodeLine{00133\ \ \ \ \ \textcolor{keywordflow}{if}(rf.check(\textcolor{stringliteral}{"{}frame\_id"{}}))}
+\DoxyCodeLine{00134\ \ \ \ \ \{}
+\DoxyCodeLine{00135\ \ \ \ \ \ \ \ \ frame\_id\ =\ rf.find(\textcolor{stringliteral}{"{}frame\_id"{}}).asString();}
+\DoxyCodeLine{00136\ \ \ \ \ \}}
+\DoxyCodeLine{00137\ }
+\DoxyCodeLine{00138\ }
+\DoxyCodeLine{00139\ \ \ \ \ \textcolor{keywordflow}{if}(!rf.check(\textcolor{stringliteral}{"{}remoteImagePort"{}})\ ||\ !rf.check(\textcolor{stringliteral}{"{}remoteDepthPort"{}}))}
+\DoxyCodeLine{00140\ \ \ \ \ \{}
+\DoxyCodeLine{00141\ \ \ \ \ \ \ \ \ yError()\ <<\ \textcolor{stringliteral}{"{}Missing\ required\ parameters:\ remoteImagePort\ or\ remoteDepthPort"{}};}
+\DoxyCodeLine{00142\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00143\ \ \ \ \ \}}
+\DoxyCodeLine{00144\ }
+\DoxyCodeLine{00145\ \ \ \ \ yInfo()\ <<\ \textcolor{stringliteral}{"{}Node\ \ name\ is\ "{}}\ <<\ nodeName;}
+\DoxyCodeLine{00146\ \ \ \ \ yInfo()\ <<\ \textcolor{stringliteral}{"{}Topic\ name\ is\ "{}}\ <<\ topicName;}
+\DoxyCodeLine{00147\ }
+\DoxyCodeLine{00148\ \ \ \ \ rosNode\ =\ \textcolor{keyword}{new}\ yarp::os::Node(nodeName);}
+\DoxyCodeLine{00149\ \ \ \ \ \textcolor{keywordflow}{if}(!pointCloud\_outTopic.topic(topicName))}
+\DoxyCodeLine{00150\ \ \ \ \ \{}
+\DoxyCodeLine{00151\ \ \ \ \ \ \ \ \ yError()\ <<\ \textcolor{stringliteral}{"{}\ opening\ "{}}\ <<\ topicName\ <<\ \textcolor{stringliteral}{"{}\ Topic,\ check\ your\ yarp-\/ROS\ network\ configuration\(\backslash\)n"{}};}
+\DoxyCodeLine{00152\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00153\ \ \ \ \ \}}
+\DoxyCodeLine{00154\ }
+\DoxyCodeLine{00155\ \ \ \ \ \textcolor{comment}{//\ TBD:\ This\ is\ for\ debug\ only.\ Implement\ later}}
+\DoxyCodeLine{00156\ \textcolor{comment}{//\ \ \ \ \ tf\_broadcaster\ \ =\ new\ tf::TransformBroadcaster;}}
+\DoxyCodeLine{00157\ }
+\DoxyCodeLine{00158\ \ \ \ \ std::string\ remoteImagePort\_name\ =\ rf.find(\textcolor{stringliteral}{"{}remoteImagePort"{}}).asString();}
+\DoxyCodeLine{00159\ \ \ \ \ std::string\ remoteDepthPort\_name\ =\ rf.find(\textcolor{stringliteral}{"{}remoteDepthPort"{}}).asString();}
+\DoxyCodeLine{00160\ }
+\DoxyCodeLine{00161\ \ \ \ \ \textcolor{comment}{//\ cannot\ use\ because\ OpenNI2DeviceServer\ does\ not\ uses\ RGBDSensorWrapper\ yet}}
+\DoxyCodeLine{00162\ \ \ \ \ \textcolor{keywordflow}{if}(use\_RGBD\_client)}
+\DoxyCodeLine{00163\ \ \ \ \ \{}
+\DoxyCodeLine{00164\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ TBD:\ make\ ports\ opened\ by\ this\ device\ to\ use\ custom\ names}}
+\DoxyCodeLine{00165\ \ \ \ \ \ \ \ \ yarp::os::Property\ params;}
+\DoxyCodeLine{00166\ \ \ \ \ \ \ \ \ params.put(\textcolor{stringliteral}{"{}device"{}},\ \textcolor{stringliteral}{"{}RGBDSensorClient"{}});}
+\DoxyCodeLine{00167\ \ \ \ \ \ \ \ \ params.put(\textcolor{stringliteral}{"{}localImagePort"{}},\textcolor{stringliteral}{"{}/RGBD2PointCloud/rgb/in:i"{}});}
+\DoxyCodeLine{00168\ \ \ \ \ \ \ \ \ params.put(\textcolor{stringliteral}{"{}localDepthPort"{}},\textcolor{stringliteral}{"{}/RGBD2PointCloud/depth/in:i"{}});}
+\DoxyCodeLine{00169\ \ \ \ \ \ \ \ \ params.put(\textcolor{stringliteral}{"{}remoteImagePort"{}},remoteImagePort\_name);}
+\DoxyCodeLine{00170\ \ \ \ \ \ \ \ \ params.put(\textcolor{stringliteral}{"{}remoteDepthPort"{}},remoteDepthPort\_name);}
+\DoxyCodeLine{00171\ \ \ \ \ \ \ \ \ params.put(\textcolor{stringliteral}{"{}watchdog"{}},\textcolor{stringliteral}{"{}100"{}});}
+\DoxyCodeLine{00172\ \ \ \ \ \ \ \ \ params.put(\textcolor{stringliteral}{"{}synchPolicy"{}},\textcolor{stringliteral}{"{}latest"{}});}
+\DoxyCodeLine{00173\ }
+\DoxyCodeLine{00174\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(!RGBD\_Client.open(params))}
+\DoxyCodeLine{00175\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00176\ \ \ \ \ \ \ \ \ \ \ \ \ yError()\ <<\ \textcolor{stringliteral}{"{}Cannot\ open\ device"{}};}
+\DoxyCodeLine{00177\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00178\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00179\ \ \ \ \ \}}
+\DoxyCodeLine{00180\ \ \ \ \ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{00181\ \ \ \ \ \{}
+\DoxyCodeLine{00182\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ ret\ =\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00183\ \ \ \ \ \ \ \ \ ret\ \&=\ imageFrame\_inputPort.open(\textcolor{stringliteral}{"{}/RGBD2PointCloud/rgb/in:i"{}});}
+\DoxyCodeLine{00184\ \ \ \ \ \ \ \ \ ret\ \&=\ depthFrame\_inputPort.open(\textcolor{stringliteral}{"{}/RGBD2PointCloud/depth/in:i"{}});}
+\DoxyCodeLine{00185\ \ \ \ \ \ \ \ \ ret\ \&=\ rpcPort.open(\textcolor{stringliteral}{"{}/RGBD2PointCloud/rpc"{}});}
+\DoxyCodeLine{00186\ }
+\DoxyCodeLine{00187\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(!ret)}
+\DoxyCodeLine{00188\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00189\ \ \ \ \ \ \ \ \ \ \ \ \ yError()\ <<\ \textcolor{stringliteral}{"{}Cannot\ open\ required\ ports"{}};}
+\DoxyCodeLine{00190\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00191\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00192\ }
+\DoxyCodeLine{00193\ \ \ \ \ \ \ \ \ attach(rpcPort);}
+\DoxyCodeLine{00194\ }
+\DoxyCodeLine{00195\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ TBD:\ make\ ports\ opened\ by\ this\ device\ to\ use\ custom\ names}}
+\DoxyCodeLine{00196\ \ \ \ \ \ \ \ \ ret\ \&=\ yarp::os::Network::connect(remoteImagePort\_name,\ \textcolor{stringliteral}{"{}/RGBD2PointCloud/rgb/in:i"{}});}
+\DoxyCodeLine{00197\ \ \ \ \ \ \ \ \ ret\ \&=\ yarp::os::Network::connect(remoteDepthPort\_name,\ \textcolor{stringliteral}{"{}/RGBD2PointCloud/depth/in:i"{}});}
+\DoxyCodeLine{00198\ }
+\DoxyCodeLine{00199\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(!ret)}
+\DoxyCodeLine{00200\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00201\ \ \ \ \ \ \ \ \ \ \ \ \ yError()\ <<\ \textcolor{stringliteral}{"{}Cannot\ connect\ to\ remote\ ports"{}};}
+\DoxyCodeLine{00202\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00203\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00204\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{00205\ \ \ \ \ \ \ \ \ \ \ \ \ yInfo()\ <<\ \textcolor{stringliteral}{"{}Connection\ is\ done!"{}};}
+\DoxyCodeLine{00206\ \ \ \ \ \}}
+\DoxyCodeLine{00207\ }
+\DoxyCodeLine{00208\ \ \ \ \ \textcolor{comment}{//}}
+\DoxyCodeLine{00209\ \ \ \ \ \textcolor{comment}{//\ TBD:\ This\ is\ for\ debug\ only.\ Implement\ later}}
+\DoxyCodeLine{00210\ \ \ \ \ \textcolor{comment}{//}}
+\DoxyCodeLine{00211\ \textcolor{comment}{//\ \ \ \ \ Bottle\ tf\ =\ rf.findGroup("{}tf"{});}}
+\DoxyCodeLine{00212\ \textcolor{comment}{//\ \ \ \ \ if(!tf.isNull()\ )}}
+\DoxyCodeLine{00213\ \textcolor{comment}{//\ \ \ \ \ \{}}
+\DoxyCodeLine{00214\ \textcolor{comment}{//\ \ \ \ \ \ \ \ \ if(tf.size()\ !=\ 1+7)rosPC\_data}}
+\DoxyCodeLine{00215\ \textcolor{comment}{//\ \ \ \ \ \ \ \ \ \{}}
+\DoxyCodeLine{00216\ \textcolor{comment}{//\ \ \ \ \ \ \ \ \ \ \ \ \ yError()\ <<\ "{}TF\ parameter\ must\ have\ 7\ elements:\ reference\ frame\ name,\ x,y,z\ [m]\ translations,\ roll,\ pitch,\ yaw\ rotations\ [rad]\(\backslash\)n"{}\ \(\backslash\)}}
+\DoxyCodeLine{00217\ \textcolor{comment}{//\ \ \ \ \ \ \ \ \ \ \ \ \ "{}For\ example\ -\/-\/tf\ base\_link\ 0.1\ 0.0\ 0.0\ \ \ \ \ 1.56\ 0.0\ 0.0\ \ \ -\/-\/\ no\ parenthesis"{};}}
+\DoxyCodeLine{00218\ \textcolor{comment}{//\ \ \ \ \ \ \ \ \ \ \ \ \ return\ false;}}
+\DoxyCodeLine{00219\ \textcolor{comment}{//\ \ \ \ \ \ \ \ \ \}}}
+\DoxyCodeLine{00220\ \textcolor{comment}{//}}
+\DoxyCodeLine{00221\ \textcolor{comment}{//\ \ \ \ \ \ \ \ \ translation.resize(3);}}
+\DoxyCodeLine{00222\ \textcolor{comment}{//\ \ \ \ \ \ \ \ \ rotation.resize(3);}}
+\DoxyCodeLine{00223\ \textcolor{comment}{//\ \ \ \ \ \ \ \ \ rotation\_frame\_id\ \ \ =\ tf.get(1).asString();}}
+\DoxyCodeLine{00224\ \textcolor{comment}{//\ \ \ \ \ \ \ \ \ translation[0]\ \ \ \ \ \ =\ tf.get(2).asFloat64();}}
+\DoxyCodeLine{00225\ \textcolor{comment}{//\ \ \ \ \ \ \ \ \ translation[1]\ \ \ \ \ \ =\ tf.get(3).asFloat64();}}
+\DoxyCodeLine{00226\ \textcolor{comment}{//\ \ \ \ \ \ \ \ \ translation[2]\ \ \ \ \ \ =\ tf.get(4).asFloat64();}}
+\DoxyCodeLine{00227\ \textcolor{comment}{//}}
+\DoxyCodeLine{00228\ \textcolor{comment}{//\ \ \ \ \ \ \ \ \ rotation[0]\ \ \ \ \ \ \ \ \ =\ tf.get(5).asFloat64();}}
+\DoxyCodeLine{00229\ \textcolor{comment}{//\ \ \ \ \ \ \ \ \ rotation[1]\ \ \ \ \ \ \ \ \ =\ tf.get(6).asFloat64();}}
+\DoxyCodeLine{00230\ \textcolor{comment}{//\ \ \ \ \ \ \ \ \ rotation[2]\ \ \ \ \ \ \ \ \ =\ tf.get(7).asFloat64();}}
+\DoxyCodeLine{00231\ \textcolor{comment}{//\ \ \ \ \ \}}}
+\DoxyCodeLine{00232\ }
+\DoxyCodeLine{00233\ \ \ \ \ frame\_id\ =\ rosParam.check(\textcolor{stringliteral}{"{}frame\_id"{}},\ Value(frame\_id)).asString();}
+\DoxyCodeLine{00234\ \ \ \ \ rf.check(\textcolor{stringliteral}{"{}mirrorX"{}})\ ?\ mirrorX\ =\ -\/1\ :\ mirrorX\ =\ 1;}
+\DoxyCodeLine{00235\ \ \ \ \ rf.check(\textcolor{stringliteral}{"{}mirrorY"{}})\ ?\ mirrorY\ =\ -\/1\ :\ mirrorY\ =\ 1;}
+\DoxyCodeLine{00236\ \ \ \ \ rf.check(\textcolor{stringliteral}{"{}mirrorZ"{}})\ ?\ mirrorZ\ =\ -\/1\ :\ mirrorZ\ =\ 1;}
+\DoxyCodeLine{00237\ }
+\DoxyCodeLine{00238\ \ \ \ \ yInfo()\ <<\ \textcolor{stringliteral}{"{}Mirrors:\ x="{}}\ <<\ mirrorX\ <<\ \textcolor{stringliteral}{"{}\ y="{}}\ <<\ mirrorY\ <<\ \textcolor{stringliteral}{"{}\ z=\ "{}}\ <<\ mirrorZ;}
+\DoxyCodeLine{00239\ \ \ \ \ yInfo()\ <<\ \textcolor{stringliteral}{"{}Frame\ id:\ "{}}\ <<\ frame\_id;}
+\DoxyCodeLine{00240\ \ \ \ \ scaleFactor\ =\ rf.check(\textcolor{stringliteral}{"{}scale"{}},\ \ \ Value(1)).asFloat64();}
+\DoxyCodeLine{00241\ }
+\DoxyCodeLine{00242\ }
+\DoxyCodeLine{00243\ \ \ \ \ \textcolor{comment}{//\ Initialize\ the\ ROS\ pointCloud\ data\ with\ const\ values\ (width\ \&\ height\ still\ unknown\ here)}}
+\DoxyCodeLine{00244\ \ \ \ \ rosPC\_data.header.seq++;}
+\DoxyCodeLine{00245\ \ \ \ \ rosPC\_data.header.frame\_id\ =\ frame\_id;}
+\DoxyCodeLine{00246\ }
+\DoxyCodeLine{00247\ \ \ \ \ rosPC\_data.fields.resize(4);}
+\DoxyCodeLine{00248\ \ \ \ \ rosPC\_data.fields[0].name\ \ \ \ \ \ \ =\ \textcolor{stringliteral}{"{}x"{}};}
+\DoxyCodeLine{00249\ \ \ \ \ rosPC\_data.fields[0].offset\ \ \ \ \ =\ 0;\ \ \ \ \textcolor{comment}{//\ offset\ in\ bytes\ from\ start\ of\ each\ point}}
+\DoxyCodeLine{00250\ \ \ \ \ rosPC\_data.fields[0].datatype\ \ \ =\ 7;\ \ \ \ \textcolor{comment}{//\ 7\ =\ FLOAT32}}
+\DoxyCodeLine{00251\ \ \ \ \ rosPC\_data.fields[0].count\ \ \ \ \ \ =\ 1;\ \ \ \ \textcolor{comment}{//\ how\ many\ FLOAT32\ used\ for\ 'x'}}
+\DoxyCodeLine{00252\ }
+\DoxyCodeLine{00253\ \ \ \ \ rosPC\_data.fields[1].name\ \ \ \ \ \ \ =\ \textcolor{stringliteral}{"{}y"{}};}
+\DoxyCodeLine{00254\ \ \ \ \ rosPC\_data.fields[1].offset\ \ \ \ \ =\ 4;\ \ \ \ \textcolor{comment}{//\ offset\ in\ bytes\ from\ start\ of\ each\ point}}
+\DoxyCodeLine{00255\ \ \ \ \ rosPC\_data.fields[1].datatype\ \ \ =\ 7;\ \ \ \ \textcolor{comment}{//\ 7\ =\ FLOAT32}}
+\DoxyCodeLine{00256\ \ \ \ \ rosPC\_data.fields[1].count\ \ \ \ \ \ =\ 1;\ \ \ \ \textcolor{comment}{//\ how\ many\ FLOAT32\ used\ for\ 'y'}}
+\DoxyCodeLine{00257\ }
+\DoxyCodeLine{00258\ \ \ \ \ rosPC\_data.fields[2].name\ \ \ \ \ \ \ =\ \textcolor{stringliteral}{"{}z"{}};}
+\DoxyCodeLine{00259\ \ \ \ \ rosPC\_data.fields[2].offset\ \ \ \ \ =\ 8;\ \ \ \ \textcolor{comment}{//\ offset\ in\ bytes\ from\ start\ of\ each\ point}}
+\DoxyCodeLine{00260\ \ \ \ \ rosPC\_data.fields[2].datatype\ \ \ =\ 7;\ \ \ \ \textcolor{comment}{//\ 7\ =\ FLOAT32}}
+\DoxyCodeLine{00261\ \ \ \ \ rosPC\_data.fields[2].count\ \ \ \ \ \ =\ 1;\ \ \ \ \textcolor{comment}{//\ how\ many\ FLOAT32\ used\ for\ 'z'}}
+\DoxyCodeLine{00262\ }
+\DoxyCodeLine{00263\ \ \ \ \ rosPC\_data.fields[3].name\ \ \ \ \ \ \ =\ \textcolor{stringliteral}{"{}rgb"{}};}
+\DoxyCodeLine{00264\ \ \ \ \ rosPC\_data.fields[3].offset\ \ \ \ \ =\ 12;\ \ \ \textcolor{comment}{//\ offset\ in\ bytes\ from\ start\ of\ each\ point}}
+\DoxyCodeLine{00265\ \ \ \ \ rosPC\_data.fields[3].datatype\ \ \ =\ 6;\ \ \ \ \textcolor{comment}{//\ 6\ =\ UINT32}}
+\DoxyCodeLine{00266\ \ \ \ \ rosPC\_data.fields[3].count\ \ \ \ \ \ =\ 1;\ \ \ \ \textcolor{comment}{//\ how\ many\ UINT32\ used\ for\ 'rgb'}}
+\DoxyCodeLine{00267\ }
+\DoxyCodeLine{00268\ \textcolor{preprocessor}{\#if\ defined(YARP\_BIG\_ENDIAN)}}
+\DoxyCodeLine{00269\ \ \ \ \ rosPC\_data.is\_bigendian\ =\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00270\ \textcolor{preprocessor}{\#elif\ defined(YARP\_LITTLE\_ENDIAN)}}
+\DoxyCodeLine{00271\ \ \ \ \ rosPC\_data.is\_bigendian\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00272\ \textcolor{preprocessor}{\#else}}
+\DoxyCodeLine{00273\ \textcolor{preprocessor}{\ \ \ \ \#error\ "{}Cannot\ detect\ endianness"{}}}
+\DoxyCodeLine{00274\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00275\ }
+\DoxyCodeLine{00276\ \ \ \ \ yAssert(\textcolor{keyword}{sizeof}(PC\_Point)\ ==\ 16);}
+\DoxyCodeLine{00277\ \ \ \ \ rosPC\_data.point\_step\ =\ \textcolor{keyword}{sizeof}(PC\_Point);}
+\DoxyCodeLine{00278\ \ \ \ \ rosPC\_data.is\_dense\ =\ \textcolor{keyword}{true};\ \ \ \textcolor{comment}{//\ what\ this\ field\ actually\ means??\ When\ is\ it\ false??}}
+\DoxyCodeLine{00279\ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00280\ \}}
+\DoxyCodeLine{00281\ }
+\DoxyCodeLine{00282\ \textcolor{keywordtype}{double}\ RGBD2PointCloud::getPeriod()}
+\DoxyCodeLine{00283\ \{}
+\DoxyCodeLine{00284\ \ \ \ \ \textcolor{keywordflow}{return}\ 0.033;}
+\DoxyCodeLine{00285\ \}}
+\DoxyCodeLine{00286\ }
+\DoxyCodeLine{00287\ \textcolor{keywordtype}{bool}\ RGBD2PointCloud::updateModule()}
+\DoxyCodeLine{00288\ \{}
+\DoxyCodeLine{00289\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keywordtype}{double}\ start\ =\ yarp::os::Time::now();}
+\DoxyCodeLine{00290\ }
+\DoxyCodeLine{00291\ \ \ \ \ \textcolor{keywordflow}{if}(yarp::os::Time::now()\ -\/\ start\ >\ 3.0f)}
+\DoxyCodeLine{00292\ \ \ \ \ \{}
+\DoxyCodeLine{00293\ \ \ \ \ \ \ \ \ yInfo()\ <<\ \textcolor{stringliteral}{"{}RGBD2PointCloud\ is\ running\ fine."{}};}
+\DoxyCodeLine{00294\ \ \ \ \ \ \ \ \ start\ =\ yarp::os::Time::now();}
+\DoxyCodeLine{00295\ \ \ \ \ \}}
+\DoxyCodeLine{00296\ \ \ \ \ \textcolor{keywordflow}{return}\ convertRGBD\_2\_XYZRGB();}
+\DoxyCodeLine{00297\ \}}
+\DoxyCodeLine{00298\ }
+\DoxyCodeLine{00299\ \textcolor{keywordtype}{bool}\ RGBD2PointCloud::convertRGBD\_2\_XYZRGB()}
+\DoxyCodeLine{00300\ \{}
+\DoxyCodeLine{00301\ \ \ \ \ \textcolor{keywordtype}{bool}\ ret\ =\ imageFrame\_inputPort.read(colorImage);}
+\DoxyCodeLine{00302\ \ \ \ \ ret\ \&=\ depthFrame\_inputPort.read(depthImage);}
+\DoxyCodeLine{00303\ }
+\DoxyCodeLine{00304\ \ \ \ \ imageFrame\_inputPort.getEnvelope(colorStamp);}
+\DoxyCodeLine{00305\ \ \ \ \ depthFrame\_inputPort.getEnvelope(depthStamp);}
+\DoxyCodeLine{00306\ }
+\DoxyCodeLine{00307\ \ \ \ \ \textcolor{keywordflow}{if}(!ret)}
+\DoxyCodeLine{00308\ \ \ \ \ \{}
+\DoxyCodeLine{00309\ \ \ \ \ \ \ \ \ yError()\ <<\ \textcolor{stringliteral}{"{}Cannot\ read\ from\ ports"{}};}
+\DoxyCodeLine{00310\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00311\ \ \ \ \ \}}
+\DoxyCodeLine{00312\ }
+\DoxyCodeLine{00313\ \ \ \ \ \textcolor{keywordtype}{int}\ d\_width\ \ =\ depthImage.width();}
+\DoxyCodeLine{00314\ \ \ \ \ \textcolor{keywordtype}{int}\ d\_height\ =\ depthImage.height();}
+\DoxyCodeLine{00315\ \ \ \ \ \textcolor{keywordtype}{int}\ c\_width\ \ =\ colorImage.width();}
+\DoxyCodeLine{00316\ \ \ \ \ \textcolor{keywordtype}{int}\ c\_height\ =\ colorImage.height();}
+\DoxyCodeLine{00317\ }
+\DoxyCodeLine{00318\ \ \ \ \ \textcolor{keywordflow}{if}(\ (d\_width\ !=\ c\_width)\ \&\&\ (d\_height\ !=\ c\_height)\ )}
+\DoxyCodeLine{00319\ \ \ \ \ \{}
+\DoxyCodeLine{00320\ \ \ \ \ \ \ \ \ yError()\ <<\ \textcolor{stringliteral}{"{}Size\ does\ not\ match"{}};}
+\DoxyCodeLine{00321\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00322\ \ \ \ \ \}}
+\DoxyCodeLine{00323\ }
+\DoxyCodeLine{00324\ \ \ \ \ \textcolor{keywordtype}{double}\ tmp\_sec;}
+\DoxyCodeLine{00325\ \ \ \ \ width\ \ =\ d\_width;}
+\DoxyCodeLine{00326\ \ \ \ \ height\ =\ d\_height;}
+\DoxyCodeLine{00327\ }
+\DoxyCodeLine{00328\ \ \ \ \ rosPC\_data.width\ \ =\ width;}
+\DoxyCodeLine{00329\ \ \ \ \ rosPC\_data.height\ =\ height;}
+\DoxyCodeLine{00330\ \ \ \ \ rosPC\_data.row\_step\ \ \ =\ rosPC\_data.point\_step*width;}
+\DoxyCodeLine{00331\ }
+\DoxyCodeLine{00332\ \ \ \ \ rosPC\_data.header.stamp.nsec\ =\ (NetUint32)\ (modf(depthStamp.getTime(),\ \&tmp\_sec)*1000000000);}
+\DoxyCodeLine{00333\ \ \ \ \ rosPC\_data.header.stamp.sec\ \ =\ (NetUint32)\ tmp\_sec;}
+\DoxyCodeLine{00334\ \ \ \ \ \textcolor{keywordtype}{int}\ index\ =\ 0;}
+\DoxyCodeLine{00335\ }
+\DoxyCodeLine{00336\ \ \ \ \ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{char}*\ colorDataRaw\ =\ (\textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{char}*)colorImage.getRawImage();}
+\DoxyCodeLine{00337\ \ \ \ \ \textcolor{keywordtype}{float}*\ depthDataRaw\ =\ (\textcolor{keywordtype}{float}*)depthImage.getRawImage();}
+\DoxyCodeLine{00338\ }
+\DoxyCodeLine{00339\ \ \ \ \ \textcolor{comment}{//\ This\ data\ should\ be\ got\ at\ runtime\ from\ device\ (cameraInfo\ topic\ or\ rpc)}}
+\DoxyCodeLine{00340\ \ \ \ \ \textcolor{keywordtype}{double}\ hfov\ =\ 58\ *\ 3.14\ /\ 360;}
+\DoxyCodeLine{00341\ }
+\DoxyCodeLine{00342\ \ \ \ \ \textcolor{keywordtype}{double}\ fl\ =\ ((double)this-\/>width)\ /\ (2.0\ *tan(hfov/2.0));}
+\DoxyCodeLine{00343\ }
+\DoxyCodeLine{00344\ \ \ \ \ \textcolor{keywordtype}{double}\ fovHorizontalDeg\ =\ 58.62;}
+\DoxyCodeLine{00345\ \ \ \ \ \textcolor{keywordtype}{double}\ halfFovHorizontalRad\ =\ fovHorizontalDeg*M\_PI/360.0;}
+\DoxyCodeLine{00346\ \textcolor{comment}{//\ \ \ \ \ double\ fovVerticalDeg\ =\ 45.666;}}
+\DoxyCodeLine{00347\ \textcolor{comment}{//\ \ \ \ \ double\ halfFovVerticalRad\ =\ fovVerticalDeg*M\_PI/360.0;}}
+\DoxyCodeLine{00348\ }
+\DoxyCodeLine{00349\ \ \ \ \ \textcolor{keywordtype}{double}\ f=(width/2)/sin(halfFovHorizontalRad)*cos(halfFovHorizontalRad);\ \textcolor{comment}{//\ /\ sqrt(2);}}
+\DoxyCodeLine{00350\ }
+\DoxyCodeLine{00351\ \ \ \ \ PC\_Point\ point;}
+\DoxyCodeLine{00352\ \ \ \ \ rosPC\_data.data.resize(width*height*rosPC\_data.point\_step);}
+\DoxyCodeLine{00353\ }
+\DoxyCodeLine{00354\ \ \ \ \ PC\_Point\ *iter\ =\ (PC\_Point*)\ \&rosPC\_data.data[0];}
+\DoxyCodeLine{00355\ }
+\DoxyCodeLine{00356\ \ \ \ \ \textcolor{keywordtype}{double}\ u,\ v,\ depth;}
+\DoxyCodeLine{00357\ \ \ \ \ \textcolor{comment}{//\ convert\ depth\ to\ point\ cloud}}
+\DoxyCodeLine{00358\ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ j\ =\ 0;\ j\ <\ height;\ j++)}
+\DoxyCodeLine{00359\ \ \ \ \ \{}
+\DoxyCodeLine{00360\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ i\ =\ 0;\ i\ <\ width;\ i++)}
+\DoxyCodeLine{00361\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00362\ \ \ \ \ \ \ \ \ \ \ \ \ depth\ \ \ =\ depthDataRaw[index++]\ *\ scaleFactor;}
+\DoxyCodeLine{00363\ \ \ \ \ \ \ \ \ \ \ \ \ u\ \ \ \ \ \ \ =\ -\/(i\ -\/\ 0.5*(width-\/1));}
+\DoxyCodeLine{00364\ \ \ \ \ \ \ \ \ \ \ \ \ v\ \ \ \ \ \ \ =\ (0.5*(height-\/1)\ -\/j);}
+\DoxyCodeLine{00365\ \ \ \ \ \ \ \ \ \ \ \ \ point.x\ =\ -\/(NetFloat32)\ depth\ *\ u/f;}
+\DoxyCodeLine{00366\ \ \ \ \ \ \ \ \ \ \ \ \ point.y\ =\ -\/(NetFloat32)\ depth\ *\ v/f;}
+\DoxyCodeLine{00367\ \ \ \ \ \ \ \ \ \ \ \ \ point.z\ =\ (NetFloat32)\ depth;}
+\DoxyCodeLine{00368\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ new\_i;}
+\DoxyCodeLine{00369\ \textcolor{comment}{//\ \ \ \ \ \ \ \ \ \ \ \ if(\ depth\ >\ 0)}}
+\DoxyCodeLine{00370\ \textcolor{comment}{//\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ new\_i\ =\ (i\ +\ (int)\ (\ (0.03\ *f/depth)\ +\ 0.5)\ );}}
+\DoxyCodeLine{00371\ \textcolor{comment}{//\ \ \ \ \ \ \ \ \ \ \ \ else}}
+\DoxyCodeLine{00372\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ new\_i\ =\ i;}
+\DoxyCodeLine{00373\ }
+\DoxyCodeLine{00374\ \textcolor{comment}{//\ \ \ \ \ \ \ \ \ \ \ \ if(\ (new\_i\ >=\ width)\ ||\ (new\_i\ <\ 0))}}
+\DoxyCodeLine{00375\ \textcolor{comment}{//\ \ \ \ \ \ \ \ \ \ \ \ \{}}
+\DoxyCodeLine{00376\ \textcolor{comment}{//\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ point.rgba[2]\ =\ 0;}}
+\DoxyCodeLine{00377\ \textcolor{comment}{//\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ point.rgba[1]\ =\ 0;}}
+\DoxyCodeLine{00378\ \textcolor{comment}{//\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ point.rgba[0]\ =\ 0;}}
+\DoxyCodeLine{00379\ \textcolor{comment}{//\ \ \ \ \ \ \ \ \ \ \ \ \}}}
+\DoxyCodeLine{00380\ \textcolor{comment}{//\ \ \ \ \ \ \ \ \ \ \ \ else}}
+\DoxyCodeLine{00381\ \textcolor{comment}{//\ \ \ \ \ \ \ \ \ \ \ \ \{}}
+\DoxyCodeLine{00382\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ point.rgba[2]\ =\ (uint8\_t)\ colorDataRaw[(j*width*3)\ +\ new\_i*3\ +0];}
+\DoxyCodeLine{00383\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ point.rgba[1]\ =\ (uint8\_t)\ colorDataRaw[(j*width*3)\ +\ new\_i*3\ +1];}
+\DoxyCodeLine{00384\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ point.rgba[0]\ =\ (uint8\_t)\ colorDataRaw[(j*width*3)\ +\ new\_i*3\ +2];}
+\DoxyCodeLine{00385\ \textcolor{comment}{//\ \ \ \ \ \ \ \ \ \ \ \ \}}}
+\DoxyCodeLine{00386\ }
+\DoxyCodeLine{00387\ \ \ \ \ \ \ \ \ \ \ \ \ *iter\ =\ point;}
+\DoxyCodeLine{00388\ \ \ \ \ \ \ \ \ \ \ \ \ iter++;}
+\DoxyCodeLine{00389\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00390\ \ \ \ \ \}}
+\DoxyCodeLine{00391\ }
+\DoxyCodeLine{00392\ }
+\DoxyCodeLine{00393\ \ \ \ \ pointCloud\_outTopic.write(rosPC\_data);}
+\DoxyCodeLine{00394\ }
+\DoxyCodeLine{00395\ \ \ \ \ \textcolor{comment}{//\ TBD:\ for\ debugging\ purpose\ only}}
+\DoxyCodeLine{00396\ \ \ \ \ \textcolor{comment}{/*}}
+\DoxyCodeLine{00397\ \textcolor{comment}{\ \ \ \ if(publishTF)}}
+\DoxyCodeLine{00398\ \textcolor{comment}{\ \ \ \ \{}}
+\DoxyCodeLine{00399\ \textcolor{comment}{\ \ \ \ \ \ \ \ tf::StampedTransform\ camera\_base\_tf(}}
+\DoxyCodeLine{00400\ \textcolor{comment}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ tf::Transform(tf::createQuaternionFromRPY(rotation[0],\ rotation[1],\ rotation[2]),}}
+\DoxyCodeLine{00401\ \textcolor{comment}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ tf::Vector3(translation[0],\ translation[1],\ translation[2])),\ ros::Time::now(),}}
+\DoxyCodeLine{00402\ \textcolor{comment}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ rotation\_frame\_id.c\_str(),\ frame\_id);}}
+\DoxyCodeLine{00403\ \textcolor{comment}{\ \ \ \ \ \ \ \ tf\_broadcaster-\/>sendTransform(camera\_base\_tf);}}
+\DoxyCodeLine{00404\ \textcolor{comment}{\ \ \ \ \}}}
+\DoxyCodeLine{00405\ \textcolor{comment}{\ \ \ \ */}}
+\DoxyCodeLine{00406\ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00407\ \}}
+\DoxyCodeLine{00408\ }
+\DoxyCodeLine{00409\ \textcolor{keywordtype}{bool}\ RGBD2PointCloud::interruptModule()}
+\DoxyCodeLine{00410\ \{}
+\DoxyCodeLine{00411\ \ \ \ \ yDebug()\ <<\ \textcolor{stringliteral}{"{}Interrupting\ module"{}};}
+\DoxyCodeLine{00412\ \ \ \ \ imageFrame\_inputPort.interrupt();}
+\DoxyCodeLine{00413\ \ \ \ \ depthFrame\_inputPort.interrupt();}
+\DoxyCodeLine{00414\ }
+\DoxyCodeLine{00415\ \ \ \ \ imageFrame\_inputPort.close();}
+\DoxyCodeLine{00416\ \ \ \ \ depthFrame\_inputPort.close();}
+\DoxyCodeLine{00417\ }
+\DoxyCodeLine{00418\ \ \ \ \ pointCloud\_outTopic.close();}
+\DoxyCodeLine{00419\ \ \ \ \ rpcPort.close();}
+\DoxyCodeLine{00420\ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00421\ \}}
+\DoxyCodeLine{00422\ }
+\DoxyCodeLine{00423\ \textcolor{keywordtype}{bool}\ RGBD2PointCloud::close()}
+\DoxyCodeLine{00424\ \{}
+\DoxyCodeLine{00425\ \ \ \ \ yTrace();}
+\DoxyCodeLine{00426\ \ \ \ \ interruptModule();}
+\DoxyCodeLine{00427\ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00428\ \}}
+\DoxyCodeLine{00429\ }
+
+\end{DoxyCode}

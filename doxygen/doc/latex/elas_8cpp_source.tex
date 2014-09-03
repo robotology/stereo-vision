@@ -1,0 +1,1581 @@
+\doxysection{elas.\+cpp}
+\label{elas_8cpp_source}\index{/home/runner/work/stereo-\/vision/stereo-\/vision/gh-\/pages/lib/src/elas/elas.cpp@{/home/runner/work/stereo-\/vision/stereo-\/vision/gh-\/pages/lib/src/elas/elas.cpp}}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{/*}}
+\DoxyCodeLine{00002\ \textcolor{comment}{Copyright\ 2011.\ All\ rights\ reserved.}}
+\DoxyCodeLine{00003\ \textcolor{comment}{Institute\ of\ Measurement\ and\ Control\ Systems}}
+\DoxyCodeLine{00004\ \textcolor{comment}{Karlsruhe\ Institute\ of\ Technology,\ Germany}}
+\DoxyCodeLine{00005\ \textcolor{comment}{}}
+\DoxyCodeLine{00006\ \textcolor{comment}{This\ file\ is\ part\ of\ libelas.}}
+\DoxyCodeLine{00007\ \textcolor{comment}{Authors:\ Andreas\ Geiger}}
+\DoxyCodeLine{00008\ \textcolor{comment}{}}
+\DoxyCodeLine{00009\ \textcolor{comment}{libelas\ is\ free\ software;\ you\ can\ redistribute\ it\ and/or\ modify\ it\ under\ the}}
+\DoxyCodeLine{00010\ \textcolor{comment}{terms\ of\ the\ GNU\ General\ Public\ License\ as\ published\ by\ the\ Free\ Software}}
+\DoxyCodeLine{00011\ \textcolor{comment}{Foundation;\ either\ version\ 3\ of\ the\ License,\ or\ any\ later\ version.}}
+\DoxyCodeLine{00012\ \textcolor{comment}{}}
+\DoxyCodeLine{00013\ \textcolor{comment}{libelas\ is\ distributed\ in\ the\ hope\ that\ it\ will\ be\ useful,\ but\ WITHOUT\ ANY}}
+\DoxyCodeLine{00014\ \textcolor{comment}{WARRANTY;\ without\ even\ the\ implied\ warranty\ of\ MERCHANTABILITY\ or\ FITNESS\ FOR\ A}}
+\DoxyCodeLine{00015\ \textcolor{comment}{PARTICULAR\ PURPOSE.\ See\ the\ GNU\ General\ Public\ License\ for\ more\ details.}}
+\DoxyCodeLine{00016\ \textcolor{comment}{}}
+\DoxyCodeLine{00017\ \textcolor{comment}{You\ should\ have\ received\ a\ copy\ of\ the\ GNU\ General\ Public\ License\ along\ with}}
+\DoxyCodeLine{00018\ \textcolor{comment}{libelas;\ if\ not,\ write\ to\ the\ Free\ Software\ Foundation,\ Inc.,\ 51\ Franklin}}
+\DoxyCodeLine{00019\ \textcolor{comment}{Street,\ Fifth\ Floor,\ Boston,\ MA\ 02110-\/1301,\ USA\ }}
+\DoxyCodeLine{00020\ \textcolor{comment}{\ */}}
+\DoxyCodeLine{00021\ }
+\DoxyCodeLine{00022\ \textcolor{preprocessor}{\#include\ "{}elas.h"{}}}
+\DoxyCodeLine{00023\ }
+\DoxyCodeLine{00024\ \textcolor{preprocessor}{\#include\ <algorithm>}}
+\DoxyCodeLine{00025\ \textcolor{preprocessor}{\#include\ <math.h>}}
+\DoxyCodeLine{00026\ \textcolor{preprocessor}{\#include\ "{}descriptor.h"{}}}
+\DoxyCodeLine{00027\ \textcolor{preprocessor}{\#include\ "{}triangle.h"{}}}
+\DoxyCodeLine{00028\ \textcolor{preprocessor}{\#include\ "{}matrix.h"{}}}
+\DoxyCodeLine{00029\ }
+\DoxyCodeLine{00030\ \textcolor{keyword}{using\ namespace\ }std;}
+\DoxyCodeLine{00031\ }
+\DoxyCodeLine{00032\ \textcolor{keywordtype}{bool}\ Elas::process\ (uint8\_t*\ I1\_,uint8\_t*\ I2\_,\textcolor{keywordtype}{float}*\ D1,\textcolor{keywordtype}{float}*\ D2,\textcolor{keyword}{const}\ int32\_t*\ dims)\{}
+\DoxyCodeLine{00033\ }
+\DoxyCodeLine{00034\ \ \ \ \ \textcolor{comment}{//\ get\ width,\ height\ and\ bytes\ per\ line}}
+\DoxyCodeLine{00035\ \ \ \ \ width\ \ =\ dims[0];}
+\DoxyCodeLine{00036\ \ \ \ \ height\ =\ dims[1];}
+\DoxyCodeLine{00037\ \ \ \ \ bpl\ \ \ \ =\ width\ +\ 15-\/(width-\/1)\%16;}
+\DoxyCodeLine{00038\ }
+\DoxyCodeLine{00039\ \ \ \ \ \textcolor{comment}{//\ copy\ images\ to\ byte\ aligned\ memory}}
+\DoxyCodeLine{00040\ \ \ \ \ I1\ =\ (uint8\_t*)\_mm\_malloc(bpl*height*\textcolor{keyword}{sizeof}(uint8\_t),16);}
+\DoxyCodeLine{00041\ \ \ \ \ I2\ =\ (uint8\_t*)\_mm\_malloc(bpl*height*\textcolor{keyword}{sizeof}(uint8\_t),16);}
+\DoxyCodeLine{00042\ \ \ \ \ memset\ (I1,0,bpl*height*\textcolor{keyword}{sizeof}(uint8\_t));}
+\DoxyCodeLine{00043\ \ \ \ \ memset\ (I2,0,bpl*height*\textcolor{keyword}{sizeof}(uint8\_t));}
+\DoxyCodeLine{00044\ \ \ \ \ \textcolor{keywordflow}{if}\ (bpl==dims[2])\ \{}
+\DoxyCodeLine{00045\ \ \ \ \ \ \ \ \ memcpy(I1,I1\_,bpl*height*\textcolor{keyword}{sizeof}(uint8\_t));}
+\DoxyCodeLine{00046\ \ \ \ \ \ \ \ \ memcpy(I2,I2\_,bpl*height*\textcolor{keyword}{sizeof}(uint8\_t));}
+\DoxyCodeLine{00047\ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \{}
+\DoxyCodeLine{00048\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ v=0;\ v<height;\ v++)\ \{}
+\DoxyCodeLine{00049\ \ \ \ \ \ \ \ \ \ \ \ \ memcpy(I1+v*bpl,I1\_+v*dims[2],width*\textcolor{keyword}{sizeof}(uint8\_t));}
+\DoxyCodeLine{00050\ \ \ \ \ \ \ \ \ \ \ \ \ memcpy(I2+v*bpl,I2\_+v*dims[2],width*\textcolor{keyword}{sizeof}(uint8\_t));}
+\DoxyCodeLine{00051\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00052\ \ \ \ \ \}}
+\DoxyCodeLine{00053\ }
+\DoxyCodeLine{00054\ \textcolor{preprocessor}{\#ifdef\ PROFILE}}
+\DoxyCodeLine{00055\ \ \ \ \ timer.start(\textcolor{stringliteral}{"{}Descriptor"{}});}
+\DoxyCodeLine{00056\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00057\ \ \ \ \ Descriptor\ desc1(I1,width,height,bpl,param.subsampling);}
+\DoxyCodeLine{00058\ \ \ \ \ Descriptor\ desc2(I2,width,height,bpl,param.subsampling);}
+\DoxyCodeLine{00059\ }
+\DoxyCodeLine{00060\ \textcolor{preprocessor}{\#ifdef\ PROFILE}}
+\DoxyCodeLine{00061\ \ \ \ \ timer.start(\textcolor{stringliteral}{"{}Support\ Matches"{}});}
+\DoxyCodeLine{00062\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00063\ \ \ \ \ vector<support\_pt>\ p\_support\ =\ computeSupportMatches(desc1.I\_desc,desc2.I\_desc);}
+\DoxyCodeLine{00064\ }
+\DoxyCodeLine{00065\ \ \ \ \ \textcolor{keywordtype}{bool}\ success;}
+\DoxyCodeLine{00066\ }
+\DoxyCodeLine{00067\ \ \ \ \ \textcolor{keywordflow}{if}\ (p\_support.size()>=3)}
+\DoxyCodeLine{00068\ \ \ \ \ \{}
+\DoxyCodeLine{00069\ }
+\DoxyCodeLine{00070\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ \ \ \ //\ if\ not\ enough\ support\ points\ for\ triangulation}}
+\DoxyCodeLine{00071\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ \ \ \ if\ (p\_support.size()<3)\ \{}}
+\DoxyCodeLine{00072\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ \ \ \ \ \ \ \ cout\ <<\ "{}ERROR:\ Need\ at\ least\ 3\ support\ points!"{}\ <<\ endl;}}
+\DoxyCodeLine{00073\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ \ \ \ \ \ \ \ \_mm\_free(I1);}}
+\DoxyCodeLine{00074\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ \ \ \ \ \ \ \ \_mm\_free(I2);}}
+\DoxyCodeLine{00075\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ \ \ \ \ \ \ \ return;}}
+\DoxyCodeLine{00076\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ \ \ \ \}}}
+\DoxyCodeLine{00077\ }
+\DoxyCodeLine{00078\ \textcolor{preprocessor}{\#ifdef\ PROFILE}}
+\DoxyCodeLine{00079\ \ \ \ \ \ \ \ \ timer.start(\textcolor{stringliteral}{"{}Delaunay\ Triangulation"{}});}
+\DoxyCodeLine{00080\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00081\ \ \ \ \ \ \ \ \ vector<triangle>\ tri\_1\ =\ computeDelaunayTriangulation(p\_support,0);}
+\DoxyCodeLine{00082\ \ \ \ \ \ \ \ \ vector<triangle>\ tri\_2\ =\ computeDelaunayTriangulation(p\_support,1);}
+\DoxyCodeLine{00083\ }
+\DoxyCodeLine{00084\ \textcolor{preprocessor}{\#ifdef\ PROFILE}}
+\DoxyCodeLine{00085\ \ \ \ \ \ \ \ \ timer.start(\textcolor{stringliteral}{"{}Disparity\ Planes"{}});}
+\DoxyCodeLine{00086\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00087\ \ \ \ \ \ \ \ \ computeDisparityPlanes(p\_support,tri\_1,0);}
+\DoxyCodeLine{00088\ \ \ \ \ \ \ \ \ computeDisparityPlanes(p\_support,tri\_2,1);}
+\DoxyCodeLine{00089\ }
+\DoxyCodeLine{00090\ \textcolor{preprocessor}{\#ifdef\ PROFILE}}
+\DoxyCodeLine{00091\ \ \ \ \ \ \ \ \ timer.start(\textcolor{stringliteral}{"{}Grid"{}});}
+\DoxyCodeLine{00092\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00093\ }
+\DoxyCodeLine{00094\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ allocate\ memory\ for\ disparity\ grid}}
+\DoxyCodeLine{00095\ \ \ \ \ \ \ \ \ int32\_t\ grid\_width\ \ \ =\ (int32\_t)ceil((\textcolor{keywordtype}{float})width/(\textcolor{keywordtype}{float})param.grid\_size);}
+\DoxyCodeLine{00096\ \ \ \ \ \ \ \ \ int32\_t\ grid\_height\ \ =\ (int32\_t)ceil((\textcolor{keywordtype}{float})height/(\textcolor{keywordtype}{float})param.grid\_size);}
+\DoxyCodeLine{00097\ \ \ \ \ \ \ \ \ int32\_t\ grid\_dims[3]\ =\ \{param.disp\_max+2,grid\_width,grid\_height\};}
+\DoxyCodeLine{00098\ \ \ \ \ \ \ \ \ int32\_t*\ disparity\_grid\_1\ =\ (int32\_t*)calloc((param.disp\_max+2)*grid\_height*grid\_width,\textcolor{keyword}{sizeof}(int32\_t));}
+\DoxyCodeLine{00099\ \ \ \ \ \ \ \ \ int32\_t*\ disparity\_grid\_2\ =\ (int32\_t*)calloc((param.disp\_max+2)*grid\_height*grid\_width,\textcolor{keyword}{sizeof}(int32\_t));}
+\DoxyCodeLine{00100\ }
+\DoxyCodeLine{00101\ \ \ \ \ \ \ \ \ createGrid(p\_support,disparity\_grid\_1,grid\_dims,0);}
+\DoxyCodeLine{00102\ \ \ \ \ \ \ \ \ createGrid(p\_support,disparity\_grid\_2,grid\_dims,1);}
+\DoxyCodeLine{00103\ }
+\DoxyCodeLine{00104\ \textcolor{preprocessor}{\#ifdef\ PROFILE}}
+\DoxyCodeLine{00105\ \ \ \ \ \ \ \ \ timer.start(\textcolor{stringliteral}{"{}Matching"{}});}
+\DoxyCodeLine{00106\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00107\ \ \ \ \ \ \ \ \ computeDisparity(p\_support,tri\_1,disparity\_grid\_1,grid\_dims,desc1.I\_desc,desc2.I\_desc,0,D1);}
+\DoxyCodeLine{00108\ \ \ \ \ \ \ \ \ computeDisparity(p\_support,tri\_2,disparity\_grid\_2,grid\_dims,desc1.I\_desc,desc2.I\_desc,1,D2);}
+\DoxyCodeLine{00109\ }
+\DoxyCodeLine{00110\ \textcolor{preprocessor}{\#ifdef\ PROFILE}}
+\DoxyCodeLine{00111\ \ \ \ \ \ \ \ \ timer.start(\textcolor{stringliteral}{"{}L/R\ Consistency\ Check"{}});}
+\DoxyCodeLine{00112\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00113\ \ \ \ \ \ \ \ \ leftRightConsistencyCheck(D1,D2);}
+\DoxyCodeLine{00114\ }
+\DoxyCodeLine{00115\ \textcolor{preprocessor}{\#ifdef\ PROFILE}}
+\DoxyCodeLine{00116\ \ \ \ \ \ \ \ \ timer.start(\textcolor{stringliteral}{"{}Remove\ Small\ Segments"{}});}
+\DoxyCodeLine{00117\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00118\ \ \ \ \ \ \ \ \ removeSmallSegments(D1);}
+\DoxyCodeLine{00119\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!param.postprocess\_only\_left)}
+\DoxyCodeLine{00120\ \ \ \ \ \ \ \ \ \ \ \ \ removeSmallSegments(D2);}
+\DoxyCodeLine{00121\ }
+\DoxyCodeLine{00122\ \textcolor{preprocessor}{\#ifdef\ PROFILE}}
+\DoxyCodeLine{00123\ \ \ \ \ \ \ \ \ timer.start(\textcolor{stringliteral}{"{}Gap\ Interpolation"{}});}
+\DoxyCodeLine{00124\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00125\ \ \ \ \ \ \ \ \ gapInterpolation(D1);}
+\DoxyCodeLine{00126\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!param.postprocess\_only\_left)}
+\DoxyCodeLine{00127\ \ \ \ \ \ \ \ \ \ \ \ \ gapInterpolation(D2);}
+\DoxyCodeLine{00128\ }
+\DoxyCodeLine{00129\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (param.filter\_adaptive\_mean)\ \{}
+\DoxyCodeLine{00130\ \textcolor{preprocessor}{\#ifdef\ PROFILE}}
+\DoxyCodeLine{00131\ \ \ \ \ \ \ \ \ \ \ \ \ timer.start(\textcolor{stringliteral}{"{}Adaptive\ Mean"{}});}
+\DoxyCodeLine{00132\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00133\ \ \ \ \ \ \ \ \ \ \ \ \ adaptiveMean(D1);}
+\DoxyCodeLine{00134\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!param.postprocess\_only\_left)}
+\DoxyCodeLine{00135\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ adaptiveMean(D2);}
+\DoxyCodeLine{00136\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00137\ }
+\DoxyCodeLine{00138\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (param.filter\_median)\ \{}
+\DoxyCodeLine{00139\ \textcolor{preprocessor}{\#ifdef\ PROFILE}}
+\DoxyCodeLine{00140\ \ \ \ \ \ \ \ \ \ \ \ \ timer.start(\textcolor{stringliteral}{"{}Median"{}});}
+\DoxyCodeLine{00141\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00142\ \ \ \ \ \ \ \ \ \ \ \ \ median(D1);}
+\DoxyCodeLine{00143\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!param.postprocess\_only\_left)}
+\DoxyCodeLine{00144\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ median(D2);}
+\DoxyCodeLine{00145\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00146\ }
+\DoxyCodeLine{00147\ \textcolor{preprocessor}{\#ifdef\ PROFILE}}
+\DoxyCodeLine{00148\ \ \ \ \ \ \ \ \ timer.plot();}
+\DoxyCodeLine{00149\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00150\ }
+\DoxyCodeLine{00151\ \ \ \ \ \ \ \ \ free(disparity\_grid\_1);}
+\DoxyCodeLine{00152\ \ \ \ \ \ \ \ \ free(disparity\_grid\_2);}
+\DoxyCodeLine{00153\ }
+\DoxyCodeLine{00154\ \ \ \ \ \ \ \ \ success\ =\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00155\ }
+\DoxyCodeLine{00156\ \ \ \ \ \}\ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{00157\ \ \ \ \ \{}
+\DoxyCodeLine{00158\ \ \ \ \ \ \ \ \ success\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00159\ \ \ \ \ \}}
+\DoxyCodeLine{00160\ }
+\DoxyCodeLine{00161\ \ \ \ \ \textcolor{comment}{//\ release\ memory}}
+\DoxyCodeLine{00162\ \ \ \ \ \_mm\_free(I1);}
+\DoxyCodeLine{00163\ \ \ \ \ \_mm\_free(I2);}
+\DoxyCodeLine{00164\ }
+\DoxyCodeLine{00165\ \ \ \ \ \textcolor{keywordflow}{return}\ success;}
+\DoxyCodeLine{00166\ \}}
+\DoxyCodeLine{00167\ }
+\DoxyCodeLine{00168\ \textcolor{keywordtype}{void}\ Elas::removeInconsistentSupportPoints\ (int16\_t*\ D\_can,int32\_t\ D\_can\_width,int32\_t\ D\_can\_height)\ \{}
+\DoxyCodeLine{00169\ }
+\DoxyCodeLine{00170\ \ \ \ \ \textcolor{comment}{//\ for\ all\ valid\ support\ points\ do}}
+\DoxyCodeLine{00171\ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ u\_can=0;\ u\_can<D\_can\_width;\ u\_can++)\ \{}
+\DoxyCodeLine{00172\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ v\_can=0;\ v\_can<D\_can\_height;\ v\_can++)\ \{}
+\DoxyCodeLine{00173\ \ \ \ \ \ \ \ \ \ \ \ \ int16\_t\ d\_can\ =\ *(D\_can+getAddressOffsetImage(u\_can,v\_can,D\_can\_width));}
+\DoxyCodeLine{00174\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (d\_can>=0)\ \{}
+\DoxyCodeLine{00175\ }
+\DoxyCodeLine{00176\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ compute\ number\ of\ other\ points\ supporting\ the\ current\ point}}
+\DoxyCodeLine{00177\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ int32\_t\ support\ =\ 0;}
+\DoxyCodeLine{00178\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ u\_can\_2=u\_can-\/param.incon\_window\_size;\ u\_can\_2<=u\_can+param.incon\_window\_size;\ u\_can\_2++)\ \{}
+\DoxyCodeLine{00179\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ v\_can\_2=v\_can-\/param.incon\_window\_size;\ v\_can\_2<=v\_can+param.incon\_window\_size;\ v\_can\_2++)\ \{}
+\DoxyCodeLine{00180\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (u\_can\_2>=0\ \&\&\ v\_can\_2>=0\ \&\&\ u\_can\_2<D\_can\_width\ \&\&\ v\_can\_2<D\_can\_height)\ \{}
+\DoxyCodeLine{00181\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ int16\_t\ d\_can\_2\ =\ *(D\_can+getAddressOffsetImage(u\_can\_2,v\_can\_2,D\_can\_width));}
+\DoxyCodeLine{00182\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (d\_can\_2>=0\ \&\&\ abs(d\_can-\/d\_can\_2)<=param.incon\_threshold)}
+\DoxyCodeLine{00183\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ support++;}
+\DoxyCodeLine{00184\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00185\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00186\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00187\ }
+\DoxyCodeLine{00188\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ invalidate\ support\ point\ if\ number\ of\ supporting\ points\ is\ too\ low}}
+\DoxyCodeLine{00189\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (support<param.incon\_min\_support)}
+\DoxyCodeLine{00190\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ *(D\_can+getAddressOffsetImage(u\_can,v\_can,D\_can\_width))\ =\ -\/1;}
+\DoxyCodeLine{00191\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00192\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00193\ \ \ \ \ \}}
+\DoxyCodeLine{00194\ \}}
+\DoxyCodeLine{00195\ }
+\DoxyCodeLine{00196\ \textcolor{keywordtype}{void}\ Elas::removeRedundantSupportPoints(int16\_t*\ D\_can,int32\_t\ D\_can\_width,int32\_t\ D\_can\_height,}
+\DoxyCodeLine{00197\ \ \ \ \ \ \ \ \ int32\_t\ redun\_max\_dist,\ int32\_t\ redun\_threshold,\ \textcolor{keywordtype}{bool}\ vertical)\ \{}
+\DoxyCodeLine{00198\ }
+\DoxyCodeLine{00199\ \ \ \ \ \textcolor{comment}{//\ parameters}}
+\DoxyCodeLine{00200\ \ \ \ \ int32\_t\ redun\_dir\_u[2]\ =\ \{0,0\};}
+\DoxyCodeLine{00201\ \ \ \ \ int32\_t\ redun\_dir\_v[2]\ =\ \{0,0\};}
+\DoxyCodeLine{00202\ \ \ \ \ \textcolor{keywordflow}{if}\ (vertical)\ \{}
+\DoxyCodeLine{00203\ \ \ \ \ \ \ \ \ redun\_dir\_v[0]\ =\ -\/1;}
+\DoxyCodeLine{00204\ \ \ \ \ \ \ \ \ redun\_dir\_v[1]\ =\ +1;}
+\DoxyCodeLine{00205\ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \{}
+\DoxyCodeLine{00206\ \ \ \ \ \ \ \ \ redun\_dir\_u[0]\ =\ -\/1;}
+\DoxyCodeLine{00207\ \ \ \ \ \ \ \ \ redun\_dir\_u[1]\ =\ +1;}
+\DoxyCodeLine{00208\ \ \ \ \ \}}
+\DoxyCodeLine{00209\ }
+\DoxyCodeLine{00210\ \ \ \ \ \textcolor{comment}{//\ for\ all\ valid\ support\ points\ do}}
+\DoxyCodeLine{00211\ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ u\_can=0;\ u\_can<D\_can\_width;\ u\_can++)\ \{}
+\DoxyCodeLine{00212\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ v\_can=0;\ v\_can<D\_can\_height;\ v\_can++)\ \{}
+\DoxyCodeLine{00213\ \ \ \ \ \ \ \ \ \ \ \ \ int16\_t\ d\_can\ =\ *(D\_can+getAddressOffsetImage(u\_can,v\_can,D\_can\_width));}
+\DoxyCodeLine{00214\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (d\_can>=0)\ \{}
+\DoxyCodeLine{00215\ }
+\DoxyCodeLine{00216\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ check\ all\ directions\ for\ redundancy}}
+\DoxyCodeLine{00217\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ redundant\ =\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00218\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ i=0;\ i<2;\ i++)\ \{}
+\DoxyCodeLine{00219\ }
+\DoxyCodeLine{00220\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ search\ for\ support}}
+\DoxyCodeLine{00221\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ int32\_t\ u\_can\_2\ =\ u\_can;}
+\DoxyCodeLine{00222\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ int32\_t\ v\_can\_2\ =\ v\_can;}
+\DoxyCodeLine{00223\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ int16\_t\ d\_can\_2;}
+\DoxyCodeLine{00224\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ support\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00225\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ j=0;\ j<redun\_max\_dist;\ j++)\ \{}
+\DoxyCodeLine{00226\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ u\_can\_2\ +=\ redun\_dir\_u[i];}
+\DoxyCodeLine{00227\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ v\_can\_2\ +=\ redun\_dir\_v[i];}
+\DoxyCodeLine{00228\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (u\_can\_2<0\ ||\ v\_can\_2<0\ ||\ u\_can\_2>=D\_can\_width\ ||\ v\_can\_2>=D\_can\_height)}
+\DoxyCodeLine{00229\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{00230\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ d\_can\_2\ =\ *(D\_can+getAddressOffsetImage(u\_can\_2,v\_can\_2,D\_can\_width));}
+\DoxyCodeLine{00231\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (d\_can\_2>=0\ \&\&\ abs(d\_can-\/d\_can\_2)<=redun\_threshold)\ \{}
+\DoxyCodeLine{00232\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ support\ =\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00233\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{00234\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00235\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00236\ }
+\DoxyCodeLine{00237\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ if\ we\ have\ no\ support\ =>\ point\ is\ not\ redundant}}
+\DoxyCodeLine{00238\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!support)\ \{}
+\DoxyCodeLine{00239\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ redundant\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00240\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{00241\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00242\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00243\ }
+\DoxyCodeLine{00244\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ invalidate\ support\ point\ if\ it\ is\ redundant}}
+\DoxyCodeLine{00245\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (redundant)}
+\DoxyCodeLine{00246\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ *(D\_can+getAddressOffsetImage(u\_can,v\_can,D\_can\_width))\ =\ -\/1;}
+\DoxyCodeLine{00247\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00248\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00249\ \ \ \ \ \}}
+\DoxyCodeLine{00250\ \}}
+\DoxyCodeLine{00251\ }
+\DoxyCodeLine{00252\ \textcolor{keywordtype}{void}\ Elas::addCornerSupportPoints(vector<support\_pt>\ \&p\_support)\ \{}
+\DoxyCodeLine{00253\ }
+\DoxyCodeLine{00254\ \ \ \ \ \textcolor{comment}{//\ list\ of\ border\ points}}
+\DoxyCodeLine{00255\ \ \ \ \ vector<support\_pt>\ p\_border;}
+\DoxyCodeLine{00256\ \ \ \ \ p\_border.push\_back(support\_pt(0,0,0));}
+\DoxyCodeLine{00257\ \ \ \ \ p\_border.push\_back(support\_pt(0,height-\/1,0));}
+\DoxyCodeLine{00258\ \ \ \ \ p\_border.push\_back(support\_pt(width-\/1,0,0));}
+\DoxyCodeLine{00259\ \ \ \ \ p\_border.push\_back(support\_pt(width-\/1,height-\/1,0));}
+\DoxyCodeLine{00260\ }
+\DoxyCodeLine{00261\ \ \ \ \ \textcolor{comment}{//\ find\ closest\ d}}
+\DoxyCodeLine{00262\ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ i=0;\ i<p\_border.size();\ i++)\ \{}
+\DoxyCodeLine{00263\ \ \ \ \ \ \ \ \ int32\_t\ best\_dist\ =\ 10000000;}
+\DoxyCodeLine{00264\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ j=0;\ j<p\_support.size();\ j++)\ \{}
+\DoxyCodeLine{00265\ \ \ \ \ \ \ \ \ \ \ \ \ int32\_t\ du\ =\ p\_border[i].u-\/p\_support[j].u;}
+\DoxyCodeLine{00266\ \ \ \ \ \ \ \ \ \ \ \ \ int32\_t\ dv\ =\ p\_border[i].v-\/p\_support[j].v;}
+\DoxyCodeLine{00267\ \ \ \ \ \ \ \ \ \ \ \ \ int32\_t\ curr\_dist\ =\ du*du+dv*dv;}
+\DoxyCodeLine{00268\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (curr\_dist<best\_dist)\ \{}
+\DoxyCodeLine{00269\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ best\_dist\ =\ curr\_dist;}
+\DoxyCodeLine{00270\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ p\_border[i].d\ =\ p\_support[j].d;}
+\DoxyCodeLine{00271\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00272\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00273\ \ \ \ \ \}}
+\DoxyCodeLine{00274\ }
+\DoxyCodeLine{00275\ \ \ \ \ \textcolor{comment}{//\ for\ right\ image}}
+\DoxyCodeLine{00276\ \ \ \ \ p\_border.push\_back(support\_pt(p\_border[2].u+p\_border[2].d,p\_border[2].v,p\_border[2].d));}
+\DoxyCodeLine{00277\ \ \ \ \ p\_border.push\_back(support\_pt(p\_border[3].u+p\_border[3].d,p\_border[3].v,p\_border[3].d));}
+\DoxyCodeLine{00278\ }
+\DoxyCodeLine{00279\ \ \ \ \ \textcolor{comment}{//\ add\ border\ points\ to\ support\ points}}
+\DoxyCodeLine{00280\ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ i=0;\ i<p\_border.size();\ i++)}
+\DoxyCodeLine{00281\ \ \ \ \ \ \ \ \ p\_support.push\_back(p\_border[i]);}
+\DoxyCodeLine{00282\ \}}
+\DoxyCodeLine{00283\ }
+\DoxyCodeLine{00284\ \textcolor{keyword}{inline}\ int16\_t\ Elas::computeMatchingDisparity\ (\textcolor{keyword}{const}\ int32\_t\ \&u,\textcolor{keyword}{const}\ int32\_t\ \&v,uint8\_t*\ I1\_desc,uint8\_t*\ I2\_desc,\textcolor{keyword}{const}\ \textcolor{keywordtype}{bool}\ \&right\_image)\ \{}
+\DoxyCodeLine{00285\ }
+\DoxyCodeLine{00286\ \ \ \ \ \textcolor{keyword}{const}\ int32\_t\ u\_step\ \ \ \ \ \ =\ 2;}
+\DoxyCodeLine{00287\ \ \ \ \ \textcolor{keyword}{const}\ int32\_t\ v\_step\ \ \ \ \ \ =\ 2;}
+\DoxyCodeLine{00288\ \ \ \ \ \textcolor{keyword}{const}\ int32\_t\ window\_size\ =\ 3;}
+\DoxyCodeLine{00289\ }
+\DoxyCodeLine{00290\ \ \ \ \ int32\_t\ desc\_offset\_1\ =\ -\/16*u\_step-\/16*width*v\_step;}
+\DoxyCodeLine{00291\ \ \ \ \ int32\_t\ desc\_offset\_2\ =\ +16*u\_step-\/16*width*v\_step;}
+\DoxyCodeLine{00292\ \ \ \ \ int32\_t\ desc\_offset\_3\ =\ -\/16*u\_step+16*width*v\_step;}
+\DoxyCodeLine{00293\ \ \ \ \ int32\_t\ desc\_offset\_4\ =\ +16*u\_step+16*width*v\_step;}
+\DoxyCodeLine{00294\ }
+\DoxyCodeLine{00295\ \ \ \ \ \_\_m128i\ xmm1,xmm2,xmm3,xmm4,xmm5,xmm6;}
+\DoxyCodeLine{00296\ }
+\DoxyCodeLine{00297\ \ \ \ \ \textcolor{comment}{//\ check\ if\ we\ are\ inside\ the\ image\ region}}
+\DoxyCodeLine{00298\ \ \ \ \ \textcolor{keywordflow}{if}\ (u>=window\_size+u\_step\ \&\&\ u<=width-\/window\_size-\/1-\/u\_step\ \&\&\ v>=window\_size+v\_step\ \&\&\ v<=height-\/window\_size-\/1-\/v\_step)\ \{}
+\DoxyCodeLine{00299\ }
+\DoxyCodeLine{00300\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ compute\ desc\ and\ start\ addresses}}
+\DoxyCodeLine{00301\ \ \ \ \ \ \ \ \ int32\_t\ \ line\_offset\ =\ 16*width*v;}
+\DoxyCodeLine{00302\ \ \ \ \ \ \ \ \ uint8\_t\ *I1\_line\_addr,*I2\_line\_addr;}
+\DoxyCodeLine{00303\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!right\_image)\ \{}
+\DoxyCodeLine{00304\ \ \ \ \ \ \ \ \ \ \ \ \ I1\_line\_addr\ =\ I1\_desc+line\_offset;}
+\DoxyCodeLine{00305\ \ \ \ \ \ \ \ \ \ \ \ \ I2\_line\_addr\ =\ I2\_desc+line\_offset;}
+\DoxyCodeLine{00306\ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \{}
+\DoxyCodeLine{00307\ \ \ \ \ \ \ \ \ \ \ \ \ I1\_line\_addr\ =\ I2\_desc+line\_offset;}
+\DoxyCodeLine{00308\ \ \ \ \ \ \ \ \ \ \ \ \ I2\_line\_addr\ =\ I1\_desc+line\_offset;}
+\DoxyCodeLine{00309\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00310\ }
+\DoxyCodeLine{00311\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ compute\ I1\ block\ start\ addresses}}
+\DoxyCodeLine{00312\ \ \ \ \ \ \ \ \ uint8\_t*\ I1\_block\_addr\ =\ I1\_line\_addr+16*u;}
+\DoxyCodeLine{00313\ \ \ \ \ \ \ \ \ uint8\_t*\ I2\_block\_addr;}
+\DoxyCodeLine{00314\ }
+\DoxyCodeLine{00315\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ we\ require\ at\ least\ some\ texture}}
+\DoxyCodeLine{00316\ \ \ \ \ \ \ \ \ int32\_t\ sum\ =\ 0;}
+\DoxyCodeLine{00317\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ i=0;\ i<16;\ i++)}
+\DoxyCodeLine{00318\ \ \ \ \ \ \ \ \ \ \ \ \ sum\ +=\ abs((int32\_t)(*(I1\_block\_addr+i))-\/128);}
+\DoxyCodeLine{00319\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (sum<param.support\_texture)}
+\DoxyCodeLine{00320\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ -\/1;}
+\DoxyCodeLine{00321\ }
+\DoxyCodeLine{00322\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ load\ first\ blocks\ to\ xmm\ registers}}
+\DoxyCodeLine{00323\ \ \ \ \ \ \ \ \ xmm1\ =\ \_mm\_load\_si128((\_\_m128i*)(I1\_block\_addr+desc\_offset\_1));}
+\DoxyCodeLine{00324\ \ \ \ \ \ \ \ \ xmm2\ =\ \_mm\_load\_si128((\_\_m128i*)(I1\_block\_addr+desc\_offset\_2));}
+\DoxyCodeLine{00325\ \ \ \ \ \ \ \ \ xmm3\ =\ \_mm\_load\_si128((\_\_m128i*)(I1\_block\_addr+desc\_offset\_3));}
+\DoxyCodeLine{00326\ \ \ \ \ \ \ \ \ xmm4\ =\ \_mm\_load\_si128((\_\_m128i*)(I1\_block\_addr+desc\_offset\_4));}
+\DoxyCodeLine{00327\ }
+\DoxyCodeLine{00328\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ declare\ match\ energy\ for\ each\ disparity}}
+\DoxyCodeLine{00329\ \ \ \ \ \ \ \ \ int32\_t\ u\_warp;}
+\DoxyCodeLine{00330\ }
+\DoxyCodeLine{00331\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ best\ match}}
+\DoxyCodeLine{00332\ \ \ \ \ \ \ \ \ int16\_t\ min\_1\_E\ =\ 32767;}
+\DoxyCodeLine{00333\ \ \ \ \ \ \ \ \ int16\_t\ min\_1\_d\ =\ -\/1;}
+\DoxyCodeLine{00334\ \ \ \ \ \ \ \ \ int16\_t\ min\_2\_E\ =\ 32767;}
+\DoxyCodeLine{00335\ \ \ \ \ \ \ \ \ int16\_t\ min\_2\_d\ =\ -\/1;}
+\DoxyCodeLine{00336\ }
+\DoxyCodeLine{00337\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ get\ valid\ disparity\ range}}
+\DoxyCodeLine{00338\ \ \ \ \ \ \ \ \ int32\_t\ disp\_min\_valid\ =\ max(param.disp\_min,0);}
+\DoxyCodeLine{00339\ \ \ \ \ \ \ \ \ int32\_t\ disp\_max\_valid\ =\ param.disp\_max;}
+\DoxyCodeLine{00340\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!right\_image)\ disp\_max\_valid\ =\ min(param.disp\_max,u-\/window\_size-\/u\_step);}
+\DoxyCodeLine{00341\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}\ \ \ \ \ \ \ \ \ \ \ \ \ \ disp\_max\_valid\ =\ min(param.disp\_max,width-\/u-\/window\_size-\/u\_step);}
+\DoxyCodeLine{00342\ }
+\DoxyCodeLine{00343\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ assume,\ that\ we\ can\ compute\ at\ least\ 10\ disparities\ for\ this\ pixel}}
+\DoxyCodeLine{00344\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (disp\_max\_valid-\/disp\_min\_valid<10)}
+\DoxyCodeLine{00345\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ -\/1;}
+\DoxyCodeLine{00346\ }
+\DoxyCodeLine{00347\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ for\ all\ disparities\ do}}
+\DoxyCodeLine{00348\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (int16\_t\ d=disp\_min\_valid;\ d<=disp\_max\_valid;\ d++)\ \{}
+\DoxyCodeLine{00349\ }
+\DoxyCodeLine{00350\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ warp\ u\ coordinate}}
+\DoxyCodeLine{00351\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!right\_image)\ u\_warp\ =\ u-\/d;}
+\DoxyCodeLine{00352\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}\ \ \ \ \ \ \ \ \ \ \ \ \ \ u\_warp\ =\ u+d;}
+\DoxyCodeLine{00353\ }
+\DoxyCodeLine{00354\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ compute\ I2\ block\ start\ addresses}}
+\DoxyCodeLine{00355\ \ \ \ \ \ \ \ \ \ \ \ \ I2\_block\_addr\ =\ I2\_line\_addr+16*u\_warp;}
+\DoxyCodeLine{00356\ }
+\DoxyCodeLine{00357\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ compute\ match\ energy\ at\ this\ disparity}}
+\DoxyCodeLine{00358\ \ \ \ \ \ \ \ \ \ \ \ \ xmm6\ =\ \_mm\_load\_si128((\_\_m128i*)(I2\_block\_addr+desc\_offset\_1));}
+\DoxyCodeLine{00359\ \ \ \ \ \ \ \ \ \ \ \ \ xmm6\ =\ \_mm\_sad\_epu8(xmm1,xmm6);}
+\DoxyCodeLine{00360\ \ \ \ \ \ \ \ \ \ \ \ \ xmm5\ =\ \_mm\_load\_si128((\_\_m128i*)(I2\_block\_addr+desc\_offset\_2));}
+\DoxyCodeLine{00361\ \ \ \ \ \ \ \ \ \ \ \ \ xmm6\ =\ \_mm\_add\_epi16(\_mm\_sad\_epu8(xmm2,xmm5),xmm6);}
+\DoxyCodeLine{00362\ \ \ \ \ \ \ \ \ \ \ \ \ xmm5\ =\ \_mm\_load\_si128((\_\_m128i*)(I2\_block\_addr+desc\_offset\_3));}
+\DoxyCodeLine{00363\ \ \ \ \ \ \ \ \ \ \ \ \ xmm6\ =\ \_mm\_add\_epi16(\_mm\_sad\_epu8(xmm3,xmm5),xmm6);}
+\DoxyCodeLine{00364\ \ \ \ \ \ \ \ \ \ \ \ \ xmm5\ =\ \_mm\_load\_si128((\_\_m128i*)(I2\_block\_addr+desc\_offset\_4));}
+\DoxyCodeLine{00365\ \ \ \ \ \ \ \ \ \ \ \ \ xmm6\ =\ \_mm\_add\_epi16(\_mm\_sad\_epu8(xmm4,xmm5),xmm6);}
+\DoxyCodeLine{00366\ \ \ \ \ \ \ \ \ \ \ \ \ sum\ \ =\ \_mm\_extract\_epi16(xmm6,0)+\_mm\_extract\_epi16(xmm6,4);}
+\DoxyCodeLine{00367\ }
+\DoxyCodeLine{00368\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ best\ +\ second\ best\ match}}
+\DoxyCodeLine{00369\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (sum<min\_1\_E)\ \{}
+\DoxyCodeLine{00370\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ min\_2\_E\ =\ min\_1\_E;}
+\DoxyCodeLine{00371\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ min\_2\_d\ =\ min\_1\_d;}
+\DoxyCodeLine{00372\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ min\_1\_E\ =\ sum;}
+\DoxyCodeLine{00373\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ min\_1\_d\ =\ d;}
+\DoxyCodeLine{00374\ \ \ \ \ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (sum<min\_2\_E)\ \{}
+\DoxyCodeLine{00375\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ min\_2\_E\ =\ sum;}
+\DoxyCodeLine{00376\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ min\_2\_d\ =\ d;}
+\DoxyCodeLine{00377\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00378\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00379\ }
+\DoxyCodeLine{00380\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ check\ if\ best\ and\ second\ best\ match\ are\ available\ and\ if\ matching\ ratio\ is\ sufficient}}
+\DoxyCodeLine{00381\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (min\_1\_d>=0\ \&\&\ min\_2\_d>=0\ \&\&\ (\textcolor{keywordtype}{float})min\_1\_E<param.support\_threshold*(\textcolor{keywordtype}{float})min\_2\_E)}
+\DoxyCodeLine{00382\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ min\_1\_d;}
+\DoxyCodeLine{00383\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{00384\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ -\/1;}
+\DoxyCodeLine{00385\ }
+\DoxyCodeLine{00386\ \ \ \ \ \}\ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{00387\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ -\/1;}
+\DoxyCodeLine{00388\ \}}
+\DoxyCodeLine{00389\ }
+\DoxyCodeLine{00390\ vector<Elas::support\_pt>\ Elas::computeSupportMatches\ (uint8\_t*\ I1\_desc,uint8\_t*\ I2\_desc)\ \{}
+\DoxyCodeLine{00391\ }
+\DoxyCodeLine{00392\ \ \ \ \ \textcolor{comment}{//\ be\ sure\ that\ at\ half\ resolution\ we\ only\ need\ data}}
+\DoxyCodeLine{00393\ \ \ \ \ \textcolor{comment}{//\ from\ every\ second\ line!}}
+\DoxyCodeLine{00394\ \ \ \ \ int32\_t\ D\_candidate\_stepsize\ =\ param.candidate\_stepsize;}
+\DoxyCodeLine{00395\ \ \ \ \ \textcolor{keywordflow}{if}\ (param.subsampling)}
+\DoxyCodeLine{00396\ \ \ \ \ \ \ \ \ D\_candidate\_stepsize\ +=\ D\_candidate\_stepsize\%2;}
+\DoxyCodeLine{00397\ }
+\DoxyCodeLine{00398\ \ \ \ \ \textcolor{comment}{//\ create\ matrix\ for\ saving\ disparity\ candidates}}
+\DoxyCodeLine{00399\ \ \ \ \ int32\_t\ D\_can\_width\ \ =\ 0;}
+\DoxyCodeLine{00400\ \ \ \ \ int32\_t\ D\_can\_height\ =\ 0;}
+\DoxyCodeLine{00401\ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ u=0;\ u<width;\ \ u+=D\_candidate\_stepsize)\ D\_can\_width++;}
+\DoxyCodeLine{00402\ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ v=0;\ v<height;\ v+=D\_candidate\_stepsize)\ D\_can\_height++;}
+\DoxyCodeLine{00403\ \ \ \ \ int16\_t*\ D\_can\ =\ (int16\_t*)calloc(D\_can\_width*D\_can\_height,\textcolor{keyword}{sizeof}(int16\_t));}
+\DoxyCodeLine{00404\ }
+\DoxyCodeLine{00405\ \ \ \ \ \textcolor{comment}{//\ loop\ variables}}
+\DoxyCodeLine{00406\ \ \ \ \ int32\_t\ u,v;}
+\DoxyCodeLine{00407\ \ \ \ \ int16\_t\ d,d2;}
+\DoxyCodeLine{00408\ }
+\DoxyCodeLine{00409\ \ \ \ \ \textcolor{comment}{//\ for\ all\ point\ candidates\ in\ image\ 1\ do}}
+\DoxyCodeLine{00410\ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ u\_can=1;\ u\_can<D\_can\_width;\ u\_can++)\ \{}
+\DoxyCodeLine{00411\ \ \ \ \ \ \ \ \ u\ =\ u\_can*D\_candidate\_stepsize;}
+\DoxyCodeLine{00412\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ v\_can=1;\ v\_can<D\_can\_height;\ v\_can++)\ \{}
+\DoxyCodeLine{00413\ \ \ \ \ \ \ \ \ \ \ \ \ v\ =\ v\_can*D\_candidate\_stepsize;}
+\DoxyCodeLine{00414\ }
+\DoxyCodeLine{00415\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ initialize\ disparity\ candidate\ to\ invalid}}
+\DoxyCodeLine{00416\ \ \ \ \ \ \ \ \ \ \ \ \ *(D\_can+getAddressOffsetImage(u\_can,v\_can,D\_can\_width))\ =\ -\/1;}
+\DoxyCodeLine{00417\ }
+\DoxyCodeLine{00418\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ find\ forwards}}
+\DoxyCodeLine{00419\ \ \ \ \ \ \ \ \ \ \ \ \ d\ =\ computeMatchingDisparity(u,v,I1\_desc,I2\_desc,\textcolor{keyword}{false});}
+\DoxyCodeLine{00420\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (d>=0)\ \{}
+\DoxyCodeLine{00421\ }
+\DoxyCodeLine{00422\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ find\ backwards}}
+\DoxyCodeLine{00423\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ d2\ =\ computeMatchingDisparity(u-\/d,v,I1\_desc,I2\_desc,\textcolor{keyword}{true});}
+\DoxyCodeLine{00424\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (d2>=0\ \&\&\ abs(d-\/d2)<=param.lr\_threshold)}
+\DoxyCodeLine{00425\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ *(D\_can+getAddressOffsetImage(u\_can,v\_can,D\_can\_width))\ =\ d;}
+\DoxyCodeLine{00426\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00427\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00428\ \ \ \ \ \}}
+\DoxyCodeLine{00429\ }
+\DoxyCodeLine{00430\ \ \ \ \ \textcolor{comment}{//\ remove\ inconsistent\ support\ points}}
+\DoxyCodeLine{00431\ \ \ \ \ removeInconsistentSupportPoints(D\_can,D\_can\_width,D\_can\_height);}
+\DoxyCodeLine{00432\ }
+\DoxyCodeLine{00433\ \ \ \ \ \textcolor{comment}{//\ remove\ support\ points\ on\ straight\ lines,\ since\ they\ are\ redundant}}
+\DoxyCodeLine{00434\ \ \ \ \ \textcolor{comment}{//\ this\ reduces\ the\ number\ of\ triangles\ a\ little\ bit\ and\ hence\ speeds\ up}}
+\DoxyCodeLine{00435\ \ \ \ \ \textcolor{comment}{//\ the\ triangulation\ process}}
+\DoxyCodeLine{00436\ \ \ \ \ removeRedundantSupportPoints(D\_can,D\_can\_width,D\_can\_height,5,1,\textcolor{keyword}{true});}
+\DoxyCodeLine{00437\ \ \ \ \ removeRedundantSupportPoints(D\_can,D\_can\_width,D\_can\_height,5,1,\textcolor{keyword}{false});}
+\DoxyCodeLine{00438\ }
+\DoxyCodeLine{00439\ \ \ \ \ \textcolor{comment}{//\ move\ support\ points\ from\ image\ representation\ into\ a\ vector\ representation}}
+\DoxyCodeLine{00440\ \ \ \ \ vector<support\_pt>\ p\_support;}
+\DoxyCodeLine{00441\ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ u\_can=1;\ u\_can<D\_can\_width;\ u\_can++)}
+\DoxyCodeLine{00442\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ v\_can=1;\ v\_can<D\_can\_height;\ v\_can++)}
+\DoxyCodeLine{00443\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (*(D\_can+getAddressOffsetImage(u\_can,v\_can,D\_can\_width))>=0)}
+\DoxyCodeLine{00444\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ p\_support.push\_back(support\_pt(u\_can*D\_candidate\_stepsize,}
+\DoxyCodeLine{00445\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ v\_can*D\_candidate\_stepsize,}
+\DoxyCodeLine{00446\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ *(D\_can+getAddressOffsetImage(u\_can,v\_can,D\_can\_width))));}
+\DoxyCodeLine{00447\ }
+\DoxyCodeLine{00448\ \ \ \ \ \textcolor{comment}{//\ if\ flag\ is\ set,\ add\ support\ points\ in\ image\ corners}}
+\DoxyCodeLine{00449\ \ \ \ \ \textcolor{comment}{//\ with\ the\ same\ disparity\ as\ the\ nearest\ neighbor\ support\ point}}
+\DoxyCodeLine{00450\ \ \ \ \ \textcolor{keywordflow}{if}\ (param.add\_corners)}
+\DoxyCodeLine{00451\ \ \ \ \ \ \ \ \ addCornerSupportPoints(p\_support);}
+\DoxyCodeLine{00452\ }
+\DoxyCodeLine{00453\ \ \ \ \ \textcolor{comment}{//\ free\ memory}}
+\DoxyCodeLine{00454\ \ \ \ \ free(D\_can);}
+\DoxyCodeLine{00455\ }
+\DoxyCodeLine{00456\ \ \ \ \ \textcolor{comment}{//\ return\ support\ point\ vector}}
+\DoxyCodeLine{00457\ \ \ \ \ \textcolor{keywordflow}{return}\ p\_support;}
+\DoxyCodeLine{00458\ \}}
+\DoxyCodeLine{00459\ }
+\DoxyCodeLine{00460\ vector<Elas::triangle>\ Elas::computeDelaunayTriangulation\ (vector<support\_pt>\ p\_support,int32\_t\ right\_image)\ \{}
+\DoxyCodeLine{00461\ }
+\DoxyCodeLine{00462\ \ \ \ \ \textcolor{comment}{//\ input/output\ structure\ for\ triangulation}}
+\DoxyCodeLine{00463\ \ \ \ \ \textcolor{keyword}{struct\ }triangulateio\ in,\ out;}
+\DoxyCodeLine{00464\ \ \ \ \ int32\_t\ k;}
+\DoxyCodeLine{00465\ }
+\DoxyCodeLine{00466\ \ \ \ \ \textcolor{comment}{//\ inputs}}
+\DoxyCodeLine{00467\ \ \ \ \ in.numberofpoints\ =\ p\_support.size();}
+\DoxyCodeLine{00468\ \ \ \ \ in.pointlist\ =\ (\textcolor{keywordtype}{float}*)malloc(in.numberofpoints*2*\textcolor{keyword}{sizeof}(\textcolor{keywordtype}{float}));}
+\DoxyCodeLine{00469\ \ \ \ \ k=0;}
+\DoxyCodeLine{00470\ \ \ \ \ \textcolor{keywordflow}{if}\ (!right\_image)\ \{}
+\DoxyCodeLine{00471\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ i=0;\ i<p\_support.size();\ i++)\ \{}
+\DoxyCodeLine{00472\ \ \ \ \ \ \ \ \ \ \ \ \ in.pointlist[k++]\ =\ p\_support[i].u;}
+\DoxyCodeLine{00473\ \ \ \ \ \ \ \ \ \ \ \ \ in.pointlist[k++]\ =\ p\_support[i].v;}
+\DoxyCodeLine{00474\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00475\ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \{}
+\DoxyCodeLine{00476\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ i=0;\ i<p\_support.size();\ i++)\ \{}
+\DoxyCodeLine{00477\ \ \ \ \ \ \ \ \ \ \ \ \ in.pointlist[k++]\ =\ p\_support[i].u-\/p\_support[i].d;}
+\DoxyCodeLine{00478\ \ \ \ \ \ \ \ \ \ \ \ \ in.pointlist[k++]\ =\ p\_support[i].v;}
+\DoxyCodeLine{00479\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00480\ \ \ \ \ \}}
+\DoxyCodeLine{00481\ \ \ \ \ in.numberofpointattributes\ =\ 0;}
+\DoxyCodeLine{00482\ \ \ \ \ in.pointattributelist\ \ \ \ \ \ =\ NULL;}
+\DoxyCodeLine{00483\ \ \ \ \ in.pointmarkerlist\ \ \ \ \ \ \ \ \ =\ NULL;}
+\DoxyCodeLine{00484\ \ \ \ \ in.numberofsegments\ \ \ \ \ \ \ \ =\ 0;}
+\DoxyCodeLine{00485\ \ \ \ \ in.numberofholes\ \ \ \ \ \ \ \ \ \ \ =\ 0;}
+\DoxyCodeLine{00486\ \ \ \ \ in.numberofregions\ \ \ \ \ \ \ \ \ =\ 0;}
+\DoxyCodeLine{00487\ \ \ \ \ in.regionlist\ \ \ \ \ \ \ \ \ \ \ \ \ \ =\ NULL;}
+\DoxyCodeLine{00488\ }
+\DoxyCodeLine{00489\ \ \ \ \ \textcolor{comment}{//\ outputs}}
+\DoxyCodeLine{00490\ \ \ \ \ out.pointlist\ \ \ \ \ \ \ \ \ \ \ \ \ \ =\ NULL;}
+\DoxyCodeLine{00491\ \ \ \ \ out.pointattributelist\ \ \ \ \ =\ NULL;}
+\DoxyCodeLine{00492\ \ \ \ \ out.pointmarkerlist\ \ \ \ \ \ \ \ =\ NULL;}
+\DoxyCodeLine{00493\ \ \ \ \ out.trianglelist\ \ \ \ \ \ \ \ \ \ \ =\ NULL;}
+\DoxyCodeLine{00494\ \ \ \ \ out.triangleattributelist\ \ =\ NULL;}
+\DoxyCodeLine{00495\ \ \ \ \ out.neighborlist\ \ \ \ \ \ \ \ \ \ \ =\ NULL;}
+\DoxyCodeLine{00496\ \ \ \ \ out.segmentlist\ \ \ \ \ \ \ \ \ \ \ \ =\ NULL;}
+\DoxyCodeLine{00497\ \ \ \ \ out.segmentmarkerlist\ \ \ \ \ \ =\ NULL;}
+\DoxyCodeLine{00498\ \ \ \ \ out.edgelist\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ =\ NULL;}
+\DoxyCodeLine{00499\ \ \ \ \ out.edgemarkerlist\ \ \ \ \ \ \ \ \ =\ NULL;}
+\DoxyCodeLine{00500\ }
+\DoxyCodeLine{00501\ \ \ \ \ \textcolor{comment}{//\ do\ triangulation\ (z=zero-\/based,\ n=neighbors,\ Q=quiet,\ B=no\ boundary\ markers)}}
+\DoxyCodeLine{00502\ \ \ \ \ \textcolor{keywordtype}{char}\ parameters[]\ =\ \textcolor{stringliteral}{"{}zQB"{}};}
+\DoxyCodeLine{00503\ \ \ \ \ triangulate(parameters,\ \&in,\ \&out,\ NULL);}
+\DoxyCodeLine{00504\ }
+\DoxyCodeLine{00505\ \ \ \ \ \textcolor{comment}{//\ put\ resulting\ triangles\ into\ vector\ tri}}
+\DoxyCodeLine{00506\ \ \ \ \ vector<triangle>\ tri;}
+\DoxyCodeLine{00507\ \ \ \ \ k=0;}
+\DoxyCodeLine{00508\ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ i=0;\ i<out.numberoftriangles;\ i++)\ \{}
+\DoxyCodeLine{00509\ \ \ \ \ \ \ \ \ tri.push\_back(triangle(out.trianglelist[k],out.trianglelist[k+1],out.trianglelist[k+2]));}
+\DoxyCodeLine{00510\ \ \ \ \ \ \ \ \ k+=3;}
+\DoxyCodeLine{00511\ \ \ \ \ \}}
+\DoxyCodeLine{00512\ }
+\DoxyCodeLine{00513\ \ \ \ \ \textcolor{comment}{//\ free\ memory\ used\ for\ triangulation}}
+\DoxyCodeLine{00514\ \ \ \ \ free(in.pointlist);}
+\DoxyCodeLine{00515\ \ \ \ \ free(out.pointlist);}
+\DoxyCodeLine{00516\ \ \ \ \ free(out.trianglelist);}
+\DoxyCodeLine{00517\ }
+\DoxyCodeLine{00518\ \ \ \ \ \textcolor{comment}{//\ return\ triangles}}
+\DoxyCodeLine{00519\ \ \ \ \ \textcolor{keywordflow}{return}\ tri;}
+\DoxyCodeLine{00520\ \}}
+\DoxyCodeLine{00521\ }
+\DoxyCodeLine{00522\ \textcolor{keywordtype}{void}\ Elas::computeDisparityPlanes\ (vector<support\_pt>\ p\_support,vector<triangle>\ \&tri,int32\_t\ right\_image)\ \{}
+\DoxyCodeLine{00523\ }
+\DoxyCodeLine{00524\ \ \ \ \ \textcolor{comment}{//\ init\ matrices}}
+\DoxyCodeLine{00525\ \ \ \ \ Matrix\ A(3,3);}
+\DoxyCodeLine{00526\ \ \ \ \ Matrix\ b(3,1);}
+\DoxyCodeLine{00527\ }
+\DoxyCodeLine{00528\ \ \ \ \ \textcolor{comment}{//\ for\ all\ triangles\ do}}
+\DoxyCodeLine{00529\ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ i=0;\ i<tri.size();\ i++)\ \{}
+\DoxyCodeLine{00530\ }
+\DoxyCodeLine{00531\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ get\ triangle\ corner\ indices}}
+\DoxyCodeLine{00532\ \ \ \ \ \ \ \ \ int32\_t\ c1\ =\ tri[i].c1;}
+\DoxyCodeLine{00533\ \ \ \ \ \ \ \ \ int32\_t\ c2\ =\ tri[i].c2;}
+\DoxyCodeLine{00534\ \ \ \ \ \ \ \ \ int32\_t\ c3\ =\ tri[i].c3;}
+\DoxyCodeLine{00535\ }
+\DoxyCodeLine{00536\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ compute\ matrix\ A\ for\ linear\ system\ of\ left\ triangle}}
+\DoxyCodeLine{00537\ \ \ \ \ \ \ \ \ A.val[0][0]\ =\ p\_support[c1].u;}
+\DoxyCodeLine{00538\ \ \ \ \ \ \ \ \ A.val[1][0]\ =\ p\_support[c2].u;}
+\DoxyCodeLine{00539\ \ \ \ \ \ \ \ \ A.val[2][0]\ =\ p\_support[c3].u;}
+\DoxyCodeLine{00540\ \ \ \ \ \ \ \ \ A.val[0][1]\ =\ p\_support[c1].v;\ A.val[0][2]\ =\ 1;}
+\DoxyCodeLine{00541\ \ \ \ \ \ \ \ \ A.val[1][1]\ =\ p\_support[c2].v;\ A.val[1][2]\ =\ 1;}
+\DoxyCodeLine{00542\ \ \ \ \ \ \ \ \ A.val[2][1]\ =\ p\_support[c3].v;\ A.val[2][2]\ =\ 1;}
+\DoxyCodeLine{00543\ }
+\DoxyCodeLine{00544\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ compute\ vector\ b\ for\ linear\ system\ (containing\ the\ disparities)}}
+\DoxyCodeLine{00545\ \ \ \ \ \ \ \ \ b.val[0][0]\ =\ p\_support[c1].d;}
+\DoxyCodeLine{00546\ \ \ \ \ \ \ \ \ b.val[1][0]\ =\ p\_support[c2].d;}
+\DoxyCodeLine{00547\ \ \ \ \ \ \ \ \ b.val[2][0]\ =\ p\_support[c3].d;}
+\DoxyCodeLine{00548\ }
+\DoxyCodeLine{00549\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ on\ success\ of\ gauss\ jordan\ elimination}}
+\DoxyCodeLine{00550\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (b.solve(A))\ \{}
+\DoxyCodeLine{00551\ }
+\DoxyCodeLine{00552\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ grab\ results\ from\ b}}
+\DoxyCodeLine{00553\ \ \ \ \ \ \ \ \ \ \ \ \ tri[i].t1a\ =\ b.val[0][0];}
+\DoxyCodeLine{00554\ \ \ \ \ \ \ \ \ \ \ \ \ tri[i].t1b\ =\ b.val[1][0];}
+\DoxyCodeLine{00555\ \ \ \ \ \ \ \ \ \ \ \ \ tri[i].t1c\ =\ b.val[2][0];}
+\DoxyCodeLine{00556\ }
+\DoxyCodeLine{00557\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ otherwise:\ invalid}}
+\DoxyCodeLine{00558\ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \{}
+\DoxyCodeLine{00559\ \ \ \ \ \ \ \ \ \ \ \ \ tri[i].t1a\ =\ 0;}
+\DoxyCodeLine{00560\ \ \ \ \ \ \ \ \ \ \ \ \ tri[i].t1b\ =\ 0;}
+\DoxyCodeLine{00561\ \ \ \ \ \ \ \ \ \ \ \ \ tri[i].t1c\ =\ 0;}
+\DoxyCodeLine{00562\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00563\ }
+\DoxyCodeLine{00564\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ compute\ matrix\ A\ for\ linear\ system\ of\ right\ triangle}}
+\DoxyCodeLine{00565\ \ \ \ \ \ \ \ \ A.val[0][0]\ =\ p\_support[c1].u-\/p\_support[c1].d;}
+\DoxyCodeLine{00566\ \ \ \ \ \ \ \ \ A.val[1][0]\ =\ p\_support[c2].u-\/p\_support[c2].d;}
+\DoxyCodeLine{00567\ \ \ \ \ \ \ \ \ A.val[2][0]\ =\ p\_support[c3].u-\/p\_support[c3].d;}
+\DoxyCodeLine{00568\ \ \ \ \ \ \ \ \ A.val[0][1]\ =\ p\_support[c1].v;\ A.val[0][2]\ =\ 1;}
+\DoxyCodeLine{00569\ \ \ \ \ \ \ \ \ A.val[1][1]\ =\ p\_support[c2].v;\ A.val[1][2]\ =\ 1;}
+\DoxyCodeLine{00570\ \ \ \ \ \ \ \ \ A.val[2][1]\ =\ p\_support[c3].v;\ A.val[2][2]\ =\ 1;}
+\DoxyCodeLine{00571\ }
+\DoxyCodeLine{00572\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ compute\ vector\ b\ for\ linear\ system\ (containing\ the\ disparities)}}
+\DoxyCodeLine{00573\ \ \ \ \ \ \ \ \ b.val[0][0]\ =\ p\_support[c1].d;}
+\DoxyCodeLine{00574\ \ \ \ \ \ \ \ \ b.val[1][0]\ =\ p\_support[c2].d;}
+\DoxyCodeLine{00575\ \ \ \ \ \ \ \ \ b.val[2][0]\ =\ p\_support[c3].d;}
+\DoxyCodeLine{00576\ }
+\DoxyCodeLine{00577\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ on\ success\ of\ gauss\ jordan\ elimination}}
+\DoxyCodeLine{00578\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (b.solve(A))\ \{}
+\DoxyCodeLine{00579\ }
+\DoxyCodeLine{00580\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ grab\ results\ from\ b}}
+\DoxyCodeLine{00581\ \ \ \ \ \ \ \ \ \ \ \ \ tri[i].t2a\ =\ b.val[0][0];}
+\DoxyCodeLine{00582\ \ \ \ \ \ \ \ \ \ \ \ \ tri[i].t2b\ =\ b.val[1][0];}
+\DoxyCodeLine{00583\ \ \ \ \ \ \ \ \ \ \ \ \ tri[i].t2c\ =\ b.val[2][0];}
+\DoxyCodeLine{00584\ }
+\DoxyCodeLine{00585\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ otherwise:\ invalid}}
+\DoxyCodeLine{00586\ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \{}
+\DoxyCodeLine{00587\ \ \ \ \ \ \ \ \ \ \ \ \ tri[i].t2a\ =\ 0;}
+\DoxyCodeLine{00588\ \ \ \ \ \ \ \ \ \ \ \ \ tri[i].t2b\ =\ 0;}
+\DoxyCodeLine{00589\ \ \ \ \ \ \ \ \ \ \ \ \ tri[i].t2c\ =\ 0;}
+\DoxyCodeLine{00590\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00591\ \ \ \ \ \}}
+\DoxyCodeLine{00592\ \}}
+\DoxyCodeLine{00593\ }
+\DoxyCodeLine{00594\ \textcolor{keywordtype}{void}\ Elas::createGrid(vector<support\_pt>\ p\_support,int32\_t*\ disparity\_grid,int32\_t*\ grid\_dims,\textcolor{keywordtype}{bool}\ right\_image)\ \{}
+\DoxyCodeLine{00595\ }
+\DoxyCodeLine{00596\ \ \ \ \ \textcolor{comment}{//\ get\ grid\ dimensions}}
+\DoxyCodeLine{00597\ \ \ \ \ int32\_t\ grid\_width\ \ =\ grid\_dims[1];}
+\DoxyCodeLine{00598\ \ \ \ \ int32\_t\ grid\_height\ =\ grid\_dims[2];}
+\DoxyCodeLine{00599\ }
+\DoxyCodeLine{00600\ \ \ \ \ \textcolor{comment}{//\ allocate\ temporary\ memory}}
+\DoxyCodeLine{00601\ \ \ \ \ int32\_t*\ temp1\ =\ (int32\_t*)calloc((param.disp\_max+1)*grid\_height*grid\_width,\textcolor{keyword}{sizeof}(int32\_t));}
+\DoxyCodeLine{00602\ \ \ \ \ int32\_t*\ temp2\ =\ (int32\_t*)calloc((param.disp\_max+1)*grid\_height*grid\_width,\textcolor{keyword}{sizeof}(int32\_t));}
+\DoxyCodeLine{00603\ }
+\DoxyCodeLine{00604\ \ \ \ \ \textcolor{comment}{//\ for\ all\ support\ points\ do}}
+\DoxyCodeLine{00605\ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ i=0;\ i<p\_support.size();\ i++)\ \{}
+\DoxyCodeLine{00606\ }
+\DoxyCodeLine{00607\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ compute\ disparity\ range\ to\ fill\ for\ this\ support\ point}}
+\DoxyCodeLine{00608\ \ \ \ \ \ \ \ \ int32\_t\ x\_curr\ =\ p\_support[i].u;}
+\DoxyCodeLine{00609\ \ \ \ \ \ \ \ \ int32\_t\ y\_curr\ =\ p\_support[i].v;}
+\DoxyCodeLine{00610\ \ \ \ \ \ \ \ \ int32\_t\ d\_curr\ =\ p\_support[i].d;}
+\DoxyCodeLine{00611\ \ \ \ \ \ \ \ \ int32\_t\ d\_min\ \ =\ max(d\_curr-\/1,0);}
+\DoxyCodeLine{00612\ \ \ \ \ \ \ \ \ int32\_t\ d\_max\ \ =\ min(d\_curr+1,param.disp\_max);}
+\DoxyCodeLine{00613\ }
+\DoxyCodeLine{00614\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ fill\ disparity\ grid\ helper}}
+\DoxyCodeLine{00615\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ d=d\_min;\ d<=d\_max;\ d++)\ \{}
+\DoxyCodeLine{00616\ \ \ \ \ \ \ \ \ \ \ \ \ int32\_t\ x;}
+\DoxyCodeLine{00617\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!right\_image)}
+\DoxyCodeLine{00618\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ x\ =\ floor((\textcolor{keywordtype}{float})(x\_curr/param.grid\_size));}
+\DoxyCodeLine{00619\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{00620\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ x\ =\ floor((\textcolor{keywordtype}{float})(x\_curr-\/d\_curr)/(\textcolor{keywordtype}{float})param.grid\_size);}
+\DoxyCodeLine{00621\ \ \ \ \ \ \ \ \ \ \ \ \ int32\_t\ y\ =\ floor((\textcolor{keywordtype}{float})y\_curr/(\textcolor{keywordtype}{float})param.grid\_size);}
+\DoxyCodeLine{00622\ }
+\DoxyCodeLine{00623\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ point\ may\ potentially\ lay\ outside\ (corner\ points)}}
+\DoxyCodeLine{00624\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (x>=0\ \&\&\ x<grid\_width\ \&\&y>=0\ \&\&\ y<grid\_height)\ \{}
+\DoxyCodeLine{00625\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ int32\_t\ addr\ =\ getAddressOffsetGrid(x,y,d,grid\_width,param.disp\_max+1);}
+\DoxyCodeLine{00626\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ *(temp1+addr)\ =\ 1;}
+\DoxyCodeLine{00627\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00628\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00629\ \ \ \ \ \}}
+\DoxyCodeLine{00630\ }
+\DoxyCodeLine{00631\ \ \ \ \ \textcolor{comment}{//\ diffusion\ pointers}}
+\DoxyCodeLine{00632\ \ \ \ \ \textcolor{keyword}{const}\ int32\_t*\ tl\ =\ temp1\ +\ (0*grid\_width+0)*(param.disp\_max+1);}
+\DoxyCodeLine{00633\ \ \ \ \ \textcolor{keyword}{const}\ int32\_t*\ tc\ =\ temp1\ +\ (0*grid\_width+1)*(param.disp\_max+1);}
+\DoxyCodeLine{00634\ \ \ \ \ \textcolor{keyword}{const}\ int32\_t*\ tr\ =\ temp1\ +\ (0*grid\_width+2)*(param.disp\_max+1);}
+\DoxyCodeLine{00635\ \ \ \ \ \textcolor{keyword}{const}\ int32\_t*\ cl\ =\ temp1\ +\ (1*grid\_width+0)*(param.disp\_max+1);}
+\DoxyCodeLine{00636\ \ \ \ \ \textcolor{keyword}{const}\ int32\_t*\ cc\ =\ temp1\ +\ (1*grid\_width+1)*(param.disp\_max+1);}
+\DoxyCodeLine{00637\ \ \ \ \ \textcolor{keyword}{const}\ int32\_t*\ cr\ =\ temp1\ +\ (1*grid\_width+2)*(param.disp\_max+1);}
+\DoxyCodeLine{00638\ \ \ \ \ \textcolor{keyword}{const}\ int32\_t*\ bl\ =\ temp1\ +\ (2*grid\_width+0)*(param.disp\_max+1);}
+\DoxyCodeLine{00639\ \ \ \ \ \textcolor{keyword}{const}\ int32\_t*\ bc\ =\ temp1\ +\ (2*grid\_width+1)*(param.disp\_max+1);}
+\DoxyCodeLine{00640\ \ \ \ \ \textcolor{keyword}{const}\ int32\_t*\ br\ =\ temp1\ +\ (2*grid\_width+2)*(param.disp\_max+1);}
+\DoxyCodeLine{00641\ }
+\DoxyCodeLine{00642\ \ \ \ \ int32\_t*\ result\ \ \ \ =\ temp2\ +\ (1*grid\_width+1)*(param.disp\_max+1);}
+\DoxyCodeLine{00643\ \ \ \ \ int32\_t*\ end\_input\ =\ temp1\ +\ grid\_width*grid\_height*(param.disp\_max+1);}
+\DoxyCodeLine{00644\ }
+\DoxyCodeLine{00645\ \ \ \ \ \textcolor{comment}{//\ diffuse\ temporary\ grid}}
+\DoxyCodeLine{00646\ \ \ \ \ \textcolor{keywordflow}{for}(\ ;\ br\ !=\ end\_input;\ tl++,\ tc++,\ tr++,\ cl++,\ cc++,\ cr++,\ bl++,\ bc++,\ br++,\ result++\ )}
+\DoxyCodeLine{00647\ \ \ \ \ \ \ \ \ *result\ =\ *tl\ |\ *tc\ |\ *tr\ |\ *cl\ |\ *cc\ |\ *cr\ |\ *bl\ |\ *bc\ |\ *br;}
+\DoxyCodeLine{00648\ }
+\DoxyCodeLine{00649\ \ \ \ \ \textcolor{comment}{//\ for\ all\ grid\ positions\ create\ disparity\ grid}}
+\DoxyCodeLine{00650\ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ x=0;\ x<grid\_width;\ x++)\ \{}
+\DoxyCodeLine{00651\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ y=0;\ y<grid\_height;\ y++)\ \{}
+\DoxyCodeLine{00652\ }
+\DoxyCodeLine{00653\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ start\ with\ second\ value\ (first\ is\ reserved\ for\ count)}}
+\DoxyCodeLine{00654\ \ \ \ \ \ \ \ \ \ \ \ \ int32\_t\ curr\_ind\ =\ 1;}
+\DoxyCodeLine{00655\ }
+\DoxyCodeLine{00656\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ for\ all\ disparities\ do}}
+\DoxyCodeLine{00657\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ d=0;\ d<=param.disp\_max;\ d++)\ \{}
+\DoxyCodeLine{00658\ }
+\DoxyCodeLine{00659\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ if\ yes\ =>\ add\ this\ disparity\ to\ current\ cell}}
+\DoxyCodeLine{00660\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (*(temp2+getAddressOffsetGrid(x,y,d,grid\_width,param.disp\_max+1))>0)\ \{}
+\DoxyCodeLine{00661\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ *(disparity\_grid+getAddressOffsetGrid(x,y,curr\_ind,grid\_width,param.disp\_max+2))=d;}
+\DoxyCodeLine{00662\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ curr\_ind++;}
+\DoxyCodeLine{00663\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00664\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00665\ }
+\DoxyCodeLine{00666\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ finally\ set\ number\ of\ indices}}
+\DoxyCodeLine{00667\ \ \ \ \ \ \ \ \ \ \ \ \ *(disparity\_grid+getAddressOffsetGrid(x,y,0,grid\_width,param.disp\_max+2))=curr\_ind-\/1;}
+\DoxyCodeLine{00668\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00669\ \ \ \ \ \}}
+\DoxyCodeLine{00670\ }
+\DoxyCodeLine{00671\ \ \ \ \ \textcolor{comment}{//\ release\ temporary\ memory}}
+\DoxyCodeLine{00672\ \ \ \ \ free(temp1);}
+\DoxyCodeLine{00673\ \ \ \ \ free(temp2);}
+\DoxyCodeLine{00674\ \}}
+\DoxyCodeLine{00675\ }
+\DoxyCodeLine{00676\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{void}\ Elas::updatePosteriorMinimum(\_\_m128i*\ I2\_block\_addr,\textcolor{keyword}{const}\ int32\_t\ \&d,\textcolor{keyword}{const}\ int32\_t\ \&w,}
+\DoxyCodeLine{00677\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \_\_m128i\ \&xmm1,\_\_m128i\ \&xmm2,int32\_t\ \&val,int32\_t\ \&min\_val,int32\_t\ \&min\_d)\ \{}
+\DoxyCodeLine{00678\ \ \ \ \ xmm2\ =\ \_mm\_load\_si128(I2\_block\_addr);}
+\DoxyCodeLine{00679\ \ \ \ \ xmm2\ =\ \_mm\_sad\_epu8(xmm1,xmm2);}
+\DoxyCodeLine{00680\ \ \ \ \ val\ \ =\ \_mm\_extract\_epi16(xmm2,0)+\_mm\_extract\_epi16(xmm2,4)+w;}
+\DoxyCodeLine{00681\ \ \ \ \ \textcolor{keywordflow}{if}\ (val<min\_val)\ \{}
+\DoxyCodeLine{00682\ \ \ \ \ \ \ \ \ min\_val\ =\ val;}
+\DoxyCodeLine{00683\ \ \ \ \ \ \ \ \ min\_d\ \ \ =\ d;}
+\DoxyCodeLine{00684\ \ \ \ \ \}}
+\DoxyCodeLine{00685\ \}}
+\DoxyCodeLine{00686\ }
+\DoxyCodeLine{00687\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{void}\ Elas::updatePosteriorMinimum(\_\_m128i*\ I2\_block\_addr,\textcolor{keyword}{const}\ int32\_t\ \&d,}
+\DoxyCodeLine{00688\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \_\_m128i\ \&xmm1,\_\_m128i\ \&xmm2,int32\_t\ \&val,int32\_t\ \&min\_val,int32\_t\ \&min\_d)\ \{}
+\DoxyCodeLine{00689\ \ \ \ \ xmm2\ =\ \_mm\_load\_si128(I2\_block\_addr);}
+\DoxyCodeLine{00690\ \ \ \ \ xmm2\ =\ \_mm\_sad\_epu8(xmm1,xmm2);}
+\DoxyCodeLine{00691\ \ \ \ \ val\ \ =\ \_mm\_extract\_epi16(xmm2,0)+\_mm\_extract\_epi16(xmm2,4);}
+\DoxyCodeLine{00692\ \ \ \ \ \textcolor{keywordflow}{if}\ (val<min\_val)\ \{}
+\DoxyCodeLine{00693\ \ \ \ \ \ \ \ \ min\_val\ =\ val;}
+\DoxyCodeLine{00694\ \ \ \ \ \ \ \ \ min\_d\ \ \ =\ d;}
+\DoxyCodeLine{00695\ \ \ \ \ \}}
+\DoxyCodeLine{00696\ \}}
+\DoxyCodeLine{00697\ }
+\DoxyCodeLine{00698\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{void}\ Elas::findMatch(int32\_t\ \&u,int32\_t\ \&v,\textcolor{keywordtype}{float}\ \&plane\_a,\textcolor{keywordtype}{float}\ \&plane\_b,\textcolor{keywordtype}{float}\ \&plane\_c,}
+\DoxyCodeLine{00699\ \ \ \ \ \ \ \ \ int32\_t*\ disparity\_grid,int32\_t\ *grid\_dims,uint8\_t*\ I1\_desc,uint8\_t*\ I2\_desc,}
+\DoxyCodeLine{00700\ \ \ \ \ \ \ \ \ int32\_t\ *P,int32\_t\ \&plane\_radius,\textcolor{keywordtype}{bool}\ \&valid,\textcolor{keywordtype}{bool}\ \&right\_image,\textcolor{keywordtype}{float}*\ D)\{}
+\DoxyCodeLine{00701\ }
+\DoxyCodeLine{00702\ \ \ \ \ \textcolor{comment}{//\ get\ image\ width\ and\ height}}
+\DoxyCodeLine{00703\ \ \ \ \ \textcolor{keyword}{const}\ int32\_t\ disp\_num\ \ \ \ =\ grid\_dims[0]-\/1;}
+\DoxyCodeLine{00704\ \ \ \ \ \textcolor{keyword}{const}\ int32\_t\ window\_size\ =\ 2;}
+\DoxyCodeLine{00705\ }
+\DoxyCodeLine{00706\ \ \ \ \ \textcolor{comment}{//\ address\ of\ disparity\ we\ want\ to\ compute}}
+\DoxyCodeLine{00707\ \ \ \ \ uint32\_t\ d\_addr;}
+\DoxyCodeLine{00708\ \ \ \ \ \textcolor{keywordflow}{if}\ (param.subsampling)\ d\_addr\ =\ getAddressOffsetImage(u/2,v/2,width/2);}
+\DoxyCodeLine{00709\ \ \ \ \ \textcolor{keywordflow}{else}\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ d\_addr\ =\ getAddressOffsetImage(u,v,width);}
+\DoxyCodeLine{00710\ }
+\DoxyCodeLine{00711\ \ \ \ \ \textcolor{comment}{//\ check\ if\ u\ is\ ok}}
+\DoxyCodeLine{00712\ \ \ \ \ \textcolor{keywordflow}{if}\ (u<window\_size\ ||\ u>=width-\/window\_size)}
+\DoxyCodeLine{00713\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{00714\ }
+\DoxyCodeLine{00715\ \ \ \ \ \textcolor{comment}{//\ compute\ line\ start\ address}}
+\DoxyCodeLine{00716\ \ \ \ \ int32\_t\ \ line\_offset\ =\ 16*width*max(min(v,height-\/3),2);}
+\DoxyCodeLine{00717\ \ \ \ \ uint8\_t\ *I1\_line\_addr,*I2\_line\_addr;}
+\DoxyCodeLine{00718\ \ \ \ \ \textcolor{keywordflow}{if}\ (!right\_image)\ \{}
+\DoxyCodeLine{00719\ \ \ \ \ \ \ \ \ I1\_line\_addr\ =\ I1\_desc+line\_offset;}
+\DoxyCodeLine{00720\ \ \ \ \ \ \ \ \ I2\_line\_addr\ =\ I2\_desc+line\_offset;}
+\DoxyCodeLine{00721\ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \{}
+\DoxyCodeLine{00722\ \ \ \ \ \ \ \ \ I1\_line\_addr\ =\ I2\_desc+line\_offset;}
+\DoxyCodeLine{00723\ \ \ \ \ \ \ \ \ I2\_line\_addr\ =\ I1\_desc+line\_offset;}
+\DoxyCodeLine{00724\ \ \ \ \ \}}
+\DoxyCodeLine{00725\ }
+\DoxyCodeLine{00726\ \ \ \ \ \textcolor{comment}{//\ compute\ I1\ block\ start\ address}}
+\DoxyCodeLine{00727\ \ \ \ \ uint8\_t*\ I1\_block\_addr\ =\ I1\_line\_addr+16*u;}
+\DoxyCodeLine{00728\ }
+\DoxyCodeLine{00729\ \ \ \ \ \textcolor{comment}{//\ does\ this\ patch\ have\ enough\ texture?}}
+\DoxyCodeLine{00730\ \ \ \ \ int32\_t\ sum\ =\ 0;}
+\DoxyCodeLine{00731\ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ i=0;\ i<16;\ i++)}
+\DoxyCodeLine{00732\ \ \ \ \ \ \ \ \ sum\ +=\ abs((int32\_t)(*(I1\_block\_addr+i))-\/128);}
+\DoxyCodeLine{00733\ \ \ \ \ \textcolor{keywordflow}{if}\ (sum<param.match\_texture)}
+\DoxyCodeLine{00734\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{00735\ }
+\DoxyCodeLine{00736\ \ \ \ \ \textcolor{comment}{//\ compute\ disparity,\ min\ disparity\ and\ max\ disparity\ of\ plane\ prior}}
+\DoxyCodeLine{00737\ \ \ \ \ int32\_t\ d\_plane\ \ \ \ \ =\ (int32\_t)(plane\_a*(\textcolor{keywordtype}{float})u+plane\_b*(\textcolor{keywordtype}{float})v+plane\_c);}
+\DoxyCodeLine{00738\ \ \ \ \ int32\_t\ d\_plane\_min\ =\ max(d\_plane-\/plane\_radius,0);}
+\DoxyCodeLine{00739\ \ \ \ \ int32\_t\ d\_plane\_max\ =\ min(d\_plane+plane\_radius,disp\_num-\/1);}
+\DoxyCodeLine{00740\ }
+\DoxyCodeLine{00741\ \ \ \ \ \textcolor{comment}{//\ get\ grid\ pointer}}
+\DoxyCodeLine{00742\ \ \ \ \ int32\_t\ \ grid\_x\ \ \ \ =\ (int32\_t)floor((\textcolor{keywordtype}{float})u/(\textcolor{keywordtype}{float})param.grid\_size);}
+\DoxyCodeLine{00743\ \ \ \ \ int32\_t\ \ grid\_y\ \ \ \ =\ (int32\_t)floor((\textcolor{keywordtype}{float})v/(\textcolor{keywordtype}{float})param.grid\_size);}
+\DoxyCodeLine{00744\ \ \ \ \ uint32\_t\ grid\_addr\ =\ getAddressOffsetGrid(grid\_x,grid\_y,0,grid\_dims[1],grid\_dims[0]);}
+\DoxyCodeLine{00745\ \ \ \ \ int32\_t\ \ num\_grid\ \ =\ *(disparity\_grid+grid\_addr);}
+\DoxyCodeLine{00746\ \ \ \ \ int32\_t*\ d\_grid\ \ \ \ =\ disparity\_grid+grid\_addr+1;}
+\DoxyCodeLine{00747\ }
+\DoxyCodeLine{00748\ \ \ \ \ \textcolor{comment}{//\ loop\ variables}}
+\DoxyCodeLine{00749\ \ \ \ \ int32\_t\ d\_curr,\ u\_warp,\ val;}
+\DoxyCodeLine{00750\ \ \ \ \ int32\_t\ min\_val\ =\ 10000;}
+\DoxyCodeLine{00751\ \ \ \ \ int32\_t\ min\_d\ \ \ =\ -\/1;}
+\DoxyCodeLine{00752\ \ \ \ \ \_\_m128i\ xmm1\ \ \ \ =\ \_mm\_load\_si128((\_\_m128i*)I1\_block\_addr);}
+\DoxyCodeLine{00753\ \ \ \ \ \_\_m128i\ xmm2;}
+\DoxyCodeLine{00754\ }
+\DoxyCodeLine{00755\ \ \ \ \ \textcolor{comment}{//\ left\ image}}
+\DoxyCodeLine{00756\ \ \ \ \ \textcolor{keywordflow}{if}\ (!right\_image)\ \{}
+\DoxyCodeLine{00757\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ i=0;\ i<num\_grid;\ i++)\ \{}
+\DoxyCodeLine{00758\ \ \ \ \ \ \ \ \ \ \ \ \ d\_curr\ =\ d\_grid[i];}
+\DoxyCodeLine{00759\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (d\_curr<d\_plane\_min\ ||\ d\_curr>d\_plane\_max)\ \{}
+\DoxyCodeLine{00760\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ u\_warp\ =\ u-\/d\_curr;}
+\DoxyCodeLine{00761\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (u\_warp<window\_size\ ||\ u\_warp>=width-\/window\_size)}
+\DoxyCodeLine{00762\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{continue};}
+\DoxyCodeLine{00763\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ updatePosteriorMinimum((\_\_m128i*)(I2\_line\_addr+16*u\_warp),d\_curr,xmm1,xmm2,val,min\_val,min\_d);}
+\DoxyCodeLine{00764\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00765\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00766\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (d\_curr=d\_plane\_min;\ d\_curr<=d\_plane\_max;\ d\_curr++)\ \{}
+\DoxyCodeLine{00767\ \ \ \ \ \ \ \ \ \ \ \ \ u\_warp\ =\ u-\/d\_curr;}
+\DoxyCodeLine{00768\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (u\_warp<window\_size\ ||\ u\_warp>=width-\/window\_size)}
+\DoxyCodeLine{00769\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{continue};}
+\DoxyCodeLine{00770\ \ \ \ \ \ \ \ \ \ \ \ \ updatePosteriorMinimum((\_\_m128i*)(I2\_line\_addr+16*u\_warp),d\_curr,valid?*(P+abs(d\_curr-\/d\_plane)):0,xmm1,xmm2,val,min\_val,min\_d);}
+\DoxyCodeLine{00771\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00772\ }
+\DoxyCodeLine{00773\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ right\ image}}
+\DoxyCodeLine{00774\ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \{}
+\DoxyCodeLine{00775\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ i=0;\ i<num\_grid;\ i++)\ \{}
+\DoxyCodeLine{00776\ \ \ \ \ \ \ \ \ \ \ \ \ d\_curr\ =\ d\_grid[i];}
+\DoxyCodeLine{00777\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (d\_curr<d\_plane\_min\ ||\ d\_curr>d\_plane\_max)\ \{}
+\DoxyCodeLine{00778\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ u\_warp\ =\ u+d\_curr;}
+\DoxyCodeLine{00779\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (u\_warp<window\_size\ ||\ u\_warp>=width-\/window\_size)}
+\DoxyCodeLine{00780\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{continue};}
+\DoxyCodeLine{00781\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ updatePosteriorMinimum((\_\_m128i*)(I2\_line\_addr+16*u\_warp),d\_curr,xmm1,xmm2,val,min\_val,min\_d);}
+\DoxyCodeLine{00782\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00783\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00784\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (d\_curr=d\_plane\_min;\ d\_curr<=d\_plane\_max;\ d\_curr++)\ \{}
+\DoxyCodeLine{00785\ \ \ \ \ \ \ \ \ \ \ \ \ u\_warp\ =\ u+d\_curr;}
+\DoxyCodeLine{00786\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (u\_warp<window\_size\ ||\ u\_warp>=width-\/window\_size)}
+\DoxyCodeLine{00787\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{continue};}
+\DoxyCodeLine{00788\ \ \ \ \ \ \ \ \ \ \ \ \ updatePosteriorMinimum((\_\_m128i*)(I2\_line\_addr+16*u\_warp),d\_curr,valid?*(P+abs(d\_curr-\/d\_plane)):0,xmm1,xmm2,val,min\_val,min\_d);}
+\DoxyCodeLine{00789\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00790\ \ \ \ \ \}}
+\DoxyCodeLine{00791\ }
+\DoxyCodeLine{00792\ \ \ \ \ \textcolor{comment}{//\ set\ disparity\ value}}
+\DoxyCodeLine{00793\ \ \ \ \ \textcolor{keywordflow}{if}\ (min\_d>=0)\ *(D+d\_addr)\ =\ min\_d;\ \textcolor{comment}{//\ MAP\ value\ (min\ neg-\/Log\ probability)}}
+\DoxyCodeLine{00794\ \ \ \ \ \textcolor{keywordflow}{else}\ \ \ \ \ \ \ \ \ \ *(D+d\_addr)\ =\ -\/1;\ \ \ \ \textcolor{comment}{//\ invalid\ disparity}}
+\DoxyCodeLine{00795\ \}}
+\DoxyCodeLine{00796\ }
+\DoxyCodeLine{00797\ \textcolor{comment}{//\ TODO:\ \%2\ =>\ more\ elegantly}}
+\DoxyCodeLine{00798\ \textcolor{keywordtype}{void}\ Elas::computeDisparity(vector<support\_pt>\ p\_support,vector<triangle>\ tri,int32\_t*\ disparity\_grid,int32\_t\ *grid\_dims,}
+\DoxyCodeLine{00799\ \ \ \ \ \ \ \ \ uint8\_t*\ I1\_desc,uint8\_t*\ I2\_desc,\textcolor{keywordtype}{bool}\ right\_image,\textcolor{keywordtype}{float}*\ D)\ \{}
+\DoxyCodeLine{00800\ }
+\DoxyCodeLine{00801\ \ \ \ \ \textcolor{comment}{//\ number\ of\ disparities}}
+\DoxyCodeLine{00802\ \ \ \ \ \textcolor{keyword}{const}\ int32\_t\ disp\_num\ \ =\ grid\_dims[0]-\/1;}
+\DoxyCodeLine{00803\ }
+\DoxyCodeLine{00804\ \ \ \ \ \textcolor{comment}{//\ descriptor\ window\_size}}
+\DoxyCodeLine{00805\ \ \ \ \ int32\_t\ window\_size\ =\ 2;}
+\DoxyCodeLine{00806\ }
+\DoxyCodeLine{00807\ \ \ \ \ \textcolor{comment}{//\ init\ disparity\ image\ to\ -\/10}}
+\DoxyCodeLine{00808\ \ \ \ \ \textcolor{keywordflow}{if}\ (param.subsampling)\ \{}
+\DoxyCodeLine{00809\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ i=0;\ i<(width/2)*(height/2);\ i++)}
+\DoxyCodeLine{00810\ \ \ \ \ \ \ \ \ \ \ \ \ *(D+i)\ =\ -\/10;}
+\DoxyCodeLine{00811\ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \{}
+\DoxyCodeLine{00812\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ i=0;\ i<width*height;\ i++)}
+\DoxyCodeLine{00813\ \ \ \ \ \ \ \ \ \ \ \ \ *(D+i)\ =\ -\/10;}
+\DoxyCodeLine{00814\ \ \ \ \ \}}
+\DoxyCodeLine{00815\ }
+\DoxyCodeLine{00816\ \ \ \ \ \textcolor{comment}{//\ pre-\/compute\ prior}}
+\DoxyCodeLine{00817\ \ \ \ \ \textcolor{keywordtype}{float}\ two\_sigma\_squared\ =\ 2*param.sigma*param.sigma;}
+\DoxyCodeLine{00818\ \ \ \ \ int32\_t*\ P\ =\ \textcolor{keyword}{new}\ int32\_t[disp\_num];}
+\DoxyCodeLine{00819\ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ delta\_d=0;\ delta\_d<disp\_num;\ delta\_d++)}
+\DoxyCodeLine{00820\ \ \ \ \ \ \ \ \ P[delta\_d]\ =\ (int32\_t)((-\/log(param.gamma+exp(-\/delta\_d*delta\_d/two\_sigma\_squared))+log(param.gamma))/param.beta);}
+\DoxyCodeLine{00821\ \ \ \ \ int32\_t\ plane\_radius\ =\ (int32\_t)max((\textcolor{keywordtype}{float})ceil(param.sigma*param.sradius),(\textcolor{keywordtype}{float})2.0);}
+\DoxyCodeLine{00822\ }
+\DoxyCodeLine{00823\ \ \ \ \ \textcolor{comment}{//\ loop\ variables}}
+\DoxyCodeLine{00824\ \ \ \ \ int32\_t\ c1,\ c2,\ c3;}
+\DoxyCodeLine{00825\ \ \ \ \ \textcolor{keywordtype}{float}\ plane\_a,plane\_b,plane\_c,plane\_d;}
+\DoxyCodeLine{00826\ }
+\DoxyCodeLine{00827\ \ \ \ \ \textcolor{comment}{//\ for\ all\ triangles\ do}}
+\DoxyCodeLine{00828\ \ \ \ \ \textcolor{keywordflow}{for}\ (uint32\_t\ i=0;\ i<tri.size();\ i++)\ \{}
+\DoxyCodeLine{00829\ }
+\DoxyCodeLine{00830\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ get\ plane\ parameters}}
+\DoxyCodeLine{00831\ \ \ \ \ \ \ \ \ uint32\_t\ p\_i\ =\ i*3;}
+\DoxyCodeLine{00832\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!right\_image)\ \{}
+\DoxyCodeLine{00833\ \ \ \ \ \ \ \ \ \ \ \ \ plane\_a\ =\ tri[i].t1a;}
+\DoxyCodeLine{00834\ \ \ \ \ \ \ \ \ \ \ \ \ plane\_b\ =\ tri[i].t1b;}
+\DoxyCodeLine{00835\ \ \ \ \ \ \ \ \ \ \ \ \ plane\_c\ =\ tri[i].t1c;}
+\DoxyCodeLine{00836\ \ \ \ \ \ \ \ \ \ \ \ \ plane\_d\ =\ tri[i].t2a;}
+\DoxyCodeLine{00837\ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \{}
+\DoxyCodeLine{00838\ \ \ \ \ \ \ \ \ \ \ \ \ plane\_a\ =\ tri[i].t2a;}
+\DoxyCodeLine{00839\ \ \ \ \ \ \ \ \ \ \ \ \ plane\_b\ =\ tri[i].t2b;}
+\DoxyCodeLine{00840\ \ \ \ \ \ \ \ \ \ \ \ \ plane\_c\ =\ tri[i].t2c;}
+\DoxyCodeLine{00841\ \ \ \ \ \ \ \ \ \ \ \ \ plane\_d\ =\ tri[i].t1a;}
+\DoxyCodeLine{00842\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00843\ }
+\DoxyCodeLine{00844\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ triangle\ corners}}
+\DoxyCodeLine{00845\ \ \ \ \ \ \ \ \ c1\ =\ tri[i].c1;}
+\DoxyCodeLine{00846\ \ \ \ \ \ \ \ \ c2\ =\ tri[i].c2;}
+\DoxyCodeLine{00847\ \ \ \ \ \ \ \ \ c3\ =\ tri[i].c3;}
+\DoxyCodeLine{00848\ }
+\DoxyCodeLine{00849\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ sort\ triangle\ corners\ wrt.\ u\ (ascending)}}
+\DoxyCodeLine{00850\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{float}\ tri\_u[3];}
+\DoxyCodeLine{00851\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!right\_image)\ \{}
+\DoxyCodeLine{00852\ \ \ \ \ \ \ \ \ \ \ \ \ tri\_u[0]\ =\ p\_support[c1].u;}
+\DoxyCodeLine{00853\ \ \ \ \ \ \ \ \ \ \ \ \ tri\_u[1]\ =\ p\_support[c2].u;}
+\DoxyCodeLine{00854\ \ \ \ \ \ \ \ \ \ \ \ \ tri\_u[2]\ =\ p\_support[c3].u;}
+\DoxyCodeLine{00855\ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \{}
+\DoxyCodeLine{00856\ \ \ \ \ \ \ \ \ \ \ \ \ tri\_u[0]\ =\ p\_support[c1].u-\/p\_support[c1].d;}
+\DoxyCodeLine{00857\ \ \ \ \ \ \ \ \ \ \ \ \ tri\_u[1]\ =\ p\_support[c2].u-\/p\_support[c2].d;}
+\DoxyCodeLine{00858\ \ \ \ \ \ \ \ \ \ \ \ \ tri\_u[2]\ =\ p\_support[c3].u-\/p\_support[c3].d;}
+\DoxyCodeLine{00859\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00860\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{float}\ tri\_v[3]\ =\ \{p\_support[c1].v,p\_support[c2].v,p\_support[c3].v\};}
+\DoxyCodeLine{00861\ }
+\DoxyCodeLine{00862\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (uint32\_t\ j=0;\ j<3;\ j++)\ \{}
+\DoxyCodeLine{00863\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (uint32\_t\ k=0;\ k<j;\ k++)\ \{}
+\DoxyCodeLine{00864\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (tri\_u[k]>tri\_u[j])\ \{}
+\DoxyCodeLine{00865\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{float}\ tri\_u\_temp\ =\ tri\_u[j];\ tri\_u[j]\ =\ tri\_u[k];\ tri\_u[k]\ =\ tri\_u\_temp;}
+\DoxyCodeLine{00866\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{float}\ tri\_v\_temp\ =\ tri\_v[j];\ tri\_v[j]\ =\ tri\_v[k];\ tri\_v[k]\ =\ tri\_v\_temp;}
+\DoxyCodeLine{00867\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00868\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00869\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00870\ }
+\DoxyCodeLine{00871\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ rename\ corners}}
+\DoxyCodeLine{00872\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{float}\ A\_u\ =\ tri\_u[0];\ \textcolor{keywordtype}{float}\ A\_v\ =\ tri\_v[0];}
+\DoxyCodeLine{00873\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{float}\ B\_u\ =\ tri\_u[1];\ \textcolor{keywordtype}{float}\ B\_v\ =\ tri\_v[1];}
+\DoxyCodeLine{00874\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{float}\ C\_u\ =\ tri\_u[2];\ \textcolor{keywordtype}{float}\ C\_v\ =\ tri\_v[2];}
+\DoxyCodeLine{00875\ }
+\DoxyCodeLine{00876\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ compute\ straight\ lines\ connecting\ triangle\ corners}}
+\DoxyCodeLine{00877\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{float}\ AB\_a\ =\ 0;\ \textcolor{keywordtype}{float}\ AC\_a\ =\ 0;\ \textcolor{keywordtype}{float}\ BC\_a\ =\ 0;}
+\DoxyCodeLine{00878\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ ((int32\_t)(A\_u)!=(int32\_t)(B\_u))\ AB\_a\ =\ (A\_v-\/B\_v)/(A\_u-\/B\_u);}
+\DoxyCodeLine{00879\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ ((int32\_t)(A\_u)!=(int32\_t)(C\_u))\ AC\_a\ =\ (A\_v-\/C\_v)/(A\_u-\/C\_u);}
+\DoxyCodeLine{00880\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ ((int32\_t)(B\_u)!=(int32\_t)(C\_u))\ BC\_a\ =\ (B\_v-\/C\_v)/(B\_u-\/C\_u);}
+\DoxyCodeLine{00881\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{float}\ AB\_b\ =\ A\_v-\/AB\_a*A\_u;}
+\DoxyCodeLine{00882\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{float}\ AC\_b\ =\ A\_v-\/AC\_a*A\_u;}
+\DoxyCodeLine{00883\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{float}\ BC\_b\ =\ B\_v-\/BC\_a*B\_u;}
+\DoxyCodeLine{00884\ }
+\DoxyCodeLine{00885\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ a\ plane\ is\ only\ valid\ if\ itself\ and\ its\ projection}}
+\DoxyCodeLine{00886\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ into\ the\ other\ image\ is\ not\ too\ much\ slanted}}
+\DoxyCodeLine{00887\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ valid\ =\ fabs(plane\_a)<0.7\ \&\&\ fabs(plane\_d)<0.7;}
+\DoxyCodeLine{00888\ }
+\DoxyCodeLine{00889\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ first\ part\ (triangle\ corner\ A-\/>B)}}
+\DoxyCodeLine{00890\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ ((int32\_t)(A\_u)!=(int32\_t)(B\_u))\ \{}
+\DoxyCodeLine{00891\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ u=max((int32\_t)A\_u,0);\ u<min((int32\_t)B\_u,width);\ u++)\{}
+\DoxyCodeLine{00892\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!param.subsampling\ ||\ u\%2==0)\ \{}
+\DoxyCodeLine{00893\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ int32\_t\ v\_1\ =\ (uint32\_t)(AC\_a*(\textcolor{keywordtype}{float})u+AC\_b);}
+\DoxyCodeLine{00894\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ int32\_t\ v\_2\ =\ (uint32\_t)(AB\_a*(\textcolor{keywordtype}{float})u+AB\_b);}
+\DoxyCodeLine{00895\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ v=min(v\_1,v\_2);\ v<max(v\_1,v\_2);\ v++)}
+\DoxyCodeLine{00896\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!param.subsampling\ ||\ v\%2==0)\ \{}
+\DoxyCodeLine{00897\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ findMatch(u,v,plane\_a,plane\_b,plane\_c,disparity\_grid,grid\_dims,}
+\DoxyCodeLine{00898\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ I1\_desc,I2\_desc,P,plane\_radius,valid,right\_image,D);}
+\DoxyCodeLine{00899\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00900\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00901\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00902\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00903\ }
+\DoxyCodeLine{00904\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ second\ part\ (triangle\ corner\ B-\/>C)}}
+\DoxyCodeLine{00905\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ ((int32\_t)(B\_u)!=(int32\_t)(C\_u))\ \{}
+\DoxyCodeLine{00906\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ u=max((int32\_t)B\_u,0);\ u<min((int32\_t)C\_u,width);\ u++)\{}
+\DoxyCodeLine{00907\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!param.subsampling\ ||\ u\%2==0)\ \{}
+\DoxyCodeLine{00908\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ int32\_t\ v\_1\ =\ (uint32\_t)(AC\_a*(\textcolor{keywordtype}{float})u+AC\_b);}
+\DoxyCodeLine{00909\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ int32\_t\ v\_2\ =\ (uint32\_t)(BC\_a*(\textcolor{keywordtype}{float})u+BC\_b);}
+\DoxyCodeLine{00910\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ v=min(v\_1,v\_2);\ v<max(v\_1,v\_2);\ v++)}
+\DoxyCodeLine{00911\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!param.subsampling\ ||\ v\%2==0)\ \{}
+\DoxyCodeLine{00912\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ findMatch(u,v,plane\_a,plane\_b,plane\_c,disparity\_grid,grid\_dims,}
+\DoxyCodeLine{00913\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ I1\_desc,I2\_desc,P,plane\_radius,valid,right\_image,D);}
+\DoxyCodeLine{00914\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00915\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00916\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00917\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00918\ }
+\DoxyCodeLine{00919\ \ \ \ \ \}}
+\DoxyCodeLine{00920\ }
+\DoxyCodeLine{00921\ \ \ \ \ \textcolor{keyword}{delete}[]\ P;}
+\DoxyCodeLine{00922\ \}}
+\DoxyCodeLine{00923\ }
+\DoxyCodeLine{00924\ \textcolor{keywordtype}{void}\ Elas::leftRightConsistencyCheck(\textcolor{keywordtype}{float}*\ D1,\textcolor{keywordtype}{float}*\ D2)\ \{}
+\DoxyCodeLine{00925\ }
+\DoxyCodeLine{00926\ \ \ \ \ \textcolor{comment}{//\ get\ disparity\ image\ dimensions}}
+\DoxyCodeLine{00927\ \ \ \ \ int32\_t\ D\_width\ \ =\ width;}
+\DoxyCodeLine{00928\ \ \ \ \ int32\_t\ D\_height\ =\ height;}
+\DoxyCodeLine{00929\ \ \ \ \ \textcolor{keywordflow}{if}\ (param.subsampling)\ \{}
+\DoxyCodeLine{00930\ \ \ \ \ \ \ \ \ D\_width\ \ =\ width/2;}
+\DoxyCodeLine{00931\ \ \ \ \ \ \ \ \ D\_height\ =\ height/2;}
+\DoxyCodeLine{00932\ \ \ \ \ \}}
+\DoxyCodeLine{00933\ }
+\DoxyCodeLine{00934\ \ \ \ \ \textcolor{comment}{//\ make\ a\ copy\ of\ both\ images}}
+\DoxyCodeLine{00935\ \ \ \ \ \textcolor{keywordtype}{float}*\ D1\_copy\ =\ (\textcolor{keywordtype}{float}*)malloc(D\_width*D\_height*\textcolor{keyword}{sizeof}(\textcolor{keywordtype}{float}));}
+\DoxyCodeLine{00936\ \ \ \ \ \textcolor{keywordtype}{float}*\ D2\_copy\ =\ (\textcolor{keywordtype}{float}*)malloc(D\_width*D\_height*\textcolor{keyword}{sizeof}(\textcolor{keywordtype}{float}));}
+\DoxyCodeLine{00937\ \ \ \ \ memcpy(D1\_copy,D1,D\_width*D\_height*\textcolor{keyword}{sizeof}(\textcolor{keywordtype}{float}));}
+\DoxyCodeLine{00938\ \ \ \ \ memcpy(D2\_copy,D2,D\_width*D\_height*\textcolor{keyword}{sizeof}(\textcolor{keywordtype}{float}));}
+\DoxyCodeLine{00939\ }
+\DoxyCodeLine{00940\ \ \ \ \ \textcolor{comment}{//\ loop\ variables}}
+\DoxyCodeLine{00941\ \ \ \ \ uint32\_t\ addr,addr\_warp;}
+\DoxyCodeLine{00942\ \ \ \ \ \textcolor{keywordtype}{float}\ \ \ \ u\_warp\_1,u\_warp\_2,d1,d2;}
+\DoxyCodeLine{00943\ }
+\DoxyCodeLine{00944\ \ \ \ \ \textcolor{comment}{//\ for\ all\ image\ points\ do}}
+\DoxyCodeLine{00945\ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ u=0;\ u<D\_width;\ u++)\ \{}
+\DoxyCodeLine{00946\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ v=0;\ v<D\_height;\ v++)\ \{}
+\DoxyCodeLine{00947\ }
+\DoxyCodeLine{00948\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ compute\ address\ (u,v)\ and\ disparity\ value}}
+\DoxyCodeLine{00949\ \ \ \ \ \ \ \ \ \ \ \ \ addr\ \ \ \ \ =\ getAddressOffsetImage(u,v,D\_width);}
+\DoxyCodeLine{00950\ \ \ \ \ \ \ \ \ \ \ \ \ d1\ \ \ \ \ \ \ =\ *(D1\_copy+addr);}
+\DoxyCodeLine{00951\ \ \ \ \ \ \ \ \ \ \ \ \ d2\ \ \ \ \ \ \ =\ *(D2\_copy+addr);}
+\DoxyCodeLine{00952\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (param.subsampling)\ \{}
+\DoxyCodeLine{00953\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ u\_warp\_1\ =\ (float)u-\/d1/2;}
+\DoxyCodeLine{00954\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ u\_warp\_2\ =\ (float)u+d2/2;}
+\DoxyCodeLine{00955\ \ \ \ \ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \{}
+\DoxyCodeLine{00956\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ u\_warp\_1\ =\ (float)u-\/d1;}
+\DoxyCodeLine{00957\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ u\_warp\_2\ =\ (float)u+d2;}
+\DoxyCodeLine{00958\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00959\ }
+\DoxyCodeLine{00960\ }
+\DoxyCodeLine{00961\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ check\ if\ left\ disparity\ is\ valid}}
+\DoxyCodeLine{00962\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (d1>=0\ \&\&\ u\_warp\_1>=0\ \&\&\ u\_warp\_1<D\_width)\ \{}
+\DoxyCodeLine{00963\ }
+\DoxyCodeLine{00964\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ compute\ warped\ image\ address}}
+\DoxyCodeLine{00965\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ addr\_warp\ =\ getAddressOffsetImage((int32\_t)u\_warp\_1,v,D\_width);}
+\DoxyCodeLine{00966\ }
+\DoxyCodeLine{00967\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ if\ check\ failed}}
+\DoxyCodeLine{00968\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (fabs(*(D2\_copy+addr\_warp)-\/d1)>param.lr\_threshold)}
+\DoxyCodeLine{00969\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ *(D1+addr)\ =\ -\/10;}
+\DoxyCodeLine{00970\ }
+\DoxyCodeLine{00971\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ set\ invalid}}
+\DoxyCodeLine{00972\ \ \ \ \ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{00973\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ *(D1+addr)\ =\ -\/10;}
+\DoxyCodeLine{00974\ }
+\DoxyCodeLine{00975\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ check\ if\ right\ disparity\ is\ valid}}
+\DoxyCodeLine{00976\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (d2>=0\ \&\&\ u\_warp\_2>=0\ \&\&\ u\_warp\_2<D\_width)\ \{}
+\DoxyCodeLine{00977\ }
+\DoxyCodeLine{00978\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ compute\ warped\ image\ address}}
+\DoxyCodeLine{00979\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ addr\_warp\ =\ getAddressOffsetImage((int32\_t)u\_warp\_2,v,D\_width);}
+\DoxyCodeLine{00980\ }
+\DoxyCodeLine{00981\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ if\ check\ failed}}
+\DoxyCodeLine{00982\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (fabs(*(D1\_copy+addr\_warp)-\/d2)>param.lr\_threshold)}
+\DoxyCodeLine{00983\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ *(D2+addr)\ =\ -\/10;}
+\DoxyCodeLine{00984\ }
+\DoxyCodeLine{00985\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ set\ invalid}}
+\DoxyCodeLine{00986\ \ \ \ \ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{00987\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ *(D2+addr)\ =\ -\/10;}
+\DoxyCodeLine{00988\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00989\ \ \ \ \ \}}
+\DoxyCodeLine{00990\ }
+\DoxyCodeLine{00991\ \ \ \ \ \textcolor{comment}{//\ release\ memory}}
+\DoxyCodeLine{00992\ \ \ \ \ free(D1\_copy);}
+\DoxyCodeLine{00993\ \ \ \ \ free(D2\_copy);}
+\DoxyCodeLine{00994\ \}}
+\DoxyCodeLine{00995\ }
+\DoxyCodeLine{00996\ \textcolor{keywordtype}{void}\ Elas::removeSmallSegments\ (\textcolor{keywordtype}{float}*\ D)\ \{}
+\DoxyCodeLine{00997\ }
+\DoxyCodeLine{00998\ \ \ \ \ \textcolor{comment}{//\ get\ disparity\ image\ dimensions}}
+\DoxyCodeLine{00999\ \ \ \ \ int32\_t\ D\_width\ \ \ \ \ \ \ \ =\ width;}
+\DoxyCodeLine{01000\ \ \ \ \ int32\_t\ D\_height\ \ \ \ \ \ \ =\ height;}
+\DoxyCodeLine{01001\ \ \ \ \ int32\_t\ D\_speckle\_size\ =\ param.speckle\_size;}
+\DoxyCodeLine{01002\ \ \ \ \ \textcolor{keywordflow}{if}\ (param.subsampling)\ \{}
+\DoxyCodeLine{01003\ \ \ \ \ \ \ \ \ D\_width\ \ \ \ \ \ \ \ =\ width/2;}
+\DoxyCodeLine{01004\ \ \ \ \ \ \ \ \ D\_height\ \ \ \ \ \ \ =\ height/2;}
+\DoxyCodeLine{01005\ \ \ \ \ \ \ \ \ D\_speckle\_size\ =\ sqrt((\textcolor{keywordtype}{float})param.speckle\_size)*2;}
+\DoxyCodeLine{01006\ \ \ \ \ \}}
+\DoxyCodeLine{01007\ }
+\DoxyCodeLine{01008\ \ \ \ \ \textcolor{comment}{//\ allocate\ memory\ on\ heap\ for\ dynamic\ programming\ arrays}}
+\DoxyCodeLine{01009\ \ \ \ \ int32\_t\ *D\_done\ \ \ \ \ =\ (int32\_t*)calloc(D\_width*D\_height,\textcolor{keyword}{sizeof}(int32\_t));}
+\DoxyCodeLine{01010\ \ \ \ \ int32\_t\ *seg\_list\_u\ =\ (int32\_t*)calloc(D\_width*D\_height,\textcolor{keyword}{sizeof}(int32\_t));}
+\DoxyCodeLine{01011\ \ \ \ \ int32\_t\ *seg\_list\_v\ =\ (int32\_t*)calloc(D\_width*D\_height,\textcolor{keyword}{sizeof}(int32\_t));}
+\DoxyCodeLine{01012\ \ \ \ \ int32\_t\ seg\_list\_count;}
+\DoxyCodeLine{01013\ \ \ \ \ int32\_t\ seg\_list\_curr;}
+\DoxyCodeLine{01014\ \ \ \ \ int32\_t\ u\_neighbor[4];}
+\DoxyCodeLine{01015\ \ \ \ \ int32\_t\ v\_neighbor[4];}
+\DoxyCodeLine{01016\ \ \ \ \ int32\_t\ u\_seg\_curr;}
+\DoxyCodeLine{01017\ \ \ \ \ int32\_t\ v\_seg\_curr;}
+\DoxyCodeLine{01018\ }
+\DoxyCodeLine{01019\ \ \ \ \ \textcolor{comment}{//\ declare\ loop\ variables}}
+\DoxyCodeLine{01020\ \ \ \ \ int32\_t\ addr\_start,\ addr\_curr,\ addr\_neighbor;}
+\DoxyCodeLine{01021\ }
+\DoxyCodeLine{01022\ \ \ \ \ \textcolor{comment}{//\ for\ all\ pixels\ do}}
+\DoxyCodeLine{01023\ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ u=0;\ u<D\_width;\ u++)\ \{}
+\DoxyCodeLine{01024\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ v=0;\ v<D\_height;\ v++)\ \{}
+\DoxyCodeLine{01025\ }
+\DoxyCodeLine{01026\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ get\ address\ of\ first\ pixel\ in\ this\ segment}}
+\DoxyCodeLine{01027\ \ \ \ \ \ \ \ \ \ \ \ \ addr\_start\ =\ getAddressOffsetImage(u,v,D\_width);}
+\DoxyCodeLine{01028\ }
+\DoxyCodeLine{01029\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ if\ this\ pixel\ has\ not\ already\ been\ processed}}
+\DoxyCodeLine{01030\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (*(D\_done+addr\_start)==0)\ \{}
+\DoxyCodeLine{01031\ }
+\DoxyCodeLine{01032\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ init\ segment\ list\ (add\ first\ element}}
+\DoxyCodeLine{01033\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ and\ set\ it\ to\ be\ the\ next\ element\ to\ check)}}
+\DoxyCodeLine{01034\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ *(seg\_list\_u+0)\ =\ u;}
+\DoxyCodeLine{01035\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ *(seg\_list\_v+0)\ =\ v;}
+\DoxyCodeLine{01036\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ seg\_list\_count\ \ =\ 1;}
+\DoxyCodeLine{01037\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ seg\_list\_curr\ \ \ =\ 0;}
+\DoxyCodeLine{01038\ }
+\DoxyCodeLine{01039\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ add\ neighboring\ segments\ as\ long\ as\ there}}
+\DoxyCodeLine{01040\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ are\ none-\/processed\ pixels\ in\ the\ seg\_list;}}
+\DoxyCodeLine{01041\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ none-\/processed\ means:\ seg\_list\_curr<seg\_list\_count}}
+\DoxyCodeLine{01042\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{while}\ (seg\_list\_curr<seg\_list\_count)\ \{}
+\DoxyCodeLine{01043\ }
+\DoxyCodeLine{01044\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ get\ current\ position\ from\ seg\_list}}
+\DoxyCodeLine{01045\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ u\_seg\_curr\ =\ *(seg\_list\_u+seg\_list\_curr);}
+\DoxyCodeLine{01046\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ v\_seg\_curr\ =\ *(seg\_list\_v+seg\_list\_curr);}
+\DoxyCodeLine{01047\ }
+\DoxyCodeLine{01048\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ get\ address\ of\ current\ pixel\ in\ this\ segment}}
+\DoxyCodeLine{01049\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ addr\_curr\ =\ getAddressOffsetImage(u\_seg\_curr,v\_seg\_curr,D\_width);}
+\DoxyCodeLine{01050\ }
+\DoxyCodeLine{01051\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ fill\ list\ with\ neighbor\ positions}}
+\DoxyCodeLine{01052\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ u\_neighbor[0]\ =\ u\_seg\_curr-\/1;\ v\_neighbor[0]\ =\ v\_seg\_curr;}
+\DoxyCodeLine{01053\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ u\_neighbor[1]\ =\ u\_seg\_curr+1;\ v\_neighbor[1]\ =\ v\_seg\_curr;}
+\DoxyCodeLine{01054\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ u\_neighbor[2]\ =\ u\_seg\_curr;\ \ \ v\_neighbor[2]\ =\ v\_seg\_curr-\/1;}
+\DoxyCodeLine{01055\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ u\_neighbor[3]\ =\ u\_seg\_curr;\ \ \ v\_neighbor[3]\ =\ v\_seg\_curr+1;}
+\DoxyCodeLine{01056\ }
+\DoxyCodeLine{01057\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ for\ all\ neighbors\ do}}
+\DoxyCodeLine{01058\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ i=0;\ i<4;\ i++)\ \{}
+\DoxyCodeLine{01059\ }
+\DoxyCodeLine{01060\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ check\ if\ neighbor\ is\ inside\ image}}
+\DoxyCodeLine{01061\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (u\_neighbor[i]>=0\ \&\&\ v\_neighbor[i]>=0\ \&\&\ u\_neighbor[i]<D\_width\ \&\&\ v\_neighbor[i]<D\_height)\ \{}
+\DoxyCodeLine{01062\ }
+\DoxyCodeLine{01063\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ get\ neighbor\ pixel\ address}}
+\DoxyCodeLine{01064\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ addr\_neighbor\ =\ getAddressOffsetImage(u\_neighbor[i],v\_neighbor[i],D\_width);}
+\DoxyCodeLine{01065\ }
+\DoxyCodeLine{01066\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ check\ if\ neighbor\ has\ not\ been\ added\ yet\ and\ if\ it\ is\ valid}}
+\DoxyCodeLine{01067\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (*(D\_done+addr\_neighbor)==0\ \&\&\ *(D+addr\_neighbor)>=0)\ \{}
+\DoxyCodeLine{01068\ }
+\DoxyCodeLine{01069\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ is\ the\ neighbor\ similar\ to\ the\ current\ pixel}}
+\DoxyCodeLine{01070\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ (=belonging\ to\ the\ current\ segment)}}
+\DoxyCodeLine{01071\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (fabs(*(D+addr\_curr)-\/*(D+addr\_neighbor))<=param.speckle\_sim\_threshold)\ \{}
+\DoxyCodeLine{01072\ }
+\DoxyCodeLine{01073\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ add\ neighbor\ coordinates\ to\ segment\ list}}
+\DoxyCodeLine{01074\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ *(seg\_list\_u+seg\_list\_count)\ =\ u\_neighbor[i];}
+\DoxyCodeLine{01075\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ *(seg\_list\_v+seg\_list\_count)\ =\ v\_neighbor[i];}
+\DoxyCodeLine{01076\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ seg\_list\_count++;}
+\DoxyCodeLine{01077\ }
+\DoxyCodeLine{01078\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ set\ neighbor\ pixel\ in\ I\_done\ to\ "{}done"{}}}
+\DoxyCodeLine{01079\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ (otherwise\ a\ pixel\ may\ be\ added\ 2\ times\ to\ the\ list,\ as}}
+\DoxyCodeLine{01080\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ \ neighbor\ of\ one\ pixel\ and\ as\ neighbor\ of\ another\ pixel)}}
+\DoxyCodeLine{01081\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ *(D\_done+addr\_neighbor)\ =\ 1;}
+\DoxyCodeLine{01082\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01083\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01084\ }
+\DoxyCodeLine{01085\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01086\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01087\ }
+\DoxyCodeLine{01088\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ set\ current\ pixel\ in\ seg\_list\ to\ "{}done"{}}}
+\DoxyCodeLine{01089\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ seg\_list\_curr++;}
+\DoxyCodeLine{01090\ }
+\DoxyCodeLine{01091\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ set\ current\ pixel\ in\ I\_done\ to\ "{}done"{}}}
+\DoxyCodeLine{01092\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ *(D\_done+addr\_curr)\ =\ 1;}
+\DoxyCodeLine{01093\ }
+\DoxyCodeLine{01094\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}\ \textcolor{comment}{//\ end:\ while\ (seg\_list\_curr<seg\_list\_count)}}
+\DoxyCodeLine{01095\ }
+\DoxyCodeLine{01096\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ if\ segment\ NOT\ large\ enough\ =>\ invalidate\ pixels}}
+\DoxyCodeLine{01097\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (seg\_list\_count<D\_speckle\_size)\ \{}
+\DoxyCodeLine{01098\ }
+\DoxyCodeLine{01099\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ for\ all\ pixels\ in\ current\ segment\ invalidate\ pixels}}
+\DoxyCodeLine{01100\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ i=0;\ i<seg\_list\_count;\ i++)\ \{}
+\DoxyCodeLine{01101\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ addr\_curr\ =\ getAddressOffsetImage(*(seg\_list\_u+i),*(seg\_list\_v+i),D\_width);}
+\DoxyCodeLine{01102\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ *(D+addr\_curr)\ =\ -\/10;}
+\DoxyCodeLine{01103\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01104\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01105\ \ \ \ \ \ \ \ \ \ \ \ \ \}\ \textcolor{comment}{//\ end:\ if\ (*(I\_done+addr\_start)==0)}}
+\DoxyCodeLine{01106\ }
+\DoxyCodeLine{01107\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01108\ \ \ \ \ \}}
+\DoxyCodeLine{01109\ }
+\DoxyCodeLine{01110\ \ \ \ \ \textcolor{comment}{//\ free\ memory}}
+\DoxyCodeLine{01111\ \ \ \ \ free(D\_done);}
+\DoxyCodeLine{01112\ \ \ \ \ free(seg\_list\_u);}
+\DoxyCodeLine{01113\ \ \ \ \ free(seg\_list\_v);}
+\DoxyCodeLine{01114\ \}}
+\DoxyCodeLine{01115\ }
+\DoxyCodeLine{01116\ \textcolor{keywordtype}{void}\ Elas::gapInterpolation(\textcolor{keywordtype}{float}*\ D)\ \{}
+\DoxyCodeLine{01117\ }
+\DoxyCodeLine{01118\ \ \ \ \ \textcolor{comment}{//\ get\ disparity\ image\ dimensions}}
+\DoxyCodeLine{01119\ \ \ \ \ int32\_t\ D\_width\ \ \ \ \ \ \ \ \ \ =\ width;}
+\DoxyCodeLine{01120\ \ \ \ \ int32\_t\ D\_height\ \ \ \ \ \ \ \ \ =\ height;}
+\DoxyCodeLine{01121\ \ \ \ \ int32\_t\ D\_ipol\_gap\_width\ =\ param.ipol\_gap\_width;}
+\DoxyCodeLine{01122\ \ \ \ \ \textcolor{keywordflow}{if}\ (param.subsampling)\ \{}
+\DoxyCodeLine{01123\ \ \ \ \ \ \ \ \ D\_width\ \ \ \ \ \ \ \ \ \ =\ width/2;}
+\DoxyCodeLine{01124\ \ \ \ \ \ \ \ \ D\_height\ \ \ \ \ \ \ \ \ =\ height/2;}
+\DoxyCodeLine{01125\ \ \ \ \ \ \ \ \ D\_ipol\_gap\_width\ =\ param.ipol\_gap\_width/2+1;}
+\DoxyCodeLine{01126\ \ \ \ \ \}}
+\DoxyCodeLine{01127\ }
+\DoxyCodeLine{01128\ \ \ \ \ \textcolor{comment}{//\ discontinuity\ threshold}}
+\DoxyCodeLine{01129\ \ \ \ \ \textcolor{keywordtype}{float}\ discon\_threshold\ =\ 3.0;}
+\DoxyCodeLine{01130\ }
+\DoxyCodeLine{01131\ \ \ \ \ \textcolor{comment}{//\ declare\ loop\ variables}}
+\DoxyCodeLine{01132\ \ \ \ \ int32\_t\ count,addr,v\_first,v\_last,u\_first,u\_last;}
+\DoxyCodeLine{01133\ \ \ \ \ \textcolor{keywordtype}{float}\ \ \ d1,d2,d\_ipol;}
+\DoxyCodeLine{01134\ }
+\DoxyCodeLine{01135\ \ \ \ \ \textcolor{comment}{//\ 1.\ Row-\/wise:}}
+\DoxyCodeLine{01136\ \ \ \ \ \textcolor{comment}{//\ for\ each\ row\ do}}
+\DoxyCodeLine{01137\ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ v=0;\ v<D\_height;\ v++)\ \{}
+\DoxyCodeLine{01138\ }
+\DoxyCodeLine{01139\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ init\ counter}}
+\DoxyCodeLine{01140\ \ \ \ \ \ \ \ \ count\ =\ 0;}
+\DoxyCodeLine{01141\ }
+\DoxyCodeLine{01142\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ for\ each\ element\ of\ the\ row\ do}}
+\DoxyCodeLine{01143\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ u=0;\ u<D\_width;\ u++)\ \{}
+\DoxyCodeLine{01144\ }
+\DoxyCodeLine{01145\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ get\ address\ of\ this\ location}}
+\DoxyCodeLine{01146\ \ \ \ \ \ \ \ \ \ \ \ \ addr\ =\ getAddressOffsetImage(u,v,D\_width);}
+\DoxyCodeLine{01147\ }
+\DoxyCodeLine{01148\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ if\ disparity\ valid}}
+\DoxyCodeLine{01149\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (*(D+addr)>=0)\ \{}
+\DoxyCodeLine{01150\ }
+\DoxyCodeLine{01151\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ check\ if\ speckle\ is\ small\ enough}}
+\DoxyCodeLine{01152\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (count>=1\ \&\&\ count<=D\_ipol\_gap\_width)\ \{}
+\DoxyCodeLine{01153\ }
+\DoxyCodeLine{01154\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ first\ and\ last\ value\ for\ interpolation}}
+\DoxyCodeLine{01155\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ u\_first\ =\ u-\/count;}
+\DoxyCodeLine{01156\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ u\_last\ \ =\ u-\/1;}
+\DoxyCodeLine{01157\ }
+\DoxyCodeLine{01158\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ if\ value\ in\ range}}
+\DoxyCodeLine{01159\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (u\_first>0\ \&\&\ u\_last<D\_width-\/1)\ \{}
+\DoxyCodeLine{01160\ }
+\DoxyCodeLine{01161\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ compute\ mean\ disparity}}
+\DoxyCodeLine{01162\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ d1\ =\ *(D+getAddressOffsetImage(u\_first-\/1,v,D\_width));}
+\DoxyCodeLine{01163\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ d2\ =\ *(D+getAddressOffsetImage(u\_last+1,v,D\_width));}
+\DoxyCodeLine{01164\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (fabs(d1-\/d2)<discon\_threshold)\ d\_ipol\ =\ (d1+d2)/2;}
+\DoxyCodeLine{01165\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ d\_ipol\ =\ min(d1,d2);}
+\DoxyCodeLine{01166\ }
+\DoxyCodeLine{01167\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ set\ all\ values\ to\ d\_ipol}}
+\DoxyCodeLine{01168\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ u\_curr=u\_first;\ u\_curr<=u\_last;\ u\_curr++)}
+\DoxyCodeLine{01169\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ *(D+getAddressOffsetImage(u\_curr,v,D\_width))\ =\ d\_ipol;}
+\DoxyCodeLine{01170\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01171\ }
+\DoxyCodeLine{01172\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01173\ }
+\DoxyCodeLine{01174\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ reset\ counter}}
+\DoxyCodeLine{01175\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ count\ =\ 0;}
+\DoxyCodeLine{01176\ }
+\DoxyCodeLine{01177\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ otherwise\ increment\ counter}}
+\DoxyCodeLine{01178\ \ \ \ \ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \{}
+\DoxyCodeLine{01179\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ count++;}
+\DoxyCodeLine{01180\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01181\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01182\ }
+\DoxyCodeLine{01183\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ if\ full\ size\ disp\ map\ requested}}
+\DoxyCodeLine{01184\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (param.add\_corners)\ \{}
+\DoxyCodeLine{01185\ }
+\DoxyCodeLine{01186\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ extrapolate\ to\ the\ left}}
+\DoxyCodeLine{01187\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ u=0;\ u<D\_width;\ u++)\ \{}
+\DoxyCodeLine{01188\ }
+\DoxyCodeLine{01189\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ get\ address\ of\ this\ location}}
+\DoxyCodeLine{01190\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ addr\ =\ getAddressOffsetImage(u,v,D\_width);}
+\DoxyCodeLine{01191\ }
+\DoxyCodeLine{01192\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ if\ disparity\ valid}}
+\DoxyCodeLine{01193\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (*(D+addr)>=0)\ \{}
+\DoxyCodeLine{01194\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ u2=max(u-\/D\_ipol\_gap\_width,0);\ u2<u;\ u2++)}
+\DoxyCodeLine{01195\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ *(D+getAddressOffsetImage(u2,v,D\_width))\ =\ *(D+addr);}
+\DoxyCodeLine{01196\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{01197\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01198\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01199\ }
+\DoxyCodeLine{01200\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ extrapolate\ to\ the\ right}}
+\DoxyCodeLine{01201\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ u=D\_width-\/1;\ u>=0;\ u-\/-\/)\ \{}
+\DoxyCodeLine{01202\ }
+\DoxyCodeLine{01203\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ get\ address\ of\ this\ location}}
+\DoxyCodeLine{01204\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ addr\ =\ getAddressOffsetImage(u,v,D\_width);}
+\DoxyCodeLine{01205\ }
+\DoxyCodeLine{01206\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ if\ disparity\ valid}}
+\DoxyCodeLine{01207\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (*(D+addr)>=0)\ \{}
+\DoxyCodeLine{01208\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ u2=u;\ u2<=min(u+D\_ipol\_gap\_width,D\_width-\/1);\ u2++)}
+\DoxyCodeLine{01209\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ *(D+getAddressOffsetImage(u2,v,D\_width))\ =\ *(D+addr);}
+\DoxyCodeLine{01210\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{01211\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01212\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01213\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01214\ \ \ \ \ \}}
+\DoxyCodeLine{01215\ }
+\DoxyCodeLine{01216\ \ \ \ \ \textcolor{comment}{//\ 2.\ Column-\/wise:}}
+\DoxyCodeLine{01217\ \ \ \ \ \textcolor{comment}{//\ for\ each\ column\ do}}
+\DoxyCodeLine{01218\ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ u=0;\ u<D\_width;\ u++)\ \{}
+\DoxyCodeLine{01219\ }
+\DoxyCodeLine{01220\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ init\ counter}}
+\DoxyCodeLine{01221\ \ \ \ \ \ \ \ \ count\ =\ 0;}
+\DoxyCodeLine{01222\ }
+\DoxyCodeLine{01223\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ for\ each\ element\ of\ the\ column\ do}}
+\DoxyCodeLine{01224\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ v=0;\ v<D\_height;\ v++)\ \{}
+\DoxyCodeLine{01225\ }
+\DoxyCodeLine{01226\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ get\ address\ of\ this\ location}}
+\DoxyCodeLine{01227\ \ \ \ \ \ \ \ \ \ \ \ \ addr\ =\ getAddressOffsetImage(u,v,D\_width);}
+\DoxyCodeLine{01228\ }
+\DoxyCodeLine{01229\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ if\ disparity\ valid}}
+\DoxyCodeLine{01230\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (*(D+addr)>=0)\ \{}
+\DoxyCodeLine{01231\ }
+\DoxyCodeLine{01232\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ check\ if\ gap\ is\ small\ enough}}
+\DoxyCodeLine{01233\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (count>=1\ \&\&\ count<=D\_ipol\_gap\_width)\ \{}
+\DoxyCodeLine{01234\ }
+\DoxyCodeLine{01235\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ first\ and\ last\ value\ for\ interpolation}}
+\DoxyCodeLine{01236\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ v\_first\ =\ v-\/count;}
+\DoxyCodeLine{01237\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ v\_last\ \ =\ v-\/1;}
+\DoxyCodeLine{01238\ }
+\DoxyCodeLine{01239\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ if\ value\ in\ range}}
+\DoxyCodeLine{01240\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (v\_first>0\ \&\&\ v\_last<D\_height-\/1)\ \{}
+\DoxyCodeLine{01241\ }
+\DoxyCodeLine{01242\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ compute\ mean\ disparity}}
+\DoxyCodeLine{01243\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ d1\ =\ *(D+getAddressOffsetImage(u,v\_first-\/1,D\_width));}
+\DoxyCodeLine{01244\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ d2\ =\ *(D+getAddressOffsetImage(u,v\_last+1,D\_width));}
+\DoxyCodeLine{01245\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (fabs(d1-\/d2)<discon\_threshold)\ d\_ipol\ =\ (d1+d2)/2;}
+\DoxyCodeLine{01246\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ d\_ipol\ =\ min(d1,d2);}
+\DoxyCodeLine{01247\ }
+\DoxyCodeLine{01248\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ set\ all\ values\ to\ d\_ipol}}
+\DoxyCodeLine{01249\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ v\_curr=v\_first;\ v\_curr<=v\_last;\ v\_curr++)}
+\DoxyCodeLine{01250\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ *(D+getAddressOffsetImage(u,v\_curr,D\_width))\ =\ d\_ipol;}
+\DoxyCodeLine{01251\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01252\ }
+\DoxyCodeLine{01253\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01254\ }
+\DoxyCodeLine{01255\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ reset\ counter}}
+\DoxyCodeLine{01256\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ count\ =\ 0;}
+\DoxyCodeLine{01257\ }
+\DoxyCodeLine{01258\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ otherwise\ increment\ counter}}
+\DoxyCodeLine{01259\ \ \ \ \ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \{}
+\DoxyCodeLine{01260\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ count++;}
+\DoxyCodeLine{01261\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01262\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01263\ }
+\DoxyCodeLine{01264\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ added\ extrapolation\ to\ top\ and\ bottom\ since\ bottom\ rows\ sometimes\ stay\ unlabeled...}}
+\DoxyCodeLine{01265\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ DS\ 5/12/2014}}
+\DoxyCodeLine{01266\ }
+\DoxyCodeLine{01267\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ if\ full\ size\ disp\ map\ requested}}
+\DoxyCodeLine{01268\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (param.add\_corners)\ \{}
+\DoxyCodeLine{01269\ }
+\DoxyCodeLine{01270\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ extrapolate\ towards\ top}}
+\DoxyCodeLine{01271\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ v=0;\ v<D\_height;\ v++)\ \{}
+\DoxyCodeLine{01272\ }
+\DoxyCodeLine{01273\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ get\ address\ of\ this\ location}}
+\DoxyCodeLine{01274\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ addr\ =\ getAddressOffsetImage(u,v,D\_width);}
+\DoxyCodeLine{01275\ }
+\DoxyCodeLine{01276\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ if\ disparity\ valid}}
+\DoxyCodeLine{01277\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (*(D+addr)>=0)\ \{}
+\DoxyCodeLine{01278\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ v2=max(v-\/D\_ipol\_gap\_width,0);\ v2<v;\ v2++)}
+\DoxyCodeLine{01279\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ *(D+getAddressOffsetImage(u,v2,D\_width))\ =\ *(D+addr);}
+\DoxyCodeLine{01280\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{01281\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01282\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01283\ }
+\DoxyCodeLine{01284\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ extrapolate\ towards\ the\ bottom}}
+\DoxyCodeLine{01285\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ v=D\_height-\/1;\ v>=0;\ v-\/-\/)\ \{}
+\DoxyCodeLine{01286\ }
+\DoxyCodeLine{01287\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ get\ address\ of\ this\ location}}
+\DoxyCodeLine{01288\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ addr\ =\ getAddressOffsetImage(u,v,D\_width);}
+\DoxyCodeLine{01289\ }
+\DoxyCodeLine{01290\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ if\ disparity\ valid}}
+\DoxyCodeLine{01291\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (*(D+addr)>=0)\ \{}
+\DoxyCodeLine{01292\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ v2=v;\ v2<=min(v+D\_ipol\_gap\_width,D\_height-\/1);\ v2++)}
+\DoxyCodeLine{01293\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ *(D+getAddressOffsetImage(u,v2,D\_width))\ =\ *(D+addr);}
+\DoxyCodeLine{01294\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{01295\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01296\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01297\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01298\ \ \ \ \ \}}
+\DoxyCodeLine{01299\ \}}
+\DoxyCodeLine{01300\ }
+\DoxyCodeLine{01301\ \textcolor{comment}{//\ implements\ approximation\ to\ bilateral\ filtering}}
+\DoxyCodeLine{01302\ \textcolor{keywordtype}{void}\ Elas::adaptiveMean\ (\textcolor{keywordtype}{float}*\ D)\ \{}
+\DoxyCodeLine{01303\ }
+\DoxyCodeLine{01304\ \ \ \ \ \textcolor{comment}{//\ get\ disparity\ image\ dimensions}}
+\DoxyCodeLine{01305\ \ \ \ \ int32\_t\ D\_width\ \ \ \ \ \ \ \ \ \ =\ width;}
+\DoxyCodeLine{01306\ \ \ \ \ int32\_t\ D\_height\ \ \ \ \ \ \ \ \ =\ height;}
+\DoxyCodeLine{01307\ \ \ \ \ \textcolor{keywordflow}{if}\ (param.subsampling)\ \{}
+\DoxyCodeLine{01308\ \ \ \ \ \ \ \ \ D\_width\ \ \ \ \ \ \ \ \ \ =\ width/2;}
+\DoxyCodeLine{01309\ \ \ \ \ \ \ \ \ D\_height\ \ \ \ \ \ \ \ \ =\ height/2;}
+\DoxyCodeLine{01310\ \ \ \ \ \}}
+\DoxyCodeLine{01311\ }
+\DoxyCodeLine{01312\ \ \ \ \ \textcolor{comment}{//\ allocate\ temporary\ memory}}
+\DoxyCodeLine{01313\ \ \ \ \ \textcolor{keywordtype}{float}*\ D\_copy\ =\ (\textcolor{keywordtype}{float}*)malloc(D\_width*D\_height*\textcolor{keyword}{sizeof}(\textcolor{keywordtype}{float}));}
+\DoxyCodeLine{01314\ \ \ \ \ \textcolor{keywordtype}{float}*\ D\_tmp\ \ =\ (\textcolor{keywordtype}{float}*)malloc(D\_width*D\_height*\textcolor{keyword}{sizeof}(\textcolor{keywordtype}{float}));}
+\DoxyCodeLine{01315\ \ \ \ \ memcpy(D\_copy,D,D\_width*D\_height*\textcolor{keyword}{sizeof}(\textcolor{keywordtype}{float}));}
+\DoxyCodeLine{01316\ }
+\DoxyCodeLine{01317\ \ \ \ \ \textcolor{comment}{//\ zero\ input\ disparity\ maps\ to\ -\/10\ (this\ makes\ the\ bilateral}}
+\DoxyCodeLine{01318\ \ \ \ \ \textcolor{comment}{//\ weights\ of\ all\ valid\ disparities\ to\ 0\ in\ this\ region)}}
+\DoxyCodeLine{01319\ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ i=0;\ i<D\_width*D\_height;\ i++)\ \{}
+\DoxyCodeLine{01320\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (*(D+i)<0)\ \{}
+\DoxyCodeLine{01321\ \ \ \ \ \ \ \ \ \ \ \ \ *(D\_copy+i)\ =\ -\/10;}
+\DoxyCodeLine{01322\ \ \ \ \ \ \ \ \ \ \ \ \ *(D\_tmp+i)\ \ =\ -\/10;}
+\DoxyCodeLine{01323\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01324\ \ \ \ \ \}}
+\DoxyCodeLine{01325\ }
+\DoxyCodeLine{01326\ \ \ \ \ \_\_m128\ xconst0\ =\ \_mm\_set1\_ps(0);}
+\DoxyCodeLine{01327\ \ \ \ \ \_\_m128\ xconst4\ =\ \_mm\_set1\_ps(4);}
+\DoxyCodeLine{01328\ \ \ \ \ \_\_m128\ xval,xweight1,xweight2,xfactor1,xfactor2;}
+\DoxyCodeLine{01329\ }
+\DoxyCodeLine{01330\ \ \ \ \ \textcolor{keywordtype}{float}\ *val\ \ \ \ \ =\ (\textcolor{keywordtype}{float}\ *)\_mm\_malloc(8*\textcolor{keyword}{sizeof}(\textcolor{keywordtype}{float}),16);}
+\DoxyCodeLine{01331\ \ \ \ \ \textcolor{keywordtype}{float}\ *weight\ \ =\ (\textcolor{keywordtype}{float}*)\_mm\_malloc(4*\textcolor{keyword}{sizeof}(\textcolor{keywordtype}{float}),16);}
+\DoxyCodeLine{01332\ \ \ \ \ \textcolor{keywordtype}{float}\ *factor\ \ =\ (\textcolor{keywordtype}{float}*)\_mm\_malloc(4*\textcolor{keyword}{sizeof}(\textcolor{keywordtype}{float}),16);}
+\DoxyCodeLine{01333\ }
+\DoxyCodeLine{01334\ \ \ \ \ \textcolor{comment}{//\ set\ absolute\ mask}}
+\DoxyCodeLine{01335\ \ \ \ \ \_\_m128\ xabsmask\ =\ \_mm\_set1\_ps(0x7FFFFFFF);}
+\DoxyCodeLine{01336\ }
+\DoxyCodeLine{01337\ \ \ \ \ \textcolor{comment}{//\ when\ doing\ subsampling:\ 4\ pixel\ bilateral\ filter\ width}}
+\DoxyCodeLine{01338\ \ \ \ \ \textcolor{keywordflow}{if}\ (param.subsampling)\ \{}
+\DoxyCodeLine{01339\ }
+\DoxyCodeLine{01340\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ horizontal\ filter}}
+\DoxyCodeLine{01341\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ v=3;\ v<D\_height-\/3;\ v++)\ \{}
+\DoxyCodeLine{01342\ }
+\DoxyCodeLine{01343\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ init}}
+\DoxyCodeLine{01344\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ u=0;\ u<3;\ u++)}
+\DoxyCodeLine{01345\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ val[u]\ =\ *(D\_copy+v*D\_width+u);}
+\DoxyCodeLine{01346\ }
+\DoxyCodeLine{01347\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ loop}}
+\DoxyCodeLine{01348\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ u=3;\ u<D\_width;\ u++)\ \{}
+\DoxyCodeLine{01349\ }
+\DoxyCodeLine{01350\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ set}}
+\DoxyCodeLine{01351\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{float}\ val\_curr\ =\ *(D\_copy+v*D\_width+(u-\/1));}
+\DoxyCodeLine{01352\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ val[u\%4]\ =\ *(D\_copy+v*D\_width+u);}
+\DoxyCodeLine{01353\ }
+\DoxyCodeLine{01354\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ xval\ \ \ \ \ =\ \_mm\_load\_ps(val);}
+\DoxyCodeLine{01355\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ xweight1\ =\ \_mm\_sub\_ps(xval,\_mm\_set1\_ps(val\_curr));}
+\DoxyCodeLine{01356\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ xweight1\ =\ \_mm\_and\_ps(xweight1,xabsmask);}
+\DoxyCodeLine{01357\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ xweight1\ =\ \_mm\_sub\_ps(xconst4,xweight1);}
+\DoxyCodeLine{01358\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ xweight1\ =\ \_mm\_max\_ps(xconst0,xweight1);}
+\DoxyCodeLine{01359\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ xfactor1\ =\ \_mm\_mul\_ps(xval,xweight1);}
+\DoxyCodeLine{01360\ }
+\DoxyCodeLine{01361\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \_mm\_store\_ps(weight,xweight1);}
+\DoxyCodeLine{01362\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \_mm\_store\_ps(factor,xfactor1);}
+\DoxyCodeLine{01363\ }
+\DoxyCodeLine{01364\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{float}\ weight\_sum\ =\ weight[0]+weight[1]+weight[2]+weight[3];}
+\DoxyCodeLine{01365\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{float}\ factor\_sum\ =\ factor[0]+factor[1]+factor[2]+factor[3];}
+\DoxyCodeLine{01366\ }
+\DoxyCodeLine{01367\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (weight\_sum>0)\ \{}
+\DoxyCodeLine{01368\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{float}\ d\ =\ factor\_sum/weight\_sum;}
+\DoxyCodeLine{01369\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (d>=0)\ *(D\_tmp+v*D\_width+(u-\/1))\ =\ d;}
+\DoxyCodeLine{01370\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01371\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01372\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01373\ }
+\DoxyCodeLine{01374\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ vertical\ filter}}
+\DoxyCodeLine{01375\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ u=3;\ u<D\_width-\/3;\ u++)\ \{}
+\DoxyCodeLine{01376\ }
+\DoxyCodeLine{01377\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ init}}
+\DoxyCodeLine{01378\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ v=0;\ v<3;\ v++)}
+\DoxyCodeLine{01379\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ val[v]\ =\ *(D\_tmp+v*D\_width+u);}
+\DoxyCodeLine{01380\ }
+\DoxyCodeLine{01381\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ loop}}
+\DoxyCodeLine{01382\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ v=3;\ v<D\_height;\ v++)\ \{}
+\DoxyCodeLine{01383\ }
+\DoxyCodeLine{01384\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ set}}
+\DoxyCodeLine{01385\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{float}\ val\_curr\ =\ *(D\_tmp+(v-\/1)*D\_width+u);}
+\DoxyCodeLine{01386\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ val[v\%4]\ =\ *(D\_tmp+v*D\_width+u);}
+\DoxyCodeLine{01387\ }
+\DoxyCodeLine{01388\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ xval\ \ \ \ \ =\ \_mm\_load\_ps(val);}
+\DoxyCodeLine{01389\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ xweight1\ =\ \_mm\_sub\_ps(xval,\_mm\_set1\_ps(val\_curr));}
+\DoxyCodeLine{01390\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ xweight1\ =\ \_mm\_and\_ps(xweight1,xabsmask);}
+\DoxyCodeLine{01391\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ xweight1\ =\ \_mm\_sub\_ps(xconst4,xweight1);}
+\DoxyCodeLine{01392\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ xweight1\ =\ \_mm\_max\_ps(xconst0,xweight1);}
+\DoxyCodeLine{01393\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ xfactor1\ =\ \_mm\_mul\_ps(xval,xweight1);}
+\DoxyCodeLine{01394\ }
+\DoxyCodeLine{01395\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \_mm\_store\_ps(weight,xweight1);}
+\DoxyCodeLine{01396\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \_mm\_store\_ps(factor,xfactor1);}
+\DoxyCodeLine{01397\ }
+\DoxyCodeLine{01398\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{float}\ weight\_sum\ =\ weight[0]+weight[1]+weight[2]+weight[3];}
+\DoxyCodeLine{01399\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{float}\ factor\_sum\ =\ factor[0]+factor[1]+factor[2]+factor[3];}
+\DoxyCodeLine{01400\ }
+\DoxyCodeLine{01401\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (weight\_sum>0)\ \{}
+\DoxyCodeLine{01402\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{float}\ d\ =\ factor\_sum/weight\_sum;}
+\DoxyCodeLine{01403\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (d>=0)\ *(D+(v-\/1)*D\_width+u)\ =\ d;}
+\DoxyCodeLine{01404\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01405\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01406\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01407\ }
+\DoxyCodeLine{01408\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ full\ resolution:\ 8\ pixel\ bilateral\ filter\ width}}
+\DoxyCodeLine{01409\ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \{}
+\DoxyCodeLine{01410\ }
+\DoxyCodeLine{01411\ }
+\DoxyCodeLine{01412\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ horizontal\ filter}}
+\DoxyCodeLine{01413\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ v=3;\ v<D\_height-\/3;\ v++)\ \{}
+\DoxyCodeLine{01414\ }
+\DoxyCodeLine{01415\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ init}}
+\DoxyCodeLine{01416\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ u=0;\ u<7;\ u++)}
+\DoxyCodeLine{01417\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ val[u]\ =\ *(D\_copy+v*D\_width+u);}
+\DoxyCodeLine{01418\ }
+\DoxyCodeLine{01419\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ loop}}
+\DoxyCodeLine{01420\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ u=7;\ u<D\_width;\ u++)\ \{}
+\DoxyCodeLine{01421\ }
+\DoxyCodeLine{01422\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ set}}
+\DoxyCodeLine{01423\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{float}\ val\_curr\ =\ *(D\_copy+v*D\_width+(u-\/3));}
+\DoxyCodeLine{01424\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ val[u\%8]\ =\ *(D\_copy+v*D\_width+u);}
+\DoxyCodeLine{01425\ }
+\DoxyCodeLine{01426\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ xval\ \ \ \ \ =\ \_mm\_load\_ps(val);}
+\DoxyCodeLine{01427\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ xweight1\ =\ \_mm\_sub\_ps(xval,\_mm\_set1\_ps(val\_curr));}
+\DoxyCodeLine{01428\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ xweight1\ =\ \_mm\_and\_ps(xweight1,xabsmask);}
+\DoxyCodeLine{01429\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ xweight1\ =\ \_mm\_sub\_ps(xconst4,xweight1);}
+\DoxyCodeLine{01430\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ xweight1\ =\ \_mm\_max\_ps(xconst0,xweight1);}
+\DoxyCodeLine{01431\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ xfactor1\ =\ \_mm\_mul\_ps(xval,xweight1);}
+\DoxyCodeLine{01432\ }
+\DoxyCodeLine{01433\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ xval\ \ \ \ \ =\ \_mm\_load\_ps(val+4);}
+\DoxyCodeLine{01434\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ xweight2\ =\ \_mm\_sub\_ps(xval,\_mm\_set1\_ps(val\_curr));}
+\DoxyCodeLine{01435\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ xweight2\ =\ \_mm\_and\_ps(xweight2,xabsmask);}
+\DoxyCodeLine{01436\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ xweight2\ =\ \_mm\_sub\_ps(xconst4,xweight2);}
+\DoxyCodeLine{01437\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ xweight2\ =\ \_mm\_max\_ps(xconst0,xweight2);}
+\DoxyCodeLine{01438\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ xfactor2\ =\ \_mm\_mul\_ps(xval,xweight2);}
+\DoxyCodeLine{01439\ }
+\DoxyCodeLine{01440\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ xweight1\ =\ \_mm\_add\_ps(xweight1,xweight2);}
+\DoxyCodeLine{01441\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ xfactor1\ =\ \_mm\_add\_ps(xfactor1,xfactor2);}
+\DoxyCodeLine{01442\ }
+\DoxyCodeLine{01443\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \_mm\_store\_ps(weight,xweight1);}
+\DoxyCodeLine{01444\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \_mm\_store\_ps(factor,xfactor1);}
+\DoxyCodeLine{01445\ }
+\DoxyCodeLine{01446\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{float}\ weight\_sum\ =\ weight[0]+weight[1]+weight[2]+weight[3];}
+\DoxyCodeLine{01447\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{float}\ factor\_sum\ =\ factor[0]+factor[1]+factor[2]+factor[3];}
+\DoxyCodeLine{01448\ }
+\DoxyCodeLine{01449\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (weight\_sum>0)\ \{}
+\DoxyCodeLine{01450\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{float}\ d\ =\ factor\_sum/weight\_sum;}
+\DoxyCodeLine{01451\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (d>=0)\ *(D\_tmp+v*D\_width+(u-\/3))\ =\ d;}
+\DoxyCodeLine{01452\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01453\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01454\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01455\ }
+\DoxyCodeLine{01456\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ vertical\ filter}}
+\DoxyCodeLine{01457\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ u=3;\ u<D\_width-\/3;\ u++)\ \{}
+\DoxyCodeLine{01458\ }
+\DoxyCodeLine{01459\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ init}}
+\DoxyCodeLine{01460\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ v=0;\ v<7;\ v++)}
+\DoxyCodeLine{01461\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ val[v]\ =\ *(D\_tmp+v*D\_width+u);}
+\DoxyCodeLine{01462\ }
+\DoxyCodeLine{01463\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ loop}}
+\DoxyCodeLine{01464\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ v=7;\ v<D\_height;\ v++)\ \{}
+\DoxyCodeLine{01465\ }
+\DoxyCodeLine{01466\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ set}}
+\DoxyCodeLine{01467\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{float}\ val\_curr\ =\ *(D\_tmp+(v-\/3)*D\_width+u);}
+\DoxyCodeLine{01468\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ val[v\%8]\ =\ *(D\_tmp+v*D\_width+u);}
+\DoxyCodeLine{01469\ }
+\DoxyCodeLine{01470\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ xval\ \ \ \ \ =\ \_mm\_load\_ps(val);}
+\DoxyCodeLine{01471\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ xweight1\ =\ \_mm\_sub\_ps(xval,\_mm\_set1\_ps(val\_curr));}
+\DoxyCodeLine{01472\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ xweight1\ =\ \_mm\_and\_ps(xweight1,xabsmask);}
+\DoxyCodeLine{01473\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ xweight1\ =\ \_mm\_sub\_ps(xconst4,xweight1);}
+\DoxyCodeLine{01474\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ xweight1\ =\ \_mm\_max\_ps(xconst0,xweight1);}
+\DoxyCodeLine{01475\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ xfactor1\ =\ \_mm\_mul\_ps(xval,xweight1);}
+\DoxyCodeLine{01476\ }
+\DoxyCodeLine{01477\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ xval\ \ \ \ \ =\ \_mm\_load\_ps(val+4);}
+\DoxyCodeLine{01478\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ xweight2\ =\ \_mm\_sub\_ps(xval,\_mm\_set1\_ps(val\_curr));}
+\DoxyCodeLine{01479\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ xweight2\ =\ \_mm\_and\_ps(xweight2,xabsmask);}
+\DoxyCodeLine{01480\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ xweight2\ =\ \_mm\_sub\_ps(xconst4,xweight2);}
+\DoxyCodeLine{01481\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ xweight2\ =\ \_mm\_max\_ps(xconst0,xweight2);}
+\DoxyCodeLine{01482\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ xfactor2\ =\ \_mm\_mul\_ps(xval,xweight2);}
+\DoxyCodeLine{01483\ }
+\DoxyCodeLine{01484\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ xweight1\ =\ \_mm\_add\_ps(xweight1,xweight2);}
+\DoxyCodeLine{01485\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ xfactor1\ =\ \_mm\_add\_ps(xfactor1,xfactor2);}
+\DoxyCodeLine{01486\ }
+\DoxyCodeLine{01487\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \_mm\_store\_ps(weight,xweight1);}
+\DoxyCodeLine{01488\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \_mm\_store\_ps(factor,xfactor1);}
+\DoxyCodeLine{01489\ }
+\DoxyCodeLine{01490\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{float}\ weight\_sum\ =\ weight[0]+weight[1]+weight[2]+weight[3];}
+\DoxyCodeLine{01491\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{float}\ factor\_sum\ =\ factor[0]+factor[1]+factor[2]+factor[3];}
+\DoxyCodeLine{01492\ }
+\DoxyCodeLine{01493\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (weight\_sum>0)\ \{}
+\DoxyCodeLine{01494\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{float}\ d\ =\ factor\_sum/weight\_sum;}
+\DoxyCodeLine{01495\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (d>=0)\ *(D+(v-\/3)*D\_width+u)\ =\ d;}
+\DoxyCodeLine{01496\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01497\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01498\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01499\ \ \ \ \ \}}
+\DoxyCodeLine{01500\ }
+\DoxyCodeLine{01501\ \ \ \ \ \textcolor{comment}{//\ free\ memory}}
+\DoxyCodeLine{01502\ \ \ \ \ \_mm\_free(val);}
+\DoxyCodeLine{01503\ \ \ \ \ \_mm\_free(weight);}
+\DoxyCodeLine{01504\ \ \ \ \ \_mm\_free(factor);}
+\DoxyCodeLine{01505\ \ \ \ \ free(D\_copy);}
+\DoxyCodeLine{01506\ \ \ \ \ free(D\_tmp);}
+\DoxyCodeLine{01507\ \}}
+\DoxyCodeLine{01508\ }
+\DoxyCodeLine{01509\ \textcolor{keywordtype}{void}\ Elas::median\ (\textcolor{keywordtype}{float}*\ D)\ \{}
+\DoxyCodeLine{01510\ }
+\DoxyCodeLine{01511\ \ \ \ \ \textcolor{comment}{//\ get\ disparity\ image\ dimensions}}
+\DoxyCodeLine{01512\ \ \ \ \ int32\_t\ D\_width\ \ \ \ \ \ \ \ \ \ =\ width;}
+\DoxyCodeLine{01513\ \ \ \ \ int32\_t\ D\_height\ \ \ \ \ \ \ \ \ =\ height;}
+\DoxyCodeLine{01514\ \ \ \ \ \textcolor{keywordflow}{if}\ (param.subsampling)\ \{}
+\DoxyCodeLine{01515\ \ \ \ \ \ \ \ \ D\_width\ \ \ \ \ \ \ \ \ \ =\ width/2;}
+\DoxyCodeLine{01516\ \ \ \ \ \ \ \ \ D\_height\ \ \ \ \ \ \ \ \ =\ height/2;}
+\DoxyCodeLine{01517\ \ \ \ \ \}}
+\DoxyCodeLine{01518\ }
+\DoxyCodeLine{01519\ \ \ \ \ \textcolor{comment}{//\ temporary\ memory}}
+\DoxyCodeLine{01520\ \ \ \ \ \textcolor{keywordtype}{float}\ *D\_temp\ =\ (\textcolor{keywordtype}{float}*)calloc(D\_width*D\_height,\textcolor{keyword}{sizeof}(\textcolor{keywordtype}{float}));}
+\DoxyCodeLine{01521\ }
+\DoxyCodeLine{01522\ \ \ \ \ int32\_t\ window\_size\ =\ 3;}
+\DoxyCodeLine{01523\ }
+\DoxyCodeLine{01524\ \ \ \ \ \textcolor{keywordtype}{float}\ *vals\ =\ \textcolor{keyword}{new}\ \textcolor{keywordtype}{float}[window\_size*2+1];}
+\DoxyCodeLine{01525\ \ \ \ \ int32\_t\ i,j;}
+\DoxyCodeLine{01526\ \ \ \ \ \textcolor{keywordtype}{float}\ temp;}
+\DoxyCodeLine{01527\ }
+\DoxyCodeLine{01528\ \ \ \ \ \textcolor{comment}{//\ first\ step:\ horizontal\ median\ filter}}
+\DoxyCodeLine{01529\ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ u=window\_size;\ u<D\_width-\/window\_size;\ u++)\ \{}
+\DoxyCodeLine{01530\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ v=window\_size;\ v<D\_height-\/window\_size;\ v++)\ \{}
+\DoxyCodeLine{01531\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (*(D+getAddressOffsetImage(u,v,D\_width))>=0)\ \{}
+\DoxyCodeLine{01532\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ j\ =\ 0;}
+\DoxyCodeLine{01533\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ u2=u-\/window\_size;\ u2<=u+window\_size;\ u2++)\ \{}
+\DoxyCodeLine{01534\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ temp\ =\ *(D+getAddressOffsetImage(u2,v,D\_width));}
+\DoxyCodeLine{01535\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ i\ =\ j-\/1;}
+\DoxyCodeLine{01536\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{while}\ (i>=0\ \&\&\ *(vals+i)>temp)\ \{}
+\DoxyCodeLine{01537\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ *(vals+i+1)\ =\ *(vals+i);}
+\DoxyCodeLine{01538\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ i-\/-\/;}
+\DoxyCodeLine{01539\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01540\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ *(vals+i+1)\ =\ temp;}
+\DoxyCodeLine{01541\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ j++;}
+\DoxyCodeLine{01542\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01543\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ *(D\_temp+getAddressOffsetImage(u,v,D\_width))\ =\ *(vals+window\_size);}
+\DoxyCodeLine{01544\ \ \ \ \ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \{}
+\DoxyCodeLine{01545\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ *(D\_temp+getAddressOffsetImage(u,v,D\_width))\ =\ *(D+getAddressOffsetImage(u,v,D\_width));}
+\DoxyCodeLine{01546\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01547\ }
+\DoxyCodeLine{01548\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01549\ \ \ \ \ \}}
+\DoxyCodeLine{01550\ }
+\DoxyCodeLine{01551\ \ \ \ \ \textcolor{comment}{//\ second\ step:\ vertical\ median\ filter}}
+\DoxyCodeLine{01552\ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ u=window\_size;\ u<D\_width-\/window\_size;\ u++)\ \{}
+\DoxyCodeLine{01553\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ v=window\_size;\ v<D\_height-\/window\_size;\ v++)\ \{}
+\DoxyCodeLine{01554\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (*(D+getAddressOffsetImage(u,v,D\_width))>=0)\ \{}
+\DoxyCodeLine{01555\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ j\ =\ 0;}
+\DoxyCodeLine{01556\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ v2=v-\/window\_size;\ v2<=v+window\_size;\ v2++)\ \{}
+\DoxyCodeLine{01557\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ temp\ =\ *(D\_temp+getAddressOffsetImage(u,v2,D\_width));}
+\DoxyCodeLine{01558\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ i\ =\ j-\/1;}
+\DoxyCodeLine{01559\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{while}\ (i>=0\ \&\&\ *(vals+i)>temp)\ \{}
+\DoxyCodeLine{01560\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ *(vals+i+1)\ =\ *(vals+i);}
+\DoxyCodeLine{01561\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ i-\/-\/;}
+\DoxyCodeLine{01562\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01563\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ *(vals+i+1)\ =\ temp;}
+\DoxyCodeLine{01564\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ j++;}
+\DoxyCodeLine{01565\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01566\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ *(D+getAddressOffsetImage(u,v,D\_width))\ =\ *(vals+window\_size);}
+\DoxyCodeLine{01567\ \ \ \ \ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \{}
+\DoxyCodeLine{01568\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ *(D+getAddressOffsetImage(u,v,D\_width))\ =\ *(D+getAddressOffsetImage(u,v,D\_width));}
+\DoxyCodeLine{01569\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01570\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01571\ \ \ \ \ \}}
+\DoxyCodeLine{01572\ }
+\DoxyCodeLine{01573\ \ \ \ \ free(D\_temp);}
+\DoxyCodeLine{01574\ \ \ \ \ free(vals);}
+\DoxyCodeLine{01575\ \}}
+
+\end{DoxyCode}

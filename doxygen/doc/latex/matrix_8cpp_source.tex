@@ -1,0 +1,857 @@
+\doxysection{matrix.\+cpp}
+\label{matrix_8cpp_source}\index{/home/runner/work/stereo-\/vision/stereo-\/vision/gh-\/pages/lib/src/elas/matrix.cpp@{/home/runner/work/stereo-\/vision/stereo-\/vision/gh-\/pages/lib/src/elas/matrix.cpp}}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{/*}}
+\DoxyCodeLine{00002\ \textcolor{comment}{Copyright\ 2011.\ All\ rights\ reserved.}}
+\DoxyCodeLine{00003\ \textcolor{comment}{Institute\ of\ Measurement\ and\ Control\ Systems}}
+\DoxyCodeLine{00004\ \textcolor{comment}{Karlsruhe\ Institute\ of\ Technology,\ Germany}}
+\DoxyCodeLine{00005\ \textcolor{comment}{}}
+\DoxyCodeLine{00006\ \textcolor{comment}{This\ file\ is\ part\ of\ libviso2.}}
+\DoxyCodeLine{00007\ \textcolor{comment}{Authors:\ Andreas\ Geiger}}
+\DoxyCodeLine{00008\ \textcolor{comment}{}}
+\DoxyCodeLine{00009\ \textcolor{comment}{libviso2\ is\ free\ software;\ you\ can\ redistribute\ it\ and/or\ modify\ it\ under\ the}}
+\DoxyCodeLine{00010\ \textcolor{comment}{terms\ of\ the\ GNU\ General\ Public\ License\ as\ published\ by\ the\ Free\ Software}}
+\DoxyCodeLine{00011\ \textcolor{comment}{Foundation;\ either\ version\ 2\ of\ the\ License,\ or\ any\ later\ version.}}
+\DoxyCodeLine{00012\ \textcolor{comment}{}}
+\DoxyCodeLine{00013\ \textcolor{comment}{libviso2\ is\ distributed\ in\ the\ hope\ that\ it\ will\ be\ useful,\ but\ WITHOUT\ ANY}}
+\DoxyCodeLine{00014\ \textcolor{comment}{WARRANTY;\ without\ even\ the\ implied\ warranty\ of\ MERCHANTABILITY\ or\ FITNESS\ FOR\ A}}
+\DoxyCodeLine{00015\ \textcolor{comment}{PARTICULAR\ PURPOSE.\ See\ the\ GNU\ General\ Public\ License\ for\ more\ details.}}
+\DoxyCodeLine{00016\ \textcolor{comment}{}}
+\DoxyCodeLine{00017\ \textcolor{comment}{You\ should\ have\ received\ a\ copy\ of\ the\ GNU\ General\ Public\ License\ along\ with}}
+\DoxyCodeLine{00018\ \textcolor{comment}{libviso2;\ if\ not,\ write\ to\ the\ Free\ Software\ Foundation,\ Inc.,\ 51\ Franklin}}
+\DoxyCodeLine{00019\ \textcolor{comment}{Street,\ Fifth\ Floor,\ Boston,\ MA\ 02110-\/1301,\ USA\ }}
+\DoxyCodeLine{00020\ \textcolor{comment}{*/}}
+\DoxyCodeLine{00021\ }
+\DoxyCodeLine{00022\ \textcolor{preprocessor}{\#include\ "{}matrix.h"{}}}
+\DoxyCodeLine{00023\ \textcolor{preprocessor}{\#include\ <math.h>}}
+\DoxyCodeLine{00024\ \textcolor{preprocessor}{\#include\ <algorithm>}}
+\DoxyCodeLine{00025\ }
+\DoxyCodeLine{00026\ \textcolor{preprocessor}{\#define\ SWAP(a,b)\ \{temp=a;a=b;b=temp;\}}}
+\DoxyCodeLine{00027\ \textcolor{preprocessor}{\#define\ SIGN(a,b)\ ((b)\ >=\ 0.0\ ?\ fabs(a)\ :\ -\/fabs(a))}}
+\DoxyCodeLine{00028\ \textcolor{keyword}{static}\ FLOAT\ sqrarg;}
+\DoxyCodeLine{00029\ \textcolor{preprocessor}{\#define\ SQR(a)\ ((sqrarg=(a))\ ==\ 0.0\ ?\ 0.0\ :\ sqrarg*sqrarg)}}
+\DoxyCodeLine{00030\ \textcolor{keyword}{static}\ FLOAT\ maxarg1,maxarg2;}
+\DoxyCodeLine{00031\ \textcolor{preprocessor}{\#define\ FMAX(a,b)\ (maxarg1=(a),maxarg2=(b),(maxarg1)\ >\ (maxarg2)\ ?\ (maxarg1)\ :\ (maxarg2))}}
+\DoxyCodeLine{00032\ \textcolor{keyword}{static}\ int32\_t\ iminarg1,iminarg2;}
+\DoxyCodeLine{00033\ \textcolor{preprocessor}{\#define\ IMIN(a,b)\ (iminarg1=(a),iminarg2=(b),(iminarg1)\ <\ (iminarg2)\ ?\ (iminarg1)\ :\ (iminarg2))}}
+\DoxyCodeLine{00034\ }
+\DoxyCodeLine{00035\ }
+\DoxyCodeLine{00036\ \textcolor{keyword}{using\ namespace\ }std;}
+\DoxyCodeLine{00037\ }
+\DoxyCodeLine{00038\ Matrix::Matrix\ ()\ \{}
+\DoxyCodeLine{00039\ \ \ m\ \ \ =\ 0;}
+\DoxyCodeLine{00040\ \ \ n\ \ \ =\ 0;}
+\DoxyCodeLine{00041\ \ \ val\ =\ 0;}
+\DoxyCodeLine{00042\ \}}
+\DoxyCodeLine{00043\ }
+\DoxyCodeLine{00044\ Matrix::Matrix\ (\textcolor{keyword}{const}\ int32\_t\ m\_,\textcolor{keyword}{const}\ int32\_t\ n\_)\ \{}
+\DoxyCodeLine{00045\ \ \ allocateMemory(m\_,n\_);}
+\DoxyCodeLine{00046\ \}}
+\DoxyCodeLine{00047\ }
+\DoxyCodeLine{00048\ Matrix::Matrix\ (\textcolor{keyword}{const}\ int32\_t\ m\_,\textcolor{keyword}{const}\ int32\_t\ n\_,\textcolor{keyword}{const}\ FLOAT*\ val\_)\ \{}
+\DoxyCodeLine{00049\ \ \ allocateMemory(m\_,n\_);}
+\DoxyCodeLine{00050\ \ \ int32\_t\ k=0;}
+\DoxyCodeLine{00051\ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ i=0;\ i<m\_;\ i++)}
+\DoxyCodeLine{00052\ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ j=0;\ j<n\_;\ j++)}
+\DoxyCodeLine{00053\ \ \ \ \ \ \ val[i][j]\ =\ val\_[k++];}
+\DoxyCodeLine{00054\ \}}
+\DoxyCodeLine{00055\ }
+\DoxyCodeLine{00056\ Matrix::Matrix\ (\textcolor{keyword}{const}\ Matrix\ \&M)\ \{}
+\DoxyCodeLine{00057\ \ \ allocateMemory(M.m,M.n);}
+\DoxyCodeLine{00058\ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ i=0;\ i<M.m;\ i++)}
+\DoxyCodeLine{00059\ \ \ \ \ memcpy(val[i],M.val[i],M.n*\textcolor{keyword}{sizeof}(FLOAT));}
+\DoxyCodeLine{00060\ \}}
+\DoxyCodeLine{00061\ }
+\DoxyCodeLine{00062\ Matrix::\string~Matrix\ ()\ \{}
+\DoxyCodeLine{00063\ \ \ releaseMemory();}
+\DoxyCodeLine{00064\ \}}
+\DoxyCodeLine{00065\ }
+\DoxyCodeLine{00066\ Matrix\&\ Matrix::operator=\ (\textcolor{keyword}{const}\ Matrix\ \&M)\ \{}
+\DoxyCodeLine{00067\ \ \ \textcolor{keywordflow}{if}\ (\textcolor{keyword}{this}!=\&M)\ \{}
+\DoxyCodeLine{00068\ \ \ \ \ \textcolor{keywordflow}{if}\ (M.m!=m\ ||\ M.n!=n)\ \{}
+\DoxyCodeLine{00069\ \ \ \ \ \ \ releaseMemory();}
+\DoxyCodeLine{00070\ \ \ \ \ \ \ allocateMemory(M.m,M.n);}
+\DoxyCodeLine{00071\ \ \ \ \ \}}
+\DoxyCodeLine{00072\ \ \ \ \ \textcolor{keywordflow}{if}\ (M.n>0)}
+\DoxyCodeLine{00073\ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ i=0;\ i<M.m;\ i++)}
+\DoxyCodeLine{00074\ \ \ \ \ \ \ \ \ memcpy(val[i],M.val[i],M.n*\textcolor{keyword}{sizeof}(FLOAT));}
+\DoxyCodeLine{00075\ \ \ \}}
+\DoxyCodeLine{00076\ \ \ \textcolor{keywordflow}{return}\ *\textcolor{keyword}{this};}
+\DoxyCodeLine{00077\ \}}
+\DoxyCodeLine{00078\ }
+\DoxyCodeLine{00079\ \textcolor{keywordtype}{void}\ Matrix::getData(FLOAT*\ val\_,int32\_t\ i1,int32\_t\ j1,int32\_t\ i2,int32\_t\ j2)\ \{}
+\DoxyCodeLine{00080\ \ \ \textcolor{keywordflow}{if}\ (i2==-\/1)\ i2\ =\ m-\/1;}
+\DoxyCodeLine{00081\ \ \ \textcolor{keywordflow}{if}\ (j2==-\/1)\ j2\ =\ n-\/1;}
+\DoxyCodeLine{00082\ \ \ int32\_t\ k=0;}
+\DoxyCodeLine{00083\ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ i=i1;\ i<=i2;\ i++)}
+\DoxyCodeLine{00084\ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ j=j1;\ j<=j2;\ j++)}
+\DoxyCodeLine{00085\ \ \ \ \ \ \ val\_[k++]\ =\ val[i][j];}
+\DoxyCodeLine{00086\ \}}
+\DoxyCodeLine{00087\ }
+\DoxyCodeLine{00088\ Matrix\ Matrix::getMat(int32\_t\ i1,int32\_t\ j1,int32\_t\ i2,int32\_t\ j2)\ \{}
+\DoxyCodeLine{00089\ \ \ \textcolor{keywordflow}{if}\ (i2==-\/1)\ i2\ =\ m-\/1;}
+\DoxyCodeLine{00090\ \ \ \textcolor{keywordflow}{if}\ (j2==-\/1)\ j2\ =\ n-\/1;}
+\DoxyCodeLine{00091\ \ \ \textcolor{keywordflow}{if}\ (i1<0\ ||\ i2>=m\ ||\ j1<0\ ||\ j2>=n\ ||\ i2<i1\ ||\ j2<j1)\ \{}
+\DoxyCodeLine{00092\ \ \ \ \ cerr\ <<\ \textcolor{stringliteral}{"{}ERROR:\ Cannot\ get\ submatrix\ ["{}}\ <<\ i1\ <<\ \textcolor{stringliteral}{"{}.."{}}\ <<\ i2\ <<}
+\DoxyCodeLine{00093\ \ \ \ \ \ \ \ \ \textcolor{stringliteral}{"{}]\ x\ ["{}}\ <<\ j1\ <<\ \textcolor{stringliteral}{"{}.."{}}\ <<\ j2\ <<\ \textcolor{stringliteral}{"{}]"{}}\ <<}
+\DoxyCodeLine{00094\ \ \ \ \ \ \ \ \ \textcolor{stringliteral}{"{}\ of\ a\ ("{}}\ <<\ m\ <<\ \textcolor{stringliteral}{"{}x"{}}\ <<\ n\ <<\ \textcolor{stringliteral}{"{})\ matrix."{}}\ <<\ endl;}
+\DoxyCodeLine{00095\ \ \ \ \ exit(0);}
+\DoxyCodeLine{00096\ \ \ \}}
+\DoxyCodeLine{00097\ \ \ Matrix\ M(i2-\/i1+1,j2-\/j1+1);}
+\DoxyCodeLine{00098\ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ i=0;\ i<M.m;\ i++)}
+\DoxyCodeLine{00099\ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ j=0;\ j<M.n;\ j++)}
+\DoxyCodeLine{00100\ \ \ \ \ \ \ M.val[i][j]\ =\ val[i1+i][j1+j];}
+\DoxyCodeLine{00101\ \ \ \textcolor{keywordflow}{return}\ M;}
+\DoxyCodeLine{00102\ \}}
+\DoxyCodeLine{00103\ }
+\DoxyCodeLine{00104\ \textcolor{keywordtype}{void}\ Matrix::setMat(\textcolor{keyword}{const}\ Matrix\ \&M,\textcolor{keyword}{const}\ int32\_t\ i1,\textcolor{keyword}{const}\ int32\_t\ j1)\ \{}
+\DoxyCodeLine{00105\ \ \ \textcolor{keywordflow}{if}\ (i1<0\ ||\ j1<0\ ||\ i1+M.m>m\ ||\ j1+M.n>n)\ \{}
+\DoxyCodeLine{00106\ \ \ \ \ cerr\ <<\ \textcolor{stringliteral}{"{}ERROR:\ Cannot\ set\ submatrix\ ["{}}\ <<\ i1\ <<\ \textcolor{stringliteral}{"{}.."{}}\ <<\ i1+M.m-\/1\ <<}
+\DoxyCodeLine{00107\ \ \ \ \ \ \ \ \ \textcolor{stringliteral}{"{}]\ x\ ["{}}\ <<\ j1\ <<\ \textcolor{stringliteral}{"{}.."{}}\ <<\ j1+M.n-\/1\ <<\ \textcolor{stringliteral}{"{}]"{}}\ <<}
+\DoxyCodeLine{00108\ \ \ \ \ \ \ \ \ \textcolor{stringliteral}{"{}\ of\ a\ ("{}}\ <<\ m\ <<\ \textcolor{stringliteral}{"{}x"{}}\ <<\ n\ <<\ \textcolor{stringliteral}{"{})\ matrix."{}}\ <<\ endl;}
+\DoxyCodeLine{00109\ \ \ \ \ exit(0);}
+\DoxyCodeLine{00110\ \ \ \}}
+\DoxyCodeLine{00111\ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ i=0;\ i<M.m;\ i++)}
+\DoxyCodeLine{00112\ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ j=0;\ j<M.n;\ j++)}
+\DoxyCodeLine{00113\ \ \ \ \ \ \ val[i1+i][j1+j]\ =\ M.val[i][j];}
+\DoxyCodeLine{00114\ \}}
+\DoxyCodeLine{00115\ }
+\DoxyCodeLine{00116\ \textcolor{keywordtype}{void}\ Matrix::setVal(FLOAT\ s,int32\_t\ i1,int32\_t\ j1,int32\_t\ i2,int32\_t\ j2)\ \{}
+\DoxyCodeLine{00117\ \ \ \textcolor{keywordflow}{if}\ (i2==-\/1)\ i2\ =\ m-\/1;}
+\DoxyCodeLine{00118\ \ \ \textcolor{keywordflow}{if}\ (j2==-\/1)\ j2\ =\ n-\/1;}
+\DoxyCodeLine{00119\ \ \ \textcolor{keywordflow}{if}\ (i2<i1\ ||\ j2<j1)\ \{}
+\DoxyCodeLine{00120\ \ \ \ \ cerr\ <<\ \textcolor{stringliteral}{"{}ERROR\ in\ setVal:\ Indices\ must\ be\ ordered\ (i1<=i2,\ j1<=j2)."{}}\ <<\ endl;}
+\DoxyCodeLine{00121\ \ \ \ \ exit(0);}
+\DoxyCodeLine{00122\ \ \ \}}
+\DoxyCodeLine{00123\ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ i=i1;\ i<=i2;\ i++)}
+\DoxyCodeLine{00124\ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ j=j1;\ j<=j2;\ j++)}
+\DoxyCodeLine{00125\ \ \ \ \ \ \ val[i][j]\ =\ s;}
+\DoxyCodeLine{00126\ \}}
+\DoxyCodeLine{00127\ }
+\DoxyCodeLine{00128\ \textcolor{keywordtype}{void}\ Matrix::setDiag(FLOAT\ s,int32\_t\ i1,int32\_t\ i2)\ \{}
+\DoxyCodeLine{00129\ \ \ \textcolor{keywordflow}{if}\ (i2==-\/1)\ i2\ =\ min(m-\/1,n-\/1);}
+\DoxyCodeLine{00130\ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ i=i1;\ i<=i2;\ i++)}
+\DoxyCodeLine{00131\ \ \ \ \ val[i][i]\ =\ s;}
+\DoxyCodeLine{00132\ \}}
+\DoxyCodeLine{00133\ }
+\DoxyCodeLine{00134\ \textcolor{keywordtype}{void}\ Matrix::zero()\ \{}
+\DoxyCodeLine{00135\ \ \ setVal(0);}
+\DoxyCodeLine{00136\ \}}
+\DoxyCodeLine{00137\ }
+\DoxyCodeLine{00138\ Matrix\ Matrix::extractCols\ (vector<int>\ idx)\ \{}
+\DoxyCodeLine{00139\ \ \ Matrix\ M(m,idx.size());}
+\DoxyCodeLine{00140\ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ j=0;\ j<M.n;\ j++)}
+\DoxyCodeLine{00141\ \ \ \ \ \textcolor{keywordflow}{if}\ (idx[j]<n)}
+\DoxyCodeLine{00142\ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ i=0;\ i<m;\ i++)}
+\DoxyCodeLine{00143\ \ \ \ \ \ \ \ \ M.val[i][j]\ =\ val[i][idx[j]];}
+\DoxyCodeLine{00144\ \ \ \textcolor{keywordflow}{return}\ M;}
+\DoxyCodeLine{00145\ \}}
+\DoxyCodeLine{00146\ }
+\DoxyCodeLine{00147\ Matrix\ Matrix::eye\ (\textcolor{keyword}{const}\ int32\_t\ m)\ \{}
+\DoxyCodeLine{00148\ \ \ Matrix\ M(m,m);}
+\DoxyCodeLine{00149\ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ i=0;\ i<m;\ i++)}
+\DoxyCodeLine{00150\ \ \ \ \ M.val[i][i]\ =\ 1;}
+\DoxyCodeLine{00151\ \ \ \textcolor{keywordflow}{return}\ M;}
+\DoxyCodeLine{00152\ \}}
+\DoxyCodeLine{00153\ }
+\DoxyCodeLine{00154\ \textcolor{keywordtype}{void}\ Matrix::eye\ ()\ \{}
+\DoxyCodeLine{00155\ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ i=0;\ i<m;\ i++)}
+\DoxyCodeLine{00156\ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ j=0;\ j<n;\ j++)}
+\DoxyCodeLine{00157\ \ \ \ \ \ \ val[i][j]\ =\ 0;}
+\DoxyCodeLine{00158\ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ i=0;\ i<min(m,n);\ i++)}
+\DoxyCodeLine{00159\ \ \ \ \ val[i][i]\ =\ 1;}
+\DoxyCodeLine{00160\ \}}
+\DoxyCodeLine{00161\ }
+\DoxyCodeLine{00162\ Matrix\ Matrix::diag\ (\textcolor{keyword}{const}\ Matrix\ \&M)\ \{}
+\DoxyCodeLine{00163\ \ \ \textcolor{keywordflow}{if}\ (M.m>1\ \&\&\ M.n==1)\ \{}
+\DoxyCodeLine{00164\ \ \ \ \ Matrix\ D(M.m,M.m);}
+\DoxyCodeLine{00165\ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ i=0;\ i<M.m;\ i++)}
+\DoxyCodeLine{00166\ \ \ \ \ \ \ D.val[i][i]\ =\ M.val[i][0];}
+\DoxyCodeLine{00167\ \ \ \ \ \textcolor{keywordflow}{return}\ D;}
+\DoxyCodeLine{00168\ \ \ \}\ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (M.m==1\ \&\&\ M.n>1)\ \{}
+\DoxyCodeLine{00169\ \ \ \ \ Matrix\ D(M.n,M.n);}
+\DoxyCodeLine{00170\ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ i=0;\ i<M.n;\ i++)}
+\DoxyCodeLine{00171\ \ \ \ \ \ \ D.val[i][i]\ =\ M.val[0][i];}
+\DoxyCodeLine{00172\ \ \ \ \ \textcolor{keywordflow}{return}\ D;}
+\DoxyCodeLine{00173\ \ \ \}}
+\DoxyCodeLine{00174\ \ \ cout\ <<\ \textcolor{stringliteral}{"{}ERROR:\ Trying\ to\ create\ diagonal\ matrix\ from\ vector\ of\ size\ ("{}}\ <<\ M.m\ <<\ \textcolor{stringliteral}{"{}x"{}}\ <<\ M.n\ <<\ \textcolor{stringliteral}{"{})"{}}\ <<\ endl;}
+\DoxyCodeLine{00175\ \ \ exit(0);}
+\DoxyCodeLine{00176\ \}}
+\DoxyCodeLine{00177\ }
+\DoxyCodeLine{00178\ Matrix\ Matrix::reshape(\textcolor{keyword}{const}\ Matrix\ \&M,int32\_t\ m\_,int32\_t\ n\_)\ \{}
+\DoxyCodeLine{00179\ \ \ \textcolor{keywordflow}{if}\ (M.m*M.n\ !=\ m\_*n\_)\ \{}
+\DoxyCodeLine{00180\ \ \ \ \ cerr\ <<\ \textcolor{stringliteral}{"{}ERROR:\ Trying\ to\ reshape\ a\ matrix\ of\ size\ ("{}}\ <<\ M.m\ <<\ \textcolor{stringliteral}{"{}x"{}}\ <<\ M.n\ <<}
+\DoxyCodeLine{00181\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{stringliteral}{"{})\ to\ size\ ("{}}\ <<\ m\_\ <<\ \textcolor{stringliteral}{"{}x"{}}\ <<\ n\_\ <<\ \textcolor{stringliteral}{"{})"{}}\ <<\ endl;}
+\DoxyCodeLine{00182\ \ \ \ \ exit(0);}
+\DoxyCodeLine{00183\ \ \ \}}
+\DoxyCodeLine{00184\ \ \ Matrix\ M2(m\_,n\_);}
+\DoxyCodeLine{00185\ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ k=0;\ k<m\_*n\_;\ k++)\ \{}
+\DoxyCodeLine{00186\ \ \ \ \ int32\_t\ i1\ =\ k/M.n;}
+\DoxyCodeLine{00187\ \ \ \ \ int32\_t\ j1\ =\ k\%M.n;}
+\DoxyCodeLine{00188\ \ \ \ \ int32\_t\ i2\ =\ k/n\_;}
+\DoxyCodeLine{00189\ \ \ \ \ int32\_t\ j2\ =\ k\%n\_;}
+\DoxyCodeLine{00190\ \ \ \ \ M2.val[i2][j2]\ =\ M.val[i1][j1];}
+\DoxyCodeLine{00191\ \ \ \}}
+\DoxyCodeLine{00192\ \ \ \textcolor{keywordflow}{return}\ M2;}
+\DoxyCodeLine{00193\ \}}
+\DoxyCodeLine{00194\ }
+\DoxyCodeLine{00195\ Matrix\ Matrix::rotMatX\ (\textcolor{keyword}{const}\ FLOAT\ \&angle)\ \{}
+\DoxyCodeLine{00196\ \ \ FLOAT\ s\ =\ sin(angle);}
+\DoxyCodeLine{00197\ \ \ FLOAT\ c\ =\ cos(angle);}
+\DoxyCodeLine{00198\ \ \ Matrix\ R(3,3);}
+\DoxyCodeLine{00199\ \ \ R.val[0][0]\ =\ +1;}
+\DoxyCodeLine{00200\ \ \ R.val[1][1]\ =\ +c;}
+\DoxyCodeLine{00201\ \ \ R.val[1][2]\ =\ -\/s;}
+\DoxyCodeLine{00202\ \ \ R.val[2][1]\ =\ +s;}
+\DoxyCodeLine{00203\ \ \ R.val[2][2]\ =\ +c;}
+\DoxyCodeLine{00204\ \ \ \textcolor{keywordflow}{return}\ R;}
+\DoxyCodeLine{00205\ \}}
+\DoxyCodeLine{00206\ }
+\DoxyCodeLine{00207\ Matrix\ Matrix::rotMatY\ (\textcolor{keyword}{const}\ FLOAT\ \&angle)\ \{}
+\DoxyCodeLine{00208\ \ \ FLOAT\ s\ =\ sin(angle);}
+\DoxyCodeLine{00209\ \ \ FLOAT\ c\ =\ cos(angle);}
+\DoxyCodeLine{00210\ \ \ Matrix\ R(3,3);}
+\DoxyCodeLine{00211\ \ \ R.val[0][0]\ =\ +c;}
+\DoxyCodeLine{00212\ \ \ R.val[0][2]\ =\ +s;}
+\DoxyCodeLine{00213\ \ \ R.val[1][1]\ =\ +1;}
+\DoxyCodeLine{00214\ \ \ R.val[2][0]\ =\ -\/s;}
+\DoxyCodeLine{00215\ \ \ R.val[2][2]\ =\ +c;}
+\DoxyCodeLine{00216\ \ \ \textcolor{keywordflow}{return}\ R;}
+\DoxyCodeLine{00217\ \}}
+\DoxyCodeLine{00218\ }
+\DoxyCodeLine{00219\ Matrix\ Matrix::rotMatZ\ (\textcolor{keyword}{const}\ FLOAT\ \&angle)\ \{}
+\DoxyCodeLine{00220\ \ \ FLOAT\ s\ =\ sin(angle);}
+\DoxyCodeLine{00221\ \ \ FLOAT\ c\ =\ cos(angle);}
+\DoxyCodeLine{00222\ \ \ Matrix\ R(3,3);}
+\DoxyCodeLine{00223\ \ \ R.val[0][0]\ =\ +c;}
+\DoxyCodeLine{00224\ \ \ R.val[0][1]\ =\ -\/s;}
+\DoxyCodeLine{00225\ \ \ R.val[1][0]\ =\ +s;}
+\DoxyCodeLine{00226\ \ \ R.val[1][1]\ =\ +c;}
+\DoxyCodeLine{00227\ \ \ R.val[2][2]\ =\ +1;}
+\DoxyCodeLine{00228\ \ \ \textcolor{keywordflow}{return}\ R;}
+\DoxyCodeLine{00229\ \}}
+\DoxyCodeLine{00230\ }
+\DoxyCodeLine{00231\ Matrix\ Matrix::operator+\ (\textcolor{keyword}{const}\ Matrix\ \&M)\ \{}
+\DoxyCodeLine{00232\ \ \ \textcolor{keyword}{const}\ Matrix\ \&A\ =\ *\textcolor{keyword}{this};}
+\DoxyCodeLine{00233\ \ \ \textcolor{keyword}{const}\ Matrix\ \&B\ =\ M;}
+\DoxyCodeLine{00234\ \ \ \textcolor{keywordflow}{if}\ (A.m!=B.m\ ||\ A.n!=B.n)\ \{}
+\DoxyCodeLine{00235\ \ \ \ \ cerr\ <<\ \textcolor{stringliteral}{"{}ERROR:\ Trying\ to\ add\ matrices\ of\ size\ ("{}}\ <<\ A.m\ <<\ \textcolor{stringliteral}{"{}x"{}}\ <<\ A.n\ <<}
+\DoxyCodeLine{00236\ \ \ \ \ \ \ \ \ \textcolor{stringliteral}{"{})\ and\ ("{}}\ <<\ B.m\ <<\ \textcolor{stringliteral}{"{}x"{}}\ <<\ B.n\ <<\ \textcolor{stringliteral}{"{})"{}}\ <<\ endl;}
+\DoxyCodeLine{00237\ \ \ \ \ exit(0);}
+\DoxyCodeLine{00238\ \ \ \}}
+\DoxyCodeLine{00239\ \ \ Matrix\ C(A.m,A.n);}
+\DoxyCodeLine{00240\ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ i=0;\ i<m;\ i++)}
+\DoxyCodeLine{00241\ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ j=0;\ j<n;\ j++)}
+\DoxyCodeLine{00242\ \ \ \ \ \ \ C.val[i][j]\ =\ A.val[i][j]+B.val[i][j];}
+\DoxyCodeLine{00243\ \ \ \textcolor{keywordflow}{return}\ C;}
+\DoxyCodeLine{00244\ \}}
+\DoxyCodeLine{00245\ }
+\DoxyCodeLine{00246\ Matrix\ Matrix::operator-\/\ (\textcolor{keyword}{const}\ Matrix\ \&M)\ \{}
+\DoxyCodeLine{00247\ \ \ \textcolor{keyword}{const}\ Matrix\ \&A\ =\ *\textcolor{keyword}{this};}
+\DoxyCodeLine{00248\ \ \ \textcolor{keyword}{const}\ Matrix\ \&B\ =\ M;}
+\DoxyCodeLine{00249\ \ \ \textcolor{keywordflow}{if}\ (A.m!=B.m\ ||\ A.n!=B.n)\ \{}
+\DoxyCodeLine{00250\ \ \ \ \ cerr\ <<\ \textcolor{stringliteral}{"{}ERROR:\ Trying\ to\ subtract\ matrices\ of\ size\ ("{}}\ <<\ A.m\ <<\ \textcolor{stringliteral}{"{}x"{}}\ <<\ A.n\ <<}
+\DoxyCodeLine{00251\ \ \ \ \ \ \ \ \ \textcolor{stringliteral}{"{})\ and\ ("{}}\ <<\ B.m\ <<\ \textcolor{stringliteral}{"{}x"{}}\ <<\ B.n\ <<\ \textcolor{stringliteral}{"{})"{}}\ <<\ endl;}
+\DoxyCodeLine{00252\ \ \ \ \ exit(0);}
+\DoxyCodeLine{00253\ \ \ \}}
+\DoxyCodeLine{00254\ \ \ Matrix\ C(A.m,A.n);}
+\DoxyCodeLine{00255\ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ i=0;\ i<m;\ i++)}
+\DoxyCodeLine{00256\ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ j=0;\ j<n;\ j++)}
+\DoxyCodeLine{00257\ \ \ \ \ \ \ C.val[i][j]\ =\ A.val[i][j]-\/B.val[i][j];}
+\DoxyCodeLine{00258\ \ \ \textcolor{keywordflow}{return}\ C;}
+\DoxyCodeLine{00259\ \}}
+\DoxyCodeLine{00260\ }
+\DoxyCodeLine{00261\ Matrix\ Matrix::operator*\ (\textcolor{keyword}{const}\ Matrix\ \&M)\ \{}
+\DoxyCodeLine{00262\ \ \ \textcolor{keyword}{const}\ Matrix\ \&A\ =\ *\textcolor{keyword}{this};}
+\DoxyCodeLine{00263\ \ \ \textcolor{keyword}{const}\ Matrix\ \&B\ =\ M;}
+\DoxyCodeLine{00264\ \ \ \textcolor{keywordflow}{if}\ (A.n!=B.m)\ \{}
+\DoxyCodeLine{00265\ \ \ \ \ cerr\ <<\ \textcolor{stringliteral}{"{}ERROR:\ Trying\ to\ multiply\ matrices\ of\ size\ ("{}}\ <<\ A.m\ <<\ \textcolor{stringliteral}{"{}x"{}}\ <<\ A.n\ <<}
+\DoxyCodeLine{00266\ \ \ \ \ \ \ \ \ \textcolor{stringliteral}{"{})\ and\ ("{}}\ <<\ B.m\ <<\ \textcolor{stringliteral}{"{}x"{}}\ <<\ B.n\ <<\ \textcolor{stringliteral}{"{})"{}}\ <<\ endl;}
+\DoxyCodeLine{00267\ \ \ \ \ exit(0);}
+\DoxyCodeLine{00268\ \ \ \}}
+\DoxyCodeLine{00269\ \ \ Matrix\ C(A.m,B.n);}
+\DoxyCodeLine{00270\ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ i=0;\ i<A.m;\ i++)}
+\DoxyCodeLine{00271\ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ j=0;\ j<B.n;\ j++)}
+\DoxyCodeLine{00272\ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ k=0;\ k<A.n;\ k++)}
+\DoxyCodeLine{00273\ \ \ \ \ \ \ \ \ C.val[i][j]\ +=\ A.val[i][k]*B.val[k][j];}
+\DoxyCodeLine{00274\ \ \ \textcolor{keywordflow}{return}\ C;}
+\DoxyCodeLine{00275\ \}}
+\DoxyCodeLine{00276\ }
+\DoxyCodeLine{00277\ Matrix\ Matrix::operator*\ (\textcolor{keyword}{const}\ FLOAT\ \&s)\ \{}
+\DoxyCodeLine{00278\ \ \ Matrix\ C(m,n);}
+\DoxyCodeLine{00279\ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ i=0;\ i<m;\ i++)}
+\DoxyCodeLine{00280\ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ j=0;\ j<n;\ j++)}
+\DoxyCodeLine{00281\ \ \ \ \ \ \ C.val[i][j]\ =\ val[i][j]*s;}
+\DoxyCodeLine{00282\ \ \ \textcolor{keywordflow}{return}\ C;}
+\DoxyCodeLine{00283\ \}}
+\DoxyCodeLine{00284\ }
+\DoxyCodeLine{00285\ Matrix\ Matrix::operator/\ (\textcolor{keyword}{const}\ Matrix\ \&M)\ \{}
+\DoxyCodeLine{00286\ \ \ \textcolor{keyword}{const}\ Matrix\ \&A\ =\ *\textcolor{keyword}{this};}
+\DoxyCodeLine{00287\ \ \ \textcolor{keyword}{const}\ Matrix\ \&B\ =\ M;}
+\DoxyCodeLine{00288\ \ \ }
+\DoxyCodeLine{00289\ \ \ \textcolor{keywordflow}{if}\ (A.m==B.m\ \&\&\ A.n==B.n)\ \{}
+\DoxyCodeLine{00290\ \ \ \ \ Matrix\ C(A.m,A.n);}
+\DoxyCodeLine{00291\ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ i=0;\ i<A.m;\ i++)}
+\DoxyCodeLine{00292\ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ j=0;\ j<A.n;\ j++)}
+\DoxyCodeLine{00293\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (B.val[i][j]!=0)}
+\DoxyCodeLine{00294\ \ \ \ \ \ \ \ \ \ \ C.val[i][j]\ =\ A.val[i][j]/B.val[i][j];}
+\DoxyCodeLine{00295\ \ \ \ \ \textcolor{keywordflow}{return}\ C;}
+\DoxyCodeLine{00296\ \ \ \ \ }
+\DoxyCodeLine{00297\ \ \ \}\ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (A.m==B.m\ \&\&\ B.n==1)\ \{}
+\DoxyCodeLine{00298\ \ \ \ \ Matrix\ C(A.m,A.n);}
+\DoxyCodeLine{00299\ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ i=0;\ i<A.m;\ i++)}
+\DoxyCodeLine{00300\ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ j=0;\ j<A.n;\ j++)}
+\DoxyCodeLine{00301\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (B.val[i][0]!=0)}
+\DoxyCodeLine{00302\ \ \ \ \ \ \ \ \ \ \ C.val[i][j]\ =\ A.val[i][j]/B.val[i][0];}
+\DoxyCodeLine{00303\ \ \ \ \ \textcolor{keywordflow}{return}\ C;}
+\DoxyCodeLine{00304\ \ \ \ \ }
+\DoxyCodeLine{00305\ \ \ \}\ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (A.n==B.n\ \&\&\ B.m==1)\ \{}
+\DoxyCodeLine{00306\ \ \ \ \ Matrix\ C(A.m,A.n);}
+\DoxyCodeLine{00307\ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ i=0;\ i<A.m;\ i++)}
+\DoxyCodeLine{00308\ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ j=0;\ j<A.n;\ j++)}
+\DoxyCodeLine{00309\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (B.val[0][j]!=0)}
+\DoxyCodeLine{00310\ \ \ \ \ \ \ \ \ \ \ C.val[i][j]\ =\ A.val[i][j]/B.val[0][j];}
+\DoxyCodeLine{00311\ \ \ \ \ \textcolor{keywordflow}{return}\ C;}
+\DoxyCodeLine{00312\ \ \ \ \ }
+\DoxyCodeLine{00313\ \ \ \}\ \textcolor{keywordflow}{else}\ \{}
+\DoxyCodeLine{00314\ \ \ \ \ cerr\ <<\ \textcolor{stringliteral}{"{}ERROR:\ Trying\ to\ divide\ matrices\ of\ size\ ("{}}\ <<\ A.m\ <<\ \textcolor{stringliteral}{"{}x"{}}\ <<\ A.n\ <<}
+\DoxyCodeLine{00315\ \ \ \ \ \ \ \ \ \textcolor{stringliteral}{"{})\ and\ ("{}}\ <<\ B.m\ <<\ \textcolor{stringliteral}{"{}x"{}}\ <<\ B.n\ <<\ \textcolor{stringliteral}{"{})"{}}\ <<\ endl;}
+\DoxyCodeLine{00316\ \ \ \ \ exit(0);}
+\DoxyCodeLine{00317\ \ \ \}\ }
+\DoxyCodeLine{00318\ \}}
+\DoxyCodeLine{00319\ }
+\DoxyCodeLine{00320\ Matrix\ Matrix::operator/\ (\textcolor{keyword}{const}\ FLOAT\ \&s)\ \{}
+\DoxyCodeLine{00321\ \ \ \textcolor{keywordflow}{if}\ (fabs(s)<1e-\/20)\ \{}
+\DoxyCodeLine{00322\ \ \ \ \ cerr\ <<\ \textcolor{stringliteral}{"{}ERROR:\ Trying\ to\ divide\ by\ zero!"{}}\ <<\ endl;}
+\DoxyCodeLine{00323\ \ \ \ \ exit(0);}
+\DoxyCodeLine{00324\ \ \ \}}
+\DoxyCodeLine{00325\ \ \ Matrix\ C(m,n);}
+\DoxyCodeLine{00326\ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ i=0;\ i<m;\ i++)}
+\DoxyCodeLine{00327\ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ j=0;\ j<n;\ j++)}
+\DoxyCodeLine{00328\ \ \ \ \ \ \ C.val[i][j]\ =\ val[i][j]/s;}
+\DoxyCodeLine{00329\ \ \ \textcolor{keywordflow}{return}\ C;}
+\DoxyCodeLine{00330\ \}}
+\DoxyCodeLine{00331\ }
+\DoxyCodeLine{00332\ Matrix\ Matrix::operator-\/\ ()\ \{}
+\DoxyCodeLine{00333\ \ \ Matrix\ C(m,n);}
+\DoxyCodeLine{00334\ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ i=0;\ i<m;\ i++)}
+\DoxyCodeLine{00335\ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ j=0;\ j<n;\ j++)}
+\DoxyCodeLine{00336\ \ \ \ \ \ \ C.val[i][j]\ =\ -\/val[i][j];}
+\DoxyCodeLine{00337\ \ \ \textcolor{keywordflow}{return}\ C;}
+\DoxyCodeLine{00338\ \}}
+\DoxyCodeLine{00339\ }
+\DoxyCodeLine{00340\ Matrix\ Matrix::operator\string~\ ()\ \{}
+\DoxyCodeLine{00341\ \ \ Matrix\ C(n,m);}
+\DoxyCodeLine{00342\ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ i=0;\ i<m;\ i++)}
+\DoxyCodeLine{00343\ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ j=0;\ j<n;\ j++)}
+\DoxyCodeLine{00344\ \ \ \ \ \ \ C.val[j][i]\ =\ val[i][j];}
+\DoxyCodeLine{00345\ \ \ \textcolor{keywordflow}{return}\ C;}
+\DoxyCodeLine{00346\ \}}
+\DoxyCodeLine{00347\ }
+\DoxyCodeLine{00348\ FLOAT\ Matrix::l2norm\ ()\ \{}
+\DoxyCodeLine{00349\ \ \ FLOAT\ norm\ =\ 0;}
+\DoxyCodeLine{00350\ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ i=0;\ i<m;\ i++)}
+\DoxyCodeLine{00351\ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ j=0;\ j<n;\ j++)}
+\DoxyCodeLine{00352\ \ \ \ \ \ \ norm\ +=\ val[i][j]*val[i][j];}
+\DoxyCodeLine{00353\ \ \ \textcolor{keywordflow}{return}\ sqrt(norm);}
+\DoxyCodeLine{00354\ \}}
+\DoxyCodeLine{00355\ }
+\DoxyCodeLine{00356\ FLOAT\ Matrix::mean\ ()\ \{}
+\DoxyCodeLine{00357\ \ \ FLOAT\ mean\ =\ 0;}
+\DoxyCodeLine{00358\ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ i=0;\ i<m;\ i++)}
+\DoxyCodeLine{00359\ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ j=0;\ j<n;\ j++)}
+\DoxyCodeLine{00360\ \ \ \ \ \ \ mean\ +=\ val[i][j];}
+\DoxyCodeLine{00361\ \ \ \textcolor{keywordflow}{return}\ mean/(FLOAT)(m*n);}
+\DoxyCodeLine{00362\ \}}
+\DoxyCodeLine{00363\ }
+\DoxyCodeLine{00364\ Matrix\ Matrix::cross\ (\textcolor{keyword}{const}\ Matrix\ \&a,\ \textcolor{keyword}{const}\ Matrix\ \&b)\ \{}
+\DoxyCodeLine{00365\ \ \ \textcolor{keywordflow}{if}\ (a.m!=3\ ||\ a.n!=1\ ||\ b.m!=3\ ||\ b.n!=1)\ \{}
+\DoxyCodeLine{00366\ \ \ \ \ cerr\ <<\ \textcolor{stringliteral}{"{}ERROR:\ Cross\ product\ vectors\ must\ be\ of\ size\ (3x1)"{}}\ <<\ endl;}
+\DoxyCodeLine{00367\ \ \ \ \ exit(0);}
+\DoxyCodeLine{00368\ \ \ \}}
+\DoxyCodeLine{00369\ \ \ Matrix\ c(3,1);}
+\DoxyCodeLine{00370\ \ \ c.val[0][0]\ =\ a.val[1][0]*b.val[2][0]-\/a.val[2][0]*b.val[1][0];}
+\DoxyCodeLine{00371\ \ \ c.val[1][0]\ =\ a.val[2][0]*b.val[0][0]-\/a.val[0][0]*b.val[2][0];}
+\DoxyCodeLine{00372\ \ \ c.val[2][0]\ =\ a.val[0][0]*b.val[1][0]-\/a.val[1][0]*b.val[0][0];}
+\DoxyCodeLine{00373\ \ \ \textcolor{keywordflow}{return}\ c;}
+\DoxyCodeLine{00374\ \}}
+\DoxyCodeLine{00375\ }
+\DoxyCodeLine{00376\ Matrix\ Matrix::inv\ (\textcolor{keyword}{const}\ Matrix\ \&M)\ \{}
+\DoxyCodeLine{00377\ \ \ \textcolor{keywordflow}{if}\ (M.m!=M.n)\ \{}
+\DoxyCodeLine{00378\ \ \ \ \ cerr\ <<\ \textcolor{stringliteral}{"{}ERROR:\ Trying\ to\ invert\ matrix\ of\ size\ ("{}}\ <<\ M.m\ <<\ \textcolor{stringliteral}{"{}x"{}}\ <<\ M.n\ <<\ \textcolor{stringliteral}{"{})"{}}\ <<\ endl;}
+\DoxyCodeLine{00379\ \ \ \ \ exit(0);}
+\DoxyCodeLine{00380\ \ \ \}}
+\DoxyCodeLine{00381\ \ \ Matrix\ A(M);}
+\DoxyCodeLine{00382\ \ \ Matrix\ B\ =\ eye(M.m);}
+\DoxyCodeLine{00383\ \ \ B.solve(A);}
+\DoxyCodeLine{00384\ \ \ \textcolor{keywordflow}{return}\ B;}
+\DoxyCodeLine{00385\ \}}
+\DoxyCodeLine{00386\ }
+\DoxyCodeLine{00387\ \textcolor{keywordtype}{bool}\ Matrix::inv\ ()\ \{}
+\DoxyCodeLine{00388\ \ \ \textcolor{keywordflow}{if}\ (m!=n)\ \{}
+\DoxyCodeLine{00389\ \ \ \ \ cerr\ <<\ \textcolor{stringliteral}{"{}ERROR:\ Trying\ to\ invert\ matrix\ of\ size\ ("{}}\ <<\ m\ <<\ \textcolor{stringliteral}{"{}x"{}}\ <<\ n\ <<\ \textcolor{stringliteral}{"{})"{}}\ <<\ endl;}
+\DoxyCodeLine{00390\ \ \ \ \ exit(0);}
+\DoxyCodeLine{00391\ \ \ \}}
+\DoxyCodeLine{00392\ \ \ Matrix\ A(*\textcolor{keyword}{this});}
+\DoxyCodeLine{00393\ \ \ eye();}
+\DoxyCodeLine{00394\ \ \ solve(A);}
+\DoxyCodeLine{00395\ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00396\ \}}
+\DoxyCodeLine{00397\ }
+\DoxyCodeLine{00398\ FLOAT\ Matrix::det\ ()\ \{}
+\DoxyCodeLine{00399\ \ \ }
+\DoxyCodeLine{00400\ \ \ \textcolor{keywordflow}{if}\ (m\ !=\ n)\ \{}
+\DoxyCodeLine{00401\ \ \ \ \ cerr\ <<\ \textcolor{stringliteral}{"{}ERROR:\ Trying\ to\ compute\ determinant\ of\ a\ matrix\ of\ size\ ("{}}\ <<\ m\ <<\ \textcolor{stringliteral}{"{}x"{}}\ <<\ n\ <<\ \textcolor{stringliteral}{"{})"{}}\ <<\ endl;}
+\DoxyCodeLine{00402\ \ \ \ \ exit(0);}
+\DoxyCodeLine{00403\ \ \ \}}
+\DoxyCodeLine{00404\ \ \ \ \ }
+\DoxyCodeLine{00405\ \ \ Matrix\ A(*\textcolor{keyword}{this});}
+\DoxyCodeLine{00406\ \ \ int32\_t\ *idx\ =\ (int32\_t*)malloc(m*\textcolor{keyword}{sizeof}(int32\_t));}
+\DoxyCodeLine{00407\ \ \ FLOAT\ d;}
+\DoxyCodeLine{00408\ \ \ A.lu(idx,d);}
+\DoxyCodeLine{00409\ \ \ \textcolor{keywordflow}{for}(\ int32\_t\ i=0;\ i<m;\ i++)}
+\DoxyCodeLine{00410\ \ \ \ \ d\ *=\ A.val[i][i];}
+\DoxyCodeLine{00411\ \ \ free(idx);}
+\DoxyCodeLine{00412\ \}}
+\DoxyCodeLine{00413\ }
+\DoxyCodeLine{00414\ \textcolor{keywordtype}{bool}\ Matrix::solve\ (\textcolor{keyword}{const}\ Matrix\ \&M,\ FLOAT\ eps)\ \{}
+\DoxyCodeLine{00415\ \ \ }
+\DoxyCodeLine{00416\ \ \ \textcolor{comment}{//\ substitutes}}
+\DoxyCodeLine{00417\ \ \ \textcolor{keyword}{const}\ Matrix\ \&A\ =\ M;}
+\DoxyCodeLine{00418\ \ \ Matrix\ \&B\ \ \ \ \ \ \ =\ *\textcolor{keyword}{this};}
+\DoxyCodeLine{00419\ \ \ }
+\DoxyCodeLine{00420\ \ \ \textcolor{keywordflow}{if}\ (A.m\ !=\ A.n\ ||\ A.m\ !=\ B.m\ ||\ A.m<1\ ||\ B.n<1)\ \{}
+\DoxyCodeLine{00421\ \ \ \ \ cerr\ <<\ \textcolor{stringliteral}{"{}ERROR:\ Trying\ to\ eliminate\ matrices\ of\ size\ ("{}}\ <<\ A.m\ <<\ \textcolor{stringliteral}{"{}x"{}}\ <<\ A.n\ <<}
+\DoxyCodeLine{00422\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{stringliteral}{"{})\ and\ ("{}}\ <<\ B.m\ <<\ \textcolor{stringliteral}{"{}x"{}}\ <<\ B.n\ <<\ \textcolor{stringliteral}{"{})"{}}\ <<\ endl;}
+\DoxyCodeLine{00423\ \ \ \ \ exit(0);}
+\DoxyCodeLine{00424\ \ \ \}}
+\DoxyCodeLine{00425\ \ \ }
+\DoxyCodeLine{00426\ \ \ \textcolor{comment}{//\ index\ vectors\ for\ bookkeeping\ on\ the\ pivoting}}
+\DoxyCodeLine{00427\ \ \ int32\_t*\ indxc\ =\ \textcolor{keyword}{new}\ int32\_t[m];}
+\DoxyCodeLine{00428\ \ \ int32\_t*\ indxr\ =\ \textcolor{keyword}{new}\ int32\_t[m];}
+\DoxyCodeLine{00429\ \ \ int32\_t*\ ipiv\ \ =\ \textcolor{keyword}{new}\ int32\_t[m];}
+\DoxyCodeLine{00430\ \ \ }
+\DoxyCodeLine{00431\ \ \ \textcolor{comment}{//\ loop\ variables}}
+\DoxyCodeLine{00432\ \ \ int32\_t\ i,\ icol,\ irow,\ j,\ k,\ l,\ ll;}
+\DoxyCodeLine{00433\ \ \ FLOAT\ big,\ dum,\ pivinv,\ temp;}
+\DoxyCodeLine{00434\ \ \ }
+\DoxyCodeLine{00435\ \ \ \textcolor{comment}{//\ initialize\ pivots\ to\ zero}}
+\DoxyCodeLine{00436\ \ \ \textcolor{keywordflow}{for}\ (j=0;j<m;j++)\ ipiv[j]=0;}
+\DoxyCodeLine{00437\ \ \ }
+\DoxyCodeLine{00438\ \ \ \textcolor{comment}{//\ main\ loop\ over\ the\ columns\ to\ be\ reduced}}
+\DoxyCodeLine{00439\ \ \ \textcolor{keywordflow}{for}\ (i=0;i<m;i++)\ \{}
+\DoxyCodeLine{00440\ \ \ \ \ }
+\DoxyCodeLine{00441\ \ \ \ \ big=0.0;}
+\DoxyCodeLine{00442\ \ \ \ \ }
+\DoxyCodeLine{00443\ \ \ \ \ \textcolor{comment}{//\ search\ for\ a\ pivot\ element}}
+\DoxyCodeLine{00444\ \ \ \ \ \textcolor{keywordflow}{for}\ (j=0;j<m;j++)}
+\DoxyCodeLine{00445\ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (ipiv[j]!=1)}
+\DoxyCodeLine{00446\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (k=0;k<m;k++)}
+\DoxyCodeLine{00447\ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (ipiv[k]==0)}
+\DoxyCodeLine{00448\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (fabs(A.val[j][k])>=big)\ \{}
+\DoxyCodeLine{00449\ \ \ \ \ \ \ big=fabs(A.val[j][k]);}
+\DoxyCodeLine{00450\ \ \ \ \ \ \ irow=j;}
+\DoxyCodeLine{00451\ \ \ \ \ \ \ icol=k;}
+\DoxyCodeLine{00452\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00453\ \ \ \ \ ++(ipiv[icol]);}
+\DoxyCodeLine{00454\ \ \ \ \ }
+\DoxyCodeLine{00455\ \ \ \ \ \textcolor{comment}{//\ We\ now\ have\ the\ pivot\ element,\ so\ we\ interchange\ rows,\ if\ needed,\ to\ put\ the\ pivot}}
+\DoxyCodeLine{00456\ \ \ \ \ \textcolor{comment}{//\ element\ on\ the\ diagonal.\ The\ columns\ are\ not\ physically\ interchanged,\ only\ relabeled.}}
+\DoxyCodeLine{00457\ \ \ \ \ \textcolor{keywordflow}{if}\ (irow\ !=\ icol)\ \{}
+\DoxyCodeLine{00458\ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (l=0;l<m;l++)\ SWAP(A.val[irow][l],\ A.val[icol][l])}
+\DoxyCodeLine{00459\ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (l=0;l<n;l++)\ SWAP(B.val[irow][l],\ B.val[icol][l])}
+\DoxyCodeLine{00460\ \ \ \ \ \}}
+\DoxyCodeLine{00461\ \ \ \ \ }
+\DoxyCodeLine{00462\ \ \ \ \ indxr[i]=irow;\ \textcolor{comment}{//\ We\ are\ now\ ready\ to\ divide\ the\ pivot\ row\ by\ the}}
+\DoxyCodeLine{00463\ \ \ \ \ indxc[i]=icol;\ \textcolor{comment}{//\ pivot\ element,\ located\ at\ irow\ and\ icol.}}
+\DoxyCodeLine{00464\ \ \ \ \ }
+\DoxyCodeLine{00465\ \ \ \ \ \textcolor{comment}{//\ check\ for\ singularity}}
+\DoxyCodeLine{00466\ \ \ \ \ \textcolor{keywordflow}{if}\ (fabs(A.val[icol][icol])\ <\ eps)\ \{}
+\DoxyCodeLine{00467\ \ \ \ \ \ \ \textcolor{keyword}{delete}[]\ indxc;}
+\DoxyCodeLine{00468\ \ \ \ \ \ \ \textcolor{keyword}{delete}[]\ indxr;}
+\DoxyCodeLine{00469\ \ \ \ \ \ \ \textcolor{keyword}{delete}[]\ ipiv;}
+\DoxyCodeLine{00470\ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00471\ \ \ \ \ \}}
+\DoxyCodeLine{00472\ \ \ \ \ }
+\DoxyCodeLine{00473\ \ \ \ \ pivinv=1.0/A.val[icol][icol];}
+\DoxyCodeLine{00474\ \ \ \ \ A.val[icol][icol]=1.0;}
+\DoxyCodeLine{00475\ \ \ \ \ \textcolor{keywordflow}{for}\ (l=0;l<m;l++)\ A.val[icol][l]\ *=\ pivinv;}
+\DoxyCodeLine{00476\ \ \ \ \ \textcolor{keywordflow}{for}\ (l=0;l<n;l++)\ B.val[icol][l]\ *=\ pivinv;}
+\DoxyCodeLine{00477\ \ \ \ \ }
+\DoxyCodeLine{00478\ \ \ \ \ \textcolor{comment}{//\ Next,\ we\ reduce\ the\ rows\ except\ for\ the\ pivot\ one}}
+\DoxyCodeLine{00479\ \ \ \ \ \textcolor{keywordflow}{for}\ (ll=0;ll<m;ll++)}
+\DoxyCodeLine{00480\ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (ll!=icol)\ \{}
+\DoxyCodeLine{00481\ \ \ \ \ \ \ dum\ =\ A.val[ll][icol];}
+\DoxyCodeLine{00482\ \ \ \ \ \ \ A.val[ll][icol]\ =\ 0.0;}
+\DoxyCodeLine{00483\ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (l=0;l<m;l++)\ A.val[ll][l]\ -\/=\ A.val[icol][l]*dum;}
+\DoxyCodeLine{00484\ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (l=0;l<n;l++)\ B.val[ll][l]\ -\/=\ B.val[icol][l]*dum;}
+\DoxyCodeLine{00485\ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00486\ \ \ \}}
+\DoxyCodeLine{00487\ \ \ }
+\DoxyCodeLine{00488\ \ \ \textcolor{comment}{//\ This\ is\ the\ end\ of\ the\ main\ loop\ over\ columns\ of\ the\ reduction.\ It\ only\ remains\ to\ unscramble}}
+\DoxyCodeLine{00489\ \ \ \textcolor{comment}{//\ the\ solution\ in\ view\ of\ the\ column\ interchanges.\ We\ do\ this\ by\ interchanging\ pairs\ of}}
+\DoxyCodeLine{00490\ \ \ \textcolor{comment}{//\ columns\ in\ the\ reverse\ order\ that\ the\ permutation\ was\ built\ up.}}
+\DoxyCodeLine{00491\ \ \ \textcolor{keywordflow}{for}\ (l=m-\/1;l>=0;l-\/-\/)\ \{}
+\DoxyCodeLine{00492\ \ \ \ \ \textcolor{keywordflow}{if}\ (indxr[l]!=indxc[l])}
+\DoxyCodeLine{00493\ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (k=0;k<m;k++)}
+\DoxyCodeLine{00494\ \ \ \ \ \ \ \ \ SWAP(A.val[k][indxr[l]],\ A.val[k][indxc[l]])}
+\DoxyCodeLine{00495\ \ \ \}}
+\DoxyCodeLine{00496\ \ \ }
+\DoxyCodeLine{00497\ \ \ \textcolor{comment}{//\ success}}
+\DoxyCodeLine{00498\ \ \ \textcolor{keyword}{delete}[]\ indxc;}
+\DoxyCodeLine{00499\ \ \ \textcolor{keyword}{delete}[]\ indxr;}
+\DoxyCodeLine{00500\ \ \ \textcolor{keyword}{delete}[]\ ipiv;}
+\DoxyCodeLine{00501\ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00502\ \}}
+\DoxyCodeLine{00503\ }
+\DoxyCodeLine{00504\ \textcolor{comment}{//\ Given\ a\ matrix\ a[1..n][1..n],\ this\ routine\ replaces\ it\ by\ the\ LU\ decomposition\ of\ a\ rowwise}}
+\DoxyCodeLine{00505\ \textcolor{comment}{//\ permutation\ of\ itself.\ a\ and\ n\ are\ input.\ a\ is\ output,\ arranged\ as\ in\ equation\ (2.3.14)\ above;}}
+\DoxyCodeLine{00506\ \textcolor{comment}{//\ indx[1..n]\ is\ an\ output\ vector\ that\ records\ the\ row\ permutation\ effected\ by\ the\ partial}}
+\DoxyCodeLine{00507\ \textcolor{comment}{//\ pivoting;\ d\ is\ output\ as\ ±1\ depending\ on\ whether\ the\ number\ of\ row\ interchanges\ was\ even}}
+\DoxyCodeLine{00508\ \textcolor{comment}{//\ or\ odd,\ respectively.\ This\ routine\ is\ used\ in\ combination\ with\ lubksb\ to\ solve\ linear\ equations}}
+\DoxyCodeLine{00509\ \textcolor{comment}{//\ or\ invert\ a\ matrix.}}
+\DoxyCodeLine{00510\ }
+\DoxyCodeLine{00511\ \textcolor{keywordtype}{bool}\ Matrix::lu(int32\_t\ *idx,\ FLOAT\ \&d,\ FLOAT\ eps)\ \{}
+\DoxyCodeLine{00512\ \ \ }
+\DoxyCodeLine{00513\ \ \ \textcolor{keywordflow}{if}\ (m\ !=\ n)\ \{}
+\DoxyCodeLine{00514\ \ \ \ \ cerr\ <<\ \textcolor{stringliteral}{"{}ERROR:\ Trying\ to\ LU\ decompose\ a\ matrix\ of\ size\ ("{}}\ <<\ m\ <<\ \textcolor{stringliteral}{"{}x"{}}\ <<\ n\ <<\ \textcolor{stringliteral}{"{})"{}}\ <<\ endl;}
+\DoxyCodeLine{00515\ \ \ \ \ exit(0);}
+\DoxyCodeLine{00516\ \ \ \}}
+\DoxyCodeLine{00517\ \ \ }
+\DoxyCodeLine{00518\ \ \ int32\_t\ i,imax,j,k;}
+\DoxyCodeLine{00519\ \ \ FLOAT\ \ \ big,dum,sum,temp;}
+\DoxyCodeLine{00520\ \ \ FLOAT*\ vv\ =\ (FLOAT*)malloc(n*\textcolor{keyword}{sizeof}(FLOAT));\ \textcolor{comment}{//\ vv\ stores\ the\ implicit\ scaling\ of\ each\ row.}}
+\DoxyCodeLine{00521\ \ \ d\ =\ 1.0;}
+\DoxyCodeLine{00522\ \ \ \textcolor{keywordflow}{for}\ (i=0;\ i<n;\ i++)\ \{\ \textcolor{comment}{//\ Loop\ over\ rows\ to\ get\ the\ implicit\ scaling\ information.}}
+\DoxyCodeLine{00523\ \ \ \ \ big\ =\ 0.0;}
+\DoxyCodeLine{00524\ \ \ \ \ \textcolor{keywordflow}{for}\ (j=0;\ j<n;\ j++)}
+\DoxyCodeLine{00525\ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ ((temp=fabs(val[i][j]))>big)}
+\DoxyCodeLine{00526\ \ \ \ \ \ \ \ \ big\ =\ temp;}
+\DoxyCodeLine{00527\ \ \ \ \ \textcolor{keywordflow}{if}\ (big\ ==\ 0.0)\ \{\ \textcolor{comment}{//\ No\ nonzero\ largest\ element.}}
+\DoxyCodeLine{00528\ \ \ \ \ \ \ free(vv);}
+\DoxyCodeLine{00529\ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00530\ \ \ \ \ \}}
+\DoxyCodeLine{00531\ \ \ \ \ vv[i]\ =\ 1.0/big;\ \textcolor{comment}{//\ Save\ the\ scaling.}}
+\DoxyCodeLine{00532\ \ \ \}}
+\DoxyCodeLine{00533\ \ \ \textcolor{keywordflow}{for}\ (j=0;\ j<n;\ j++)\ \{\ \textcolor{comment}{//\ This\ is\ the\ loop\ over\ columns\ of\ Crout’s\ method.}}
+\DoxyCodeLine{00534\ \ \ \ \ \textcolor{keywordflow}{for}\ (i=0;\ i<j;\ i++)\ \{\ \textcolor{comment}{//\ This\ is\ equation\ (2.3.12)\ except\ for\ i\ =\ j.}}
+\DoxyCodeLine{00535\ \ \ \ \ \ \ sum\ =\ val[i][j];}
+\DoxyCodeLine{00536\ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (k=0;\ k<i;\ k++)}
+\DoxyCodeLine{00537\ \ \ \ \ \ \ \ \ sum\ -\/=\ val[i][k]*val[k][j];}
+\DoxyCodeLine{00538\ \ \ \ \ \ \ val[i][j]\ =\ sum;}
+\DoxyCodeLine{00539\ \ \ \ \ \}}
+\DoxyCodeLine{00540\ \ \ \ \ big\ =\ 0.0;\ \textcolor{comment}{//\ Initialize\ the\ search\ for\ largest\ pivot\ element.}}
+\DoxyCodeLine{00541\ \ \ \ \ \textcolor{keywordflow}{for}\ (i=j;\ i<n;\ i++)\ \{}
+\DoxyCodeLine{00542\ \ \ \ \ \ \ sum\ =\ val[i][j];}
+\DoxyCodeLine{00543\ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (k=0;\ k<j;\ k++)}
+\DoxyCodeLine{00544\ \ \ \ \ \ \ \ \ sum\ -\/=\ val[i][k]*val[k][j];}
+\DoxyCodeLine{00545\ \ \ \ \ \ \ val[i][j]\ =\ sum;}
+\DoxyCodeLine{00546\ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (\ (dum=vv[i]*fabs(sum))>=big)\ \{}
+\DoxyCodeLine{00547\ \ \ \ \ \ \ \ \ big\ \ =\ dum;}
+\DoxyCodeLine{00548\ \ \ \ \ \ \ \ \ imax\ =\ i;}
+\DoxyCodeLine{00549\ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00550\ \ \ \ \ \}}
+\DoxyCodeLine{00551\ \ \ \ \ \textcolor{keywordflow}{if}\ (j!=imax)\ \{\ \textcolor{comment}{//\ Do\ we\ need\ to\ interchange\ rows?}}
+\DoxyCodeLine{00552\ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (k=0;\ k<n;\ k++)\ \{\ \textcolor{comment}{//\ Yes,\ do\ so...}}
+\DoxyCodeLine{00553\ \ \ \ \ \ \ \ \ dum\ \ \ \ \ \ \ \ \ \ =\ val[imax][k];}
+\DoxyCodeLine{00554\ \ \ \ \ \ \ \ \ val[imax][k]\ =\ val[j][k];}
+\DoxyCodeLine{00555\ \ \ \ \ \ \ \ \ val[j][k]\ \ \ \ =\ dum;}
+\DoxyCodeLine{00556\ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00557\ \ \ \ \ \ \ d\ =\ -\/d;\ \ \ \ \ \textcolor{comment}{//\ ...and\ change\ the\ parity\ of\ d.}}
+\DoxyCodeLine{00558\ \ \ \ \ \ \ vv[imax]=vv[j];\ \textcolor{comment}{//\ Also\ interchange\ the\ scale\ factor.}}
+\DoxyCodeLine{00559\ \ \ \ \ \}}
+\DoxyCodeLine{00560\ \ \ \ \ idx[j]\ =\ imax;}
+\DoxyCodeLine{00561\ \ \ \ \ \textcolor{keywordflow}{if}\ (j!=n-\/1)\ \{\ \textcolor{comment}{//\ Now,\ finally,\ divide\ by\ the\ pivot\ element.}}
+\DoxyCodeLine{00562\ \ \ \ \ \ \ dum\ =\ 1.0/val[j][j];}
+\DoxyCodeLine{00563\ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (i=j+1;\ i<n;\ i++)}
+\DoxyCodeLine{00564\ \ \ \ \ \ \ \ \ val[i][j]\ *=\ dum;}
+\DoxyCodeLine{00565\ \ \ \ \ \}}
+\DoxyCodeLine{00566\ \ \ \}\ \textcolor{comment}{//\ Go\ back\ for\ the\ next\ column\ in\ the\ reduction.}}
+\DoxyCodeLine{00567\ \ \ }
+\DoxyCodeLine{00568\ \ \ \textcolor{comment}{//\ success}}
+\DoxyCodeLine{00569\ \ \ free(vv);}
+\DoxyCodeLine{00570\ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00571\ \}}
+\DoxyCodeLine{00572\ }
+\DoxyCodeLine{00573\ \textcolor{comment}{//\ Given\ a\ matrix\ M/A[1..m][1..n],\ this\ routine\ computes\ its\ singular\ value\ decomposition,\ M/A\ =}}
+\DoxyCodeLine{00574\ \textcolor{comment}{//\ U·W·V\ T.\ Thematrix\ U\ replaces\ a\ on\ output.\ The\ diagonal\ matrix\ of\ singular\ values\ W\ is\ output}}
+\DoxyCodeLine{00575\ \textcolor{comment}{//\ as\ a\ vector\ w[1..n].\ Thematrix\ V\ (not\ the\ transpose\ V\ T\ )\ is\ output\ as\ v[1..n][1..n].}}
+\DoxyCodeLine{00576\ \textcolor{keywordtype}{void}\ Matrix::svd(Matrix\ \&U2,Matrix\ \&W,Matrix\ \&V)\ \{}
+\DoxyCodeLine{00577\ }
+\DoxyCodeLine{00578\ \ \ Matrix\ U\ =\ Matrix(*\textcolor{keyword}{this});}
+\DoxyCodeLine{00579\ \ \ U2\ =\ Matrix(m,m);}
+\DoxyCodeLine{00580\ \ \ V\ \ =\ Matrix(n,n);}
+\DoxyCodeLine{00581\ }
+\DoxyCodeLine{00582\ \ \ FLOAT*\ w\ \ \ =\ (FLOAT*)malloc(n*\textcolor{keyword}{sizeof}(FLOAT));}
+\DoxyCodeLine{00583\ \ \ FLOAT*\ rv1\ =\ (FLOAT*)malloc(n*\textcolor{keyword}{sizeof}(FLOAT));}
+\DoxyCodeLine{00584\ }
+\DoxyCodeLine{00585\ \ \ int32\_t\ flag,i,its,j,jj,k,l,nm;}
+\DoxyCodeLine{00586\ \ \ FLOAT\ \ \ anorm,c,f,g,h,s,scale,x,y,z;}
+\DoxyCodeLine{00587\ }
+\DoxyCodeLine{00588\ \ \ g\ =\ scale\ =\ anorm\ =\ 0.0;\ \textcolor{comment}{//\ Householder\ reduction\ to\ bidiagonal\ form.}}
+\DoxyCodeLine{00589\ \ \ \textcolor{keywordflow}{for}\ (i=0;i<n;i++)\ \{}
+\DoxyCodeLine{00590\ \ \ \ \ l\ =\ i+1;}
+\DoxyCodeLine{00591\ \ \ \ \ rv1[i]\ =\ scale*g;}
+\DoxyCodeLine{00592\ \ \ \ \ g\ =\ s\ =\ scale\ =\ 0.0;}
+\DoxyCodeLine{00593\ \ \ \ \ \textcolor{keywordflow}{if}\ (i\ <\ m)\ \{}
+\DoxyCodeLine{00594\ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (k=i;k<m;k++)\ scale\ +=\ fabs(U.val[k][i]);}
+\DoxyCodeLine{00595\ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (scale)\ \{}
+\DoxyCodeLine{00596\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (k=i;k<m;k++)\ \{}
+\DoxyCodeLine{00597\ \ \ \ \ \ \ \ \ \ \ U.val[k][i]\ /=\ scale;}
+\DoxyCodeLine{00598\ \ \ \ \ \ \ \ \ \ \ s\ +=\ U.val[k][i]*U.val[k][i];}
+\DoxyCodeLine{00599\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00600\ \ \ \ \ \ \ \ \ f\ =\ U.val[i][i];}
+\DoxyCodeLine{00601\ \ \ \ \ \ \ \ \ g\ =\ -\/SIGN(sqrt(s),f);}
+\DoxyCodeLine{00602\ \ \ \ \ \ \ \ \ h\ =\ f*g-\/s;}
+\DoxyCodeLine{00603\ \ \ \ \ \ \ \ \ U.val[i][i]\ =\ f-\/g;}
+\DoxyCodeLine{00604\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (j=l;j<n;j++)\ \{}
+\DoxyCodeLine{00605\ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (s=0.0,k=i;k<m;k++)\ s\ +=\ U.val[k][i]*U.val[k][j];}
+\DoxyCodeLine{00606\ \ \ \ \ \ \ \ \ \ \ f\ =\ s/h;}
+\DoxyCodeLine{00607\ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (k=i;k<m;k++)\ U.val[k][j]\ +=\ f*U.val[k][i];}
+\DoxyCodeLine{00608\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00609\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (k=i;k<m;k++)\ U.val[k][i]\ *=\ scale;}
+\DoxyCodeLine{00610\ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00611\ \ \ \ \ \}}
+\DoxyCodeLine{00612\ \ \ \ \ w[i]\ =\ scale*g;}
+\DoxyCodeLine{00613\ \ \ \ \ g\ =\ s\ =\ scale\ =\ 0.0;}
+\DoxyCodeLine{00614\ \ \ \ \ \textcolor{keywordflow}{if}\ (i<m\ \&\&\ i!=n-\/1)\ \{}
+\DoxyCodeLine{00615\ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (k=l;k<n;k++)\ scale\ +=\ fabs(U.val[i][k]);}
+\DoxyCodeLine{00616\ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (scale)\ \{}
+\DoxyCodeLine{00617\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (k=l;k<n;k++)\ \{}
+\DoxyCodeLine{00618\ \ \ \ \ \ \ \ \ \ \ U.val[i][k]\ /=\ scale;}
+\DoxyCodeLine{00619\ \ \ \ \ \ \ \ \ \ \ s\ +=\ U.val[i][k]*U.val[i][k];}
+\DoxyCodeLine{00620\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00621\ \ \ \ \ \ \ \ \ f\ =\ U.val[i][l];}
+\DoxyCodeLine{00622\ \ \ \ \ \ \ \ \ g\ =\ -\/SIGN(sqrt(s),f);}
+\DoxyCodeLine{00623\ \ \ \ \ \ \ \ \ h\ =\ f*g-\/s;}
+\DoxyCodeLine{00624\ \ \ \ \ \ \ \ \ U.val[i][l]\ =\ f-\/g;}
+\DoxyCodeLine{00625\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (k=l;k<n;k++)\ rv1[k]\ =\ U.val[i][k]/h;}
+\DoxyCodeLine{00626\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (j=l;j<m;j++)\ \{}
+\DoxyCodeLine{00627\ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (s=0.0,k=l;k<n;k++)\ s\ +=\ U.val[j][k]*U.val[i][k];}
+\DoxyCodeLine{00628\ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (k=l;k<n;k++)\ U.val[j][k]\ +=\ s*rv1[k];}
+\DoxyCodeLine{00629\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00630\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (k=l;k<n;k++)\ U.val[i][k]\ *=\ scale;}
+\DoxyCodeLine{00631\ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00632\ \ \ \ \ \}}
+\DoxyCodeLine{00633\ \ \ \ \ anorm\ =\ FMAX(anorm,(fabs(w[i])+fabs(rv1[i])));}
+\DoxyCodeLine{00634\ \ \ \}}
+\DoxyCodeLine{00635\ \ \ \textcolor{keywordflow}{for}\ (i=n-\/1;i>=0;i-\/-\/)\ \{\ \textcolor{comment}{//\ Accumulation\ of\ right-\/hand\ transformations.}}
+\DoxyCodeLine{00636\ \ \ \ \ \textcolor{keywordflow}{if}\ (i<n-\/1)\ \{}
+\DoxyCodeLine{00637\ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (g)\ \{}
+\DoxyCodeLine{00638\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (j=l;j<n;j++)\ \textcolor{comment}{//\ Double\ division\ to\ avoid\ possible\ underflow.}}
+\DoxyCodeLine{00639\ \ \ \ \ \ \ \ \ \ \ V.val[j][i]=(U.val[i][j]/U.val[i][l])/g;}
+\DoxyCodeLine{00640\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (j=l;j<n;j++)\ \{}
+\DoxyCodeLine{00641\ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (s=0.0,k=l;k<n;k++)\ s\ +=\ U.val[i][k]*V.val[k][j];}
+\DoxyCodeLine{00642\ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (k=l;k<n;k++)\ V.val[k][j]\ +=\ s*V.val[k][i];}
+\DoxyCodeLine{00643\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00644\ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00645\ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (j=l;j<n;j++)\ V.val[i][j]\ =\ V.val[j][i]\ =\ 0.0;}
+\DoxyCodeLine{00646\ \ \ \ \ \}}
+\DoxyCodeLine{00647\ \ \ \ \ V.val[i][i]\ =\ 1.0;}
+\DoxyCodeLine{00648\ \ \ \ \ g\ =\ rv1[i];}
+\DoxyCodeLine{00649\ \ \ \ \ l\ =\ i;}
+\DoxyCodeLine{00650\ \ \ \}}
+\DoxyCodeLine{00651\ \ \ \textcolor{keywordflow}{for}\ (i=IMIN(m,n)-\/1;i>=0;i-\/-\/)\ \{\ \textcolor{comment}{//\ Accumulation\ of\ left-\/hand\ transformations.}}
+\DoxyCodeLine{00652\ \ \ \ \ l\ =\ i+1;}
+\DoxyCodeLine{00653\ \ \ \ \ g\ =\ w[i];}
+\DoxyCodeLine{00654\ \ \ \ \ \textcolor{keywordflow}{for}\ (j=l;j<n;j++)\ U.val[i][j]\ =\ 0.0;}
+\DoxyCodeLine{00655\ \ \ \ \ \textcolor{keywordflow}{if}\ (g)\ \{}
+\DoxyCodeLine{00656\ \ \ \ \ \ \ g\ =\ 1.0/g;}
+\DoxyCodeLine{00657\ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (j=l;j<n;j++)\ \{}
+\DoxyCodeLine{00658\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (s=0.0,k=l;k<m;k++)\ s\ +=\ U.val[k][i]*U.val[k][j];}
+\DoxyCodeLine{00659\ \ \ \ \ \ \ \ \ f\ =\ (s/U.val[i][i])*g;}
+\DoxyCodeLine{00660\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (k=i;k<m;k++)\ U.val[k][j]\ +=\ f*U.val[k][i];}
+\DoxyCodeLine{00661\ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00662\ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (j=i;j<m;j++)\ U.val[j][i]\ *=\ g;}
+\DoxyCodeLine{00663\ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{for}\ (j=i;j<m;j++)\ U.val[j][i]=0.0;}
+\DoxyCodeLine{00664\ \ \ \ \ ++U.val[i][i];}
+\DoxyCodeLine{00665\ \ \ \}}
+\DoxyCodeLine{00666\ \ \ \textcolor{keywordflow}{for}\ (k=n-\/1;k>=0;k-\/-\/)\ \{\ \textcolor{comment}{//\ Diagonalization\ of\ the\ bidiagonal\ form:\ Loop\ over\ singular\ values,}}
+\DoxyCodeLine{00667\ \ \ \ \ \textcolor{keywordflow}{for}\ (its=0;its<30;its++)\ \{\ \textcolor{comment}{//\ and\ over\ allowed\ iterations.}}
+\DoxyCodeLine{00668\ \ \ \ \ \ \ flag\ =\ 1;}
+\DoxyCodeLine{00669\ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (l=k;l>=0;l-\/-\/)\ \{\ \textcolor{comment}{//\ Test\ for\ splitting.}}
+\DoxyCodeLine{00670\ \ \ \ \ \ \ \ \ nm\ =\ l-\/1;}
+\DoxyCodeLine{00671\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ ((FLOAT)(fabs(rv1[l])+anorm)\ ==\ anorm)\ \{\ flag\ =\ 0;\ \textcolor{keywordflow}{break};\ \}}
+\DoxyCodeLine{00672\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ ((FLOAT)(fabs(\ w[nm])+anorm)\ ==\ anorm)\ \{\ \textcolor{keywordflow}{break};\ \}}
+\DoxyCodeLine{00673\ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00674\ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (flag)\ \{}
+\DoxyCodeLine{00675\ \ \ \ \ \ \ \ \ c\ =\ 0.0;\ \textcolor{comment}{//\ Cancellation\ of\ rv1[l],\ if\ l\ >\ 1.}}
+\DoxyCodeLine{00676\ \ \ \ \ \ \ \ \ s\ =\ 1.0;}
+\DoxyCodeLine{00677\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (i=l;i<=k;i++)\ \{}
+\DoxyCodeLine{00678\ \ \ \ \ \ \ \ \ \ \ f\ =\ s*rv1[i];}
+\DoxyCodeLine{00679\ \ \ \ \ \ \ \ \ \ \ rv1[i]\ =\ c*rv1[i];}
+\DoxyCodeLine{00680\ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ ((FLOAT)(fabs(f)+anorm)\ ==\ anorm)\ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{00681\ \ \ \ \ \ \ \ \ \ \ g\ =\ w[i];}
+\DoxyCodeLine{00682\ \ \ \ \ \ \ \ \ \ \ h\ =\ pythag(f,g);}
+\DoxyCodeLine{00683\ \ \ \ \ \ \ \ \ \ \ w[i]\ =\ h;}
+\DoxyCodeLine{00684\ \ \ \ \ \ \ \ \ \ \ h\ =\ 1.0/h;}
+\DoxyCodeLine{00685\ \ \ \ \ \ \ \ \ \ \ c\ =\ g*h;}
+\DoxyCodeLine{00686\ \ \ \ \ \ \ \ \ \ \ s\ =\ -\/f*h;}
+\DoxyCodeLine{00687\ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (j=0;j<m;j++)\ \{}
+\DoxyCodeLine{00688\ \ \ \ \ \ \ \ \ \ \ \ \ y\ =\ U.val[j][nm];}
+\DoxyCodeLine{00689\ \ \ \ \ \ \ \ \ \ \ \ \ z\ =\ U.val[j][i];}
+\DoxyCodeLine{00690\ \ \ \ \ \ \ \ \ \ \ \ \ U.val[j][nm]\ =\ y*c+z*s;}
+\DoxyCodeLine{00691\ \ \ \ \ \ \ \ \ \ \ \ \ U.val[j][i]\ \ =\ z*c-\/y*s;}
+\DoxyCodeLine{00692\ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00693\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00694\ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00695\ \ \ \ \ \ \ z\ =\ w[k];}
+\DoxyCodeLine{00696\ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (l==k)\ \{\ \textcolor{comment}{//\ Convergence.}}
+\DoxyCodeLine{00697\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (z<0.0)\ \{\ \textcolor{comment}{//\ Singular\ value\ is\ made\ nonnegative.}}
+\DoxyCodeLine{00698\ \ \ \ \ \ \ \ \ \ \ w[k]\ =\ -\/z;}
+\DoxyCodeLine{00699\ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (j=0;j<n;j++)\ V.val[j][k]\ =\ -\/V.val[j][k];}
+\DoxyCodeLine{00700\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00701\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{00702\ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00703\ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (its\ ==\ 29)}
+\DoxyCodeLine{00704\ \ \ \ \ \ \ \ \ cerr\ <<\ \textcolor{stringliteral}{"{}ERROR\ in\ SVD:\ No\ convergence\ in\ 30\ iterations"{}}\ <<\ endl;}
+\DoxyCodeLine{00705\ \ \ \ \ \ \ x\ =\ w[l];\ \textcolor{comment}{//\ Shift\ from\ bottom\ 2-\/by-\/2\ minor.}}
+\DoxyCodeLine{00706\ \ \ \ \ \ \ nm\ =\ k-\/1;}
+\DoxyCodeLine{00707\ \ \ \ \ \ \ y\ =\ w[nm];}
+\DoxyCodeLine{00708\ \ \ \ \ \ \ g\ =\ rv1[nm];}
+\DoxyCodeLine{00709\ \ \ \ \ \ \ h\ =\ rv1[k];}
+\DoxyCodeLine{00710\ \ \ \ \ \ \ f\ =\ ((y-\/z)*(y+z)+(g-\/h)*(g+h))/(2.0*h*y);}
+\DoxyCodeLine{00711\ \ \ \ \ \ \ g\ =\ pythag(f,1.0);}
+\DoxyCodeLine{00712\ \ \ \ \ \ \ f\ =\ ((x-\/z)*(x+z)+h*((y/(f+SIGN(g,f)))-\/h))/x;}
+\DoxyCodeLine{00713\ \ \ \ \ \ \ c\ =\ s\ =\ 1.0;\ \textcolor{comment}{//\ Next\ QR\ transformation:}}
+\DoxyCodeLine{00714\ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (j=l;j<=nm;j++)\ \{}
+\DoxyCodeLine{00715\ \ \ \ \ \ \ \ \ i\ =\ j+1;}
+\DoxyCodeLine{00716\ \ \ \ \ \ \ \ \ g\ =\ rv1[i];}
+\DoxyCodeLine{00717\ \ \ \ \ \ \ \ \ y\ =\ w[i];}
+\DoxyCodeLine{00718\ \ \ \ \ \ \ \ \ h\ =\ s*g;}
+\DoxyCodeLine{00719\ \ \ \ \ \ \ \ \ g\ =\ c*g;}
+\DoxyCodeLine{00720\ \ \ \ \ \ \ \ \ z\ =\ pythag(f,h);}
+\DoxyCodeLine{00721\ \ \ \ \ \ \ \ \ rv1[j]\ =\ z;}
+\DoxyCodeLine{00722\ \ \ \ \ \ \ \ \ c\ =\ f/z;}
+\DoxyCodeLine{00723\ \ \ \ \ \ \ \ \ s\ =\ h/z;}
+\DoxyCodeLine{00724\ \ \ \ \ \ \ \ \ f\ =\ x*c+g*s;}
+\DoxyCodeLine{00725\ \ \ \ \ \ \ \ \ g\ =\ g*c-\/x*s;}
+\DoxyCodeLine{00726\ \ \ \ \ \ \ \ \ h\ =\ y*s;}
+\DoxyCodeLine{00727\ \ \ \ \ \ \ \ \ y\ *=\ c;}
+\DoxyCodeLine{00728\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (jj=0;jj<n;jj++)\ \{}
+\DoxyCodeLine{00729\ \ \ \ \ \ \ \ \ \ \ x\ =\ V.val[jj][j];}
+\DoxyCodeLine{00730\ \ \ \ \ \ \ \ \ \ \ z\ =\ V.val[jj][i];}
+\DoxyCodeLine{00731\ \ \ \ \ \ \ \ \ \ \ V.val[jj][j]\ =\ x*c+z*s;}
+\DoxyCodeLine{00732\ \ \ \ \ \ \ \ \ \ \ V.val[jj][i]\ =\ z*c-\/x*s;}
+\DoxyCodeLine{00733\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00734\ \ \ \ \ \ \ \ \ z\ =\ pythag(f,h);}
+\DoxyCodeLine{00735\ \ \ \ \ \ \ \ \ w[j]\ =\ z;\ \textcolor{comment}{//\ Rotation\ can\ be\ arbitrary\ if\ z\ =\ 0.}}
+\DoxyCodeLine{00736\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (z)\ \{}
+\DoxyCodeLine{00737\ \ \ \ \ \ \ \ \ \ \ z\ =\ 1.0/z;}
+\DoxyCodeLine{00738\ \ \ \ \ \ \ \ \ \ \ c\ =\ f*z;}
+\DoxyCodeLine{00739\ \ \ \ \ \ \ \ \ \ \ s\ =\ h*z;}
+\DoxyCodeLine{00740\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00741\ \ \ \ \ \ \ \ \ f\ =\ c*g+s*y;}
+\DoxyCodeLine{00742\ \ \ \ \ \ \ \ \ x\ =\ c*y-\/s*g;}
+\DoxyCodeLine{00743\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (jj=0;jj<m;jj++)\ \{}
+\DoxyCodeLine{00744\ \ \ \ \ \ \ \ \ \ \ y\ =\ U.val[jj][j];}
+\DoxyCodeLine{00745\ \ \ \ \ \ \ \ \ \ \ z\ =\ U.val[jj][i];}
+\DoxyCodeLine{00746\ \ \ \ \ \ \ \ \ \ \ U.val[jj][j]\ =\ y*c+z*s;}
+\DoxyCodeLine{00747\ \ \ \ \ \ \ \ \ \ \ U.val[jj][i]\ =\ z*c-\/y*s;}
+\DoxyCodeLine{00748\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00749\ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00750\ \ \ \ \ \ \ rv1[l]\ =\ 0.0;}
+\DoxyCodeLine{00751\ \ \ \ \ \ \ rv1[k]\ =\ f;}
+\DoxyCodeLine{00752\ \ \ \ \ \ \ w[k]\ =\ x;}
+\DoxyCodeLine{00753\ \ \ \ \ \}}
+\DoxyCodeLine{00754\ \ \ \}}
+\DoxyCodeLine{00755\ \ \ }
+\DoxyCodeLine{00756\ \ \ \textcolor{comment}{//\ sort\ singular\ values\ and\ corresponding\ columns\ of\ u\ and\ v}}
+\DoxyCodeLine{00757\ \ \ \textcolor{comment}{//\ by\ decreasing\ magnitude.\ Also,\ signs\ of\ corresponding\ columns\ are}}
+\DoxyCodeLine{00758\ \ \ \textcolor{comment}{//\ flipped\ so\ as\ to\ maximize\ the\ number\ of\ positive\ elements.}}
+\DoxyCodeLine{00759\ \ \ int32\_t\ s2,inc=1;}
+\DoxyCodeLine{00760\ \ \ FLOAT\ \ \ sw;}
+\DoxyCodeLine{00761\ \ \ FLOAT*\ su\ =\ (FLOAT*)malloc(m*\textcolor{keyword}{sizeof}(FLOAT));}
+\DoxyCodeLine{00762\ \ \ FLOAT*\ sv\ =\ (FLOAT*)malloc(n*\textcolor{keyword}{sizeof}(FLOAT));}
+\DoxyCodeLine{00763\ \ \ \textcolor{keywordflow}{do}\ \{\ inc\ *=\ 3;\ inc++;\ \}\ \textcolor{keywordflow}{while}\ (inc\ <=\ n);}
+\DoxyCodeLine{00764\ \ \ \textcolor{keywordflow}{do}\ \{}
+\DoxyCodeLine{00765\ \ \ \ \ inc\ /=\ 3;}
+\DoxyCodeLine{00766\ \ \ \ \ \textcolor{keywordflow}{for}\ (i=inc;i<n;i++)\ \{}
+\DoxyCodeLine{00767\ \ \ \ \ \ \ sw\ =\ w[i];}
+\DoxyCodeLine{00768\ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (k=0;k<m;k++)\ su[k]\ =\ U.val[k][i];}
+\DoxyCodeLine{00769\ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (k=0;k<n;k++)\ sv[k]\ =\ V.val[k][i];}
+\DoxyCodeLine{00770\ \ \ \ \ \ \ j\ =\ i;}
+\DoxyCodeLine{00771\ \ \ \ \ \ \ \textcolor{keywordflow}{while}\ (w[j-\/inc]\ <\ sw)\ \{}
+\DoxyCodeLine{00772\ \ \ \ \ \ \ \ \ w[j]\ =\ w[j-\/inc];}
+\DoxyCodeLine{00773\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (k=0;k<m;k++)\ U.val[k][j]\ =\ U.val[k][j-\/inc];}
+\DoxyCodeLine{00774\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (k=0;k<n;k++)\ V.val[k][j]\ =\ V.val[k][j-\/inc];}
+\DoxyCodeLine{00775\ \ \ \ \ \ \ \ \ j\ -\/=\ inc;}
+\DoxyCodeLine{00776\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (j\ <\ inc)\ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{00777\ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00778\ \ \ \ \ \ \ w[j]\ =\ sw;}
+\DoxyCodeLine{00779\ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (k=0;k<m;k++)\ U.val[k][j]\ =\ su[k];}
+\DoxyCodeLine{00780\ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (k=0;k<n;k++)\ V.val[k][j]\ =\ sv[k];}
+\DoxyCodeLine{00781\ \ \ \ \ \}}
+\DoxyCodeLine{00782\ \ \ \}\ \textcolor{keywordflow}{while}\ (inc\ >\ 1);}
+\DoxyCodeLine{00783\ \ \ \textcolor{keywordflow}{for}\ (k=0;k<n;k++)\ \{\ \textcolor{comment}{//\ flip\ signs}}
+\DoxyCodeLine{00784\ \ \ \ \ s2=0;}
+\DoxyCodeLine{00785\ \ \ \ \ \textcolor{keywordflow}{for}\ (i=0;i<m;i++)\ \textcolor{keywordflow}{if}\ (U.val[i][k]\ <\ 0.0)\ s2++;}
+\DoxyCodeLine{00786\ \ \ \ \ \textcolor{keywordflow}{for}\ (j=0;j<n;j++)\ \textcolor{keywordflow}{if}\ (V.val[j][k]\ <\ 0.0)\ s2++;}
+\DoxyCodeLine{00787\ \ \ \ \ \textcolor{keywordflow}{if}\ (s2\ >\ (m+n)/2)\ \{}
+\DoxyCodeLine{00788\ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (i=0;i<m;i++)\ U.val[i][k]\ =\ -\/U.val[i][k];}
+\DoxyCodeLine{00789\ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (j=0;j<n;j++)\ V.val[j][k]\ =\ -\/V.val[j][k];}
+\DoxyCodeLine{00790\ \ \ \ \ \}}
+\DoxyCodeLine{00791\ \ \ \}}
+\DoxyCodeLine{00792\ }
+\DoxyCodeLine{00793\ \ \ \textcolor{comment}{//\ create\ vector\ and\ copy\ singular\ values}}
+\DoxyCodeLine{00794\ \ \ W\ =\ Matrix(min(m,n),1,w);}
+\DoxyCodeLine{00795\ \ \ }
+\DoxyCodeLine{00796\ \ \ \textcolor{comment}{//\ extract\ mxm\ submatrix\ U}}
+\DoxyCodeLine{00797\ \ \ U2.setMat(U.getMat(0,0,m-\/1,min(m-\/1,n-\/1)),0,0);}
+\DoxyCodeLine{00798\ }
+\DoxyCodeLine{00799\ \ \ \textcolor{comment}{//\ release\ temporary\ memory}}
+\DoxyCodeLine{00800\ \ \ free(w);}
+\DoxyCodeLine{00801\ \ \ free(rv1);}
+\DoxyCodeLine{00802\ \ \ free(su);}
+\DoxyCodeLine{00803\ \ \ free(sv);}
+\DoxyCodeLine{00804\ \}}
+\DoxyCodeLine{00805\ }
+\DoxyCodeLine{00806\ ostream\&\ operator<<\ (ostream\&\ out,\textcolor{keyword}{const}\ Matrix\&\ M)\ \{}
+\DoxyCodeLine{00807\ \ \ \textcolor{keywordflow}{if}\ (M.m==0\ ||\ M.n==0)\ \{}
+\DoxyCodeLine{00808\ \ \ \ \ out\ <<\ \textcolor{stringliteral}{"{}[empty\ matrix]"{}};}
+\DoxyCodeLine{00809\ \ \ \}\ \textcolor{keywordflow}{else}\ \{}
+\DoxyCodeLine{00810\ \ \ \ \ \textcolor{keywordtype}{char}\ buffer[1024];}
+\DoxyCodeLine{00811\ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ i=0;\ i<M.m;\ i++)\ \{}
+\DoxyCodeLine{00812\ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ j=0;\ j<M.n;\ j++)\ \{}
+\DoxyCodeLine{00813\ \ \ \ \ \ \ \ \ sprintf(buffer,\textcolor{stringliteral}{"{}\%12.7f\ "{}},M.val[i][j]);}
+\DoxyCodeLine{00814\ \ \ \ \ \ \ \ \ out\ <<\ buffer;}
+\DoxyCodeLine{00815\ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00816\ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (i<M.m-\/1)}
+\DoxyCodeLine{00817\ \ \ \ \ \ \ \ \ out\ <<\ endl;}
+\DoxyCodeLine{00818\ \ \ \ \ \}}
+\DoxyCodeLine{00819\ \ \ \}}
+\DoxyCodeLine{00820\ \ \ \textcolor{keywordflow}{return}\ out;}
+\DoxyCodeLine{00821\ \}}
+\DoxyCodeLine{00822\ }
+\DoxyCodeLine{00823\ \textcolor{keywordtype}{void}\ Matrix::allocateMemory\ (\textcolor{keyword}{const}\ int32\_t\ m\_,\textcolor{keyword}{const}\ int32\_t\ n\_)\ \{}
+\DoxyCodeLine{00824\ \ \ m\ =\ abs(m\_);\ n\ =\ abs(n\_);}
+\DoxyCodeLine{00825\ \ \ \textcolor{keywordflow}{if}\ (m==0\ ||\ n==0)\ \{}
+\DoxyCodeLine{00826\ \ \ \ \ val\ =\ 0;}
+\DoxyCodeLine{00827\ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{00828\ \ \ \}}
+\DoxyCodeLine{00829\ \ \ val\ \ \ \ =\ (FLOAT**)malloc(m*\textcolor{keyword}{sizeof}(FLOAT*));}
+\DoxyCodeLine{00830\ \ \ val[0]\ =\ (FLOAT*)calloc(m*n,\textcolor{keyword}{sizeof}(FLOAT));}
+\DoxyCodeLine{00831\ \ \ \textcolor{keywordflow}{for}(int32\_t\ i=1;\ i<m;\ i++)}
+\DoxyCodeLine{00832\ \ \ \ \ val[i]\ =\ val[i-\/1]+n;}
+\DoxyCodeLine{00833\ \}}
+\DoxyCodeLine{00834\ }
+\DoxyCodeLine{00835\ \textcolor{keywordtype}{void}\ Matrix::releaseMemory\ ()\ \{}
+\DoxyCodeLine{00836\ \ \ \textcolor{keywordflow}{if}\ (val!=0)\ \{}
+\DoxyCodeLine{00837\ \ \ \ \ free(val[0]);}
+\DoxyCodeLine{00838\ \ \ \ \ free(val);}
+\DoxyCodeLine{00839\ \ \ \}}
+\DoxyCodeLine{00840\ \}}
+\DoxyCodeLine{00841\ }
+\DoxyCodeLine{00842\ FLOAT\ Matrix::pythag(FLOAT\ a,FLOAT\ b)\ \{}
+\DoxyCodeLine{00843\ \ \ FLOAT\ absa,absb;}
+\DoxyCodeLine{00844\ \ \ absa\ =\ fabs(a);}
+\DoxyCodeLine{00845\ \ \ absb\ =\ fabs(b);}
+\DoxyCodeLine{00846\ \ \ \textcolor{keywordflow}{if}\ (absa\ >\ absb)}
+\DoxyCodeLine{00847\ \ \ \ \ \textcolor{keywordflow}{return}\ absa*sqrt(1.0+SQR(absb/absa));}
+\DoxyCodeLine{00848\ \ \ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{00849\ \ \ \ \ \textcolor{keywordflow}{return}\ (absb\ ==\ 0.0\ ?\ 0.0\ :\ absb*sqrt(1.0+SQR(absa/absb)));}
+\DoxyCodeLine{00850\ \}}
+\DoxyCodeLine{00851\ }
+
+\end{DoxyCode}

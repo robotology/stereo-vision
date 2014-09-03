@@ -1,0 +1,1405 @@
+\doxysection{SFM.\+cpp}
+\label{SFM_8cpp_source}\index{/home/runner/work/stereo-\/vision/stereo-\/vision/gh-\/pages/modules/SFM/SFM.cpp@{/home/runner/work/stereo-\/vision/stereo-\/vision/gh-\/pages/modules/SFM/SFM.cpp}}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{/*\ }}
+\DoxyCodeLine{00002\ \textcolor{comment}{\ *\ Copyright\ (C)\ 2015\ RobotCub\ Consortium}}
+\DoxyCodeLine{00003\ \textcolor{comment}{\ *\ Author:\ Sean\ Ryan\ Fanello,\ Giulia\ Pasquale}}
+\DoxyCodeLine{00004\ \textcolor{comment}{\ *\ email:\ \ \ sean.fanello@iit.it\ giulia.pasquale@iit.it}}
+\DoxyCodeLine{00005\ \textcolor{comment}{\ *\ website:\ www.robotcub.org}}
+\DoxyCodeLine{00006\ \textcolor{comment}{\ *\ Permission\ is\ granted\ to\ copy,\ distribute,\ and/or\ modify\ this\ program}}
+\DoxyCodeLine{00007\ \textcolor{comment}{\ *\ under\ the\ terms\ of\ the\ GNU\ General\ Public\ License,\ version\ 2\ or\ any}}
+\DoxyCodeLine{00008\ \textcolor{comment}{\ *\ later\ version\ published\ by\ the\ Free\ Software\ Foundation.}}
+\DoxyCodeLine{00009\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00010\ \textcolor{comment}{\ *\ A\ copy\ of\ the\ license\ can\ be\ found\ at}}
+\DoxyCodeLine{00011\ \textcolor{comment}{\ *\ http://www.robotcub.org/icub/license/gpl.txt}}
+\DoxyCodeLine{00012\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00013\ \textcolor{comment}{\ *\ This\ program\ is\ distributed\ in\ the\ hope\ that\ it\ will\ be\ useful,\ but}}
+\DoxyCodeLine{00014\ \textcolor{comment}{\ *\ WITHOUT\ ANY\ WARRANTY;\ without\ even\ the\ implied\ warranty\ of}}
+\DoxyCodeLine{00015\ \textcolor{comment}{\ *\ MERCHANTABILITY\ or\ FITNESS\ FOR\ A\ PARTICULAR\ PURPOSE.\ See\ the\ GNU\ General}}
+\DoxyCodeLine{00016\ \textcolor{comment}{\ *\ Public\ License\ for\ more\ details}}
+\DoxyCodeLine{00017\ \textcolor{comment}{\ */}}
+\DoxyCodeLine{00018\ }
+\DoxyCodeLine{00019\ \textcolor{preprocessor}{\#include\ <cmath>}}
+\DoxyCodeLine{00020\ \textcolor{preprocessor}{\#include\ <algorithm>}}
+\DoxyCodeLine{00021\ \textcolor{preprocessor}{\#include\ <yarp/cv/Cv.h>}}
+\DoxyCodeLine{00022\ \textcolor{preprocessor}{\#include\ <opencv2/core/types.hpp>}}
+\DoxyCodeLine{00023\ \textcolor{preprocessor}{\#include\ "{}SFM.h"{}}}
+\DoxyCodeLine{00024\ }
+\DoxyCodeLine{00025\ \textcolor{keyword}{using\ namespace\ }yarp::cv;}
+\DoxyCodeLine{00026\ }
+\DoxyCodeLine{00027\ }
+\DoxyCodeLine{00028\ \textcolor{comment}{/******************************************************************************/}}
+\DoxyCodeLine{00029\ \textcolor{keywordtype}{bool}\ SFM::configure(ResourceFinder\ \&rf)}
+\DoxyCodeLine{00030\ \{}
+\DoxyCodeLine{00031\ \ \ \ \ \textcolor{keywordtype}{string}\ name=rf.check(\textcolor{stringliteral}{"{}name"{}},Value(\textcolor{stringliteral}{"{}SFM"{}})).asString();}
+\DoxyCodeLine{00032\ \ \ \ \ \textcolor{keywordtype}{string}\ robot=rf.check(\textcolor{stringliteral}{"{}robot"{}},Value(\textcolor{stringliteral}{"{}icub"{}})).asString();}
+\DoxyCodeLine{00033\ \ \ \ \ \textcolor{keywordtype}{string}\ left=rf.check(\textcolor{stringliteral}{"{}leftPort"{}},Value(\textcolor{stringliteral}{"{}/left:i"{}})).asString();}
+\DoxyCodeLine{00034\ \ \ \ \ \textcolor{keywordtype}{string}\ right=rf.check(\textcolor{stringliteral}{"{}rightPort"{}},Value(\textcolor{stringliteral}{"{}/right:i"{}})).asString();}
+\DoxyCodeLine{00035\ \ \ \ \ \textcolor{keywordtype}{string}\ SFMFile=rf.check(\textcolor{stringliteral}{"{}SFMFile"{}},Value(\textcolor{stringliteral}{"{}SFM.ini"{}})).asString();}
+\DoxyCodeLine{00036\ }
+\DoxyCodeLine{00037\ \ \ \ \ \textcolor{keywordtype}{string}\ sname;}
+\DoxyCodeLine{00038\ \ \ \ \ sname=\textcolor{stringliteral}{"{}/"{}}+name;}
+\DoxyCodeLine{00039\ \ \ \ \ left=sname+left;}
+\DoxyCodeLine{00040\ \ \ \ \ right=sname+right;}
+\DoxyCodeLine{00041\ }
+\DoxyCodeLine{00042\ \ \ \ \ \textcolor{keywordtype}{string}\ outDispName=rf.check(\textcolor{stringliteral}{"{}outDispPort"{}},Value(\textcolor{stringliteral}{"{}/disp:o"{}})).asString();}
+\DoxyCodeLine{00043\ \ \ \ \ \textcolor{keywordtype}{string}\ outMatchName=rf.check(\textcolor{stringliteral}{"{}outMatchPort"{}},Value(\textcolor{stringliteral}{"{}/match:o"{}})).asString();}
+\DoxyCodeLine{00044\ }
+\DoxyCodeLine{00045\ \ \ \ \ \textcolor{keywordtype}{string}\ outLeftRectImgPortName=rf.check(\textcolor{stringliteral}{"{}outLeftRectImgPort"{}},Value(\textcolor{stringliteral}{"{}/rect\_left:o"{}})).asString();}
+\DoxyCodeLine{00046\ \ \ \ \ \textcolor{keywordtype}{string}\ outRightRectImgPortName=rf.check(\textcolor{stringliteral}{"{}outRightRectImgPort"{}},Value(\textcolor{stringliteral}{"{}/rect\_right:o"{}})).asString();}
+\DoxyCodeLine{00047\ }
+\DoxyCodeLine{00048\ \ \ \ \ ResourceFinder\ localCalibration;}
+\DoxyCodeLine{00049\ \ \ \ \ localCalibration.setDefaultContext(\textcolor{stringliteral}{"{}cameraCalibration"{}});}
+\DoxyCodeLine{00050\ \ \ \ \ localCalibration.setDefaultConfigFile(SFMFile.c\_str());}
+\DoxyCodeLine{00051\ \ \ \ \ localCalibration.configure(0,NULL);}
+\DoxyCodeLine{00052\ }
+\DoxyCodeLine{00053\ \ \ \ \ this-\/>camCalibFile=localCalibration.getHomeContextPath();}
+\DoxyCodeLine{00054\ \ \ \ \ this-\/>camCalibFile+=\textcolor{stringliteral}{"{}/"{}}+SFMFile;}
+\DoxyCodeLine{00055\ }
+\DoxyCodeLine{00056\ \ \ \ \ outMatchName=sname+outMatchName;}
+\DoxyCodeLine{00057\ \ \ \ \ outDispName=sname+outDispName;}
+\DoxyCodeLine{00058\ }
+\DoxyCodeLine{00059\ \ \ \ \ outLeftRectImgPortName=sname+outLeftRectImgPortName;}
+\DoxyCodeLine{00060\ \ \ \ \ outRightRectImgPortName=sname+outRightRectImgPortName;}
+\DoxyCodeLine{00061\ }
+\DoxyCodeLine{00062\ \ \ \ \ \textcolor{keywordtype}{string}\ rpc\_name=sname+\textcolor{stringliteral}{"{}/rpc"{}};}
+\DoxyCodeLine{00063\ \ \ \ \ \textcolor{keywordtype}{string}\ world\_name=sname+rf.check(\textcolor{stringliteral}{"{}outWorldPort"{}},Value(\textcolor{stringliteral}{"{}/world"{}})).asString();}
+\DoxyCodeLine{00064\ }
+\DoxyCodeLine{00065\ \ \ \ \ \textcolor{keywordtype}{int}\ calib=rf.check(\textcolor{stringliteral}{"{}useCalibrated"{}},Value(1)).asInt32();}
+\DoxyCodeLine{00066\ \ \ \ \ \textcolor{keywordtype}{bool}\ useCalibrated=(calib!=0);}
+\DoxyCodeLine{00067\ }
+\DoxyCodeLine{00068\ \ \ \ \ leftImgPort.open(left);}
+\DoxyCodeLine{00069\ \ \ \ \ rightImgPort.open(right);}
+\DoxyCodeLine{00070\ \ \ \ \ outMatch.open(outMatchName);}
+\DoxyCodeLine{00071\ \ \ \ \ outDisp.open(outDispName);}
+\DoxyCodeLine{00072\ \ \ \ \ handlerPort.open(rpc\_name);}
+\DoxyCodeLine{00073\ \ \ \ \ worldCartPort.open(world\_name+\textcolor{stringliteral}{"{}/cartesian:o"{}});}
+\DoxyCodeLine{00074\ \ \ \ \ worldCylPort.open(world\_name+\textcolor{stringliteral}{"{}/cylindrical:o"{}});}
+\DoxyCodeLine{00075\ \ \ \ \ attach(handlerPort);}
+\DoxyCodeLine{00076\ }
+\DoxyCodeLine{00077\ \ \ \ \ outLeftRectImgPort.open(outLeftRectImgPortName);}
+\DoxyCodeLine{00078\ \ \ \ \ outRightRectImgPort.open(outRightRectImgPortName);}
+\DoxyCodeLine{00079\ }
+\DoxyCodeLine{00080\ \ \ \ \ this-\/>stereo\ =\ \textcolor{keyword}{new}\ StereoCamera(\textcolor{keyword}{true});}
+\DoxyCodeLine{00081\ }
+\DoxyCodeLine{00082\ \ \ \ \ \textcolor{keywordflow}{if}\ (!rf.check(\textcolor{stringliteral}{"{}use\_sgbm"{}}))}
+\DoxyCodeLine{00083\ \ \ \ \ \ \ \ \ stereo-\/>initELAS(rf);}
+\DoxyCodeLine{00084\ }
+\DoxyCodeLine{00085\ \ \ \ \ Mat\ KL,\ KR,\ DistL,\ DistR;}
+\DoxyCodeLine{00086\ }
+\DoxyCodeLine{00087\ \ \ \ \ loadIntrinsics(rf,KL,KR,DistL,DistR);}
+\DoxyCodeLine{00088\ \ \ \ \ loadExtrinsics(localCalibration,R0,T0,eyes0);}
+\DoxyCodeLine{00089\ \ \ \ \ eyes.resize(eyes0.length(),0.0);}
+\DoxyCodeLine{00090\ }
+\DoxyCodeLine{00091\ \ \ \ \ stereo-\/>setIntrinsics(KL,KR,DistL,DistR);}
+\DoxyCodeLine{00092\ }
+\DoxyCodeLine{00093\ \ \ \ \ this-\/>useBestDisp=\textcolor{keyword}{true};}
+\DoxyCodeLine{00094\ \ \ \ \ this-\/>uniquenessRatio=15;}
+\DoxyCodeLine{00095\ \ \ \ \ this-\/>speckleWindowSize=50;}
+\DoxyCodeLine{00096\ \ \ \ \ this-\/>speckleRange=16;}
+\DoxyCodeLine{00097\ \ \ \ \ this-\/>SADWindowSize=7;}
+\DoxyCodeLine{00098\ \ \ \ \ this-\/>minDisparity=0;}
+\DoxyCodeLine{00099\ \ \ \ \ this-\/>preFilterCap=63;}
+\DoxyCodeLine{00100\ \ \ \ \ this-\/>disp12MaxDiff=0;}
+\DoxyCodeLine{00101\ }
+\DoxyCodeLine{00102\ \ \ \ \ this-\/>numberOfDisparities\ =\ 96;}
+\DoxyCodeLine{00103\ }
+\DoxyCodeLine{00104\ \ \ \ \ this-\/>doBLF\ =\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00105\ \ \ \ \ \textcolor{keywordtype}{bool}\ skipBLF\ =\ rf.check(\textcolor{stringliteral}{"{}skipBLF"{}});}
+\DoxyCodeLine{00106\ \ \ \ \ \textcolor{keywordflow}{if}\ (skipBLF)\{}
+\DoxyCodeLine{00107\ \ \ \ \ \ \ \ \ this-\/>doBLF\ =\ \textcolor{keyword}{false};\}}
+\DoxyCodeLine{00108\ \ \ \ \ \textcolor{comment}{//\ this-\/>doBLF\ =\ rf.check("{}doBLF"{},Value(true)).asBool();}}
+\DoxyCodeLine{00109\ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}\ Bilateral\ filter\ set\ to\ "{}}\ <<\ doBLF\ <<\ endl;}
+\DoxyCodeLine{00110\ \ \ \ \ this-\/>sigmaColorBLF\ =\ 10.0;}
+\DoxyCodeLine{00111\ \ \ \ \ this-\/>sigmaSpaceBLF\ =\ 10.0;}
+\DoxyCodeLine{00112\ }
+\DoxyCodeLine{00113\ \ \ \ \ this-\/>HL\_root=Mat::zeros(4,4,CV\_64F);}
+\DoxyCodeLine{00114\ \ \ \ \ this-\/>HR\_root=Mat::zeros(4,4,CV\_64F);}
+\DoxyCodeLine{00115\ }
+\DoxyCodeLine{00116\ \ \ \ \ \textcolor{keywordflow}{if}\ (useCalibrated)}
+\DoxyCodeLine{00117\ \ \ \ \ \{}
+\DoxyCodeLine{00118\ \ \ \ \ \ \ \ \ Mat\ KL=this-\/>stereo-\/>getKleft();}
+\DoxyCodeLine{00119\ \ \ \ \ \ \ \ \ Mat\ KR=this-\/>stereo-\/>getKright();}
+\DoxyCodeLine{00120\ \ \ \ \ \ \ \ \ Mat\ zeroDist=Mat::zeros(1,8,CV\_64FC1);}
+\DoxyCodeLine{00121\ \ \ \ \ \ \ \ \ this-\/>stereo-\/>setIntrinsics(KL,KR,zeroDist,zeroDist);}
+\DoxyCodeLine{00122\ \ \ \ \ \}}
+\DoxyCodeLine{00123\ }
+\DoxyCodeLine{00124\ \ \ \ \ init=\textcolor{keyword}{true};}
+\DoxyCodeLine{00125\ \ \ \ \ numberOfTrials=0;}
+\DoxyCodeLine{00126\ }
+\DoxyCodeLine{00127\ \textcolor{preprocessor}{\#ifdef\ USING\_GPU}}
+\DoxyCodeLine{00128\ \ \ \ \ utils=\textcolor{keyword}{new}\ Utilities();}
+\DoxyCodeLine{00129\ \ \ \ \ utils-\/>initSIFT\_GPU();}
+\DoxyCodeLine{00130\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00131\ }
+\DoxyCodeLine{00132\ \ \ \ \ Property\ optionHead;}
+\DoxyCodeLine{00133\ \ \ \ \ optionHead.put(\textcolor{stringliteral}{"{}device"{}},\textcolor{stringliteral}{"{}remote\_controlboard"{}});}
+\DoxyCodeLine{00134\ \ \ \ \ optionHead.put(\textcolor{stringliteral}{"{}remote"{}},\textcolor{stringliteral}{"{}/"{}}+robot+\textcolor{stringliteral}{"{}/head"{}});}
+\DoxyCodeLine{00135\ \ \ \ \ optionHead.put(\textcolor{stringliteral}{"{}local"{}},sname+\textcolor{stringliteral}{"{}/headClient"{}});}
+\DoxyCodeLine{00136\ \ \ \ \ \textcolor{keywordflow}{if}\ (headCtrl.open(optionHead))}
+\DoxyCodeLine{00137\ \ \ \ \ \{}
+\DoxyCodeLine{00138\ \ \ \ \ \ \ \ \ headCtrl.view(iencs);}
+\DoxyCodeLine{00139\ \ \ \ \ \ \ \ \ iencs-\/>getAxes(\&nHeadAxes);}
+\DoxyCodeLine{00140\ \ \ \ \ \}}
+\DoxyCodeLine{00141\ \ \ \ \ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{00142\ \ \ \ \ \{}
+\DoxyCodeLine{00143\ \ \ \ \ \ \ \ \ cout<<\textcolor{stringliteral}{"{}Devices\ not\ available"{}}<<endl;}
+\DoxyCodeLine{00144\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00145\ \ \ \ \ \}}
+\DoxyCodeLine{00146\ }
+\DoxyCodeLine{00147\ \ \ \ \ Property\ optionGaze;}
+\DoxyCodeLine{00148\ \ \ \ \ optionGaze.put(\textcolor{stringliteral}{"{}device"{}},\textcolor{stringliteral}{"{}gazecontrollerclient"{}});}
+\DoxyCodeLine{00149\ \ \ \ \ optionGaze.put(\textcolor{stringliteral}{"{}remote"{}},\textcolor{stringliteral}{"{}/iKinGazeCtrl"{}});}
+\DoxyCodeLine{00150\ \ \ \ \ optionGaze.put(\textcolor{stringliteral}{"{}local"{}},sname+\textcolor{stringliteral}{"{}/gazeClient"{}});}
+\DoxyCodeLine{00151\ \ \ \ \ \textcolor{keywordflow}{if}\ (gazeCtrl.open(optionGaze))}
+\DoxyCodeLine{00152\ \ \ \ \ \ \ \ \ gazeCtrl.view(igaze);}
+\DoxyCodeLine{00153\ \ \ \ \ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{00154\ \ \ \ \ \{}
+\DoxyCodeLine{00155\ \ \ \ \ \ \ \ \ cout<<\textcolor{stringliteral}{"{}Devices\ not\ available"{}}<<endl;}
+\DoxyCodeLine{00156\ \ \ \ \ \ \ \ \ headCtrl.close();}
+\DoxyCodeLine{00157\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00158\ \ \ \ \ \}}
+\DoxyCodeLine{00159\ }
+\DoxyCodeLine{00160\ \ \ \ \ \textcolor{keywordflow}{if}\ (!R0.empty()\ \&\&\ !T0.empty())}
+\DoxyCodeLine{00161\ \ \ \ \ \{}
+\DoxyCodeLine{00162\ \ \ \ \ \ \ \ \ stereo-\/>setRotation(R0,0);}
+\DoxyCodeLine{00163\ \ \ \ \ \ \ \ \ stereo-\/>setTranslation(T0,0);}
+\DoxyCodeLine{00164\ \ \ \ \ \}}
+\DoxyCodeLine{00165\ \ \ \ \ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{00166\ \ \ \ \ \{}
+\DoxyCodeLine{00167\ \ \ \ \ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}No\ local\ calibration\ file\ found\ in\ "{}}\ <<\ \ camCalibFile\ <<\ \textcolor{stringliteral}{"{}\ ...\ Using\ Kinematics\ and\ Running\ SFM\ once."{}}\ <<\ endl;}
+\DoxyCodeLine{00168\ \ \ \ \ \ \ \ \ updateViaGazeCtrl(\textcolor{keyword}{true});}
+\DoxyCodeLine{00169\ \ \ \ \ \ \ \ \ R0=this-\/>stereo-\/>getRotation();}
+\DoxyCodeLine{00170\ \ \ \ \ \ \ \ \ T0=this-\/>stereo-\/>getTranslation();}
+\DoxyCodeLine{00171\ \ \ \ \ \}}
+\DoxyCodeLine{00172\ }
+\DoxyCodeLine{00173\ \ \ \ \ doSFM=\textcolor{keyword}{false};}
+\DoxyCodeLine{00174\ \ \ \ \ updateViaGazeCtrl(\textcolor{keyword}{false});}
+\DoxyCodeLine{00175\ }
+\DoxyCodeLine{00176\ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00177\ \}}
+\DoxyCodeLine{00178\ }
+\DoxyCodeLine{00179\ }
+\DoxyCodeLine{00180\ \textcolor{comment}{/******************************************************************************/}}
+\DoxyCodeLine{00181\ \textcolor{keywordtype}{void}\ SFM::updateViaKinematics(\textcolor{keyword}{const}\ yarp::sig::Vector\&\ deyes)}
+\DoxyCodeLine{00182\ \{}
+\DoxyCodeLine{00183\ \ \ \ \ \textcolor{keywordtype}{double}\ dpan=CTRL\_DEG2RAD*deyes[1];}
+\DoxyCodeLine{00184\ \ \ \ \ \textcolor{keywordtype}{double}\ dver=CTRL\_DEG2RAD*deyes[2];}
+\DoxyCodeLine{00185\ }
+\DoxyCodeLine{00186\ \ \ \ \ yarp::sig::Vector\ rot\_l\_pan(4,0.0);}
+\DoxyCodeLine{00187\ \ \ \ \ rot\_l\_pan[1]=1.0;}
+\DoxyCodeLine{00188\ \ \ \ \ rot\_l\_pan[3]=dpan+dver/2.0;}
+\DoxyCodeLine{00189\ \ \ \ \ Matrix\ L1=axis2dcm(rot\_l\_pan);}
+\DoxyCodeLine{00190\ }
+\DoxyCodeLine{00191\ \ \ \ \ yarp::sig::Vector\ rot\_r\_pan(4,0.0);}
+\DoxyCodeLine{00192\ \ \ \ \ rot\_r\_pan[1]=1.0;}
+\DoxyCodeLine{00193\ \ \ \ \ rot\_r\_pan[3]=dpan-\/dver/2.0;}
+\DoxyCodeLine{00194\ \ \ \ \ Matrix\ R1=axis2dcm(rot\_r\_pan);}
+\DoxyCodeLine{00195\ }
+\DoxyCodeLine{00196\ \ \ \ \ Mat\ RT0=buildRotTras(R0,T0);}
+\DoxyCodeLine{00197\ \ \ \ \ Matrix\ H0;\ convert(RT0,H0);}
+\DoxyCodeLine{00198\ \ \ \ \ Matrix\ H=SE3inv(R1)*H0*L1;}
+\DoxyCodeLine{00199\ }
+\DoxyCodeLine{00200\ \ \ \ \ Mat\ R=Mat::zeros(3,3,CV\_64F);}
+\DoxyCodeLine{00201\ \ \ \ \ Mat\ T=Mat::zeros(3,1,CV\_64F);}
+\DoxyCodeLine{00202\ }
+\DoxyCodeLine{00203\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ i=0;\ i<R.rows;\ i++)}
+\DoxyCodeLine{00204\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ j=0;\ j<R.cols;\ j++)}
+\DoxyCodeLine{00205\ \ \ \ \ \ \ \ \ \ \ \ \ R.at<\textcolor{keywordtype}{double}>(i,j)=H(i,j);}
+\DoxyCodeLine{00206\ }
+\DoxyCodeLine{00207\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ i=0;\ i<T.rows;\ i++)}
+\DoxyCodeLine{00208\ \ \ \ \ \ \ \ \ T.at<\textcolor{keywordtype}{double}>(i,0)=H(i,3);}
+\DoxyCodeLine{00209\ }
+\DoxyCodeLine{00210\ \ \ \ \ this-\/>stereo-\/>setRotation(R,0);}
+\DoxyCodeLine{00211\ \ \ \ \ this-\/>stereo-\/>setTranslation(T,0);}
+\DoxyCodeLine{00212\ \}}
+\DoxyCodeLine{00213\ }
+\DoxyCodeLine{00214\ }
+\DoxyCodeLine{00215\ \textcolor{comment}{/******************************************************************************/}}
+\DoxyCodeLine{00216\ \textcolor{keywordtype}{void}\ SFM::updateViaGazeCtrl(\textcolor{keyword}{const}\ \textcolor{keywordtype}{bool}\ update)}
+\DoxyCodeLine{00217\ \{}
+\DoxyCodeLine{00218\ \ \ \ \ Matrix\ L1=getCameraHGazeCtrl(LEFT);}
+\DoxyCodeLine{00219\ \ \ \ \ Matrix\ R1=getCameraHGazeCtrl(RIGHT);}
+\DoxyCodeLine{00220\ }
+\DoxyCodeLine{00221\ \ \ \ \ Matrix\ RT=SE3inv(R1)*L1;}
+\DoxyCodeLine{00222\ }
+\DoxyCodeLine{00223\ \ \ \ \ Mat\ R=Mat::zeros(3,3,CV\_64F);}
+\DoxyCodeLine{00224\ \ \ \ \ Mat\ T=Mat::zeros(3,1,CV\_64F);}
+\DoxyCodeLine{00225\ }
+\DoxyCodeLine{00226\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ i=0;\ i<R.rows;\ i++)}
+\DoxyCodeLine{00227\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ j=0;\ j<R.cols;\ j++)}
+\DoxyCodeLine{00228\ \ \ \ \ \ \ \ \ \ \ \ \ R.at<\textcolor{keywordtype}{double}>(i,j)=RT(i,j);}
+\DoxyCodeLine{00229\ }
+\DoxyCodeLine{00230\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ i=0;\ i<T.rows;\ i++)}
+\DoxyCodeLine{00231\ \ \ \ \ \ \ \ \ T.at<\textcolor{keywordtype}{double}>(i,0)=RT(i,3);}
+\DoxyCodeLine{00232\ }
+\DoxyCodeLine{00233\ \ \ \ \ \textcolor{keywordflow}{if}\ (update)}
+\DoxyCodeLine{00234\ \ \ \ \ \{}
+\DoxyCodeLine{00235\ \ \ \ \ \ \ \ \ stereo-\/>setRotation(R,0);}
+\DoxyCodeLine{00236\ \ \ \ \ \ \ \ \ stereo-\/>setTranslation(T,0);}
+\DoxyCodeLine{00237\ \ \ \ \ \}}
+\DoxyCodeLine{00238\ \ \ \ \ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{00239\ \ \ \ \ \ \ \ \ stereo-\/>setExpectedPosition(R,T);}
+\DoxyCodeLine{00240\ \}}
+\DoxyCodeLine{00241\ }
+\DoxyCodeLine{00242\ }
+\DoxyCodeLine{00243\ \textcolor{comment}{/******************************************************************************/}}
+\DoxyCodeLine{00244\ \textcolor{keywordtype}{bool}\ SFM::interruptModule()}
+\DoxyCodeLine{00245\ \{}
+\DoxyCodeLine{00246\ \ \ \ \ leftImgPort.interrupt();}
+\DoxyCodeLine{00247\ \ \ \ \ rightImgPort.interrupt();}
+\DoxyCodeLine{00248\ \ \ \ \ outDisp.interrupt();}
+\DoxyCodeLine{00249\ \ \ \ \ handlerPort.interrupt();}
+\DoxyCodeLine{00250\ \ \ \ \ outMatch.interrupt();}
+\DoxyCodeLine{00251\ \ \ \ \ worldCartPort.interrupt();}
+\DoxyCodeLine{00252\ \ \ \ \ worldCylPort.interrupt();}
+\DoxyCodeLine{00253\ }
+\DoxyCodeLine{00254\ \ \ \ \ outLeftRectImgPort.interrupt();}
+\DoxyCodeLine{00255\ \ \ \ \ outRightRectImgPort.interrupt();}
+\DoxyCodeLine{00256\ }
+\DoxyCodeLine{00257\ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00258\ \}}
+\DoxyCodeLine{00259\ }
+\DoxyCodeLine{00260\ }
+\DoxyCodeLine{00261\ \textcolor{comment}{/******************************************************************************/}}
+\DoxyCodeLine{00262\ \textcolor{keywordtype}{bool}\ SFM::close()}
+\DoxyCodeLine{00263\ \{}
+\DoxyCodeLine{00264\ \ \ \ \ leftImgPort.close();}
+\DoxyCodeLine{00265\ \ \ \ \ rightImgPort.close();}
+\DoxyCodeLine{00266\ \ \ \ \ outDisp.close();}
+\DoxyCodeLine{00267\ \ \ \ \ outMatch.close();}
+\DoxyCodeLine{00268\ \ \ \ \ handlerPort.close();}
+\DoxyCodeLine{00269\ \ \ \ \ worldCartPort.close();}
+\DoxyCodeLine{00270\ \ \ \ \ worldCylPort.close();}
+\DoxyCodeLine{00271\ }
+\DoxyCodeLine{00272\ \ \ \ \ outLeftRectImgPort.close();}
+\DoxyCodeLine{00273\ \ \ \ \ outRightRectImgPort.close();}
+\DoxyCodeLine{00274\ }
+\DoxyCodeLine{00275\ \ \ \ \ headCtrl.close();}
+\DoxyCodeLine{00276\ \ \ \ \ gazeCtrl.close();}
+\DoxyCodeLine{00277\ }
+\DoxyCodeLine{00278\ \textcolor{preprocessor}{\#ifdef\ USING\_GPU}}
+\DoxyCodeLine{00279\ \ \ \ \ \textcolor{keyword}{delete}\ utils;}
+\DoxyCodeLine{00280\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00281\ }
+\DoxyCodeLine{00282\ \ \ \ \ \textcolor{keyword}{delete}\ stereo;}
+\DoxyCodeLine{00283\ }
+\DoxyCodeLine{00284\ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00285\ \}}
+\DoxyCodeLine{00286\ }
+\DoxyCodeLine{00287\ }
+\DoxyCodeLine{00288\ \textcolor{comment}{/******************************************************************************/}}
+\DoxyCodeLine{00289\ \textcolor{keywordtype}{bool}\ SFM::updateModule()}
+\DoxyCodeLine{00290\ \{}
+\DoxyCodeLine{00291\ \ \ \ \ ImageOf<PixelRgb>\ *yarp\_imgL=leftImgPort.read(\textcolor{keyword}{true});}
+\DoxyCodeLine{00292\ \ \ \ \ ImageOf<PixelRgb>\ *yarp\_imgR=rightImgPort.read(\textcolor{keyword}{true});}
+\DoxyCodeLine{00293\ }
+\DoxyCodeLine{00294\ \ \ \ \ Stamp\ stamp\_left,\ stamp\_right;}
+\DoxyCodeLine{00295\ \ \ \ \ leftImgPort.getEnvelope(stamp\_left);}
+\DoxyCodeLine{00296\ \ \ \ \ rightImgPort.getEnvelope(stamp\_right);}
+\DoxyCodeLine{00297\ }
+\DoxyCodeLine{00298\ \ \ \ \ \textcolor{keywordflow}{if}\ ((yarp\_imgL==NULL)\ ||\ (yarp\_imgR==NULL))}
+\DoxyCodeLine{00299\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00300\ }
+\DoxyCodeLine{00301\ \ \ \ \ \textcolor{comment}{//\ read\ encoders}}
+\DoxyCodeLine{00302\ \ \ \ \ iencs-\/>getEncoder(nHeadAxes-\/3,\&eyes[0]);}
+\DoxyCodeLine{00303\ \ \ \ \ iencs-\/>getEncoder(nHeadAxes-\/2,\&eyes[1]);}
+\DoxyCodeLine{00304\ \ \ \ \ iencs-\/>getEncoder(nHeadAxes-\/1,\&eyes[2]);}
+\DoxyCodeLine{00305\ }
+\DoxyCodeLine{00306\ \ \ \ \ updateViaKinematics(eyes-\/eyes0);}
+\DoxyCodeLine{00307\ \ \ \ \ updateViaGazeCtrl(\textcolor{keyword}{false});}
+\DoxyCodeLine{00308\ }
+\DoxyCodeLine{00309\ \ \ \ \ leftMat=toCvMat(*yarp\_imgL);}
+\DoxyCodeLine{00310\ \ \ \ \ rightMat=toCvMat(*yarp\_imgR);}
+\DoxyCodeLine{00311\ }
+\DoxyCodeLine{00312\ \ \ \ \ \textcolor{keywordflow}{if}\ (init)}
+\DoxyCodeLine{00313\ \ \ \ \ \{}
+\DoxyCodeLine{00314\ \ \ \ \ \ \ \ \ this-\/>numberOfDisparities=(leftMat.size().width<=320)?96:128;}
+\DoxyCodeLine{00315\ \ \ \ \ \ \ \ \ init=\textcolor{keyword}{false};}
+\DoxyCodeLine{00316\ \ \ \ \ \}}
+\DoxyCodeLine{00317\ }
+\DoxyCodeLine{00318\ \ \ \ \ getCameraHGazeCtrl(LEFT);}
+\DoxyCodeLine{00319\ \ \ \ \ getCameraHGazeCtrl(RIGHT);}
+\DoxyCodeLine{00320\ }
+\DoxyCodeLine{00321\ \ \ \ \ this-\/>stereo-\/>setImages(leftMat,rightMat);}
+\DoxyCodeLine{00322\ }
+\DoxyCodeLine{00323\ \ \ \ \ mutexRecalibration.lock();}
+\DoxyCodeLine{00324\ \ \ \ \ \textcolor{keywordflow}{if}\ (doSFM)}
+\DoxyCodeLine{00325\ \ \ \ \ \{}
+\DoxyCodeLine{00326\ \textcolor{preprocessor}{\#ifdef\ USING\_GPU}}
+\DoxyCodeLine{00327\ \ \ \ \ \ \ \ \ utils-\/>extractMatch\_GPU(leftMat,rightMat);}
+\DoxyCodeLine{00328\ \ \ \ \ \ \ \ \ vector<Point2f>\ leftM,rightM;}
+\DoxyCodeLine{00329\ \ \ \ \ \ \ \ \ utils-\/>getMatches(leftM,rightM);}
+\DoxyCodeLine{00330\ \ \ \ \ \ \ \ \ mutexDisp.lock();}
+\DoxyCodeLine{00331\ \ \ \ \ \ \ \ \ this-\/>stereo-\/>setMatches(leftM,rightM);}
+\DoxyCodeLine{00332\ \textcolor{preprocessor}{\#else}}
+\DoxyCodeLine{00333\ \ \ \ \ \ \ \ \ mutexDisp.lock();}
+\DoxyCodeLine{00334\ \ \ \ \ \ \ \ \ this-\/>stereo-\/>findMatch(\textcolor{keyword}{false});}
+\DoxyCodeLine{00335\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00336\ \ \ \ \ \ \ \ \ this-\/>stereo-\/>estimateEssential();}
+\DoxyCodeLine{00337\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ ok=this-\/>stereo-\/>essentialDecomposition();}
+\DoxyCodeLine{00338\ \ \ \ \ \ \ \ \ mutexDisp.unlock();}
+\DoxyCodeLine{00339\ }
+\DoxyCodeLine{00340\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (ok)}
+\DoxyCodeLine{00341\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00342\ \ \ \ \ \ \ \ \ \ \ \ \ calibUpdated=\textcolor{keyword}{true};}
+\DoxyCodeLine{00343\ \ \ \ \ \ \ \ \ \ \ \ \ doSFM=\textcolor{keyword}{false};}
+\DoxyCodeLine{00344\ \ \ \ \ \ \ \ \ \ \ \ \ cv\_calibEndEvent.notify\_all();}
+\DoxyCodeLine{00345\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00346\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{00347\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00348\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (++numberOfTrials>5)}
+\DoxyCodeLine{00349\ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00350\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ calibUpdated=\textcolor{keyword}{false};}
+\DoxyCodeLine{00351\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ doSFM=\textcolor{keyword}{false};}
+\DoxyCodeLine{00352\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ cv\_calibEndEvent.notify\_all();}
+\DoxyCodeLine{00353\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00354\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00355\ \ \ \ \ \}}
+\DoxyCodeLine{00356\ \ \ \ \ mutexRecalibration.unlock();}
+\DoxyCodeLine{00357\ }
+\DoxyCodeLine{00358\ \ \ \ \ mutexDisp.lock();}
+\DoxyCodeLine{00359\ \ \ \ \ this-\/>stereo-\/>computeDisparity(this-\/>useBestDisp,this-\/>uniquenessRatio,this-\/>speckleWindowSize,}
+\DoxyCodeLine{00360\ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>speckleRange,this-\/>numberOfDisparities,this-\/>SADWindowSize,}
+\DoxyCodeLine{00361\ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>minDisparity,this-\/>preFilterCap,this-\/>disp12MaxDiff);}
+\DoxyCodeLine{00362\ \ \ \ \ mutexDisp.unlock();}
+\DoxyCodeLine{00363\ }
+\DoxyCodeLine{00364\ \ \ \ \ \textcolor{keywordflow}{if}\ (outLeftRectImgPort.getOutputCount()>0)}
+\DoxyCodeLine{00365\ \ \ \ \ \{}
+\DoxyCodeLine{00366\ \ \ \ \ \ \ \ \ Mat\ rectLeft\ =\ this-\/>stereo-\/>getLRectified();}
+\DoxyCodeLine{00367\ }
+\DoxyCodeLine{00368\ \ \ \ \ \ \ \ \ ImageOf<PixelRgb>\&\ rectLeftImage\ =\ outLeftRectImgPort.prepare();}
+\DoxyCodeLine{00369\ \ \ \ \ \ \ \ \ rectLeftImage.resize(rectLeft.cols,rectLeft.rows);}
+\DoxyCodeLine{00370\ }
+\DoxyCodeLine{00371\ \ \ \ \ \ \ \ \ Mat\ rectLeftImageMat=toCvMat(rectLeftImage);}
+\DoxyCodeLine{00372\ \ \ \ \ \ \ \ \ rectLeft.copyTo(rectLeftImageMat);}
+\DoxyCodeLine{00373\ }
+\DoxyCodeLine{00374\ \ \ \ \ \ \ \ \ outLeftRectImgPort.setEnvelope(stamp\_left);}
+\DoxyCodeLine{00375\ \ \ \ \ \ \ \ \ outLeftRectImgPort.write();}
+\DoxyCodeLine{00376\ \ \ \ \ \}}
+\DoxyCodeLine{00377\ }
+\DoxyCodeLine{00378\ \ \ \ \ \textcolor{keywordflow}{if}\ (outRightRectImgPort.getOutputCount()>0)}
+\DoxyCodeLine{00379\ \ \ \ \ \{}
+\DoxyCodeLine{00380\ \ \ \ \ \ \ \ \ Mat\ rectRight\ =\ this-\/>stereo-\/>getRRectified();}
+\DoxyCodeLine{00381\ }
+\DoxyCodeLine{00382\ \ \ \ \ \ \ \ \ ImageOf<PixelRgb>\&\ rectRightImage\ =\ outRightRectImgPort.prepare();}
+\DoxyCodeLine{00383\ \ \ \ \ \ \ \ \ rectRightImage.resize(rectRight.cols,rectRight.rows);}
+\DoxyCodeLine{00384\ }
+\DoxyCodeLine{00385\ \ \ \ \ \ \ \ \ Mat\ rectRightImageMat=toCvMat(rectRightImage);}
+\DoxyCodeLine{00386\ \ \ \ \ \ \ \ \ rectRight.copyTo(rectRightImageMat);}
+\DoxyCodeLine{00387\ }
+\DoxyCodeLine{00388\ \ \ \ \ \ \ \ \ outRightRectImgPort.setEnvelope(stamp\_right);}
+\DoxyCodeLine{00389\ \ \ \ \ \ \ \ \ outRightRectImgPort.write();}
+\DoxyCodeLine{00390\ \ \ \ \ \}}
+\DoxyCodeLine{00391\ }
+\DoxyCodeLine{00392\ \ \ \ \ \textcolor{keywordflow}{if}\ (outMatch.getOutputCount()>0)}
+\DoxyCodeLine{00393\ \ \ \ \ \{}
+\DoxyCodeLine{00394\ \ \ \ \ \ \ \ \ Mat\ matches=this-\/>stereo-\/>drawMatches();}
+\DoxyCodeLine{00395\ \ \ \ \ \ \ \ \ cvtColor(matches,matches,cv::COLOR\_BGR2RGB);}
+\DoxyCodeLine{00396\ \ \ \ \ \ \ \ \ ImageOf<PixelBgr>\&\ imgMatch=outMatch.prepare();}
+\DoxyCodeLine{00397\ \ \ \ \ \ \ \ \ imgMatch.resize(matches.cols,matches.rows);}
+\DoxyCodeLine{00398\ \ \ \ \ \ \ \ \ matches.copyTo(toCvMat(imgMatch));}
+\DoxyCodeLine{00399\ \ \ \ \ \ \ \ \ outMatch.write();}
+\DoxyCodeLine{00400\ \ \ \ \ \}}
+\DoxyCodeLine{00401\ }
+\DoxyCodeLine{00402\ \ \ \ \ \textcolor{keywordflow}{if}\ (outDisp.getOutputCount()>0)}
+\DoxyCodeLine{00403\ \ \ \ \ \{}
+\DoxyCodeLine{00404\ }
+\DoxyCodeLine{00405\ \ \ \ \ \ \ \ \ \textcolor{comment}{//std::cout\ <<\ "{}WITHIN\ OUTDISP.GETOUC"{}\ <<\ std::endl;}}
+\DoxyCodeLine{00406\ }
+\DoxyCodeLine{00407\ \ \ \ \ \ \ \ \ outputDm\ =\ stereo-\/>getDisparity();}
+\DoxyCodeLine{00408\ }
+\DoxyCodeLine{00409\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!outputDm.empty())}
+\DoxyCodeLine{00410\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00411\ }
+\DoxyCodeLine{00412\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//std::cout\ <<\ "{}OUTPUT\ SIZE\ AND\ CHANNELS"{}\ <<\ std::endl;}}
+\DoxyCodeLine{00413\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//std::cout\ <<\ outputDm.size()\ <<\ std::endl;}}
+\DoxyCodeLine{00414\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//std::cout\ <<\ outputDm.channels()\ <<\ std::endl;}}
+\DoxyCodeLine{00415\ }
+\DoxyCodeLine{00416\ \ \ \ \ \ \ \ \ \ \ \ \ ImageOf<PixelMono>\ \&outim\ =\ outDisp.prepare();}
+\DoxyCodeLine{00417\ \ \ \ \ \ \ \ \ \ \ \ \ Mat\ outimMat;}
+\DoxyCodeLine{00418\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (doBLF)}
+\DoxyCodeLine{00419\ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00420\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Mat\ outputDfiltm;}
+\DoxyCodeLine{00421\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ cv\_extend::bilateralFilter(outputDm,\ outputDfiltm,\ sigmaColorBLF,\ sigmaSpaceBLF);}
+\DoxyCodeLine{00422\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ outimMat\ =\ outputDfiltm;}
+\DoxyCodeLine{00423\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00424\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{00425\ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00426\ }
+\DoxyCodeLine{00427\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ outimMat\ =\ outputDm;}
+\DoxyCodeLine{00428\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00429\ \ \ \ \ \ \ \ \ \ \ \ \ outim\ =\ fromCvMat<PixelMono>(outimMat);}
+\DoxyCodeLine{00430\ \ \ \ \ \ \ \ \ \ \ \ \ outDisp.write();}
+\DoxyCodeLine{00431\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00432\ \ \ \ \ \}}
+\DoxyCodeLine{00433\ }
+\DoxyCodeLine{00434\ \ \ \ \ ImageOf<PixelRgbFloat>\&\ outcart=worldCartPort.prepare();}
+\DoxyCodeLine{00435\ \ \ \ \ ImageOf<PixelRgbFloat>\&\ outcyl=worldCylPort.prepare();}
+\DoxyCodeLine{00436\ \ \ \ \ }
+\DoxyCodeLine{00437\ \ \ \ \ outcart.resize(leftMat.size().width,leftMat.size().height);}
+\DoxyCodeLine{00438\ \ \ \ \ outcyl.resize(leftMat.size().width,leftMat.size().height);}
+\DoxyCodeLine{00439\ }
+\DoxyCodeLine{00440\ \ \ \ \ fillWorld3D(outcart,outcyl);}
+\DoxyCodeLine{00441\ }
+\DoxyCodeLine{00442\ \ \ \ \ worldCartPort.write();}
+\DoxyCodeLine{00443\ \ \ \ \ worldCylPort.write();}
+\DoxyCodeLine{00444\ }
+\DoxyCodeLine{00445\ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00446\ \}}
+\DoxyCodeLine{00447\ }
+\DoxyCodeLine{00448\ }
+\DoxyCodeLine{00449\ \textcolor{comment}{/******************************************************************************/}}
+\DoxyCodeLine{00450\ \textcolor{keywordtype}{double}\ SFM::getPeriod()}
+\DoxyCodeLine{00451\ \{}
+\DoxyCodeLine{00452\ \ \ \ \ \textcolor{comment}{//\ the\ updateModule()\ method\ gets\ synchronized}}
+\DoxyCodeLine{00453\ \ \ \ \ \textcolor{comment}{//\ with\ camera\ input\ =>\ no\ need\ for\ periodicity}}
+\DoxyCodeLine{00454\ \ \ \ \ \textcolor{keywordflow}{return}\ 0.0;}
+\DoxyCodeLine{00455\ \}}
+\DoxyCodeLine{00456\ }
+\DoxyCodeLine{00457\ }
+\DoxyCodeLine{00458\ \textcolor{comment}{/******************************************************************************/}}
+\DoxyCodeLine{00459\ \textcolor{keywordtype}{bool}\ SFM::loadExtrinsics(yarp::os::ResourceFinder\&\ rf,\ Mat\&\ Ro,\ Mat\&\ To,\ yarp::sig::Vector\&\ eyes)}
+\DoxyCodeLine{00460\ \{}
+\DoxyCodeLine{00461\ \ \ \ \ Bottle\ extrinsics=rf.findGroup(\textcolor{stringliteral}{"{}STEREO\_DISPARITY"{}});}
+\DoxyCodeLine{00462\ }
+\DoxyCodeLine{00463\ \ \ \ \ eyes.resize(3,0.0);}
+\DoxyCodeLine{00464\ \ \ \ \ \textcolor{keywordflow}{if}\ (Bottle\ *bEyes=extrinsics.find(\textcolor{stringliteral}{"{}eyes"{}}).asList())}
+\DoxyCodeLine{00465\ \ \ \ \ \{}
+\DoxyCodeLine{00466\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{size\_t}\ sz=std::min(eyes.length(),(\textcolor{keywordtype}{size\_t})bEyes-\/>size());}
+\DoxyCodeLine{00467\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{size\_t}\ i=0;\ i<sz;\ i++)}
+\DoxyCodeLine{00468\ \ \ \ \ \ \ \ \ \ \ \ \ eyes[i]=bEyes-\/>get(i).asFloat64();}
+\DoxyCodeLine{00469\ \ \ \ \ \}}
+\DoxyCodeLine{00470\ }
+\DoxyCodeLine{00471\ \ \ \ \ cout<<\textcolor{stringliteral}{"{}read\ eyes\ configuration\ =\ ("{}}<<eyes.toString(3,3)<<\textcolor{stringliteral}{"{})"{}}<<endl;}
+\DoxyCodeLine{00472\ }
+\DoxyCodeLine{00473\ \ \ \ \ \textcolor{keywordflow}{if}\ (Bottle\ *pXo=extrinsics.find(\textcolor{stringliteral}{"{}HN"{}}).asList())}
+\DoxyCodeLine{00474\ \ \ \ \ \{}
+\DoxyCodeLine{00475\ \ \ \ \ \ \ \ \ Ro=Mat::zeros(3,3,CV\_64FC1);}
+\DoxyCodeLine{00476\ \ \ \ \ \ \ \ \ To=Mat::zeros(3,1,CV\_64FC1);}
+\DoxyCodeLine{00477\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ i=0;\ i<(pXo-\/>size()-\/4);\ i+=4)}
+\DoxyCodeLine{00478\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00479\ \ \ \ \ \ \ \ \ \ \ \ \ Ro.at<\textcolor{keywordtype}{double}>(i/4,0)=pXo-\/>get(i).asFloat64();}
+\DoxyCodeLine{00480\ \ \ \ \ \ \ \ \ \ \ \ \ Ro.at<\textcolor{keywordtype}{double}>(i/4,1)=pXo-\/>get(i+1).asFloat64();}
+\DoxyCodeLine{00481\ \ \ \ \ \ \ \ \ \ \ \ \ Ro.at<\textcolor{keywordtype}{double}>(i/4,2)=pXo-\/>get(i+2).asFloat64();}
+\DoxyCodeLine{00482\ \ \ \ \ \ \ \ \ \ \ \ \ To.at<\textcolor{keywordtype}{double}>(i/4,0)=pXo-\/>get(i+3).asFloat64();}
+\DoxyCodeLine{00483\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00484\ \ \ \ \ \}}
+\DoxyCodeLine{00485\ \ \ \ \ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{00486\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00487\ }
+\DoxyCodeLine{00488\ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00489\ \}}
+\DoxyCodeLine{00490\ }
+\DoxyCodeLine{00491\ }
+\DoxyCodeLine{00492\ \textcolor{comment}{/******************************************************************************/}}
+\DoxyCodeLine{00493\ \textcolor{keywordtype}{bool}\ SFM::loadIntrinsics(yarp::os::ResourceFinder\ \&rf,\ Mat\ \&KL,\ Mat\ \&KR,\ Mat\ \&DistL,}
+\DoxyCodeLine{00494\ \ \ \ \ \ \ \ \ Mat\ \&DistR)}
+\DoxyCodeLine{00495\ \{}
+\DoxyCodeLine{00496\ \ \ \ \ Bottle\ left=rf.findGroup(\textcolor{stringliteral}{"{}CAMERA\_CALIBRATION\_LEFT"{}});}
+\DoxyCodeLine{00497\ \ \ \ \ \textcolor{keywordflow}{if}(!left.check(\textcolor{stringliteral}{"{}fx"{}})\ ||\ !left.check(\textcolor{stringliteral}{"{}fy"{}})\ ||\ !left.check(\textcolor{stringliteral}{"{}cx"{}})\ ||\ !left.check(\textcolor{stringliteral}{"{}cy"{}}))}
+\DoxyCodeLine{00498\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00499\ }
+\DoxyCodeLine{00500\ \ \ \ \ \textcolor{keywordtype}{double}\ fx=left.find(\textcolor{stringliteral}{"{}fx"{}}).asFloat64();}
+\DoxyCodeLine{00501\ \ \ \ \ \textcolor{keywordtype}{double}\ fy=left.find(\textcolor{stringliteral}{"{}fy"{}}).asFloat64();}
+\DoxyCodeLine{00502\ }
+\DoxyCodeLine{00503\ \ \ \ \ \textcolor{keywordtype}{double}\ cx=left.find(\textcolor{stringliteral}{"{}cx"{}}).asFloat64();}
+\DoxyCodeLine{00504\ \ \ \ \ \textcolor{keywordtype}{double}\ cy=left.find(\textcolor{stringliteral}{"{}cy"{}}).asFloat64();}
+\DoxyCodeLine{00505\ }
+\DoxyCodeLine{00506\ \ \ \ \ \textcolor{keywordtype}{double}\ k1=left.check(\textcolor{stringliteral}{"{}k1"{}},Value(0)).asFloat64();}
+\DoxyCodeLine{00507\ \ \ \ \ \textcolor{keywordtype}{double}\ k2=left.check(\textcolor{stringliteral}{"{}k2"{}},Value(0)).asFloat64();}
+\DoxyCodeLine{00508\ }
+\DoxyCodeLine{00509\ \ \ \ \ \textcolor{keywordtype}{double}\ p1=left.check(\textcolor{stringliteral}{"{}p1"{}},Value(0)).asFloat64();}
+\DoxyCodeLine{00510\ \ \ \ \ \textcolor{keywordtype}{double}\ p2=left.check(\textcolor{stringliteral}{"{}p2"{}},Value(0)).asFloat64();}
+\DoxyCodeLine{00511\ }
+\DoxyCodeLine{00512\ \ \ \ \ DistL=Mat::zeros(1,8,CV\_64FC1);}
+\DoxyCodeLine{00513\ \ \ \ \ DistL.at<\textcolor{keywordtype}{double}>(0,0)=k1;}
+\DoxyCodeLine{00514\ \ \ \ \ DistL.at<\textcolor{keywordtype}{double}>(0,1)=k2;}
+\DoxyCodeLine{00515\ \ \ \ \ DistL.at<\textcolor{keywordtype}{double}>(0,2)=p1;}
+\DoxyCodeLine{00516\ \ \ \ \ DistL.at<\textcolor{keywordtype}{double}>(0,3)=p2;}
+\DoxyCodeLine{00517\ }
+\DoxyCodeLine{00518\ \ \ \ \ KL=Mat::eye(3,3,CV\_64FC1);}
+\DoxyCodeLine{00519\ \ \ \ \ KL.at<\textcolor{keywordtype}{double}>(0,0)=fx;}
+\DoxyCodeLine{00520\ \ \ \ \ KL.at<\textcolor{keywordtype}{double}>(0,2)=cx;}
+\DoxyCodeLine{00521\ \ \ \ \ KL.at<\textcolor{keywordtype}{double}>(1,1)=fy;}
+\DoxyCodeLine{00522\ \ \ \ \ KL.at<\textcolor{keywordtype}{double}>(1,2)=cy;}
+\DoxyCodeLine{00523\ }
+\DoxyCodeLine{00524\ \ \ \ \ Bottle\ right=rf.findGroup(\textcolor{stringliteral}{"{}CAMERA\_CALIBRATION\_RIGHT"{}});}
+\DoxyCodeLine{00525\ \ \ \ \ \textcolor{keywordflow}{if}(!right.check(\textcolor{stringliteral}{"{}fx"{}})\ ||\ !right.check(\textcolor{stringliteral}{"{}fy"{}})\ ||\ !right.check(\textcolor{stringliteral}{"{}cx"{}})\ ||\ !right.check(\textcolor{stringliteral}{"{}cy"{}}))}
+\DoxyCodeLine{00526\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00527\ }
+\DoxyCodeLine{00528\ \ \ \ \ fx=right.find(\textcolor{stringliteral}{"{}fx"{}}).asFloat64();}
+\DoxyCodeLine{00529\ \ \ \ \ fy=right.find(\textcolor{stringliteral}{"{}fy"{}}).asFloat64();}
+\DoxyCodeLine{00530\ }
+\DoxyCodeLine{00531\ \ \ \ \ cx=right.find(\textcolor{stringliteral}{"{}cx"{}}).asFloat64();}
+\DoxyCodeLine{00532\ \ \ \ \ cy=right.find(\textcolor{stringliteral}{"{}cy"{}}).asFloat64();}
+\DoxyCodeLine{00533\ }
+\DoxyCodeLine{00534\ \ \ \ \ k1=right.check(\textcolor{stringliteral}{"{}k1"{}},Value(0)).asFloat64();}
+\DoxyCodeLine{00535\ \ \ \ \ k2=right.check(\textcolor{stringliteral}{"{}k2"{}},Value(0)).asFloat64();}
+\DoxyCodeLine{00536\ }
+\DoxyCodeLine{00537\ \ \ \ \ p1=right.check(\textcolor{stringliteral}{"{}p1"{}},Value(0)).asFloat64();}
+\DoxyCodeLine{00538\ \ \ \ \ p2=right.check(\textcolor{stringliteral}{"{}p2"{}},Value(0)).asFloat64();}
+\DoxyCodeLine{00539\ }
+\DoxyCodeLine{00540\ \ \ \ \ DistR=Mat::zeros(1,8,CV\_64FC1);}
+\DoxyCodeLine{00541\ \ \ \ \ DistR.at<\textcolor{keywordtype}{double}>(0,0)=k1;}
+\DoxyCodeLine{00542\ \ \ \ \ DistR.at<\textcolor{keywordtype}{double}>(0,1)=k2;}
+\DoxyCodeLine{00543\ \ \ \ \ DistR.at<\textcolor{keywordtype}{double}>(0,2)=p1;}
+\DoxyCodeLine{00544\ \ \ \ \ DistR.at<\textcolor{keywordtype}{double}>(0,3)=p2;}
+\DoxyCodeLine{00545\ }
+\DoxyCodeLine{00546\ \ \ \ \ KR=Mat::eye(3,3,CV\_64FC1);}
+\DoxyCodeLine{00547\ \ \ \ \ KR.at<\textcolor{keywordtype}{double}>(0,0)=fx;}
+\DoxyCodeLine{00548\ \ \ \ \ KR.at<\textcolor{keywordtype}{double}>(0,2)=cx;}
+\DoxyCodeLine{00549\ \ \ \ \ KR.at<\textcolor{keywordtype}{double}>(1,1)=fy;}
+\DoxyCodeLine{00550\ \ \ \ \ KR.at<\textcolor{keywordtype}{double}>(1,2)=cy;}
+\DoxyCodeLine{00551\ }
+\DoxyCodeLine{00552\ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00553\ \}}
+\DoxyCodeLine{00554\ }
+\DoxyCodeLine{00555\ }
+\DoxyCodeLine{00556\ \textcolor{comment}{/******************************************************************************/}}
+\DoxyCodeLine{00557\ \textcolor{keywordtype}{bool}\ SFM::updateExtrinsics(Mat\&\ Rot,\ Mat\&\ Tr,\ yarp::sig::Vector\&\ eyes,}
+\DoxyCodeLine{00558\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{string}\&\ groupname)}
+\DoxyCodeLine{00559\ \{}
+\DoxyCodeLine{00560\ \ \ \ \ ofstream\ out;}
+\DoxyCodeLine{00561\ \ \ \ \ out.open(camCalibFile.c\_str());}
+\DoxyCodeLine{00562\ \ \ \ \ \textcolor{keywordflow}{if}\ (out.is\_open())}
+\DoxyCodeLine{00563\ \ \ \ \ \{}
+\DoxyCodeLine{00564\ \ \ \ \ \ \ \ \ out\ <<\ endl;}
+\DoxyCodeLine{00565\ \ \ \ \ \ \ \ \ out\ <<\ \textcolor{stringliteral}{"{}["{}}+groupname+\textcolor{stringliteral}{"{}]"{}}\ <<\ endl;}
+\DoxyCodeLine{00566\ \ \ \ \ \ \ \ \ out\ <<\ \textcolor{stringliteral}{"{}eyes\ ("{}}\ <<\ eyes.toString()\ <<\ \textcolor{stringliteral}{"{})"{}}\ <<\ endl;}
+\DoxyCodeLine{00567\ \ \ \ \ \ \ \ \ out\ <<\ \textcolor{stringliteral}{"{}HN\ ("{}}\ <<\ Rot.at<\textcolor{keywordtype}{double}>(0,0)\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ Rot.at<\textcolor{keywordtype}{double}>(0,1)\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ Rot.at<\textcolor{keywordtype}{double}>(0,2)\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ Tr.at<\textcolor{keywordtype}{double}>(0,0)\ <<\ \textcolor{stringliteral}{"{}\ "{}}}
+\DoxyCodeLine{00568\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ Rot.at<\textcolor{keywordtype}{double}>(1,0)\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ Rot.at<\textcolor{keywordtype}{double}>(1,1)\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ Rot.at<\textcolor{keywordtype}{double}>(1,2)\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ Tr.at<\textcolor{keywordtype}{double}>(1,0)\ <<\ \textcolor{stringliteral}{"{}\ "{}}}
+\DoxyCodeLine{00569\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ Rot.at<\textcolor{keywordtype}{double}>(2,0)\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ Rot.at<\textcolor{keywordtype}{double}>(2,1)\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ Rot.at<\textcolor{keywordtype}{double}>(2,2)\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ Tr.at<\textcolor{keywordtype}{double}>(2,0)\ <<\ \textcolor{stringliteral}{"{}\ "{}}}
+\DoxyCodeLine{00570\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ 0.0\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ 0.0\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ 0.0\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ 1.0\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{})"{}}}
+\DoxyCodeLine{00571\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ endl;}
+\DoxyCodeLine{00572\ \ \ \ \ \ \ \ \ out.close();}
+\DoxyCodeLine{00573\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00574\ \ \ \ \ \}}
+\DoxyCodeLine{00575\ \ \ \ \ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{00576\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00577\ \}}
+\DoxyCodeLine{00578\ }
+\DoxyCodeLine{00579\ }
+\DoxyCodeLine{00580\ \textcolor{comment}{/******************************************************************************/}}
+\DoxyCodeLine{00581\ \textcolor{keywordtype}{void}\ SFM::setDispParameters(\textcolor{keywordtype}{bool}\ \_useBestDisp,\ \textcolor{keywordtype}{int}\ \_uniquenessRatio,}
+\DoxyCodeLine{00582\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ \_speckleWindowSize,\textcolor{keywordtype}{int}\ \_speckleRange,}
+\DoxyCodeLine{00583\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ \_numberOfDisparities,\ \textcolor{keywordtype}{int}\ \_SADWindowSize,}
+\DoxyCodeLine{00584\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ \_minDisparity,\ \textcolor{keywordtype}{int}\ \_preFilterCap,\ \textcolor{keywordtype}{int}\ \_disp12MaxDiff)}
+\DoxyCodeLine{00585\ \{}
+\DoxyCodeLine{00586\ \ \ \ \ this-\/>mutexDisp.lock();}
+\DoxyCodeLine{00587\ \ \ \ \ this-\/>useBestDisp=\_useBestDisp;}
+\DoxyCodeLine{00588\ \ \ \ \ this-\/>uniquenessRatio=\_uniquenessRatio;}
+\DoxyCodeLine{00589\ \ \ \ \ this-\/>speckleWindowSize=\_speckleWindowSize;}
+\DoxyCodeLine{00590\ \ \ \ \ this-\/>speckleRange=\_speckleRange;}
+\DoxyCodeLine{00591\ \ \ \ \ this-\/>numberOfDisparities=\_numberOfDisparities;}
+\DoxyCodeLine{00592\ \ \ \ \ this-\/>SADWindowSize=\_SADWindowSize;}
+\DoxyCodeLine{00593\ \ \ \ \ this-\/>minDisparity=\_minDisparity;}
+\DoxyCodeLine{00594\ \ \ \ \ this-\/>preFilterCap=\_preFilterCap;}
+\DoxyCodeLine{00595\ \ \ \ \ this-\/>disp12MaxDiff=\_disp12MaxDiff;}
+\DoxyCodeLine{00596\ \ \ \ \ this-\/>mutexDisp.unlock();}
+\DoxyCodeLine{00597\ }
+\DoxyCodeLine{00598\ \}}
+\DoxyCodeLine{00599\ }
+\DoxyCodeLine{00600\ }
+\DoxyCodeLine{00601\ \textcolor{comment}{/******************************************************************************/}}
+\DoxyCodeLine{00602\ Point3f\ SFM::get3DPointsAndDisp(\textcolor{keywordtype}{int}\ u,\ \textcolor{keywordtype}{int}\ v,\ \textcolor{keywordtype}{int}\&\ uR,\ \textcolor{keywordtype}{int}\&\ vR,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{string}\ \&drive)}
+\DoxyCodeLine{00603\ \{}
+\DoxyCodeLine{00604\ \ \ \ \ Point3f\ point(0.0f,0.0f,0.0f);}
+\DoxyCodeLine{00605\ \ \ \ \ \textcolor{keywordflow}{if}\ ((drive!=\textcolor{stringliteral}{"{}RIGHT"{}})\ \&\&\ (drive!=\textcolor{stringliteral}{"{}LEFT"{}})\ \&\&\ (drive!=\textcolor{stringliteral}{"{}ROOT"{}}))}
+\DoxyCodeLine{00606\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ point;}
+\DoxyCodeLine{00607\ }
+\DoxyCodeLine{00608\ \ \ \ \ lock\_guard<mutex>\ lg(mutexDisp);}
+\DoxyCodeLine{00609\ }
+\DoxyCodeLine{00610\ \ \ \ \ \textcolor{comment}{//\ Mapping\ from\ Rectified\ Cameras\ to\ Original\ Cameras}}
+\DoxyCodeLine{00611\ \ \ \ \ \textcolor{keyword}{const}\ Mat\&\ Mapper=this-\/>stereo-\/>getMapperL();}
+\DoxyCodeLine{00612\ \ \ \ \ \textcolor{keywordflow}{if}\ (Mapper.empty())}
+\DoxyCodeLine{00613\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ point;}
+\DoxyCodeLine{00614\ }
+\DoxyCodeLine{00615\ \ \ \ \ \textcolor{keywordtype}{float}\ usign=Mapper.ptr<\textcolor{keywordtype}{float}>(v)[2*u];}
+\DoxyCodeLine{00616\ \ \ \ \ \textcolor{keywordtype}{float}\ vsign=Mapper.ptr<\textcolor{keywordtype}{float}>(v)[2*u+1];}
+\DoxyCodeLine{00617\ }
+\DoxyCodeLine{00618\ \ \ \ \ u=cvRound(usign);}
+\DoxyCodeLine{00619\ \ \ \ \ v=cvRound(vsign);}
+\DoxyCodeLine{00620\ }
+\DoxyCodeLine{00621\ \ \ \ \ \textcolor{keyword}{const}\ Mat\&\ disp16m=this-\/>stereo-\/>getDisparity16();}
+\DoxyCodeLine{00622\ \ \ \ \ \textcolor{keywordflow}{if}\ (disp16m.empty()\ ||\ (u<0)\ ||\ (u>=disp16m.cols)\ ||\ (v<0)\ ||\ (v>=disp16m.rows))}
+\DoxyCodeLine{00623\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ point;}
+\DoxyCodeLine{00624\ }
+\DoxyCodeLine{00625\ \ \ \ \ \textcolor{keyword}{const}\ Mat\&\ Q=this-\/>stereo-\/>getQ();}
+\DoxyCodeLine{00626\ \ \ \ \ \textcolor{keywordtype}{double}\ disparity\ =\ disp16m.at<\textcolor{keywordtype}{short}>(v,\ u)\ /\ 16.0;}
+\DoxyCodeLine{00627\ }
+\DoxyCodeLine{00628\ \ \ \ \ uR=u-\/(int)disparity;}
+\DoxyCodeLine{00629\ \ \ \ \ vR=(int)v;}
+\DoxyCodeLine{00630\ }
+\DoxyCodeLine{00631\ \ \ \ \ Point2f\ orig=this-\/>stereo-\/>fromRectifiedToOriginal(uR,vR,RIGHT);}
+\DoxyCodeLine{00632\ \ \ \ \ uR=(int)orig.x;}
+\DoxyCodeLine{00633\ \ \ \ \ vR=(int)orig.y;}
+\DoxyCodeLine{00634\ }
+\DoxyCodeLine{00635\ \ \ \ \ \textcolor{keywordtype}{float}\ w=(float)(disparity*Q.at<\textcolor{keywordtype}{double}>(3,2)+Q.at<\textcolor{keywordtype}{double}>(3,3));}
+\DoxyCodeLine{00636\ \ \ \ \ point.x=(float)((usign+1)*Q.at<\textcolor{keywordtype}{double}>(0,0)+Q.at<\textcolor{keywordtype}{double}>(0,3));}
+\DoxyCodeLine{00637\ \ \ \ \ point.y=(float)((vsign+1)*Q.at<\textcolor{keywordtype}{double}>(1,1)+Q.at<\textcolor{keywordtype}{double}>(1,3));}
+\DoxyCodeLine{00638\ \ \ \ \ point.z=(float)Q.at<\textcolor{keywordtype}{double}>(2,3);}
+\DoxyCodeLine{00639\ }
+\DoxyCodeLine{00640\ \ \ \ \ point.x/=w;}
+\DoxyCodeLine{00641\ \ \ \ \ point.y/=w;}
+\DoxyCodeLine{00642\ \ \ \ \ point.z/=w;}
+\DoxyCodeLine{00643\ }
+\DoxyCodeLine{00644\ \ \ \ \ \textcolor{comment}{//\ discard\ points\ far\ more\ than\ 10\ meters\ or\ with\ not\ valid\ disparity\ (<0)}}
+\DoxyCodeLine{00645\ \ \ \ \ \textcolor{keywordflow}{if}\ ((point.z>10.0f)\ ||\ (point.z<0.0f))}
+\DoxyCodeLine{00646\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ point;}
+\DoxyCodeLine{00647\ }
+\DoxyCodeLine{00648\ \ \ \ \ \textcolor{keywordflow}{if}\ (drive==\textcolor{stringliteral}{"{}ROOT"{}})}
+\DoxyCodeLine{00649\ \ \ \ \ \{}
+\DoxyCodeLine{00650\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ Mat\&\ RLrect=this-\/>stereo-\/>getRLrect().t();}
+\DoxyCodeLine{00651\ \ \ \ \ \ \ \ \ Mat\ Tfake=Mat::zeros(0,3,CV\_64F);}
+\DoxyCodeLine{00652\ \ \ \ \ \ \ \ \ Mat\ P(4,1,CV\_64FC1);}
+\DoxyCodeLine{00653\ \ \ \ \ \ \ \ \ P.at<\textcolor{keywordtype}{double}>(0,0)=point.x;}
+\DoxyCodeLine{00654\ \ \ \ \ \ \ \ \ P.at<\textcolor{keywordtype}{double}>(1,0)=point.y;}
+\DoxyCodeLine{00655\ \ \ \ \ \ \ \ \ P.at<\textcolor{keywordtype}{double}>(2,0)=point.z;}
+\DoxyCodeLine{00656\ \ \ \ \ \ \ \ \ P.at<\textcolor{keywordtype}{double}>(3,0)=1.0;}
+\DoxyCodeLine{00657\ }
+\DoxyCodeLine{00658\ \ \ \ \ \ \ \ \ Mat\ Hrect=buildRotTras(RLrect,Tfake);}
+\DoxyCodeLine{00659\ \ \ \ \ \ \ \ \ P=HL\_root*Hrect*P;}
+\DoxyCodeLine{00660\ \ \ \ \ \ \ \ \ point.x=(float)(P.at<\textcolor{keywordtype}{double}>(0,0)/P.at<\textcolor{keywordtype}{double}>(3,0));}
+\DoxyCodeLine{00661\ \ \ \ \ \ \ \ \ point.y=(float)(P.at<\textcolor{keywordtype}{double}>(1,0)/P.at<\textcolor{keywordtype}{double}>(3,0));}
+\DoxyCodeLine{00662\ \ \ \ \ \ \ \ \ point.z=(float)(P.at<\textcolor{keywordtype}{double}>(2,0)/P.at<\textcolor{keywordtype}{double}>(3,0));}
+\DoxyCodeLine{00663\ \ \ \ \ \}}
+\DoxyCodeLine{00664\ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (drive==\textcolor{stringliteral}{"{}LEFT"{}})}
+\DoxyCodeLine{00665\ \ \ \ \ \{}
+\DoxyCodeLine{00666\ \ \ \ \ \ \ \ \ Mat\ P(3,1,CV\_64FC1);}
+\DoxyCodeLine{00667\ \ \ \ \ \ \ \ \ P.at<\textcolor{keywordtype}{double}>(0,0)=point.x;}
+\DoxyCodeLine{00668\ \ \ \ \ \ \ \ \ P.at<\textcolor{keywordtype}{double}>(1,0)=point.y;}
+\DoxyCodeLine{00669\ \ \ \ \ \ \ \ \ P.at<\textcolor{keywordtype}{double}>(2,0)=point.z;}
+\DoxyCodeLine{00670\ }
+\DoxyCodeLine{00671\ \ \ \ \ \ \ \ \ P=this-\/>stereo-\/>getRLrect().t()*P;}
+\DoxyCodeLine{00672\ \ \ \ \ \ \ \ \ point.x=(float)P.at<\textcolor{keywordtype}{double}>(0,0);}
+\DoxyCodeLine{00673\ \ \ \ \ \ \ \ \ point.y=(float)P.at<\textcolor{keywordtype}{double}>(1,0);}
+\DoxyCodeLine{00674\ \ \ \ \ \ \ \ \ point.z=(float)P.at<\textcolor{keywordtype}{double}>(2,0);}
+\DoxyCodeLine{00675\ \ \ \ \ \}}
+\DoxyCodeLine{00676\ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (drive==\textcolor{stringliteral}{"{}RIGHT"{}})}
+\DoxyCodeLine{00677\ \ \ \ \ \{}
+\DoxyCodeLine{00678\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ Mat\&\ Rright=this-\/>stereo-\/>getRotation();}
+\DoxyCodeLine{00679\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ Mat\&\ Tright=this-\/>stereo-\/>getTranslation();}
+\DoxyCodeLine{00680\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ Mat\&\ RRright=this-\/>stereo-\/>getRRrect().t();}
+\DoxyCodeLine{00681\ \ \ \ \ \ \ \ \ Mat\ TRright=Mat::zeros(0,3,CV\_64F);}
+\DoxyCodeLine{00682\ }
+\DoxyCodeLine{00683\ \ \ \ \ \ \ \ \ Mat\ HRL=buildRotTras(Rright,Tright);}
+\DoxyCodeLine{00684\ \ \ \ \ \ \ \ \ Mat\ Hrect=buildRotTras(RRright,TRright);}
+\DoxyCodeLine{00685\ }
+\DoxyCodeLine{00686\ \ \ \ \ \ \ \ \ Mat\ P(4,1,CV\_64FC1);}
+\DoxyCodeLine{00687\ \ \ \ \ \ \ \ \ P.at<\textcolor{keywordtype}{double}>(0,0)=point.x;}
+\DoxyCodeLine{00688\ \ \ \ \ \ \ \ \ P.at<\textcolor{keywordtype}{double}>(1,0)=point.y;}
+\DoxyCodeLine{00689\ \ \ \ \ \ \ \ \ P.at<\textcolor{keywordtype}{double}>(2,0)=point.z;}
+\DoxyCodeLine{00690\ \ \ \ \ \ \ \ \ P.at<\textcolor{keywordtype}{double}>(3,0)=1.0;}
+\DoxyCodeLine{00691\ }
+\DoxyCodeLine{00692\ \ \ \ \ \ \ \ \ P=Hrect*HRL*P;}
+\DoxyCodeLine{00693\ \ \ \ \ \ \ \ \ point.x=(float)(P.at<\textcolor{keywordtype}{double}>(0,0)/P.at<\textcolor{keywordtype}{double}>(3,0));}
+\DoxyCodeLine{00694\ \ \ \ \ \ \ \ \ point.y=(float)(P.at<\textcolor{keywordtype}{double}>(1,0)/P.at<\textcolor{keywordtype}{double}>(3,0));}
+\DoxyCodeLine{00695\ \ \ \ \ \ \ \ \ point.z=(float)(P.at<\textcolor{keywordtype}{double}>(2,0)/P.at<\textcolor{keywordtype}{double}>(3,0));}
+\DoxyCodeLine{00696\ \ \ \ \ \}}
+\DoxyCodeLine{00697\ }
+\DoxyCodeLine{00698\ \ \ \ \ \textcolor{keywordflow}{return}\ point;}
+\DoxyCodeLine{00699\ \}}
+\DoxyCodeLine{00700\ }
+\DoxyCodeLine{00701\ }
+\DoxyCodeLine{00702\ \textcolor{comment}{/******************************************************************************/}}
+\DoxyCodeLine{00703\ Point3f\ SFM::get3DPoints(\textcolor{keywordtype}{int}\ u,\ \textcolor{keywordtype}{int}\ v,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{string}\ \&drive)}
+\DoxyCodeLine{00704\ \{}
+\DoxyCodeLine{00705\ \ \ \ \ Point3f\ point(0.0f,0.0f,0.0f);}
+\DoxyCodeLine{00706\ \ \ \ \ \textcolor{keywordflow}{if}\ ((drive!=\textcolor{stringliteral}{"{}RIGHT"{}})\ \&\&\ (drive!=\textcolor{stringliteral}{"{}LEFT"{}})\ \&\&\ (drive!=\textcolor{stringliteral}{"{}ROOT"{}}))}
+\DoxyCodeLine{00707\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ point;}
+\DoxyCodeLine{00708\ }
+\DoxyCodeLine{00709\ \ \ \ \ lock\_guard<mutex>\ lg(mutexDisp);}
+\DoxyCodeLine{00710\ }
+\DoxyCodeLine{00711\ \ \ \ \ \textcolor{comment}{//\ Mapping\ from\ Rectified\ Cameras\ to\ Original\ Cameras}}
+\DoxyCodeLine{00712\ \ \ \ \ \textcolor{keyword}{const}\ Mat\&\ Mapper=this-\/>stereo-\/>getMapperL();}
+\DoxyCodeLine{00713\ \ \ \ \ \textcolor{keywordflow}{if}\ (Mapper.empty())}
+\DoxyCodeLine{00714\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ point;}
+\DoxyCodeLine{00715\ }
+\DoxyCodeLine{00716\ \ \ \ \ \textcolor{keywordtype}{float}\ usign=Mapper.ptr<\textcolor{keywordtype}{float}>(v)[2*u];}
+\DoxyCodeLine{00717\ \ \ \ \ \textcolor{keywordtype}{float}\ vsign=Mapper.ptr<\textcolor{keywordtype}{float}>(v)[2*u+1];}
+\DoxyCodeLine{00718\ }
+\DoxyCodeLine{00719\ \ \ \ \ u=cvRound(usign);}
+\DoxyCodeLine{00720\ \ \ \ \ v=cvRound(vsign);}
+\DoxyCodeLine{00721\ }
+\DoxyCodeLine{00722\ \ \ \ \ \textcolor{keyword}{const}\ Mat\&\ disp16m=this-\/>stereo-\/>getDisparity16();}
+\DoxyCodeLine{00723\ \ \ \ \ \textcolor{keywordflow}{if}\ (disp16m.empty()\ ||\ (u<0)\ ||\ (u>=disp16m.cols)\ ||\ (v<0)\ ||\ (v>=disp16m.rows))}
+\DoxyCodeLine{00724\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ point;}
+\DoxyCodeLine{00725\ }
+\DoxyCodeLine{00726\ \ \ \ \ \textcolor{keyword}{const}\ Mat\&\ Q=this-\/>stereo-\/>getQ();}
+\DoxyCodeLine{00727\ \ \ \ \ \textcolor{keywordtype}{double}\ disparity\ =\ disp16m.at<\textcolor{keywordtype}{short}>(v,\ u)\ /\ 16.0;}
+\DoxyCodeLine{00728\ \ \ \ \ \textcolor{keywordtype}{float}\ w=(float)(disparity*Q.at<\textcolor{keywordtype}{double}>(3,2)+Q.at<\textcolor{keywordtype}{double}>(3,3));}
+\DoxyCodeLine{00729\ \ \ \ \ point.x=(float)((usign+1)*Q.at<\textcolor{keywordtype}{double}>(0,0)+Q.at<\textcolor{keywordtype}{double}>(0,3));}
+\DoxyCodeLine{00730\ \ \ \ \ point.y=(float)((vsign+1)*Q.at<\textcolor{keywordtype}{double}>(1,1)+Q.at<\textcolor{keywordtype}{double}>(1,3));}
+\DoxyCodeLine{00731\ \ \ \ \ point.z=(float)Q.at<\textcolor{keywordtype}{double}>(2,3);}
+\DoxyCodeLine{00732\ }
+\DoxyCodeLine{00733\ \ \ \ \ point.x/=w;}
+\DoxyCodeLine{00734\ \ \ \ \ point.y/=w;}
+\DoxyCodeLine{00735\ \ \ \ \ point.z/=w;}
+\DoxyCodeLine{00736\ }
+\DoxyCodeLine{00737\ \ \ \ \ \textcolor{comment}{//\ discard\ points\ far\ more\ than\ 10\ meters\ or\ with\ not\ valid\ disparity\ (<0)}}
+\DoxyCodeLine{00738\ \ \ \ \ \textcolor{keywordflow}{if}\ ((point.z>10.0f)\ ||\ (point.z<0.0f))}
+\DoxyCodeLine{00739\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ point;}
+\DoxyCodeLine{00740\ }
+\DoxyCodeLine{00741\ \ \ \ \ \textcolor{keywordflow}{if}\ (drive==\textcolor{stringliteral}{"{}ROOT"{}})}
+\DoxyCodeLine{00742\ \ \ \ \ \{}
+\DoxyCodeLine{00743\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ Mat\&\ RLrect=this-\/>stereo-\/>getRLrect().t();}
+\DoxyCodeLine{00744\ \ \ \ \ \ \ \ \ Mat\ Tfake=Mat::zeros(0,3,CV\_64F);}
+\DoxyCodeLine{00745\ \ \ \ \ \ \ \ \ Mat\ P(4,1,CV\_64FC1);}
+\DoxyCodeLine{00746\ \ \ \ \ \ \ \ \ P.at<\textcolor{keywordtype}{double}>(0,0)=point.x;}
+\DoxyCodeLine{00747\ \ \ \ \ \ \ \ \ P.at<\textcolor{keywordtype}{double}>(1,0)=point.y;}
+\DoxyCodeLine{00748\ \ \ \ \ \ \ \ \ P.at<\textcolor{keywordtype}{double}>(2,0)=point.z;}
+\DoxyCodeLine{00749\ \ \ \ \ \ \ \ \ P.at<\textcolor{keywordtype}{double}>(3,0)=1.0;}
+\DoxyCodeLine{00750\ }
+\DoxyCodeLine{00751\ \ \ \ \ \ \ \ \ Mat\ Hrect=buildRotTras(RLrect,Tfake);}
+\DoxyCodeLine{00752\ \ \ \ \ \ \ \ \ P=HL\_root*Hrect*P;}
+\DoxyCodeLine{00753\ \ \ \ \ \ \ \ \ point.x=(float)(P.at<\textcolor{keywordtype}{double}>(0,0)/P.at<\textcolor{keywordtype}{double}>(3,0));}
+\DoxyCodeLine{00754\ \ \ \ \ \ \ \ \ point.y=(float)(P.at<\textcolor{keywordtype}{double}>(1,0)/P.at<\textcolor{keywordtype}{double}>(3,0));}
+\DoxyCodeLine{00755\ \ \ \ \ \ \ \ \ point.z=(float)(P.at<\textcolor{keywordtype}{double}>(2,0)/P.at<\textcolor{keywordtype}{double}>(3,0));}
+\DoxyCodeLine{00756\ \ \ \ \ \}}
+\DoxyCodeLine{00757\ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (drive==\textcolor{stringliteral}{"{}LEFT"{}})}
+\DoxyCodeLine{00758\ \ \ \ \ \{}
+\DoxyCodeLine{00759\ \ \ \ \ \ \ \ \ Mat\ P(3,1,CV\_64FC1);}
+\DoxyCodeLine{00760\ \ \ \ \ \ \ \ \ P.at<\textcolor{keywordtype}{double}>(0,0)=point.x;}
+\DoxyCodeLine{00761\ \ \ \ \ \ \ \ \ P.at<\textcolor{keywordtype}{double}>(1,0)=point.y;}
+\DoxyCodeLine{00762\ \ \ \ \ \ \ \ \ P.at<\textcolor{keywordtype}{double}>(2,0)=point.z;}
+\DoxyCodeLine{00763\ }
+\DoxyCodeLine{00764\ \ \ \ \ \ \ \ \ P=this-\/>stereo-\/>getRLrect().t()*P;}
+\DoxyCodeLine{00765\ \ \ \ \ \ \ \ \ point.x=(float)P.at<\textcolor{keywordtype}{double}>(0,0);}
+\DoxyCodeLine{00766\ \ \ \ \ \ \ \ \ point.y=(float)P.at<\textcolor{keywordtype}{double}>(1,0);}
+\DoxyCodeLine{00767\ \ \ \ \ \ \ \ \ point.z=(float)P.at<\textcolor{keywordtype}{double}>(2,0);}
+\DoxyCodeLine{00768\ \ \ \ \ \}}
+\DoxyCodeLine{00769\ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (drive==\textcolor{stringliteral}{"{}RIGHT"{}})}
+\DoxyCodeLine{00770\ \ \ \ \ \{}
+\DoxyCodeLine{00771\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ Mat\&\ Rright=this-\/>stereo-\/>getRotation();}
+\DoxyCodeLine{00772\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ Mat\&\ Tright=this-\/>stereo-\/>getTranslation();}
+\DoxyCodeLine{00773\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ Mat\&\ RRright=this-\/>stereo-\/>getRRrect().t();}
+\DoxyCodeLine{00774\ \ \ \ \ \ \ \ \ Mat\ TRright=Mat::zeros(0,3,CV\_64F);}
+\DoxyCodeLine{00775\ }
+\DoxyCodeLine{00776\ \ \ \ \ \ \ \ \ Mat\ HRL=buildRotTras(Rright,Tright);}
+\DoxyCodeLine{00777\ \ \ \ \ \ \ \ \ Mat\ Hrect=buildRotTras(RRright,TRright);}
+\DoxyCodeLine{00778\ }
+\DoxyCodeLine{00779\ \ \ \ \ \ \ \ \ Mat\ P(4,1,CV\_64FC1);}
+\DoxyCodeLine{00780\ \ \ \ \ \ \ \ \ P.at<\textcolor{keywordtype}{double}>(0,0)=point.x;}
+\DoxyCodeLine{00781\ \ \ \ \ \ \ \ \ P.at<\textcolor{keywordtype}{double}>(1,0)=point.y;}
+\DoxyCodeLine{00782\ \ \ \ \ \ \ \ \ P.at<\textcolor{keywordtype}{double}>(2,0)=point.z;}
+\DoxyCodeLine{00783\ \ \ \ \ \ \ \ \ P.at<\textcolor{keywordtype}{double}>(3,0)=1.0;}
+\DoxyCodeLine{00784\ }
+\DoxyCodeLine{00785\ \ \ \ \ \ \ \ \ P=Hrect*HRL*P;}
+\DoxyCodeLine{00786\ \ \ \ \ \ \ \ \ point.x=(float)(P.at<\textcolor{keywordtype}{double}>(0,0)/P.at<\textcolor{keywordtype}{double}>(3,0));}
+\DoxyCodeLine{00787\ \ \ \ \ \ \ \ \ point.y=(float)(P.at<\textcolor{keywordtype}{double}>(1,0)/P.at<\textcolor{keywordtype}{double}>(3,0));}
+\DoxyCodeLine{00788\ \ \ \ \ \ \ \ \ point.z=(float)(P.at<\textcolor{keywordtype}{double}>(2,0)/P.at<\textcolor{keywordtype}{double}>(3,0));}
+\DoxyCodeLine{00789\ \ \ \ \ \}}
+\DoxyCodeLine{00790\ }
+\DoxyCodeLine{00791\ \ \ \ \ \textcolor{keywordflow}{return}\ point;}
+\DoxyCodeLine{00792\ \}}
+\DoxyCodeLine{00793\ }
+\DoxyCodeLine{00794\ }
+\DoxyCodeLine{00795\ \textcolor{comment}{/******************************************************************************/}}
+\DoxyCodeLine{00796\ Point3f\ SFM::get3DPointMatch(\textcolor{keywordtype}{double}\ u1,\ \textcolor{keywordtype}{double}\ v1,\ \textcolor{keywordtype}{double}\ u2,\ \textcolor{keywordtype}{double}\ v2,}
+\DoxyCodeLine{00797\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{string}\ \&drive)}
+\DoxyCodeLine{00798\ \{}
+\DoxyCodeLine{00799\ \ \ \ \ Point3f\ point(0.0f,0.0f,0.0f);}
+\DoxyCodeLine{00800\ \ \ \ \ \textcolor{keywordflow}{if}\ ((drive!=\textcolor{stringliteral}{"{}RIGHT"{}})\ \&\&\ (drive!=\textcolor{stringliteral}{"{}LEFT"{}})\ \&\&\ (drive!=\textcolor{stringliteral}{"{}ROOT"{}}))}
+\DoxyCodeLine{00801\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ point;}
+\DoxyCodeLine{00802\ }
+\DoxyCodeLine{00803\ \ \ \ \ lock\_guard<mutex>\ lg(mutexDisp);}
+\DoxyCodeLine{00804\ \ \ \ \ \textcolor{comment}{//\ Mapping\ from\ Rectified\ Cameras\ to\ Original\ Cameras}}
+\DoxyCodeLine{00805\ \ \ \ \ \textcolor{keyword}{const}\ Mat\&\ MapperL=this-\/>stereo-\/>getMapperL();}
+\DoxyCodeLine{00806\ \ \ \ \ \textcolor{keyword}{const}\ Mat\&\ MapperR=this-\/>stereo-\/>getMapperR();}
+\DoxyCodeLine{00807\ \ \ \ \ \textcolor{keywordflow}{if}\ (MapperL.empty()\ ||\ MapperR.empty())}
+\DoxyCodeLine{00808\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ point;}
+\DoxyCodeLine{00809\ }
+\DoxyCodeLine{00810\ \ \ \ \ \textcolor{keywordflow}{if}\ ((cvRound(u1)<0)\ ||\ (cvRound(u1)>=MapperL.cols)\ ||\ (cvRound(v1)<0)\ ||\ (cvRound(v1)>=MapperL.rows)\ ||}
+\DoxyCodeLine{00811\ \ \ \ \ \ \ \ \ (cvRound(u2)<0)\ ||\ (cvRound(u2)>=MapperL.cols)\ ||\ (cvRound(v2)<0)\ ||\ (cvRound(v2)>=MapperL.rows))}
+\DoxyCodeLine{00812\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ point;}
+\DoxyCodeLine{00813\ }
+\DoxyCodeLine{00814\ \ \ \ \ \textcolor{keywordtype}{float}\ urect1=MapperL.ptr<\textcolor{keywordtype}{float}>(cvRound(v1))[2*cvRound(u1)];}
+\DoxyCodeLine{00815\ \ \ \ \ \textcolor{keywordtype}{float}\ vrect1=MapperL.ptr<\textcolor{keywordtype}{float}>(cvRound(v1))[2*cvRound(u1)+1];}
+\DoxyCodeLine{00816\ }
+\DoxyCodeLine{00817\ \ \ \ \ \textcolor{keywordtype}{float}\ urect2=MapperR.ptr<\textcolor{keywordtype}{float}>(cvRound(v2))[2*cvRound(u2)];}
+\DoxyCodeLine{00818\ \ \ \ \ \textcolor{keywordtype}{float}\ vrect2=MapperR.ptr<\textcolor{keywordtype}{float}>(cvRound(v2))[2*cvRound(u2)+1];}
+\DoxyCodeLine{00819\ }
+\DoxyCodeLine{00820\ \ \ \ \ \textcolor{keyword}{const}\ Mat\&\ Q=this-\/>stereo-\/>getQ();}
+\DoxyCodeLine{00821\ \ \ \ \ \textcolor{keywordtype}{double}\ disparity=urect1-\/urect2;}
+\DoxyCodeLine{00822\ \ \ \ \ \textcolor{keywordtype}{float}\ w=(float)(disparity*Q.at<\textcolor{keywordtype}{double}>(3,2)+Q.at<\textcolor{keywordtype}{double}>(3,3));}
+\DoxyCodeLine{00823\ \ \ \ \ point.x=(float)((urect1+1)*Q.at<\textcolor{keywordtype}{double}>(0,0)+Q.at<\textcolor{keywordtype}{double}>(0,3));}
+\DoxyCodeLine{00824\ \ \ \ \ point.y=(float)((vrect1+1)*Q.at<\textcolor{keywordtype}{double}>(1,1)+Q.at<\textcolor{keywordtype}{double}>(1,3));}
+\DoxyCodeLine{00825\ \ \ \ \ point.z=(float)Q.at<\textcolor{keywordtype}{double}>(2,3);}
+\DoxyCodeLine{00826\ }
+\DoxyCodeLine{00827\ \ \ \ \ point.x/=w;}
+\DoxyCodeLine{00828\ \ \ \ \ point.y/=w;}
+\DoxyCodeLine{00829\ \ \ \ \ point.z/=w;}
+\DoxyCodeLine{00830\ }
+\DoxyCodeLine{00831\ \ \ \ \ \textcolor{keywordflow}{if}\ (drive==\textcolor{stringliteral}{"{}ROOT"{}})}
+\DoxyCodeLine{00832\ \ \ \ \ \{}
+\DoxyCodeLine{00833\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ Mat\&\ RLrect=this-\/>stereo-\/>getRLrect().t();}
+\DoxyCodeLine{00834\ \ \ \ \ \ \ \ \ Mat\ Tfake=Mat::zeros(0,3,CV\_64F);}
+\DoxyCodeLine{00835\ \ \ \ \ \ \ \ \ Mat\ P(4,1,CV\_64FC1);}
+\DoxyCodeLine{00836\ \ \ \ \ \ \ \ \ P.at<\textcolor{keywordtype}{double}>(0,0)=point.x;}
+\DoxyCodeLine{00837\ \ \ \ \ \ \ \ \ P.at<\textcolor{keywordtype}{double}>(1,0)=point.y;}
+\DoxyCodeLine{00838\ \ \ \ \ \ \ \ \ P.at<\textcolor{keywordtype}{double}>(2,0)=point.z;}
+\DoxyCodeLine{00839\ \ \ \ \ \ \ \ \ P.at<\textcolor{keywordtype}{double}>(3,0)=1.0;}
+\DoxyCodeLine{00840\ }
+\DoxyCodeLine{00841\ \ \ \ \ \ \ \ \ Mat\ Hrect=buildRotTras(RLrect,Tfake);}
+\DoxyCodeLine{00842\ \ \ \ \ \ \ \ \ P=HL\_root*Hrect*P;}
+\DoxyCodeLine{00843\ \ \ \ \ \ \ \ \ point.x=(float)(P.at<\textcolor{keywordtype}{double}>(0,0)/P.at<\textcolor{keywordtype}{double}>(3,0));}
+\DoxyCodeLine{00844\ \ \ \ \ \ \ \ \ point.y=(float)(P.at<\textcolor{keywordtype}{double}>(1,0)/P.at<\textcolor{keywordtype}{double}>(3,0));}
+\DoxyCodeLine{00845\ \ \ \ \ \ \ \ \ point.z=(float)(P.at<\textcolor{keywordtype}{double}>(2,0)/P.at<\textcolor{keywordtype}{double}>(3,0));}
+\DoxyCodeLine{00846\ \ \ \ \ \}}
+\DoxyCodeLine{00847\ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (drive==\textcolor{stringliteral}{"{}LEFT"{}})}
+\DoxyCodeLine{00848\ \ \ \ \ \{}
+\DoxyCodeLine{00849\ \ \ \ \ \ \ \ \ Mat\ P(3,1,CV\_64FC1);}
+\DoxyCodeLine{00850\ \ \ \ \ \ \ \ \ P.at<\textcolor{keywordtype}{double}>(0,0)=point.x;}
+\DoxyCodeLine{00851\ \ \ \ \ \ \ \ \ P.at<\textcolor{keywordtype}{double}>(1,0)=point.y;}
+\DoxyCodeLine{00852\ \ \ \ \ \ \ \ \ P.at<\textcolor{keywordtype}{double}>(2,0)=point.z;}
+\DoxyCodeLine{00853\ }
+\DoxyCodeLine{00854\ \ \ \ \ \ \ \ \ P=this-\/>stereo-\/>getRLrect().t()*P;}
+\DoxyCodeLine{00855\ \ \ \ \ \ \ \ \ point.x=(float)P.at<\textcolor{keywordtype}{double}>(0,0);}
+\DoxyCodeLine{00856\ \ \ \ \ \ \ \ \ point.y=(float)P.at<\textcolor{keywordtype}{double}>(1,0);}
+\DoxyCodeLine{00857\ \ \ \ \ \ \ \ \ point.z=(float)P.at<\textcolor{keywordtype}{double}>(2,0);}
+\DoxyCodeLine{00858\ \ \ \ \ \}}
+\DoxyCodeLine{00859\ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (drive==\textcolor{stringliteral}{"{}RIGHT"{}})}
+\DoxyCodeLine{00860\ \ \ \ \ \{}
+\DoxyCodeLine{00861\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ Mat\&\ Rright=this-\/>stereo-\/>getRotation();}
+\DoxyCodeLine{00862\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ Mat\&\ Tright=this-\/>stereo-\/>getTranslation();}
+\DoxyCodeLine{00863\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ Mat\&\ RRright=this-\/>stereo-\/>getRRrect().t();}
+\DoxyCodeLine{00864\ \ \ \ \ \ \ \ \ Mat\ TRright=Mat::zeros(0,3,CV\_64F);}
+\DoxyCodeLine{00865\ }
+\DoxyCodeLine{00866\ \ \ \ \ \ \ \ \ Mat\ HRL=buildRotTras(Rright,Tright);}
+\DoxyCodeLine{00867\ \ \ \ \ \ \ \ \ Mat\ Hrect=buildRotTras(RRright,TRright);}
+\DoxyCodeLine{00868\ }
+\DoxyCodeLine{00869\ \ \ \ \ \ \ \ \ Mat\ P(4,1,CV\_64FC1);}
+\DoxyCodeLine{00870\ \ \ \ \ \ \ \ \ P.at<\textcolor{keywordtype}{double}>(0,0)=point.x;}
+\DoxyCodeLine{00871\ \ \ \ \ \ \ \ \ P.at<\textcolor{keywordtype}{double}>(1,0)=point.y;}
+\DoxyCodeLine{00872\ \ \ \ \ \ \ \ \ P.at<\textcolor{keywordtype}{double}>(2,0)=point.z;}
+\DoxyCodeLine{00873\ \ \ \ \ \ \ \ \ P.at<\textcolor{keywordtype}{double}>(3,0)=1.0;}
+\DoxyCodeLine{00874\ }
+\DoxyCodeLine{00875\ \ \ \ \ \ \ \ \ P=Hrect*HRL*P;}
+\DoxyCodeLine{00876\ \ \ \ \ \ \ \ \ point.x=(float)(P.at<\textcolor{keywordtype}{double}>(0,0)/P.at<\textcolor{keywordtype}{double}>(3,0));}
+\DoxyCodeLine{00877\ \ \ \ \ \ \ \ \ point.y=(float)(P.at<\textcolor{keywordtype}{double}>(1,0)/P.at<\textcolor{keywordtype}{double}>(3,0));}
+\DoxyCodeLine{00878\ \ \ \ \ \ \ \ \ point.z=(float)(P.at<\textcolor{keywordtype}{double}>(2,0)/P.at<\textcolor{keywordtype}{double}>(3,0));}
+\DoxyCodeLine{00879\ \ \ \ \ \}}
+\DoxyCodeLine{00880\ }
+\DoxyCodeLine{00881\ \ \ \ \ \textcolor{keywordflow}{return}\ point;}
+\DoxyCodeLine{00882\ \}}
+\DoxyCodeLine{00883\ }
+\DoxyCodeLine{00884\ }
+\DoxyCodeLine{00885\ \textcolor{comment}{/******************************************************************************/}}
+\DoxyCodeLine{00886\ Mat\ SFM::buildRotTras(\textcolor{keyword}{const}\ Mat\&\ R,\ \textcolor{keyword}{const}\ Mat\&\ T)}
+\DoxyCodeLine{00887\ \{\ \ \ \ \ }
+\DoxyCodeLine{00888\ \ \ \ \ Mat\ A=Mat::eye(4,4,CV\_64F);}
+\DoxyCodeLine{00889\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ i=0;\ i<R.rows;\ i++)}
+\DoxyCodeLine{00890\ \ \ \ \ \{}
+\DoxyCodeLine{00891\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}*\ Mi=A.ptr<\textcolor{keywordtype}{double}>(i);}
+\DoxyCodeLine{00892\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}*\ MRi=R.ptr<\textcolor{keywordtype}{double}>(i);}
+\DoxyCodeLine{00893\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ j=0;\ j<R.cols;\ j++)}
+\DoxyCodeLine{00894\ \ \ \ \ \ \ \ \ \ \ \ \ Mi[j]=MRi[j];}
+\DoxyCodeLine{00895\ \ \ \ \ \}}
+\DoxyCodeLine{00896\ }
+\DoxyCodeLine{00897\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ i=0;\ i<T.rows;\ i++)}
+\DoxyCodeLine{00898\ \ \ \ \ \{}
+\DoxyCodeLine{00899\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}*\ Mi=A.ptr<\textcolor{keywordtype}{double}>(i);}
+\DoxyCodeLine{00900\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}*\ MRi=T.ptr<\textcolor{keywordtype}{double}>(i);}
+\DoxyCodeLine{00901\ \ \ \ \ \ \ \ \ Mi[3]=MRi[0];}
+\DoxyCodeLine{00902\ \ \ \ \ \}}
+\DoxyCodeLine{00903\ }
+\DoxyCodeLine{00904\ \ \ \ \ \textcolor{keywordflow}{return}\ A;}
+\DoxyCodeLine{00905\ \}}
+\DoxyCodeLine{00906\ }
+\DoxyCodeLine{00907\ }
+\DoxyCodeLine{00908\ \textcolor{comment}{/******************************************************************************/}}
+\DoxyCodeLine{00909\ Matrix\ SFM::getCameraHGazeCtrl(\textcolor{keywordtype}{int}\ camera)}
+\DoxyCodeLine{00910\ \{}
+\DoxyCodeLine{00911\ \ \ \ \ yarp::sig::Vector\ x\_curr;}
+\DoxyCodeLine{00912\ \ \ \ \ yarp::sig::Vector\ o\_curr;}
+\DoxyCodeLine{00913\ \ \ \ \ \textcolor{keywordtype}{bool}\ check=\textcolor{keyword}{false};}
+\DoxyCodeLine{00914\ \ \ \ \ \textcolor{keywordflow}{if}(camera==LEFT)}
+\DoxyCodeLine{00915\ \ \ \ \ \ \ \ \ check=igaze-\/>getLeftEyePose(x\_curr,\ o\_curr);}
+\DoxyCodeLine{00916\ \ \ \ \ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{00917\ \ \ \ \ \ \ \ \ check=igaze-\/>getRightEyePose(x\_curr,\ o\_curr);}
+\DoxyCodeLine{00918\ }
+\DoxyCodeLine{00919\ \ \ \ \ \textcolor{keywordflow}{if}(!check)}
+\DoxyCodeLine{00920\ \ \ \ \ \{}
+\DoxyCodeLine{00921\ \ \ \ \ \ \ \ \ Matrix\ H\_curr(4,\ 4);}
+\DoxyCodeLine{00922\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ H\_curr;}
+\DoxyCodeLine{00923\ \ \ \ \ \}}
+\DoxyCodeLine{00924\ }
+\DoxyCodeLine{00925\ \ \ \ \ Matrix\ R\_curr=axis2dcm(o\_curr);}
+\DoxyCodeLine{00926\ \ \ \ \ Matrix\ H\_curr=R\_curr;}
+\DoxyCodeLine{00927\ \ \ \ \ H\_curr.setSubcol(x\_curr,0,3);}
+\DoxyCodeLine{00928\ }
+\DoxyCodeLine{00929\ \ \ \ \ \textcolor{keywordflow}{if}(camera==LEFT)}
+\DoxyCodeLine{00930\ \ \ \ \ \{}
+\DoxyCodeLine{00931\ \ \ \ \ \ \ \ \ mutexDisp.lock();}
+\DoxyCodeLine{00932\ \ \ \ \ \ \ \ \ convert(H\_curr,HL\_root);}
+\DoxyCodeLine{00933\ \ \ \ \ \ \ \ \ mutexDisp.unlock();}
+\DoxyCodeLine{00934\ \ \ \ \ \}}
+\DoxyCodeLine{00935\ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}(camera==RIGHT)}
+\DoxyCodeLine{00936\ \ \ \ \ \{}
+\DoxyCodeLine{00937\ \ \ \ \ \ \ \ \ mutexDisp.lock();}
+\DoxyCodeLine{00938\ \ \ \ \ \ \ \ \ convert(H\_curr,HR\_root);}
+\DoxyCodeLine{00939\ \ \ \ \ \ \ \ \ mutexDisp.unlock();}
+\DoxyCodeLine{00940\ \ \ \ \ \}}
+\DoxyCodeLine{00941\ }
+\DoxyCodeLine{00942\ \ \ \ \ \textcolor{keywordflow}{return}\ H\_curr;}
+\DoxyCodeLine{00943\ \}}
+\DoxyCodeLine{00944\ }
+\DoxyCodeLine{00945\ }
+\DoxyCodeLine{00946\ \textcolor{comment}{/******************************************************************************/}}
+\DoxyCodeLine{00947\ \textcolor{keywordtype}{void}\ SFM::convert(Matrix\&\ matrix,\ Mat\&\ mat)}
+\DoxyCodeLine{00948\ \{}
+\DoxyCodeLine{00949\ \ \ \ \ mat=cv::Mat(matrix.rows(),matrix.cols(),CV\_64FC1);}
+\DoxyCodeLine{00950\ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ i=0;\ i<matrix.rows();\ i++)}
+\DoxyCodeLine{00951\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ j=0;\ j<matrix.cols();\ j++)}
+\DoxyCodeLine{00952\ \ \ \ \ \ \ \ \ \ \ \ \ mat.at<\textcolor{keywordtype}{double}>(i,j)=matrix(i,j);}
+\DoxyCodeLine{00953\ \}}
+\DoxyCodeLine{00954\ }
+\DoxyCodeLine{00955\ }
+\DoxyCodeLine{00956\ \textcolor{comment}{/******************************************************************************/}}
+\DoxyCodeLine{00957\ \textcolor{keywordtype}{void}\ SFM::convert(Mat\&\ mat,\ Matrix\&\ matrix)}
+\DoxyCodeLine{00958\ \{}
+\DoxyCodeLine{00959\ \ \ \ \ matrix.resize(mat.rows,mat.cols);}
+\DoxyCodeLine{00960\ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ i=0;\ i<mat.rows;\ i++)}
+\DoxyCodeLine{00961\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ j=0;\ j<mat.cols;\ j++)}
+\DoxyCodeLine{00962\ \ \ \ \ \ \ \ \ \ \ \ \ matrix(i,j)=mat.at<\textcolor{keywordtype}{double}>(i,j);}
+\DoxyCodeLine{00963\ \}}
+\DoxyCodeLine{00964\ }
+\DoxyCodeLine{00965\ }
+\DoxyCodeLine{00966\ \textcolor{comment}{/******************************************************************************/}}
+\DoxyCodeLine{00967\ \textcolor{keywordtype}{bool}\ SFM::respond(\textcolor{keyword}{const}\ Bottle\&\ command,\ Bottle\&\ reply)}
+\DoxyCodeLine{00968\ \{}
+\DoxyCodeLine{00969\ \ \ \ \ \textcolor{keywordflow}{if}(command.size()==0)}
+\DoxyCodeLine{00970\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00971\ }
+\DoxyCodeLine{00972\ \ \ \ \ \textcolor{keywordflow}{if}\ (command.get(0).asString()==\textcolor{stringliteral}{"{}quit"{}})\ \{}
+\DoxyCodeLine{00973\ \ \ \ \ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}closing..."{}}\ <<\ endl;}
+\DoxyCodeLine{00974\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00975\ \ \ \ \ \}}
+\DoxyCodeLine{00976\ }
+\DoxyCodeLine{00977\ \ \ \ \ \textcolor{keywordflow}{if}\ (command.get(0).asString()==\textcolor{stringliteral}{"{}help"{}})\ \{}
+\DoxyCodeLine{00978\ \ \ \ \ \ \ \ \ reply.addVocab32(\textcolor{stringliteral}{"{}many"{}});}
+\DoxyCodeLine{00979\ \ \ \ \ \ \ \ \ reply.addString(\textcolor{stringliteral}{"{}Available\ commands\ are:"{}});}
+\DoxyCodeLine{00980\ \ \ \ \ \ \ \ \ reply.addString(\textcolor{stringliteral}{"{}-\/\ [calibrate]:\ It\ recomputes\ the\ camera\ positions\ once."{}});}
+\DoxyCodeLine{00981\ \ \ \ \ \ \ \ \ reply.addString(\textcolor{stringliteral}{"{}-\/\ [save]:\ It\ saves\ the\ current\ camera\ positions\ and\ uses\ it\ when\ the\ module\ starts."{}});}
+\DoxyCodeLine{00982\ \ \ \ \ \ \ \ \ reply.addString(\textcolor{stringliteral}{"{}-\/\ [getH]:\ It\ returns\ the\ calibrated\ stereo\ matrix."{}});}
+\DoxyCodeLine{00983\ \ \ \ \ \ \ \ \ reply.addString(\textcolor{stringliteral}{"{}-\/\ [setNumDisp\ NumOfDisparities]:\ It\ sets\ the\ expected\ number\ of\ disparity\ (in\ pixel).\ Values\ must\ be\ divisible\ by\ 32.\ "{}});}
+\DoxyCodeLine{00984\ \ \ \ \ \ \ \ \ reply.addString(\textcolor{stringliteral}{"{}-\/\ [Point\ x\ y]:\ Given\ the\ pixel\ coordinate\ x,y\ in\ the\ Left\ image\ the\ response\ is\ the\ 3D\ Point:\ X\ Y\ Z\ computed\ using\ the\ depth\ map\ wrt\ the\ LEFT\ eye."{}});}
+\DoxyCodeLine{00985\ \ \ \ \ \ \ \ \ reply.addString(\textcolor{stringliteral}{"{}-\/\ [x\ y]:\ Given\ the\ pixel\ coordinate\ x,y\ in\ the\ Left\ image\ the\ response\ is\ the\ 3D\ Point:\ X\ Y\ Z\ ur\ vr\ computed\ using\ the\ depth\ map\ wrt\ the\ the\ ROOT\ reference\ system.(ur\ vr)\ is\ the\ corresponding\ pixel\ in\ the\ Right\ image.\ "{}});}
+\DoxyCodeLine{00986\ \ \ \ \ \ \ \ \ reply.addString(\textcolor{stringliteral}{"{}-\/\ [Left\ x\ y]:\ Given\ the\ pixel\ coordinate\ x,y\ in\ the\ Left\ image\ the\ response\ is\ the\ 3D\ Point:\ X\ Y\ Z\ computed\ using\ the\ depth\ map\ wrt\ the\ LEFT\ eye.\ Points\ with\ non\ valid\ disparity\ (i.e.\ occlusions)\ are\ handled\ with\ the\ value\ (0.0,0.0,0.0).\ "{}});}
+\DoxyCodeLine{00987\ \ \ \ \ \ \ \ \ reply.addString(\textcolor{stringliteral}{"{}-\/\ [Right\ x\ y]:\ Given\ the\ pixel\ coordinate\ x,y\ in\ the\ Left\ image\ the\ response\ is\ the\ 3D\ Point:\ X\ Y\ Z\ computed\ using\ the\ depth\ map\ wrt\ the\ RIGHT\ eye.\ Points\ with\ non\ valid\ disparity\ (i.e.\ occlusions)\ are\ handled\ with\ the\ value\ (0.0,0.0,0.0)."{}});}
+\DoxyCodeLine{00988\ \ \ \ \ \ \ \ \ reply.addString(\textcolor{stringliteral}{"{}-\/\ [Root\ x\ y]:\ Given\ the\ pixel\ coordinate\ x,y\ in\ the\ Left\ image\ the\ response\ is\ the\ 3D\ Point:\ X\ Y\ Z\ computed\ using\ the\ depth\ map\ wrt\ the\ ROOT\ reference\ system.\ Points\ with\ non\ valid\ disparity\ (i.e.\ occlusions)\ are\ handled\ with\ the\ value\ (0.0,0.0,0.0)."{}});}
+\DoxyCodeLine{00989\ \ \ \ \ \ \ \ \ reply.addString(\textcolor{stringliteral}{"{}-\/\ [Rect\ tlx\ tly\ w\ h\ step]:\ Given\ the\ pixels\ in\ the\ rectangle\ defined\ by\ \{(tlx,tly)\ (tlx+w,tly+h)\}\ (parsed\ by\ columns),\ the\ response\ contains\ the\ corresponding\ 3D\ points\ in\ the\ ROOT\ frame.\ The\ optional\ parameter\ step\ defines\ the\ sampling\ quantum;\ by\ default\ step=1."{}});}
+\DoxyCodeLine{00990\ \ \ \ \ \ \ \ \ reply.addString(\textcolor{stringliteral}{"{}-\/\ [Points\ u\_1\ v\_1\ ...\ u\_n\ v\_n]:\ Given\ a\ list\ of\ n\ pixels,\ the\ response\ contains\ the\ corresponding\ 3D\ points\ in\ the\ ROOT\ frame."{}});}
+\DoxyCodeLine{00991\ \ \ \ \ \ \ \ \ reply.addString(\textcolor{stringliteral}{"{}-\/\ [Flood3D\ x\ y\ dist]:\ Perform\ 3D\ flood-\/fill\ on\ the\ seed\ point\ (x,y),\ returning\ the\ following\ info:\ [u\_1\ v\_1\ x\_1\ y\_1\ z\_1\ ...].\ The\ optional\ parameter\ dist\ expressed\ in\ meters\ regulates\ the\ fill\ (by\ default\ =\ 0.004)."{}});}
+\DoxyCodeLine{00992\ \ \ \ \ \ \ \ \ reply.addString(\textcolor{stringliteral}{"{}-\/\ [uL\_1\ vL\_1\ uR\_1\ vR\_1\ ...\ uL\_n\ vL\_n\ uR\_n\ vR\_n]:\ Given\ n\ quadruples\ uL\_i\ vL\_i\ uR\_i\ vR\_i,\ where\ uL\_i\ vL\_i\ are\ the\ pixel\ coordinates\ in\ the\ Left\ image\ and\ uR\_i\ vR\_i\ are\ the\ coordinates\ of\ the\ matched\ pixel\ in\ the\ Right\ image,\ the\ response\ is\ a\ set\ of\ 3D\ points\ (X1\ Y1\ Z1\ ...\ Xn\ Yn\ Zn)\ wrt\ the\ ROOT\ reference\ system."{}});}
+\DoxyCodeLine{00993\ \ \ \ \ \ \ \ \ reply.addString(\textcolor{stringliteral}{"{}-\/\ [cart2stereo\ X\ Y\ Z]:\ Given\ a\ world\ point\ X\ Y\ Z\ wrt\ to\ ROOT\ reference\ frame\ the\ response\ is\ the\ projection\ (uL\ vL\ uR\ vR)\ in\ the\ Left\ and\ Right\ images."{}});}
+\DoxyCodeLine{00994\ \ \ \ \ \ \ \ \ reply.addString(\textcolor{stringliteral}{"{}-\/\ [doBLF\ flag]:\ activate\ Bilateral\ filter\ for\ flag\ =\ true,\ and\ skip\ it\ for\ flag\ =\ false."{}});}
+\DoxyCodeLine{00995\ \ \ \ \ \ \ \ \ reply.addString(\textcolor{stringliteral}{"{}-\/\ [bilatfilt\ sigmaColor\ sigmaSpace]:\ Set\ the\ parameters\ for\ the\ bilateral\ filer\ (default\ sigmaColor\ =\ 10.0,\ sigmaSpace\ =\ 10.0\ ."{}});}
+\DoxyCodeLine{00996\ \ \ \ \ \ \ \ \ reply.addString(\textcolor{stringliteral}{"{}For\ more\ details\ on\ the\ commands,\ check\ the\ module's\ documentation"{}});}
+\DoxyCodeLine{00997\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00998\ \ \ \ \ \}}
+\DoxyCodeLine{00999\ }
+\DoxyCodeLine{01000\ \ \ \ \ \textcolor{keywordflow}{if}\ (command.get(0).asString()==\textcolor{stringliteral}{"{}calibrate"{}})}
+\DoxyCodeLine{01001\ \ \ \ \ \{}
+\DoxyCodeLine{01002\ \ \ \ \ \ \ \ \ mutexRecalibration.lock();}
+\DoxyCodeLine{01003\ \ \ \ \ \ \ \ \ numberOfTrials=0;}
+\DoxyCodeLine{01004\ \ \ \ \ \ \ \ \ doSFM=\textcolor{keyword}{true};}
+\DoxyCodeLine{01005\ \ \ \ \ \ \ \ \ mutexRecalibration.unlock();}
+\DoxyCodeLine{01006\ }
+\DoxyCodeLine{01007\ \ \ \ \ \ \ \ \ unique\_lock<mutex>\ lck(mtx\_calibEndEvent);}
+\DoxyCodeLine{01008\ \ \ \ \ \ \ \ \ cv\_calibEndEvent.wait(lck);}
+\DoxyCodeLine{01009\ }
+\DoxyCodeLine{01010\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (calibUpdated)}
+\DoxyCodeLine{01011\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{01012\ \ \ \ \ \ \ \ \ \ \ \ \ R0=this-\/>stereo-\/>getRotation();}
+\DoxyCodeLine{01013\ \ \ \ \ \ \ \ \ \ \ \ \ T0=this-\/>stereo-\/>getTranslation();}
+\DoxyCodeLine{01014\ \ \ \ \ \ \ \ \ \ \ \ \ eyes0=eyes;}
+\DoxyCodeLine{01015\ }
+\DoxyCodeLine{01016\ \ \ \ \ \ \ \ \ \ \ \ \ reply.addString(\textcolor{stringliteral}{"{}ACK"{}});}
+\DoxyCodeLine{01017\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01018\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{01019\ \ \ \ \ \ \ \ \ \ \ \ \ reply.addString(\textcolor{stringliteral}{"{}Calibration\ failed\ after\ 5\ trials..\ Please\ show\ a\ non\ planar\ scene."{}});}
+\DoxyCodeLine{01020\ }
+\DoxyCodeLine{01021\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
+\DoxyCodeLine{01022\ \ \ \ \ \}}
+\DoxyCodeLine{01023\ }
+\DoxyCodeLine{01024\ \ \ \ \ \textcolor{keywordflow}{if}\ (command.get(0).asString()==\textcolor{stringliteral}{"{}save"{}})}
+\DoxyCodeLine{01025\ \ \ \ \ \{}
+\DoxyCodeLine{01026\ \ \ \ \ \ \ \ \ updateExtrinsics(R0,T0,eyes0,\textcolor{stringliteral}{"{}STEREO\_DISPARITY"{}});}
+\DoxyCodeLine{01027\ \ \ \ \ \ \ \ \ reply.addString(\textcolor{stringliteral}{"{}ACK"{}});}
+\DoxyCodeLine{01028\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
+\DoxyCodeLine{01029\ \ \ \ \ \}}
+\DoxyCodeLine{01030\ }
+\DoxyCodeLine{01031\ \ \ \ \ \textcolor{keywordflow}{if}\ (command.get(0).asString()==\textcolor{stringliteral}{"{}getH"{}})}
+\DoxyCodeLine{01032\ \ \ \ \ \{}
+\DoxyCodeLine{01033\ \ \ \ \ \ \ \ \ Mat\ RT0=buildRotTras(R0,T0);}
+\DoxyCodeLine{01034\ \ \ \ \ \ \ \ \ Matrix\ H0;\ convert(RT0,H0);}
+\DoxyCodeLine{01035\ }
+\DoxyCodeLine{01036\ \ \ \ \ \ \ \ \ reply.read(H0);}
+\DoxyCodeLine{01037\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
+\DoxyCodeLine{01038\ \ \ \ \ \}}
+\DoxyCodeLine{01039\ }
+\DoxyCodeLine{01040\ \ \ \ \ \textcolor{keywordflow}{if}\ (command.get(0).asString()==\textcolor{stringliteral}{"{}setNumDisp"{}})}
+\DoxyCodeLine{01041\ \ \ \ \ \{}
+\DoxyCodeLine{01042\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ dispNum=command.get(1).asInt32();}
+\DoxyCodeLine{01043\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(dispNum\%32==0)}
+\DoxyCodeLine{01044\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{01045\ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>numberOfDisparities=dispNum;}
+\DoxyCodeLine{01046\ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>setDispParameters(useBestDisp,uniquenessRatio,speckleWindowSize,speckleRange,numberOfDisparities,SADWindowSize,minDisparity,preFilterCap,disp12MaxDiff);}
+\DoxyCodeLine{01047\ \ \ \ \ \ \ \ \ \ \ \ \ reply.addString(\textcolor{stringliteral}{"{}ACK"{}});}
+\DoxyCodeLine{01048\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
+\DoxyCodeLine{01049\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01050\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{01051\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{01052\ \ \ \ \ \ \ \ \ \ \ \ \ reply.addString(\textcolor{stringliteral}{"{}Num\ Disparity\ must\ be\ divisible\ by\ 32"{}});}
+\DoxyCodeLine{01053\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
+\DoxyCodeLine{01054\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01055\ \ \ \ \ \}}
+\DoxyCodeLine{01056\ }
+\DoxyCodeLine{01057\ \ \ \ \ \textcolor{keywordflow}{if}\ (command.get(0).asString()==\textcolor{stringliteral}{"{}setMinDisp"{}})}
+\DoxyCodeLine{01058\ \ \ \ \ \{}
+\DoxyCodeLine{01059\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ dispNum=command.get(1).asInt32();}
+\DoxyCodeLine{01060\ \ \ \ \ \ \ \ \ this-\/>minDisparity=dispNum;}
+\DoxyCodeLine{01061\ \ \ \ \ \ \ \ \ this-\/>setDispParameters(useBestDisp,uniquenessRatio,speckleWindowSize,}
+\DoxyCodeLine{01062\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ speckleRange,numberOfDisparities,SADWindowSize,}
+\DoxyCodeLine{01063\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ minDisparity,preFilterCap,disp12MaxDiff);}
+\DoxyCodeLine{01064\ \ \ \ \ \ \ \ \ reply.addString(\textcolor{stringliteral}{"{}ACK"{}});}
+\DoxyCodeLine{01065\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
+\DoxyCodeLine{01066\ \ \ \ \ \}}
+\DoxyCodeLine{01067\ }
+\DoxyCodeLine{01068\ \ \ \ \ \textcolor{keywordflow}{if}\ (command.get(0).asString()==\textcolor{stringliteral}{"{}set"{}}\ \&\&\ command.size()==10)}
+\DoxyCodeLine{01069\ \ \ \ \ \{}
+\DoxyCodeLine{01070\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ bestDisp=command.get(1).asInt32()\ ?\ true\ :\ \textcolor{keyword}{false};}
+\DoxyCodeLine{01071\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ uniquenessRatio=command.get(2).asInt32();}
+\DoxyCodeLine{01072\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ speckleWindowSize=command.get(3).asInt32();}
+\DoxyCodeLine{01073\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ speckleRange=command.get(4).asInt32();}
+\DoxyCodeLine{01074\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ numberOfDisparities=command.get(5).asInt32();}
+\DoxyCodeLine{01075\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ SADWindowSize=command.get(6).asInt32();}
+\DoxyCodeLine{01076\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ minDisparity=command.get(7).asInt32();}
+\DoxyCodeLine{01077\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ preFilterCap=command.get(8).asInt32();}
+\DoxyCodeLine{01078\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ disp12MaxDiff=command.get(9).asInt32();}
+\DoxyCodeLine{01079\ }
+\DoxyCodeLine{01080\ \ \ \ \ \ \ \ \ this-\/>setDispParameters(bestDisp,uniquenessRatio,speckleWindowSize,}
+\DoxyCodeLine{01081\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ speckleRange,numberOfDisparities,SADWindowSize,}
+\DoxyCodeLine{01082\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ minDisparity,preFilterCap,disp12MaxDiff);}
+\DoxyCodeLine{01083\ \ \ \ \ \ \ \ \ reply.addString(\textcolor{stringliteral}{"{}ACK"{}});}
+\DoxyCodeLine{01084\ \ \ \ \ \}}
+\DoxyCodeLine{01085\ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (command.get(0).asString()==\textcolor{stringliteral}{"{}Point"{}}\ ||\ command.get(0).asString()==\textcolor{stringliteral}{"{}Left"{}}\ )}
+\DoxyCodeLine{01086\ \ \ \ \ \{}
+\DoxyCodeLine{01087\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ u\ =\ command.get(1).asInt32();}
+\DoxyCodeLine{01088\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ v\ =\ command.get(2).asInt32();}
+\DoxyCodeLine{01089\ \ \ \ \ \ \ \ \ Point3f\ point\ =\ this-\/>get3DPoints(u,v);}
+\DoxyCodeLine{01090\ \ \ \ \ \ \ \ \ reply.addFloat64(point.x);}
+\DoxyCodeLine{01091\ \ \ \ \ \ \ \ \ reply.addFloat64(point.y);}
+\DoxyCodeLine{01092\ \ \ \ \ \ \ \ \ reply.addFloat64(point.z);}
+\DoxyCodeLine{01093\ \ \ \ \ \}}
+\DoxyCodeLine{01094\ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (!command.get(0).isString()\ \&\&\ command.size()==2)}
+\DoxyCodeLine{01095\ \ \ \ \ \{}
+\DoxyCodeLine{01096\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ u\ =\ command.get(0).asInt32();}
+\DoxyCodeLine{01097\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ v\ =\ command.get(1).asInt32();}
+\DoxyCodeLine{01098\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ uR,vR;}
+\DoxyCodeLine{01099\ \ \ \ \ \ \ \ \ Point3f\ point\ =\ this-\/>get3DPointsAndDisp(u,v,uR,vR,\textcolor{stringliteral}{"{}ROOT"{}});}
+\DoxyCodeLine{01100\ \ \ \ \ \ \ \ \ reply.addFloat64(point.x);}
+\DoxyCodeLine{01101\ \ \ \ \ \ \ \ \ reply.addFloat64(point.y);}
+\DoxyCodeLine{01102\ \ \ \ \ \ \ \ \ reply.addFloat64(point.z);}
+\DoxyCodeLine{01103\ \ \ \ \ \ \ \ \ reply.addInt32(uR);}
+\DoxyCodeLine{01104\ \ \ \ \ \ \ \ \ reply.addInt32(vR);}
+\DoxyCodeLine{01105\ \ \ \ \ \}}
+\DoxyCodeLine{01106\ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (command.get(0).asString()==\textcolor{stringliteral}{"{}Right"{}})}
+\DoxyCodeLine{01107\ \ \ \ \ \{}
+\DoxyCodeLine{01108\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ u\ =\ command.get(1).asInt32();}
+\DoxyCodeLine{01109\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ v\ =\ command.get(2).asInt32();}
+\DoxyCodeLine{01110\ \ \ \ \ \ \ \ \ Point3f\ point\ =\ this-\/>get3DPoints(u,v,\textcolor{stringliteral}{"{}RIGHT"{}});}
+\DoxyCodeLine{01111\ \ \ \ \ \ \ \ \ reply.addFloat64(point.x);}
+\DoxyCodeLine{01112\ \ \ \ \ \ \ \ \ reply.addFloat64(point.y);}
+\DoxyCodeLine{01113\ \ \ \ \ \ \ \ \ reply.addFloat64(point.z);}
+\DoxyCodeLine{01114\ \ \ \ \ \}}
+\DoxyCodeLine{01115\ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (command.get(0).asString()==\textcolor{stringliteral}{"{}Root"{}})}
+\DoxyCodeLine{01116\ \ \ \ \ \{}
+\DoxyCodeLine{01117\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ u\ =\ command.get(1).asInt32();}
+\DoxyCodeLine{01118\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ v\ =\ command.get(2).asInt32();}
+\DoxyCodeLine{01119\ \ \ \ \ \ \ \ \ Point3f\ point\ =\ this-\/>get3DPoints(u,v,\textcolor{stringliteral}{"{}ROOT"{}});}
+\DoxyCodeLine{01120\ \ \ \ \ \ \ \ \ reply.addFloat64(point.x);}
+\DoxyCodeLine{01121\ \ \ \ \ \ \ \ \ reply.addFloat64(point.y);}
+\DoxyCodeLine{01122\ \ \ \ \ \ \ \ \ reply.addFloat64(point.z);}
+\DoxyCodeLine{01123\ \ \ \ \ \}}
+\DoxyCodeLine{01124\ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (command.get(0).asString()==\textcolor{stringliteral}{"{}Rect"{}})}
+\DoxyCodeLine{01125\ \ \ \ \ \{}
+\DoxyCodeLine{01126\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ tl\_u\ =\ command.get(1).asInt32();}
+\DoxyCodeLine{01127\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ tl\_v\ =\ command.get(2).asInt32();}
+\DoxyCodeLine{01128\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ br\_u\ =\ tl\_u+command.get(3).asInt32();}
+\DoxyCodeLine{01129\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ br\_v\ =\ tl\_v+command.get(4).asInt32();}
+\DoxyCodeLine{01130\ }
+\DoxyCodeLine{01131\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ step\ =\ 1;}
+\DoxyCodeLine{01132\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (command.size()>=6)}
+\DoxyCodeLine{01133\ \ \ \ \ \ \ \ \ \ \ \ \ step=command.get(5).asInt32();}
+\DoxyCodeLine{01134\ }
+\DoxyCodeLine{01135\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ u=tl\_u;\ u<br\_u;\ u+=step)}
+\DoxyCodeLine{01136\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{01137\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ v=tl\_v;\ v<br\_v;\ v+=step)}
+\DoxyCodeLine{01138\ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{01139\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Point3f\ point=this-\/>get3DPoints(u,v,\textcolor{stringliteral}{"{}ROOT"{}});}
+\DoxyCodeLine{01140\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ reply.addFloat64(point.x);}
+\DoxyCodeLine{01141\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ reply.addFloat64(point.y);}
+\DoxyCodeLine{01142\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ reply.addFloat64(point.z);}
+\DoxyCodeLine{01143\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01144\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01145\ \ \ \ \ \}}
+\DoxyCodeLine{01146\ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (command.get(0).asString()==\textcolor{stringliteral}{"{}Points"{}})}
+\DoxyCodeLine{01147\ \ \ \ \ \{}
+\DoxyCodeLine{01148\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ cnt=1;\ cnt<command.size()-\/1;\ cnt+=2)}
+\DoxyCodeLine{01149\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{01150\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ u=command.get(cnt).asInt32();}
+\DoxyCodeLine{01151\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ v=command.get(cnt+1).asInt32();}
+\DoxyCodeLine{01152\ \ \ \ \ \ \ \ \ \ \ \ \ Point3f\ point=this-\/>get3DPoints(u,v,\textcolor{stringliteral}{"{}ROOT"{}});}
+\DoxyCodeLine{01153\ \ \ \ \ \ \ \ \ \ \ \ \ reply.addFloat64(point.x);}
+\DoxyCodeLine{01154\ \ \ \ \ \ \ \ \ \ \ \ \ reply.addFloat64(point.y);}
+\DoxyCodeLine{01155\ \ \ \ \ \ \ \ \ \ \ \ \ reply.addFloat64(point.z);}
+\DoxyCodeLine{01156\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01157\ \ \ \ \ \}}
+\DoxyCodeLine{01158\ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (command.get(0).asString()==\textcolor{stringliteral}{"{}Flood3D"{}})}
+\DoxyCodeLine{01159\ \ \ \ \ \{}
+\DoxyCodeLine{01160\ \ \ \ \ \ \ \ \ cv::Point\ seed(command.get(1).asInt32(),}
+\DoxyCodeLine{01161\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ command.get(2).asInt32());}
+\DoxyCodeLine{01162\ }
+\DoxyCodeLine{01163\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ dist=0.004;}
+\DoxyCodeLine{01164\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (command.size()>=4)}
+\DoxyCodeLine{01165\ \ \ \ \ \ \ \ \ \ \ \ \ dist=command.get(3).asFloat64();}
+\DoxyCodeLine{01166\ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{01167\ \ \ \ \ \ \ \ \ Point3f\ p=get3DPoints(seed.x,seed.y,\textcolor{stringliteral}{"{}ROOT"{}});}
+\DoxyCodeLine{01168\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (cv::norm(p)>0.0)}
+\DoxyCodeLine{01169\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{01170\ \ \ \ \ \ \ \ \ \ \ \ \ reply.addInt32(seed.x);}
+\DoxyCodeLine{01171\ \ \ \ \ \ \ \ \ \ \ \ \ reply.addInt32(seed.y);}
+\DoxyCodeLine{01172\ \ \ \ \ \ \ \ \ \ \ \ \ reply.addFloat64(p.x);}
+\DoxyCodeLine{01173\ \ \ \ \ \ \ \ \ \ \ \ \ reply.addFloat64(p.y);}
+\DoxyCodeLine{01174\ \ \ \ \ \ \ \ \ \ \ \ \ reply.addFloat64(p.z);}
+\DoxyCodeLine{01175\ }
+\DoxyCodeLine{01176\ \ \ \ \ \ \ \ \ \ \ \ \ set<int>\ visited;}
+\DoxyCodeLine{01177\ \ \ \ \ \ \ \ \ \ \ \ \ visited.insert(seed.x*outputDm.cols+seed.y);}
+\DoxyCodeLine{01178\ }
+\DoxyCodeLine{01179\ \ \ \ \ \ \ \ \ \ \ \ \ floodFill(seed,p,dist,visited,reply);}
+\DoxyCodeLine{01180\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01181\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{01182\ \ \ \ \ \ \ \ \ \ \ \ \ reply.addString(\textcolor{stringliteral}{"{}NACK"{}});}
+\DoxyCodeLine{01183\ \ \ \ \ \}}
+\DoxyCodeLine{01184\ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (command.get(0).asString()==\textcolor{stringliteral}{"{}cart2stereo"{}})}
+\DoxyCodeLine{01185\ \ \ \ \ \{}
+\DoxyCodeLine{01186\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ x\ =\ command.get(1).asFloat64();}
+\DoxyCodeLine{01187\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ y\ =\ command.get(2).asFloat64();}
+\DoxyCodeLine{01188\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ z\ =\ command.get(3).asFloat64();}
+\DoxyCodeLine{01189\ }
+\DoxyCodeLine{01190\ \ \ \ \ \ \ \ \ Point2f\ pointL\ =\ this-\/>projectPoint(\textcolor{stringliteral}{"{}left"{}},x,y,z);}
+\DoxyCodeLine{01191\ \ \ \ \ \ \ \ \ Point2f\ pointR\ =\ this-\/>projectPoint(\textcolor{stringliteral}{"{}right"{}},x,y,z);}
+\DoxyCodeLine{01192\ }
+\DoxyCodeLine{01193\ \ \ \ \ \ \ \ \ reply.addFloat64(pointL.x);}
+\DoxyCodeLine{01194\ \ \ \ \ \ \ \ \ reply.addFloat64(pointL.y);}
+\DoxyCodeLine{01195\ \ \ \ \ \ \ \ \ reply.addFloat64(pointR.x);}
+\DoxyCodeLine{01196\ \ \ \ \ \ \ \ \ reply.addFloat64(pointR.y);}
+\DoxyCodeLine{01197\ \ \ \ \ \}}
+\DoxyCodeLine{01198\ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (command.get(0).asString()==\textcolor{stringliteral}{"{}bilatfilt"{}}\ \&\&\ command.size()==3)}
+\DoxyCodeLine{01199\ \ \ \ \ \{}
+\DoxyCodeLine{01200\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!doBLF)\{}
+\DoxyCodeLine{01201\ \ \ \ \ \ \ \ \ \ \ \ \ doBLF\ =\ \textcolor{keyword}{true};}
+\DoxyCodeLine{01202\ \ \ \ \ \ \ \ \ \ \ \ \ reply.addString(\textcolor{stringliteral}{"{}Bilateral\ filter\ activated."{}});}
+\DoxyCodeLine{01203\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01204\ \ \ \ \ \ \ \ \ sigmaColorBLF\ =\ command.get(1).asFloat64();}
+\DoxyCodeLine{01205\ \ \ \ \ \ \ \ \ sigmaSpaceBLF\ =\ command.get(2).asFloat64();}
+\DoxyCodeLine{01206\ \ \ \ \ \ \ \ \ reply.addString(\textcolor{stringliteral}{"{}BLF\ sigmaColor\ "{}});}
+\DoxyCodeLine{01207\ \ \ \ \ \ \ \ \ reply.addFloat64(sigmaColorBLF);}
+\DoxyCodeLine{01208\ \ \ \ \ \ \ \ \ reply.addString(\textcolor{stringliteral}{"{}BLF\ sigmaSpace\ "{}});}
+\DoxyCodeLine{01209\ \ \ \ \ \ \ \ \ reply.addFloat64(sigmaSpaceBLF);}
+\DoxyCodeLine{01210\ \ \ \ \ \}}
+\DoxyCodeLine{01211\ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (command.get(0).asString()==\textcolor{stringliteral}{"{}doBLF"{}})}
+\DoxyCodeLine{01212\ \ \ \ \ \{}
+\DoxyCodeLine{01213\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ onoffBLF\ =\ command.get(1).asBool();}
+\DoxyCodeLine{01214\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (onoffBLF\ ==\ \textcolor{keyword}{false}\ )\{\ \ \ \ \ \textcolor{comment}{//\ turn\ OFF\ Bilateral\ Filtering}}
+\DoxyCodeLine{01215\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (doBLF\ ==\ \textcolor{keyword}{true})\{}
+\DoxyCodeLine{01216\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ doBLF\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{01217\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ reply.addString(\textcolor{stringliteral}{"{}Bilateral\ Filter\ OFF"{}});}
+\DoxyCodeLine{01218\ \ \ \ \ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \{}
+\DoxyCodeLine{01219\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ reply.addString(\textcolor{stringliteral}{"{}Bilateral\ Filter\ already\ OFF"{}});}
+\DoxyCodeLine{01220\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01221\ }
+\DoxyCodeLine{01222\ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ turn\ ON\ Bilateral\ Filtering}}
+\DoxyCodeLine{01223\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (doBLF\ ==\ \textcolor{keyword}{true})\{}
+\DoxyCodeLine{01224\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ reply.addString(\textcolor{stringliteral}{"{}Bilateral\ Filter\ Already\ Running"{}});}
+\DoxyCodeLine{01225\ \ \ \ \ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Set\ any\ different\ from\ 0\ to\ activate\ bilateral\ filter.}}
+\DoxyCodeLine{01226\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ doBLF\ =\ \textcolor{keyword}{true};}
+\DoxyCodeLine{01227\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ reply.addString(\textcolor{stringliteral}{"{}Bilateral\ Filter\ ON"{}});}
+\DoxyCodeLine{01228\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01229\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01230\ \ \ \ \ \ \ \ \ reply.addFloat64(sigmaColorBLF);}
+\DoxyCodeLine{01231\ \ \ \ \ \ \ \ \ reply.addFloat64(sigmaSpaceBLF);}
+\DoxyCodeLine{01232\ \ \ \ \ \}}
+\DoxyCodeLine{01233\ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}(command.size()>0\ \&\&\ command.size()\%4==0)}
+\DoxyCodeLine{01234\ \ \ \ \ \{}
+\DoxyCodeLine{01235\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ i=0;\ i<command.size();\ i+=4)}
+\DoxyCodeLine{01236\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{01237\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ ul\ =\ command.get(i).asFloat64();}
+\DoxyCodeLine{01238\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ vl\ =\ command.get(i+1).asFloat64();}
+\DoxyCodeLine{01239\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ ur\ =\ command.get(i+2).asFloat64();}
+\DoxyCodeLine{01240\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ vr\ =\ command.get(i+3).asFloat64();}
+\DoxyCodeLine{01241\ }
+\DoxyCodeLine{01242\ \ \ \ \ \ \ \ \ \ \ \ \ Point3f\ point=\ this-\/>get3DPointMatch(ul,vl,ur,vr,\textcolor{stringliteral}{"{}ROOT"{}});}
+\DoxyCodeLine{01243\ \ \ \ \ \ \ \ \ \ \ \ \ reply.addFloat64(point.x);}
+\DoxyCodeLine{01244\ \ \ \ \ \ \ \ \ \ \ \ \ reply.addFloat64(point.y);}
+\DoxyCodeLine{01245\ \ \ \ \ \ \ \ \ \ \ \ \ reply.addFloat64(point.z);}
+\DoxyCodeLine{01246\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01247\ \ \ \ \ \}}
+\DoxyCodeLine{01248\ \ \ \ \ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{01249\ \ \ \ \ \ \ \ \ reply.addString(\textcolor{stringliteral}{"{}NACK"{}});}
+\DoxyCodeLine{01250\ }
+\DoxyCodeLine{01251\ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
+\DoxyCodeLine{01252\ \}}
+\DoxyCodeLine{01253\ }
+\DoxyCodeLine{01254\ }
+\DoxyCodeLine{01255\ \textcolor{comment}{/******************************************************************************/}}
+\DoxyCodeLine{01256\ Point2f\ SFM::projectPoint(\textcolor{keyword}{const}\ \textcolor{keywordtype}{string}\ \&camera,\ \textcolor{keywordtype}{double}\ x,\ \textcolor{keywordtype}{double}\ y,\ \textcolor{keywordtype}{double}\ z)}
+\DoxyCodeLine{01257\ \{}
+\DoxyCodeLine{01258\ \ \ \ \ Point3f\ point3D;}
+\DoxyCodeLine{01259\ \ \ \ \ point3D.x=(float)x;}
+\DoxyCodeLine{01260\ \ \ \ \ point3D.y=(float)y;}
+\DoxyCodeLine{01261\ \ \ \ \ point3D.z=(float)z;}
+\DoxyCodeLine{01262\ }
+\DoxyCodeLine{01263\ \ \ \ \ vector<Point3f>\ points3D;}
+\DoxyCodeLine{01264\ }
+\DoxyCodeLine{01265\ \ \ \ \ points3D.push\_back(point3D);}
+\DoxyCodeLine{01266\ }
+\DoxyCodeLine{01267\ \ \ \ \ vector<Point2f>\ response;}
+\DoxyCodeLine{01268\ }
+\DoxyCodeLine{01269\ \ \ \ \ mutexDisp.lock();}
+\DoxyCodeLine{01270\ }
+\DoxyCodeLine{01271\ \ \ \ \ \textcolor{keywordflow}{if}(camera==\textcolor{stringliteral}{"{}left"{}})}
+\DoxyCodeLine{01272\ \ \ \ \ \ \ \ \ response=this-\/>stereo-\/>projectPoints3D(\textcolor{stringliteral}{"{}left"{}},points3D,HL\_root);}
+\DoxyCodeLine{01273\ \ \ \ \ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{01274\ \ \ \ \ \ \ \ \ response=this-\/>stereo-\/>projectPoints3D(\textcolor{stringliteral}{"{}right"{}},points3D,HL\_root);}
+\DoxyCodeLine{01275\ }
+\DoxyCodeLine{01276\ \ \ \ \ mutexDisp.unlock();}
+\DoxyCodeLine{01277\ \ \ \ \ \textcolor{keywordflow}{return}\ response[0];}
+\DoxyCodeLine{01278\ \}}
+\DoxyCodeLine{01279\ }
+\DoxyCodeLine{01280\ }
+\DoxyCodeLine{01281\ \textcolor{comment}{/******************************************************************************/}}
+\DoxyCodeLine{01282\ \textcolor{keywordtype}{void}\ SFM::fillWorld3D(ImageOf<PixelRgbFloat>\ \&worldCartImg,}
+\DoxyCodeLine{01283\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ImageOf<PixelRgbFloat>\ \&worldCylImg)}
+\DoxyCodeLine{01284\ \{}
+\DoxyCodeLine{01285\ \ \ \ \ mutexDisp.lock();}
+\DoxyCodeLine{01286\ \ \ \ \ \textcolor{keyword}{const}\ Mat\&\ Mapper=this-\/>stereo-\/>getMapperL();}
+\DoxyCodeLine{01287\ \ \ \ \ \textcolor{keyword}{const}\ Mat\&\ disp16m=this-\/>stereo-\/>getDisparity16();}
+\DoxyCodeLine{01288\ \ \ \ \ \textcolor{keyword}{const}\ Mat\&\ Q=this-\/>stereo-\/>getQ();}
+\DoxyCodeLine{01289\ \ \ \ \ \textcolor{keyword}{const}\ Mat\&\ RLrect=this-\/>stereo-\/>getRLrect().t();}
+\DoxyCodeLine{01290\ \ \ \ \ mutexDisp.unlock();}
+\DoxyCodeLine{01291\ \ \ \ \ }
+\DoxyCodeLine{01292\ \ \ \ \ worldCartImg.zero();\ worldCylImg.zero();}
+\DoxyCodeLine{01293\ \ \ \ \ \textcolor{keywordflow}{if}\ (Mapper.empty()\ ||\ disp16m.empty()\ ||}
+\DoxyCodeLine{01294\ \ \ \ \ \ \ \ \ (worldCartImg.width()!=worldCylImg.width())\ ||}
+\DoxyCodeLine{01295\ \ \ \ \ \ \ \ \ (worldCartImg.height()!=worldCylImg.height()))}
+\DoxyCodeLine{01296\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{01297\ }
+\DoxyCodeLine{01298\ \ \ \ \ Mat\ Tfake=Mat::zeros(0,3,CV\_64F);}
+\DoxyCodeLine{01299\ \ \ \ \ Mat\ Hrect=buildRotTras(RLrect,Tfake);}
+\DoxyCodeLine{01300\ \ \ \ \ Hrect=HL\_root*Hrect;}
+\DoxyCodeLine{01301\ }
+\DoxyCodeLine{01302\ \ \ \ \ Mat\ P(4,1,CV\_64FC1);}
+\DoxyCodeLine{01303\ \ \ \ \ P.at<\textcolor{keywordtype}{double}>(3,0)=1.0;}
+\DoxyCodeLine{01304\ \ \ \ \ \textcolor{keywordtype}{double}\ \&x=P.at<\textcolor{keywordtype}{double}>(0,0);}
+\DoxyCodeLine{01305\ \ \ \ \ \textcolor{keywordtype}{double}\ \&y=P.at<\textcolor{keywordtype}{double}>(1,0);}
+\DoxyCodeLine{01306\ \ \ \ \ \textcolor{keywordtype}{double}\ \&z=P.at<\textcolor{keywordtype}{double}>(2,0);}
+\DoxyCodeLine{01307\ }
+\DoxyCodeLine{01308\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ v=0;\ v<worldCartImg.height();\ v++)}
+\DoxyCodeLine{01309\ \ \ \ \ \{}
+\DoxyCodeLine{01310\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ u=0;\ u<worldCartImg.width();\ u++)}
+\DoxyCodeLine{01311\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{01312\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{float}\ usign=Mapper.ptr<\textcolor{keywordtype}{float}>(v)[2*u];}
+\DoxyCodeLine{01313\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{float}\ vsign=Mapper.ptr<\textcolor{keywordtype}{float}>(v)[2*u+1];}
+\DoxyCodeLine{01314\ }
+\DoxyCodeLine{01315\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ u\_=cvRound(usign);\ \textcolor{keywordtype}{int}\ v\_=cvRound(vsign);}
+\DoxyCodeLine{01316\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ ((u\_<0)\ ||\ (u\_>=disp16m.cols)\ ||\ (v\_<0)\ ||\ (v\_>=disp16m.rows))}
+\DoxyCodeLine{01317\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{continue};}
+\DoxyCodeLine{01318\ }
+\DoxyCodeLine{01319\ \ \ \ \ \ \ \ \ \ \ \ \ x=(usign+1)*Q.at<\textcolor{keywordtype}{double}>(0,0)+Q.at<\textcolor{keywordtype}{double}>(0,3);}
+\DoxyCodeLine{01320\ \ \ \ \ \ \ \ \ \ \ \ \ y=(vsign+1)*Q.at<\textcolor{keywordtype}{double}>(1,1)+Q.at<\textcolor{keywordtype}{double}>(1,3);}
+\DoxyCodeLine{01321\ \ \ \ \ \ \ \ \ \ \ \ \ z=Q.at<\textcolor{keywordtype}{double}>(2,3);}
+\DoxyCodeLine{01322\ }
+\DoxyCodeLine{01323\ \ \ \ \ \ \ \ \ \ \ \ \ cv::Scalar\ scal(disp16m.at<\textcolor{keywordtype}{long}>(v\_,\ u\_));}
+\DoxyCodeLine{01324\ }
+\DoxyCodeLine{01325\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ disparity=scal.val[0]/16.0;}
+\DoxyCodeLine{01326\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ w=disparity*Q.at<\textcolor{keywordtype}{double}>(3,2)+Q.at<\textcolor{keywordtype}{double}>(3,3);}
+\DoxyCodeLine{01327\ \ \ \ \ \ \ \ \ \ \ \ \ x/=w;\ y/=w;\ z/=w;}
+\DoxyCodeLine{01328\ }
+\DoxyCodeLine{01329\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ ((z>10.0)\ ||\ (z<0.0))}
+\DoxyCodeLine{01330\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{continue};}
+\DoxyCodeLine{01331\ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{01332\ \ \ \ \ \ \ \ \ \ \ \ \ P=Hrect*P;}
+\DoxyCodeLine{01333\ }
+\DoxyCodeLine{01334\ \ \ \ \ \ \ \ \ \ \ \ \ PixelRgbFloat\ \&pxCart=worldCartImg.pixel(u,v);}
+\DoxyCodeLine{01335\ \ \ \ \ \ \ \ \ \ \ \ \ pxCart.r=(float)x;}
+\DoxyCodeLine{01336\ \ \ \ \ \ \ \ \ \ \ \ \ pxCart.g=(float)y;}
+\DoxyCodeLine{01337\ \ \ \ \ \ \ \ \ \ \ \ \ pxCart.b=(float)z;}
+\DoxyCodeLine{01338\ }
+\DoxyCodeLine{01339\ \ \ \ \ \ \ \ \ \ \ \ \ PixelRgbFloat\ \&pxCyl=worldCylImg.pixel(u,v);}
+\DoxyCodeLine{01340\ \ \ \ \ \ \ \ \ \ \ \ \ pxCyl.r=(float)sqrt(x*x+y*y);}
+\DoxyCodeLine{01341\ \ \ \ \ \ \ \ \ \ \ \ \ pxCyl.g=(float)atan2(y,x);}
+\DoxyCodeLine{01342\ \ \ \ \ \ \ \ \ \ \ \ \ pxCyl.b=(float)z;}
+\DoxyCodeLine{01343\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01344\ \ \ \ \ \}}
+\DoxyCodeLine{01345\ \}}
+\DoxyCodeLine{01346\ }
+\DoxyCodeLine{01347\ }
+\DoxyCodeLine{01348\ \textcolor{comment}{/******************************************************************************/}}
+\DoxyCodeLine{01349\ \textcolor{keywordtype}{void}\ SFM::floodFill(\textcolor{keyword}{const}\ Point\ \&seed,\ \textcolor{keyword}{const}\ Point3f\ \&p0,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ dist,}
+\DoxyCodeLine{01350\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ set<int>\ \&visited,\ Bottle\ \&res)}
+\DoxyCodeLine{01351\ \{}
+\DoxyCodeLine{01352\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ x=seed.x-\/1;\ x<=seed.x+1;\ x++)}
+\DoxyCodeLine{01353\ \ \ \ \ \{}
+\DoxyCodeLine{01354\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ y=seed.y-\/1;\ y<=seed.y+1;\ y++)}
+\DoxyCodeLine{01355\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{01356\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ ((x<0)||(y<0)||(x>outputDm.cols)||(y>outputDm.rows))}
+\DoxyCodeLine{01357\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{continue};}
+\DoxyCodeLine{01358\ }
+\DoxyCodeLine{01359\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ idx=x*outputDm.cols+y;}
+\DoxyCodeLine{01360\ \ \ \ \ \ \ \ \ \ \ \ \ set<int>::iterator\ el=visited.find(idx);}
+\DoxyCodeLine{01361\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (el==visited.end())}
+\DoxyCodeLine{01362\ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{01363\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ visited.insert(idx);}
+\DoxyCodeLine{01364\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Point3f\ p=get3DPoints(x,y,\textcolor{stringliteral}{"{}ROOT"{}});}
+\DoxyCodeLine{01365\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ ((cv::norm(p)>0.0)\ \&\&\ (cv::norm(p-\/p0)<=dist))}
+\DoxyCodeLine{01366\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{01367\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ res.addInt32(x);}
+\DoxyCodeLine{01368\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ res.addInt32(y);}
+\DoxyCodeLine{01369\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ res.addFloat64(p.x);}
+\DoxyCodeLine{01370\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ res.addFloat64(p.y);}
+\DoxyCodeLine{01371\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ res.addFloat64(p.z);}
+\DoxyCodeLine{01372\ }
+\DoxyCodeLine{01373\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ floodFill(Point(x,y),p,dist,visited,res);}
+\DoxyCodeLine{01374\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01375\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01376\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01377\ \ \ \ \ \}}
+\DoxyCodeLine{01378\ \}}
+\DoxyCodeLine{01379\ }
+\DoxyCodeLine{01380\ }
+\DoxyCodeLine{01381\ \textcolor{comment}{/******************************************************************************/}}
+\DoxyCodeLine{01382\ \textcolor{keywordtype}{int}\ main(\textcolor{keywordtype}{int}\ argc,\ \textcolor{keywordtype}{char}\ *argv[])}
+\DoxyCodeLine{01383\ \{}
+\DoxyCodeLine{01384\ \ \ \ \ Network\ yarp;}
+\DoxyCodeLine{01385\ }
+\DoxyCodeLine{01386\ \ \ \ \ \textcolor{keywordflow}{if}\ (!yarp.checkNetwork())}
+\DoxyCodeLine{01387\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ 1;}
+\DoxyCodeLine{01388\ }
+\DoxyCodeLine{01389\ \ \ \ \ ResourceFinder\ rf;}
+\DoxyCodeLine{01390\ \ \ \ \ rf.setDefaultConfigFile(\textcolor{stringliteral}{"{}icubEyes.ini"{}});}
+\DoxyCodeLine{01391\ \ \ \ \ rf.setDefaultContext(\textcolor{stringliteral}{"{}cameraCalibration"{}});}
+\DoxyCodeLine{01392\ \ \ \ \ rf.configure(argc,argv);}
+\DoxyCodeLine{01393\ }
+\DoxyCodeLine{01394\ \ \ \ \ SFM\ mod;}
+\DoxyCodeLine{01395\ }
+\DoxyCodeLine{01396\ \ \ \ \ \textcolor{keywordflow}{return}\ mod.runModule(rf);}
+\DoxyCodeLine{01397\ \}}
+\DoxyCodeLine{01398\ }
+\DoxyCodeLine{01399\ }
+
+\end{DoxyCode}

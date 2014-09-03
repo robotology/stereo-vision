@@ -1,0 +1,89 @@
+\doxysection{camera.\+h}
+\label{camera_8h_source}\index{/home/runner/work/stereo-\/vision/stereo-\/vision/gh-\/pages/lib/include/iCub/stereoVision/camera.h@{/home/runner/work/stereo-\/vision/stereo-\/vision/gh-\/pages/lib/include/iCub/stereoVision/camera.h}}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{/*}}
+\DoxyCodeLine{00002\ \textcolor{comment}{\ *\ Copyright\ (C)\ 2011\ Department\ of\ Robotics\ Brain\ and\ Cognitive\ Sciences\ -\/\ Istituto\ Italiano\ di\ Tecnologia}}
+\DoxyCodeLine{00003\ \textcolor{comment}{\ *\ Authors:\ Vadim\ Tikhanoff}}
+\DoxyCodeLine{00004\ \textcolor{comment}{\ *\ email:\ \ \ vadim.tikhanoff@iit.it}}
+\DoxyCodeLine{00005\ \textcolor{comment}{\ *\ website:\ www.robotcub.org}}
+\DoxyCodeLine{00006\ \textcolor{comment}{\ *\ Permission\ is\ granted\ to\ copy,\ distribute,\ and/or\ modify\ this\ program}}
+\DoxyCodeLine{00007\ \textcolor{comment}{\ *\ under\ the\ terms\ of\ the\ GNU\ General\ Public\ License,\ version\ 2\ or\ any}}
+\DoxyCodeLine{00008\ \textcolor{comment}{\ *\ later\ version\ published\ by\ the\ Free\ Software\ Foundation.}}
+\DoxyCodeLine{00009\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00010\ \textcolor{comment}{\ *\ A\ copy\ of\ the\ license\ can\ be\ found\ at}}
+\DoxyCodeLine{00011\ \textcolor{comment}{\ *\ http://www.robotcub.org/icub/license/gpl.txtd}}
+\DoxyCodeLine{00012\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00013\ \textcolor{comment}{\ *\ This\ program\ is\ distributed\ in\ the\ hope\ that\ it\ will\ be\ useful,\ but}}
+\DoxyCodeLine{00014\ \textcolor{comment}{\ *\ WITHOUT\ ANY\ WARRANTY;\ without\ even\ the\ implied\ warranty\ of}}
+\DoxyCodeLine{00015\ \textcolor{comment}{\ *\ MERCHANTABILITY\ or\ FITNESS\ FOR\ A\ PARTICULAR\ PURPOSE.\ See\ the\ GNU\ General}}
+\DoxyCodeLine{00016\ \textcolor{comment}{\ *\ Public\ License\ for\ more\ details}}
+\DoxyCodeLine{00017\ \textcolor{comment}{\ */}}
+\DoxyCodeLine{00018\ }
+\DoxyCodeLine{00019\ \textcolor{preprocessor}{\#include\ <iostream>}}
+\DoxyCodeLine{00020\ \textcolor{preprocessor}{\#include\ <string>}}
+\DoxyCodeLine{00021\ }
+\DoxyCodeLine{00022\ \textcolor{preprocessor}{\#include\ <opencv2/opencv.hpp>}}
+\DoxyCodeLine{00023\ }
+\DoxyCodeLine{00024\ \textcolor{keyword}{using\ namespace\ }std;}
+\DoxyCodeLine{00025\ \textcolor{keyword}{using\ }cv::Mat;}
+\DoxyCodeLine{00026\ \textcolor{keyword}{using\ }cv::Point2f;}
+\DoxyCodeLine{00027\ \textcolor{keyword}{using\ }cv::Size;}
+\DoxyCodeLine{00028\ \textcolor{keyword}{using\ }cv::Point3f;}
+\DoxyCodeLine{00029\ \textcolor{keyword}{using\ }cv::FileStorage;}
+\DoxyCodeLine{00030\ \textcolor{keyword}{using\ }cv::FileNodeIterator;}
+\DoxyCodeLine{00031\ \textcolor{keyword}{using\ }cv::FileNode;}
+\DoxyCodeLine{00032\ \textcolor{keyword}{using\ }cv::DescriptorExtractor;}
+\DoxyCodeLine{00040\ \textcolor{keyword}{class\ }Camera}
+\DoxyCodeLine{00041\ \{}
+\DoxyCodeLine{00042\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00043\ \ \ \ \ Mat\ K;\ \textcolor{comment}{//\ Intrinsic\ Parameters\ 3x3}}
+\DoxyCodeLine{00044\ \ \ \ \ Mat\ P;\ \textcolor{comment}{//\ Camera\ Matrix\ 3x4}}
+\DoxyCodeLine{00045\ \ \ \ \ Mat\ Dist;\ \textcolor{comment}{//\ Distortion\ Coefficents\ Vector\ 4x1}}
+\DoxyCodeLine{00046\ \ \ \ \ \textcolor{keywordtype}{bool}\ readStringList(\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{string}\&\ filename,\ vector<string>\&\ l\ );}
+\DoxyCodeLine{00047\ \ \ \ \ \textcolor{keywordtype}{bool}\ prepareandRunCalibration(\textcolor{keyword}{const}\ vector<vector<Point2f>\ >\&\ imagePoints,}
+\DoxyCodeLine{00048\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Size\ imageSize,\ Size\ boardSize,\ \textcolor{keywordtype}{float}\ squareSize,}
+\DoxyCodeLine{00049\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{float}\ aspectRatio,\ \textcolor{keywordtype}{int}\ flags,\ Mat\&\ cameraMatrix,}
+\DoxyCodeLine{00050\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Mat\&\ distCoeffs);}
+\DoxyCodeLine{00051\ \ \ \ \ \textcolor{keywordtype}{bool}\ runCalibration(\ vector<vector<Point2f>\ >\ imagePoints,}
+\DoxyCodeLine{00052\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Size\ imageSize,\ Size\ boardSize,}
+\DoxyCodeLine{00053\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{float}\ squareSize,\ \textcolor{keywordtype}{float}\ aspectRatio,}
+\DoxyCodeLine{00054\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ flags,\ Mat\&\ cameraMatrix,\ Mat\&\ distCoeffs,}
+\DoxyCodeLine{00055\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ vector<Mat>\&\ rvecs,\ vector<Mat>\&\ tvecs,}
+\DoxyCodeLine{00056\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ vector<float>\&\ reprojErrs,}
+\DoxyCodeLine{00057\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\&\ totalAvgErr);}
+\DoxyCodeLine{00058\ \ \ \ \ \textcolor{keywordtype}{void}\ calcChessboardCorners(Size\ boardSize,\ \textcolor{keywordtype}{float}\ squareSize,\ vector<Point3f>\&\ corners);}
+\DoxyCodeLine{00059\ \ \ \ \ \textcolor{keywordtype}{double}\ computeReprojectionErrors(}
+\DoxyCodeLine{00060\ \ \ \ \ \textcolor{keyword}{const}\ vector<vector<Point3f>\ >\&\ objectPoints,}
+\DoxyCodeLine{00061\ \ \ \ \ \textcolor{keyword}{const}\ vector<vector<Point2f>\ >\&\ imagePoints,}
+\DoxyCodeLine{00062\ \ \ \ \ \textcolor{keyword}{const}\ vector<Mat>\&\ rvecs,\ \textcolor{keyword}{const}\ vector<Mat>\&\ tvecs,}
+\DoxyCodeLine{00063\ \ \ \ \ \textcolor{keyword}{const}\ Mat\&\ cameraMatrix,\ \textcolor{keyword}{const}\ Mat\&\ distCoeffs,}
+\DoxyCodeLine{00064\ \ \ \ \ vector<float>\&\ perViewErrors\ );}
+\DoxyCodeLine{00065\ \ \ \ \ \textcolor{keywordtype}{void}\ printMatrix(Mat\ \&matrix);}
+\DoxyCodeLine{00066\ \ \ \ \ \textcolor{keywordtype}{void}\ printCameraMatrix();}
+\DoxyCodeLine{00067\ \ \ \ \ \textcolor{keywordtype}{void}\ printDistortionVector();}
+\DoxyCodeLine{00068\ \ \ \ \ \textcolor{keywordtype}{void}\ calibrate(\textcolor{keywordtype}{string}\ imagesFilePath,\ \textcolor{keywordtype}{int}\ boardWidth,\ \textcolor{keywordtype}{int}\ boardHeight);}
+\DoxyCodeLine{00069\ }
+\DoxyCodeLine{00070\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00071\ }
+\DoxyCodeLine{00076\ \ \ \ \ Camera(\textcolor{keywordtype}{string}\ intrinsicFilePath);}
+\DoxyCodeLine{00077\ }
+\DoxyCodeLine{00082\ \ \ \ \ Camera()\ \{\};}
+\DoxyCodeLine{00083\ }
+\DoxyCodeLine{00090\ \ \ \ \ \textcolor{keywordtype}{void}\ calibrate(vector<string>\ imageList,\ \textcolor{keywordtype}{int}\ boardWidth,\ \textcolor{keywordtype}{int}\ boardHeight);}
+\DoxyCodeLine{00091\ }
+\DoxyCodeLine{00096\ \ \ \ \ \textcolor{keywordtype}{bool}\ saveCalibration(\textcolor{keywordtype}{string}\ intrinsicFilePath);}
+\DoxyCodeLine{00097\ }
+\DoxyCodeLine{00103\ \ \ \ \ Mat\ undistortImage(Mat\ image);}
+\DoxyCodeLine{00104\ }
+\DoxyCodeLine{00105\ }
+\DoxyCodeLine{00110\ \ \ \ \ Mat\ getCameraMatrix();}
+\DoxyCodeLine{00111\ }
+\DoxyCodeLine{00116\ \ \ \ \ Mat\ getDistVector();}
+\DoxyCodeLine{00117\ }
+\DoxyCodeLine{00122\ \ \ \ \ \textcolor{keywordtype}{void}\ setCameraMatrix(Mat\&\ K);}
+\DoxyCodeLine{00123\ }
+\DoxyCodeLine{00128\ \ \ \ \ \textcolor{keywordtype}{void}\ setDistCoefficients(Mat\&\ Dist);}
+\DoxyCodeLine{00129\ \};}
+
+\end{DoxyCode}

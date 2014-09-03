@@ -1,0 +1,96 @@
+\doxysection{filter.\+h}
+\label{filter_8h_source}\index{/home/runner/work/stereo-\/vision/stereo-\/vision/gh-\/pages/lib/include/iCub/stereoVision/elas/filter.h@{/home/runner/work/stereo-\/vision/stereo-\/vision/gh-\/pages/lib/include/iCub/stereoVision/elas/filter.h}}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{/*}}
+\DoxyCodeLine{00002\ \textcolor{comment}{Copyright\ 2011.\ All\ rights\ reserved.}}
+\DoxyCodeLine{00003\ \textcolor{comment}{Institute\ of\ Measurement\ and\ Control\ Systems}}
+\DoxyCodeLine{00004\ \textcolor{comment}{Karlsruhe\ Institute\ of\ Technology,\ Germany}}
+\DoxyCodeLine{00005\ \textcolor{comment}{}}
+\DoxyCodeLine{00006\ \textcolor{comment}{This\ file\ is\ part\ of\ libelas.}}
+\DoxyCodeLine{00007\ \textcolor{comment}{Authors:\ Julius\ Ziegler,\ Andreas\ Geiger}}
+\DoxyCodeLine{00008\ \textcolor{comment}{}}
+\DoxyCodeLine{00009\ \textcolor{comment}{libelas\ is\ free\ software;\ you\ can\ redistribute\ it\ and/or\ modify\ it\ under\ the}}
+\DoxyCodeLine{00010\ \textcolor{comment}{terms\ of\ the\ GNU\ General\ Public\ License\ as\ published\ by\ the\ Free\ Software}}
+\DoxyCodeLine{00011\ \textcolor{comment}{Foundation;\ either\ version\ 3\ of\ the\ License,\ or\ any\ later\ version.}}
+\DoxyCodeLine{00012\ \textcolor{comment}{}}
+\DoxyCodeLine{00013\ \textcolor{comment}{libelas\ is\ distributed\ in\ the\ hope\ that\ it\ will\ be\ useful,\ but\ WITHOUT\ ANY}}
+\DoxyCodeLine{00014\ \textcolor{comment}{WARRANTY;\ without\ even\ the\ implied\ warranty\ of\ MERCHANTABILITY\ or\ FITNESS\ FOR\ A}}
+\DoxyCodeLine{00015\ \textcolor{comment}{PARTICULAR\ PURPOSE.\ See\ the\ GNU\ General\ Public\ License\ for\ more\ details.}}
+\DoxyCodeLine{00016\ \textcolor{comment}{}}
+\DoxyCodeLine{00017\ \textcolor{comment}{You\ should\ have\ received\ a\ copy\ of\ the\ GNU\ General\ Public\ License\ along\ with}}
+\DoxyCodeLine{00018\ \textcolor{comment}{libelas;\ if\ not,\ write\ to\ the\ Free\ Software\ Foundation,\ Inc.,\ 51\ Franklin}}
+\DoxyCodeLine{00019\ \textcolor{comment}{Street,\ Fifth\ Floor,\ Boston,\ MA\ 02110-\/1301,\ USA\ }}
+\DoxyCodeLine{00020\ \textcolor{comment}{*/}}
+\DoxyCodeLine{00021\ }
+\DoxyCodeLine{00022\ \textcolor{preprocessor}{\#ifndef\ \_\_FILTER\_H\_\_}}
+\DoxyCodeLine{00023\ \textcolor{preprocessor}{\#define\ \_\_FILTER\_H\_\_}}
+\DoxyCodeLine{00024\ }
+\DoxyCodeLine{00025\ \textcolor{preprocessor}{\#if\ defined(\_\_aarch64\_\_)\ ||\ defined(\_M\_ARM64)}}
+\DoxyCodeLine{00026\ \textcolor{preprocessor}{\#include\ <sse2neon.h>}}
+\DoxyCodeLine{00027\ \textcolor{preprocessor}{\#else}}
+\DoxyCodeLine{00028\ \textcolor{preprocessor}{\#include\ <emmintrin.h>}}
+\DoxyCodeLine{00029\ \textcolor{preprocessor}{\#include\ <pmmintrin.h>}}
+\DoxyCodeLine{00030\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00031\ \textcolor{preprocessor}{\#include\ <stdint.h>}}
+\DoxyCodeLine{00032\ }
+\DoxyCodeLine{00033\ \textcolor{comment}{//\ fast\ filters:\ implements\ 3x3\ and\ 5x5\ sobel\ filters\ and\ }}
+\DoxyCodeLine{00034\ \textcolor{comment}{//\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ 5x5\ blob\ and\ corner\ filters\ based\ on\ SSE2/3\ instructions}}
+\DoxyCodeLine{00035\ \textcolor{keyword}{namespace\ }filter\ \{}
+\DoxyCodeLine{00036\ \ \ }
+\DoxyCodeLine{00037\ \ \ \textcolor{comment}{//\ private\ namespace,\ public\ user\ functions\ at\ the\ bottom\ of\ this\ file}}
+\DoxyCodeLine{00038\ \ \ \textcolor{keyword}{namespace\ }detail\ \{}
+\DoxyCodeLine{00039\ \ \ \ \ \textcolor{keywordtype}{void}\ integral\_image(\ \textcolor{keyword}{const}\ uint8\_t*\ in,\ int32\_t*\ out,\ \textcolor{keywordtype}{int}\ w,\ \textcolor{keywordtype}{int}\ h\ );}
+\DoxyCodeLine{00040\ \ \ \ \ \textcolor{keywordtype}{void}\ unpack\_8bit\_to\_16bit(\ \textcolor{keyword}{const}\ \_\_m128i\ a,\ \_\_m128i\&\ b0,\ \_\_m128i\&\ b1\ );}
+\DoxyCodeLine{00041\ \ \ \ \ \textcolor{keywordtype}{void}\ pack\_16bit\_to\_8bit\_saturate(\ \textcolor{keyword}{const}\ \_\_m128i\ a0,\ \textcolor{keyword}{const}\ \_\_m128i\ a1,\ \_\_m128i\&\ b\ );}
+\DoxyCodeLine{00042\ \ \ \ \ }
+\DoxyCodeLine{00043\ \ \ \ \ \textcolor{comment}{//\ convolve\ image\ with\ a\ (1,4,6,4,1)\ row\ vector.\ Result\ is\ accumulated\ into\ output.}}
+\DoxyCodeLine{00044\ \ \ \ \ \textcolor{comment}{//\ output\ is\ scaled\ by\ 1/128,\ then\ clamped\ to\ [-\/128,128],\ and\ finally\ shifted\ to\ [0,255].}}
+\DoxyCodeLine{00045\ \ \ \ \ \textcolor{keywordtype}{void}\ convolve\_14641\_row\_5x5\_16bit(\ \textcolor{keyword}{const}\ int16\_t*\ in,\ uint8\_t*\ out,\ \textcolor{keywordtype}{int}\ w,\ \textcolor{keywordtype}{int}\ h\ );}
+\DoxyCodeLine{00046\ \ \ \ \ }
+\DoxyCodeLine{00047\ \ \ \ \ \textcolor{comment}{//\ convolve\ image\ with\ a\ (1,2,0,-\/2,-\/1)\ row\ vector.\ Result\ is\ accumulated\ into\ output.}}
+\DoxyCodeLine{00048\ \ \ \ \ \textcolor{comment}{//\ This\ one\ works\ on\ 16bit\ input\ and\ 8bit\ output.}}
+\DoxyCodeLine{00049\ \ \ \ \ \textcolor{comment}{//\ output\ is\ scaled\ by\ 1/128,\ then\ clamped\ to\ [-\/128,128],\ and\ finally\ shifted\ to\ [0,255].}}
+\DoxyCodeLine{00050\ \ \ \ \ \textcolor{keywordtype}{void}\ convolve\_12021\_row\_5x5\_16bit(\ \textcolor{keyword}{const}\ int16\_t*\ in,\ uint8\_t*\ out,\ \textcolor{keywordtype}{int}\ w,\ \textcolor{keywordtype}{int}\ h\ );}
+\DoxyCodeLine{00051\ }
+\DoxyCodeLine{00052\ \ \ \ \ \textcolor{comment}{//\ convolve\ image\ with\ a\ (1,2,1)\ row\ vector.\ Result\ is\ accumulated\ into\ output.}}
+\DoxyCodeLine{00053\ \ \ \ \ \textcolor{comment}{//\ This\ one\ works\ on\ 16bit\ input\ and\ 8bit\ output.}}
+\DoxyCodeLine{00054\ \ \ \ \ \textcolor{comment}{//\ output\ is\ scaled\ by\ 1/4,\ then\ clamped\ to\ [-\/128,128],\ and\ finally\ shifted\ to\ [0,255].}}
+\DoxyCodeLine{00055\ \ \ \ \ \textcolor{keywordtype}{void}\ convolve\_121\_row\_3x3\_16bit(\ \textcolor{keyword}{const}\ int16\_t*\ in,\ uint8\_t*\ out,\ \textcolor{keywordtype}{int}\ w,\ \textcolor{keywordtype}{int}\ h\ );}
+\DoxyCodeLine{00056\ \ \ \ \ }
+\DoxyCodeLine{00057\ \ \ \ \ \textcolor{comment}{//\ convolve\ image\ with\ a\ (1,0,-\/1)\ row\ vector.\ Result\ is\ accumulated\ into\ output.}}
+\DoxyCodeLine{00058\ \ \ \ \ \textcolor{comment}{//\ This\ one\ works\ on\ 16bit\ input\ and\ 8bit\ output.}}
+\DoxyCodeLine{00059\ \ \ \ \ \textcolor{comment}{//\ output\ is\ scaled\ by\ 1/4,\ then\ clamped\ to\ [-\/128,128],\ and\ finally\ shifted\ to\ [0,255].}}
+\DoxyCodeLine{00060\ \ \ \ \ \textcolor{keywordtype}{void}\ convolve\_101\_row\_3x3\_16bit(\ \textcolor{keyword}{const}\ int16\_t*\ in,\ uint8\_t*\ out,\ \textcolor{keywordtype}{int}\ w,\ \textcolor{keywordtype}{int}\ h\ );}
+\DoxyCodeLine{00061\ \ \ \ \ }
+\DoxyCodeLine{00062\ \ \ \ \ \textcolor{keywordtype}{void}\ convolve\_cols\_5x5(\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{char}*\ in,\ int16\_t*\ out\_v,\ int16\_t*\ out\_h,\ \textcolor{keywordtype}{int}\ w,\ \textcolor{keywordtype}{int}\ h\ );}
+\DoxyCodeLine{00063\ \ \ \ \ }
+\DoxyCodeLine{00064\ \ \ \ \ \textcolor{keywordtype}{void}\ convolve\_col\_p1p1p0m1m1\_5x5(\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{char}*\ in,\ int16\_t*\ out,\ \textcolor{keywordtype}{int}\ w,\ \textcolor{keywordtype}{int}\ h\ );}
+\DoxyCodeLine{00065\ \ \ \ \ }
+\DoxyCodeLine{00066\ \ \ \ \ \textcolor{keywordtype}{void}\ convolve\_row\_p1p1p0m1m1\_5x5(\ \textcolor{keyword}{const}\ int16\_t*\ in,\ int16\_t*\ out,\ \textcolor{keywordtype}{int}\ w,\ \textcolor{keywordtype}{int}\ h\ );}
+\DoxyCodeLine{00067\ \ \ \ \ }
+\DoxyCodeLine{00068\ \ \ \ \ \textcolor{keywordtype}{void}\ convolve\_cols\_3x3(\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{char}*\ in,\ int16\_t*\ out\_v,\ int16\_t*\ out\_h,\ \textcolor{keywordtype}{int}\ w,\ \textcolor{keywordtype}{int}\ h\ );}
+\DoxyCodeLine{00069\ \ \ \}}
+\DoxyCodeLine{00070\ \ \ }
+\DoxyCodeLine{00071\ \ \ \textcolor{keywordtype}{void}\ sobel3x3(\ \textcolor{keyword}{const}\ uint8\_t*\ in,\ uint8\_t*\ out\_v,\ uint8\_t*\ out\_h,\ \textcolor{keywordtype}{int}\ w,\ \textcolor{keywordtype}{int}\ h\ );}
+\DoxyCodeLine{00072\ \ \ }
+\DoxyCodeLine{00073\ \ \ \textcolor{keywordtype}{void}\ sobel5x5(\ \textcolor{keyword}{const}\ uint8\_t*\ in,\ uint8\_t*\ out\_v,\ uint8\_t*\ out\_h,\ \textcolor{keywordtype}{int}\ w,\ \textcolor{keywordtype}{int}\ h\ );}
+\DoxyCodeLine{00074\ \ \ }
+\DoxyCodeLine{00075\ \ \ \textcolor{comment}{//\ -\/1\ -\/1\ \ 0\ \ 1\ \ 1}}
+\DoxyCodeLine{00076\ \ \ \textcolor{comment}{//\ -\/1\ -\/1\ \ 0\ \ 1\ \ 1}}
+\DoxyCodeLine{00077\ \ \ \textcolor{comment}{//\ \ 0\ \ 0\ \ 0\ \ 0\ \ 0}}
+\DoxyCodeLine{00078\ \ \ \textcolor{comment}{//\ \ 1\ \ 1\ \ 0\ -\/1\ -\/1}}
+\DoxyCodeLine{00079\ \ \ \textcolor{comment}{//\ \ 1\ \ 1\ \ 0\ -\/1\ -\/1}}
+\DoxyCodeLine{00080\ \ \ \textcolor{keywordtype}{void}\ checkerboard5x5(\ \textcolor{keyword}{const}\ uint8\_t*\ in,\ int16\_t*\ out,\ \textcolor{keywordtype}{int}\ w,\ \textcolor{keywordtype}{int}\ h\ );}
+\DoxyCodeLine{00081\ \ \ }
+\DoxyCodeLine{00082\ \ \ \textcolor{comment}{//\ -\/1\ -\/1\ -\/1\ -\/1\ -\/1}}
+\DoxyCodeLine{00083\ \ \ \textcolor{comment}{//\ -\/1\ \ 1\ \ 1\ \ 1\ -\/1}}
+\DoxyCodeLine{00084\ \ \ \textcolor{comment}{//\ -\/1\ \ 1\ \ 8\ \ 1\ -\/1}}
+\DoxyCodeLine{00085\ \ \ \textcolor{comment}{//\ -\/1\ \ 1\ \ 1\ \ 1\ -\/1}}
+\DoxyCodeLine{00086\ \ \ \textcolor{comment}{//\ -\/1\ -\/1\ -\/1\ -\/1\ -\/1}}
+\DoxyCodeLine{00087\ \ \ \textcolor{keywordtype}{void}\ blob5x5(\ \textcolor{keyword}{const}\ uint8\_t*\ in,\ int16\_t*\ out,\ \textcolor{keywordtype}{int}\ w,\ \textcolor{keywordtype}{int}\ h\ );}
+\DoxyCodeLine{00088\ \};}
+\DoxyCodeLine{00089\ }
+\DoxyCodeLine{00090\ \textcolor{preprocessor}{\#endif}}
+
+\end{DoxyCode}

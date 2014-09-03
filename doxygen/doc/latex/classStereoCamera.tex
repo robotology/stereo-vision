@@ -1,0 +1,3258 @@
+\doxysection{Stereo\+Camera Class Reference}
+\label{classStereoCamera}\index{StereoCamera@{StereoCamera}}
+
+
+The base class defining stereo camera.  
+
+
+
+
+{\ttfamily \#include $<$stereo\+Camera.\+h$>$}
+
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\mbox{\hyperlink{classStereoCamera_a11256fe5a509436abc714a594b6cc801}{Stereo\+Camera}} (bool rectify=true)
+\begin{DoxyCompactList}\small\item\em Default Constructor. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{classStereoCamera_a0c2cd4c7b5a0cdb96370c29a42601f40}{Stereo\+Camera}} (yarp\+::os\+::\+Resource\+Finder \&rf, bool rectify=true)
+\begin{DoxyCompactList}\small\item\em Costructor for initialization from file. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{classStereoCamera_a5bfcf3ef7c9d45802bacbf040e7ca112}{Stereo\+Camera}} (\mbox{\hyperlink{classCamera}{Camera}} First, \mbox{\hyperlink{classCamera}{Camera}} Second, bool rectify=true)
+\begin{DoxyCompactList}\small\item\em Constructor for initialization using two calibrated cameras. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classStereoCamera_a067e1e94a48cb390491fea0f6748dda8}{init\+ELAS}} (yarp\+::os\+::\+Resource\+Finder \&rf)
+\begin{DoxyCompactList}\small\item\em Initialization of ELAS parameters. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classStereoCamera_a398f45eeefe7979a834659cfbb7a6961}{stereo\+Calibration}} (vector$<$ string $>$ image\+List, int board\+Width, int board\+Height, float sqsize=1.\+0)
+\begin{DoxyCompactList}\small\item\em It performs the stereo camera calibration. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classStereoCamera_a9f06cd4b170ad0ba45b681ee93d64851}{save\+Calibration}} (string extrinsic\+File\+Path, string intrinsic\+File\+Path)
+\begin{DoxyCompactList}\small\item\em It saves the calibration. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classStereoCamera_adc36a2585c583219bddbb1c7fb0725df}{set\+Images}} (const Mat \&first\+Img, const Mat \&second\+Img)
+\begin{DoxyCompactList}\small\item\em It stores in memory a couple of images. \end{DoxyCompactList}\item 
+cv\+::\+Mat \mbox{\hyperlink{classStereoCamera_aeb1cf4e41058cd70c7df6b8c2511548d}{find\+Match}} (bool visualize=false, double displacement=20.\+0, double radius=200.\+0)
+\begin{DoxyCompactList}\small\item\em It finds matches between two images. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classStereoCamera_a79e986f2970bb2c5b5acd1ede65984aa}{compute\+Disparity}} (bool best=true, int uniqueness\+Ratio=15, int speckle\+Window\+Size=50, int speckle\+Range=16, int number\+Of\+Disparities=64, int SADWindow\+Size=7, int min\+Disparity=0, int pre\+Filter\+Cap=63, int disp12\+Max\+Diff=0)
+\begin{DoxyCompactList}\small\item\em It computes the Disparity Map (see stereo\+Disparity). \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classStereoCamera_a2751f357e5fabc7099303d45425208d7}{undistort\+Images}} ()
+\begin{DoxyCompactList}\small\item\em It undistorts the images. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classStereoCamera_adf155975709fdbf09d3133899d074a02}{horn}} (Mat \&K1, Mat \&K2, vector$<$ Point2f $>$ \&Points1, vector$<$ Point2f $>$ \&Points2, Mat \&Rot, Mat \&Tras)
+\begin{DoxyCompactList}\small\item\em It performs the horn relative orientations algorithm i.\+e. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classStereoCamera_a36dae897d07544e8faca8c90216173a6}{horn\+Relative\+Orientations}} ()
+\begin{DoxyCompactList}\small\item\em It performs the horn relative orientations, all the parameters are assumed initialized in the \doxylink{classStereoCamera}{Stereo\+Camera} object. \end{DoxyCompactList}\item 
+Point3f \mbox{\hyperlink{classStereoCamera_a3c8ef84424fa111c63437a3db8f04333}{triangulation}} (Point2f \&point1, Point2f \&point2)
+\begin{DoxyCompactList}\small\item\em It performs the triangulation using the stored in the internal P1 and P2 3x4 \doxylink{classCamera}{Camera} Matrices. \end{DoxyCompactList}\item 
+Point3f \mbox{\hyperlink{classStereoCamera_ab68c8d3bd07f542243d681fbe8c8c6b7}{triangulation}} (Point2f \&point1, Point2f \&point2, Mat Camera1, Mat Camera2)
+\begin{DoxyCompactList}\small\item\em It performs the triangulation (HZ Chap 12.\+2 homogenous solution). \end{DoxyCompactList}\item 
+Point3f \mbox{\hyperlink{classStereoCamera_aaef25d8723eefdbab6e27c348492126b}{triangulation\+LS}} (Point2f \&point1, Point2f \&point2, Mat Camera1, Mat Camera2)
+\begin{DoxyCompactList}\small\item\em It performs the least square triangulation (HZ Chap 12.\+2 Inhomogenous solution). \end{DoxyCompactList}\item 
+Point3f \mbox{\hyperlink{classStereoCamera_a2fcd3e1767bcf04716b0e2ac76098430}{metric\+Triangulation}} (Point2f \&point1, double th\+Meters=10)
+\begin{DoxyCompactList}\small\item\em It performs the metric triangulation given the pixel coordinates on the first image. \end{DoxyCompactList}\item 
+Point3f \mbox{\hyperlink{classStereoCamera_a3cf53fac6336eea107a26bd5cdbbdd03}{metric\+Triangulation}} (Point2f \&point1, Mat \&H, double th\+Meters=10)
+\begin{DoxyCompactList}\small\item\em It performs the metric triangulation given the pixel coordinates on the first image. \end{DoxyCompactList}\item 
+Point3f \mbox{\hyperlink{classStereoCamera_a761ea623c4cde38b4fa1d798ef09b7ae}{triangulate\+Known\+Disparity}} (float u, float v, float d, Mat \&H)
+\begin{DoxyCompactList}\small\item\em It performs the metric triangulation given the pixel coordinates on the first image and the disparity between the two RECTIFIED images. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classStereoCamera_ab2eded08bca185ac22cd6343cb4c85c8}{estimate\+Essential}} ()
+\begin{DoxyCompactList}\small\item\em It estimates the essential matrix (3x3) E between two views. \end{DoxyCompactList}\item 
+bool \mbox{\hyperlink{classStereoCamera_a180388e93b654802c7c56c18d206214b}{essential\+Decomposition}} ()
+\begin{DoxyCompactList}\small\item\em It decomposes the essential matrix in Rotation and Translation between the two views. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classStereoCamera_aefb25fc2ecd8d0ce484e5981769dd635}{chierality}} (Mat \&R1, Mat \&R2, Mat \&t1, Mat \&t2, Mat \&R, Mat \&t, vector$<$ Point2f $>$ points1, vector$<$ Point2f $>$ points2)
+\begin{DoxyCompactList}\small\item\em It performs the chierality test\+: given a couple of rotation matrices, translation vectors and matches it finds the correct rotation and translation s.\+t. \end{DoxyCompactList}\item 
+const Mat \& \mbox{\hyperlink{classStereoCamera_ac0cb76a6994bd7ab915cb02d83cf8f8e}{get\+Im\+Left}} () const
+\begin{DoxyCompactList}\small\item\em It returns the left (first) image. \end{DoxyCompactList}\item 
+const Mat \& \mbox{\hyperlink{classStereoCamera_ac7930aa4fa0681246e74c08cf4b1079b}{get\+Im\+Right}} () const
+\begin{DoxyCompactList}\small\item\em It returns the right (second) image. \end{DoxyCompactList}\item 
+const Mat \& \mbox{\hyperlink{classStereoCamera_a52ba4f0331f3690ca0f983b10bd0c783}{get\+Im\+Left\+Und}} () const
+\begin{DoxyCompactList}\small\item\em It returns the left undistorted image. \end{DoxyCompactList}\item 
+const Mat \& \mbox{\hyperlink{classStereoCamera_a19009c20003a5c7e957a4b3c34913fe9}{get\+Im\+Right\+Und}} () const
+\begin{DoxyCompactList}\small\item\em It returns the right undistorted image. \end{DoxyCompactList}\item 
+const Mat \& \mbox{\hyperlink{classStereoCamera_a74adec3c305b13df4757e105cd72a7db}{get\+Disparity}} () const
+\begin{DoxyCompactList}\small\item\em It returns the disparity image. \end{DoxyCompactList}\item 
+const Mat \& \mbox{\hyperlink{classStereoCamera_a4a6e408446750224499ed9ecdc51629e}{get\+Disparity16}} () const
+\begin{DoxyCompactList}\small\item\em It returns the disparity image. \end{DoxyCompactList}\item 
+const Mat \& \mbox{\hyperlink{classStereoCamera_a9f10e66261a0211e5d786abc3df8a70b}{getQ}} () const
+\begin{DoxyCompactList}\small\item\em It returns the 4x4 disparity-\/to-\/depth mapping matrix. \end{DoxyCompactList}\item 
+const Mat \& \mbox{\hyperlink{classStereoCamera_a932e0ebd63c3e9a93b33c1846459aadc}{get\+Kleft}} () const
+\begin{DoxyCompactList}\small\item\em It returns the 3x3 left camera matrix. \end{DoxyCompactList}\item 
+const Mat \& \mbox{\hyperlink{classStereoCamera_a6f9e53e949b77cd19e28a4ec92034a3d}{get\+Kright}} () const
+\begin{DoxyCompactList}\small\item\em It returns the 3x3 right camera matrix. \end{DoxyCompactList}\item 
+const Mat \& \mbox{\hyperlink{classStereoCamera_ab02e0869a054fe23d2b56def81a1a947}{get\+Fundamental}} () const
+\begin{DoxyCompactList}\small\item\em It returns the 3x3 fundamental matrix. \end{DoxyCompactList}\item 
+const vector$<$ Point2f $>$ \& \mbox{\hyperlink{classStereoCamera_aa50cb648f92d099e1ffbb7bab57c3fc3}{get\+Match\+Left}} () const
+\begin{DoxyCompactList}\small\item\em It returns the pixel coordinates of the matches in the left image. \end{DoxyCompactList}\item 
+const vector$<$ Point2f $>$ \& \mbox{\hyperlink{classStereoCamera_ac8b01bc577cc3de8e7e8bc246d5c50f0}{get\+Match\+Right}} () const
+\begin{DoxyCompactList}\small\item\em It returns the pixel coordinates of the matches in the right image. \end{DoxyCompactList}\item 
+const Mat \& \mbox{\hyperlink{classStereoCamera_a3ca6d46fc45835bff5fa0a5753ca40c0}{get\+Translation}} () const
+\begin{DoxyCompactList}\small\item\em It returns the translation vector between the two cameras. \end{DoxyCompactList}\item 
+const Mat \& \mbox{\hyperlink{classStereoCamera_a08b520f9976fc3213047844fedc02a54}{get\+Rotation}} () const
+\begin{DoxyCompactList}\small\item\em It returns the rotation matrix between the two cameras. \end{DoxyCompactList}\item 
+const Mat \& \mbox{\hyperlink{classStereoCamera_ae1c7ef2cc1a3de5d10c6bb39fbb78719}{get\+MapperL}} () const
+\begin{DoxyCompactList}\small\item\em It returns the mapping between the original left camera and the rectified left camera. \end{DoxyCompactList}\item 
+const Mat \& \mbox{\hyperlink{classStereoCamera_ac3f7763fdb6ed57f96924bb0b32b4ea7}{get\+MapperR}} () const
+\begin{DoxyCompactList}\small\item\em It returns the mapping between the original right camera and the rectified right camera. \end{DoxyCompactList}\item 
+const Mat \& \mbox{\hyperlink{classStereoCamera_ab3adb747963c617fd2fe1a919b0c59c7}{get\+RLrect}} () const
+\begin{DoxyCompactList}\small\item\em It returns the rotation matrix between the original left camera and the rectified left camera. \end{DoxyCompactList}\item 
+const Mat \& \mbox{\hyperlink{classStereoCamera_a44e111911af89a299b134fd91b4bc7d6}{get\+RRrect}} () const
+\begin{DoxyCompactList}\small\item\em It returns the rotation matrix between the original right camera and the rectified right camera. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classStereoCamera_a1329b3894d527e1505618f57a1304624}{set\+Rotation}} (Mat \&Rot, int mode=0)
+\begin{DoxyCompactList}\small\item\em It sets the rotation matrix (if known) between the first and the second camera. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classStereoCamera_a7b10f1218e8e70f47b22080ba1820d39}{set\+Translation}} (Mat \&Tras, int mul=0)
+\begin{DoxyCompactList}\small\item\em It sets the translation vector (if known) between the first and the second camera. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classStereoCamera_a54754623497c8dddb61f520e17f465f8}{set\+Intrinsics}} (Mat \&K1, Mat \&K2, Mat \&Dist1, Mat \&Dist2)
+\begin{DoxyCompactList}\small\item\em It sets the intrinsic parameters. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classStereoCamera_ae5ac866c6d4b6c4819b01a918e7b61e0}{rectify\+Images}} ()
+\begin{DoxyCompactList}\small\item\em The method rectifies the two images\+: it transform each image plane such that pairs conjugate epipolar lines become collinear and parallel to one of the image axes (i.\+e. \end{DoxyCompactList}\item 
+const Mat \& \mbox{\hyperlink{classStereoCamera_ad81c9f7f4f15ef3f1e61d34fd8df9856}{get\+LRectified}} () const
+\begin{DoxyCompactList}\small\item\em The method returns the first rectified image. \end{DoxyCompactList}\item 
+const Mat \& \mbox{\hyperlink{classStereoCamera_aff19b07a766c01d04ed623a05ef4d67d}{get\+RRectified}} () const
+\begin{DoxyCompactList}\small\item\em The method returns the second rectified image. \end{DoxyCompactList}\item 
+vector$<$ Point2f $>$ \mbox{\hyperlink{classStereoCamera_a03406c9d31c1b765a8d6ef9641222309}{project\+Points3D}} (string camera, vector$<$ Point3f $>$ \&points3D, Mat \&H)
+\begin{DoxyCompactList}\small\item\em The method returns the 2D projection of a set of 3D points in the cartesian space to the specified camera. \end{DoxyCompactList}\item 
+Mat \mbox{\hyperlink{classStereoCamera_a52ef2f3401488e5c4fa6badd1336f96d}{compute\+World\+Image}} (Mat \&H)
+\begin{DoxyCompactList}\small\item\em The method returns a 3-\/Channels float image with the world coordinates w.\+r.\+t H reference system. \end{DoxyCompactList}\item 
+const Mat \& \mbox{\hyperlink{classStereoCamera_a589ca8eb4ebfc4377589a77bb15b85b7}{get\+Dist\+Coeff\+Right}} () const
+\begin{DoxyCompactList}\small\item\em It returns the 5x1 right distortion coefficients. \end{DoxyCompactList}\item 
+const Mat \& \mbox{\hyperlink{classStereoCamera_af9e52f941837f0db26d150d0ca4ff3bc}{get\+Dist\+Coeff\+Left}} () const
+\begin{DoxyCompactList}\small\item\em It returns the 5x1 left distortion coefficients. \end{DoxyCompactList}\item 
+Point2f \mbox{\hyperlink{classStereoCamera_af64550bb8a7a665930dee5eea87b7e47}{get\+Distorted\+Pixel}} (int u, int v, int cam=1)
+\begin{DoxyCompactList}\small\item\em Given the u,v pixel coordinates in the undistorted image the method returns the original position of the pixel in the distorted frame. \end{DoxyCompactList}\item 
+Mat \mbox{\hyperlink{classStereoCamera_a6580ff03c7cec5c385ec717f9c018e21}{draw\+Matches}} ()
+\begin{DoxyCompactList}\small\item\em The method returns a 3-\/Channels 8bit image with the image matches. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classStereoCamera_ae683fafa11ea73e4b4c278402be259b6}{set\+Matches}} (std\+::vector$<$ cv\+::\+Point2f $>$ \&pointsL, std\+::vector$<$ cv\+::\+Point2f $>$ \&pointsR)
+\begin{DoxyCompactList}\small\item\em The function initialize the matches of the current image pair. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classStereoCamera_a9ecb303d7b36eaf5f086d8ddebd29b95}{set\+Expected\+Position}} (Mat \&Rot, Mat \&Tran)
+\begin{DoxyCompactList}\small\item\em The function set the expected Rotation and Translation parameters for the current image pair. \end{DoxyCompactList}\item 
+Mat \mbox{\hyperlink{classStereoCamera_a3fe4e87322f8644cd21ce06e8522c815}{FfromP}} (Mat \&P1, Mat \&P2)
+\begin{DoxyCompactList}\small\item\em The function computes the fundamental matrix starting from known camera matrices. \end{DoxyCompactList}\item 
+Point2f \mbox{\hyperlink{classStereoCamera_a3d8fde0cbd4604085b883f22cc606c01}{from\+Rectified\+To\+Original}} (int u, int v, int camera)
+\begin{DoxyCompactList}\small\item\em Given the u,v pixel coordinates in the rectified image the method returns the position of the pixel in the non-\/rectified frame. \end{DoxyCompactList}\item 
+cv\+::\+Mat \mbox{\hyperlink{classStereoCamera_ac92ce0b90b69773284be5825b0199bda}{remap\+Disparity}} (cv\+::\+Mat disp)
+\begin{DoxyCompactList}\small\item\em Remaps the disparity map on the basis of the mapping previously computed. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classStereoCamera_a5b15c07def1c09f53bfc6141f303fa09}{update\+Mappings}} ()
+\begin{DoxyCompactList}\small\item\em XXXXXXXXXXXXXXXXXXXX. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Data Fields}
+\begin{DoxyCompactItemize}
+\item 
+Mat \mbox{\hyperlink{classStereoCamera_ab7a8b46716078f726d757c96e1f34cc6}{filtered\+\_\+disp}}
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+The base class defining stereo camera. 
+
+It allows to calibrate the cameras, to undistort a pair of images, to find matches between two images, to triangulate points and to estimate motion between two images. The basic assumption is that the two images come from a stereo camera, however this class works also with two arbitrary images. 
+
+Definition at line \mbox{\hyperlink{stereoCamera_8h_source_l00091}{91}} of file \mbox{\hyperlink{stereoCamera_8h_source}{stereo\+Camera.\+h}}.
+
+
+
+\label{doc-constructors}
+\doxysubsection{Constructor \& Destructor Documentation}
+\index{StereoCamera@{StereoCamera}!StereoCamera@{StereoCamera}}
+\index{StereoCamera@{StereoCamera}!StereoCamera@{StereoCamera}}
+\doxysubsubsection{\texorpdfstring{StereoCamera()}{StereoCamera()}\hspace{0.1cm}{\footnotesize\ttfamily [1/3]}}
+{\footnotesize\ttfamily \label{classStereoCamera_a11256fe5a509436abc714a594b6cc801} 
+Stereo\+Camera\+::\+Stereo\+Camera (\begin{DoxyParamCaption}\item[{bool}]{rectify}{ = {\ttfamily true}}\end{DoxyParamCaption})}
+
+
+
+Default Constructor. 
+
+You should initialize all the intrinsic and extrinsic parameters using the provided methods. 
+
+Definition at line \mbox{\hyperlink{stereoCamera_8cpp_source_l00116}{116}} of file \mbox{\hyperlink{stereoCamera_8cpp_source}{stereo\+Camera.\+cpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00116\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00117\ \ \ \ \ this-\/>rectify=rectify;}
+\DoxyCodeLine{00118\ \ \ \ \ this-\/>epipolarTh=0.01;}
+\DoxyCodeLine{00119\ \ \ \ \ this-\/>cameraChanged\ =\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00120\ }
+\DoxyCodeLine{00121\ }
+\DoxyCodeLine{00122\ \}}
+
+\end{DoxyCode}
+\index{StereoCamera@{StereoCamera}!````~StereoCamera@{\texorpdfstring{$\sim$}{\string~}StereoCamera}}
+\index{````~StereoCamera@{\texorpdfstring{$\sim$}{\string~}StereoCamera}!StereoCamera@{StereoCamera}}
+\doxysubsubsection{\texorpdfstring{\texorpdfstring{$\sim$}{\string~}StereoCamera()}{\string~StereoCamera()}}
+{\footnotesize\ttfamily \label{classStereoCamera_a2b36ce592e0e2bf0850d37681c51ae60} 
+Stereo\+Camera\+::\texorpdfstring{$\sim$}{\string~}\+Stereo\+Camera (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Definition at line \mbox{\hyperlink{stereoCamera_8h_source_l00191}{191}} of file \mbox{\hyperlink{stereoCamera_8h_source}{stereo\+Camera.\+h}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00191\ \{\ \}}
+
+\end{DoxyCode}
+\index{StereoCamera@{StereoCamera}!StereoCamera@{StereoCamera}}
+\index{StereoCamera@{StereoCamera}!StereoCamera@{StereoCamera}}
+\doxysubsubsection{\texorpdfstring{StereoCamera()}{StereoCamera()}\hspace{0.1cm}{\footnotesize\ttfamily [2/3]}}
+{\footnotesize\ttfamily \label{classStereoCamera_a0c2cd4c7b5a0cdb96370c29a42601f40} 
+Stereo\+Camera\+::\+Stereo\+Camera (\begin{DoxyParamCaption}\item[{yarp\+::os\+::\+Resource\+Finder \&}]{rf}{, }\item[{bool}]{rectify}{ = {\ttfamily true}}\end{DoxyParamCaption})}
+
+
+
+Costructor for initialization from file. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em rf} & is the config file generated by the stereo\+Calib module. \\
+\hline
+\end{DoxyParams}
+
+
+Definition at line \mbox{\hyperlink{stereoCamera_8cpp_source_l00125}{125}} of file \mbox{\hyperlink{stereoCamera_8cpp_source}{stereo\+Camera.\+cpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00125\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00126\ \ \ \ \ Mat\ KL,\ KR,\ DistL,\ DistR,\ R,\ T;}
+\DoxyCodeLine{00127\ \ \ \ \ loadStereoParameters(rf,KL,KR,DistL,DistR,R,T);}
+\DoxyCodeLine{00128\ \ \ \ \ this-\/>setIntrinsics(KL,KR,DistL,DistR);}
+\DoxyCodeLine{00129\ \ \ \ \ this-\/>setRotation(R,0);}
+\DoxyCodeLine{00130\ \ \ \ \ this-\/>setTranslation(T,0);}
+\DoxyCodeLine{00131\ }
+\DoxyCodeLine{00132\ \ \ \ \ this-\/>cameraChanged=\textcolor{keyword}{true};}
+\DoxyCodeLine{00133\ \ \ \ \ this-\/>epipolarTh=0.01;}
+\DoxyCodeLine{00134\ \ \ \ \ this-\/>rectify=rectify;}
+\DoxyCodeLine{00135\ \ \ \ \ buildUndistortRemap();}
+\DoxyCodeLine{00136\ }
+\DoxyCodeLine{00137\ }
+\DoxyCodeLine{00138\ \}}
+
+\end{DoxyCode}
+
+
+References \mbox{\hyperlink{stereoCamera_8cpp_source_l01888}{set\+Intrinsics()}}, \mbox{\hyperlink{stereoCamera_8cpp_source_l01453}{set\+Rotation()}}, and \mbox{\hyperlink{stereoCamera_8cpp_source_l01469}{set\+Translation()}}.
+
+\index{StereoCamera@{StereoCamera}!StereoCamera@{StereoCamera}}
+\index{StereoCamera@{StereoCamera}!StereoCamera@{StereoCamera}}
+\doxysubsubsection{\texorpdfstring{StereoCamera()}{StereoCamera()}\hspace{0.1cm}{\footnotesize\ttfamily [3/3]}}
+{\footnotesize\ttfamily \label{classStereoCamera_a5bfcf3ef7c9d45802bacbf040e7ca112} 
+Stereo\+Camera\+::\+Stereo\+Camera (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{classCamera}{Camera}}}]{First}{, }\item[{\mbox{\hyperlink{classCamera}{Camera}}}]{Second}{, }\item[{bool}]{rectify}{ = {\ttfamily true}}\end{DoxyParamCaption})}
+
+
+
+Constructor for initialization using two calibrated cameras. 
+
+\begin{DoxyNote}{Note}
+Only intrinsic parameters are initialized. 
+\end{DoxyNote}
+
+\begin{DoxyParams}{Parameters}
+{\em First} & the first camera (Left eye is assumed but you can use any arbitrary camera). The 3D point coordinates have this reference system. \\
+\hline
+{\em Second} & the second camera (Right eye is assumed). \\
+\hline
+\end{DoxyParams}
+
+
+Definition at line \mbox{\hyperlink{stereoCamera_8cpp_source_l00141}{141}} of file \mbox{\hyperlink{stereoCamera_8cpp_source}{stereo\+Camera.\+cpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00141\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00142\ \ \ \ \ this-\/>Kleft=Left.getCameraMatrix();}
+\DoxyCodeLine{00143\ \ \ \ \ this-\/>DistL=Left.getDistVector();}
+\DoxyCodeLine{00144\ }
+\DoxyCodeLine{00145\ \ \ \ \ this-\/>Kright=Right.getCameraMatrix();}
+\DoxyCodeLine{00146\ \ \ \ \ this-\/>DistR=Right.getDistVector();}
+\DoxyCodeLine{00147\ \ \ \ \ this-\/>cameraChanged=\textcolor{keyword}{true};}
+\DoxyCodeLine{00148\ \ \ \ \ this-\/>rectify=rectify;}
+\DoxyCodeLine{00149\ \ \ \ \ this-\/>epipolarTh=0.01;}
+\DoxyCodeLine{00150\ \ \ \ \ buildUndistortRemap();}
+\DoxyCodeLine{00151\ }
+\DoxyCodeLine{00152\ }
+\DoxyCodeLine{00153\ \}}
+
+\end{DoxyCode}
+
+
+References \mbox{\hyperlink{camera_8cpp_source_l00265}{Camera\+::get\+Camera\+Matrix()}}, and \mbox{\hyperlink{camera_8cpp_source_l00268}{Camera\+::get\+Dist\+Vector()}}.
+
+
+
+\label{doc-func-members}
+\doxysubsection{Member Function Documentation}
+\index{StereoCamera@{StereoCamera}!chierality@{chierality}}
+\index{chierality@{chierality}!StereoCamera@{StereoCamera}}
+\doxysubsubsection{\texorpdfstring{chierality()}{chierality()}}
+{\footnotesize\ttfamily \label{classStereoCamera_aefb25fc2ecd8d0ce484e5981769dd635} 
+void Stereo\+Camera\+::chierality (\begin{DoxyParamCaption}\item[{Mat \&}]{R1}{, }\item[{Mat \&}]{R2}{, }\item[{Mat \&}]{t1}{, }\item[{Mat \&}]{t2}{, }\item[{Mat \&}]{R}{, }\item[{Mat \&}]{t}{, }\item[{vector$<$ Point2f $>$}]{points1}{, }\item[{vector$<$ Point2f $>$}]{points2}{}\end{DoxyParamCaption})}
+
+
+
+It performs the chierality test\+: given a couple of rotation matrices, translation vectors and matches it finds the correct rotation and translation s.\+t. 
+
+the triangulated points have their depth coordinates greater than 0. The method is used by essential\+Decomposition, indeed an essential matrix generates 2 rotations and 2 translation. The chierality test is needed in order to discard wrong rototranslations. 
+\begin{DoxyParams}{Parameters}
+{\em R1} & first rotation 3x3 matrix \\
+\hline
+{\em R2} & second rotation 3x3 matrix \\
+\hline
+{\em t1} & first translation 3x1 matrix \\
+\hline
+{\em t2} & second translation 3x1 matrix \\
+\hline
+{\em R} & output rotation matrix \\
+\hline
+{\em t} & output translation matrix \\
+\hline
+{\em points1} & corrispondences in the first image \\
+\hline
+{\em points2} & corrispondences in the second image \\
+\hline
+\end{DoxyParams}
+
+
+Definition at line \mbox{\hyperlink{stereoCamera_8cpp_source_l01119}{1119}} of file \mbox{\hyperlink{stereoCamera_8cpp_source}{stereo\+Camera.\+cpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{01119\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{01120\ }
+\DoxyCodeLine{01121\ \ \ \ \ Mat\ A=\ Mat::eye(3,4,CV\_64FC1);}
+\DoxyCodeLine{01122\ \ \ \ \ Mat\ P1\ =\ this-\/>Kleft*Mat::eye(3,\ 4,\ CV\_64F);}
+\DoxyCodeLine{01123\ }
+\DoxyCodeLine{01124\ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ i\ =\ 0;\ i\ <\ R1.rows;\ i++)}
+\DoxyCodeLine{01125\ \ \ \ \ \{}
+\DoxyCodeLine{01126\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}*\ Mi\ =\ A.ptr<\textcolor{keywordtype}{double}>(i);}
+\DoxyCodeLine{01127\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}*\ MRi\ =\ R1.ptr<\textcolor{keywordtype}{double}>(i);}
+\DoxyCodeLine{01128\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ j\ =\ 0;\ j\ <\ R1.cols;\ j++)}
+\DoxyCodeLine{01129\ \ \ \ \ \ \ \ \ \ \ \ \ Mi[j]=MRi[j];}
+\DoxyCodeLine{01130\ \ \ \ \ \}}
+\DoxyCodeLine{01131\ }
+\DoxyCodeLine{01132\ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ i\ =\ 0;\ i\ <\ t1.rows;\ i++)}
+\DoxyCodeLine{01133\ \ \ \ \ \{}
+\DoxyCodeLine{01134\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}*\ Mi\ =\ A.ptr<\textcolor{keywordtype}{double}>(i);}
+\DoxyCodeLine{01135\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}*\ MRi\ =\ t1.ptr<\textcolor{keywordtype}{double}>(i);}
+\DoxyCodeLine{01136\ \ \ \ \ \ \ \ \ Mi[3]=MRi[0];}
+\DoxyCodeLine{01137\ \ \ \ \ \}}
+\DoxyCodeLine{01138\ }
+\DoxyCodeLine{01139\ \ \ \ \ Mat\ P2=this-\/>Kright*A;}
+\DoxyCodeLine{01140\ \ \ \ \ A=\ Mat::eye(3,4,CV\_64FC1);}
+\DoxyCodeLine{01141\ }
+\DoxyCodeLine{01142\ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ i\ =\ 0;\ i\ <\ R2.rows;\ i++)}
+\DoxyCodeLine{01143\ \ \ \ \ \{}
+\DoxyCodeLine{01144\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}*\ Mi\ =\ A.ptr<\textcolor{keywordtype}{double}>(i);}
+\DoxyCodeLine{01145\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}*\ MRi\ =\ R2.ptr<\textcolor{keywordtype}{double}>(i);}
+\DoxyCodeLine{01146\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ j\ =\ 0;\ j\ <\ R2.cols;\ j++)}
+\DoxyCodeLine{01147\ \ \ \ \ \ \ \ \ \ \ \ \ Mi[j]=MRi[j];}
+\DoxyCodeLine{01148\ \ \ \ \ \}}
+\DoxyCodeLine{01149\ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ i\ =\ 0;\ i\ <\ t2.rows;\ i++)}
+\DoxyCodeLine{01150\ \ \ \ \ \{}
+\DoxyCodeLine{01151\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}*\ Mi\ =\ A.ptr<\textcolor{keywordtype}{double}>(i);}
+\DoxyCodeLine{01152\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}*\ MRi\ =\ t2.ptr<\textcolor{keywordtype}{double}>(i);}
+\DoxyCodeLine{01153\ \ \ \ \ \ \ \ \ Mi[3]=MRi[0];}
+\DoxyCodeLine{01154\ \ \ \ \ \}}
+\DoxyCodeLine{01155\ \ \ \ \ Mat\ P3=this-\/>Kright*A;}
+\DoxyCodeLine{01156\ \ \ \ \ A=\ Mat::eye(3,4,CV\_64FC1);}
+\DoxyCodeLine{01157\ }
+\DoxyCodeLine{01158\ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ i\ =\ 0;\ i\ <\ R1.rows;\ i++)}
+\DoxyCodeLine{01159\ \ \ \ \ \{}
+\DoxyCodeLine{01160\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}*\ Mi\ =\ A.ptr<\textcolor{keywordtype}{double}>(i);}
+\DoxyCodeLine{01161\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}*\ MRi\ =\ R1.ptr<\textcolor{keywordtype}{double}>(i);}
+\DoxyCodeLine{01162\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ j\ =\ 0;\ j\ <\ R1.cols;\ j++)}
+\DoxyCodeLine{01163\ \ \ \ \ \ \ \ \ \ \ \ \ Mi[j]=MRi[j];}
+\DoxyCodeLine{01164\ \ \ \ \ \}}
+\DoxyCodeLine{01165\ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ i\ =\ 0;\ i\ <\ t1.rows;\ i++)}
+\DoxyCodeLine{01166\ \ \ \ \ \{}
+\DoxyCodeLine{01167\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}*\ Mi\ =\ A.ptr<\textcolor{keywordtype}{double}>(i);}
+\DoxyCodeLine{01168\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}*\ MRi\ =\ t2.ptr<\textcolor{keywordtype}{double}>(i);}
+\DoxyCodeLine{01169\ \ \ \ \ \ \ \ \ Mi[3]=MRi[0];}
+\DoxyCodeLine{01170\ \ \ \ \ \}}
+\DoxyCodeLine{01171\ \ \ \ \ Mat\ P4=this-\/>Kright*A;}
+\DoxyCodeLine{01172\ \ \ \ \ A=\ Mat::eye(3,4,CV\_64FC1);}
+\DoxyCodeLine{01173\ }
+\DoxyCodeLine{01174\ }
+\DoxyCodeLine{01175\ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ i\ =\ 0;\ i\ <\ R2.rows;\ i++)}
+\DoxyCodeLine{01176\ \ \ \ \ \{}
+\DoxyCodeLine{01177\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}*\ Mi\ =\ A.ptr<\textcolor{keywordtype}{double}>(i);}
+\DoxyCodeLine{01178\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}*\ MRi\ =\ R2.ptr<\textcolor{keywordtype}{double}>(i);}
+\DoxyCodeLine{01179\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ j\ =\ 0;\ j\ <\ R2.cols;\ j++)}
+\DoxyCodeLine{01180\ \ \ \ \ \ \ \ \ \ \ \ \ Mi[j]=MRi[j];}
+\DoxyCodeLine{01181\ \ \ \ \ \}}
+\DoxyCodeLine{01182\ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ i\ =\ 0;\ i\ <\ t2.rows;\ i++)}
+\DoxyCodeLine{01183\ \ \ \ \ \{}
+\DoxyCodeLine{01184\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}*\ Mi\ =\ A.ptr<\textcolor{keywordtype}{double}>(i);}
+\DoxyCodeLine{01185\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}*\ MRi\ =\ t1.ptr<\textcolor{keywordtype}{double}>(i);}
+\DoxyCodeLine{01186\ \ \ \ \ \ \ \ \ Mi[3]=MRi[0];}
+\DoxyCodeLine{01187\ \ \ \ \ \}}
+\DoxyCodeLine{01188\ \ \ \ \ Mat\ P5=this-\/>Kright*A;}
+\DoxyCodeLine{01189\ }
+\DoxyCodeLine{01190\ \ \ \ \ \textcolor{keywordtype}{int}\ err1=0;\ \textcolor{comment}{//R1\ t1}}
+\DoxyCodeLine{01191\ \ \ \ \ \textcolor{keywordtype}{int}\ err2=0;\ \textcolor{comment}{//R2\ t2}}
+\DoxyCodeLine{01192\ \ \ \ \ \textcolor{keywordtype}{int}\ err3=0;\ \textcolor{comment}{//R1\ t2}}
+\DoxyCodeLine{01193\ \ \ \ \ \textcolor{keywordtype}{int}\ err4=0;\ \textcolor{comment}{//R2\ t1}}
+\DoxyCodeLine{01194\ \ \ \ \ Mat\ point(4,1,CV\_64FC1);}
+\DoxyCodeLine{01195\ }
+\DoxyCodeLine{01196\ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ i=0;\ i<(int)\ InliersL.size();\ i++)}
+\DoxyCodeLine{01197\ \ \ \ \ \{}
+\DoxyCodeLine{01198\ \ \ \ \ \ \ \ \ Point3f\ point3D=triangulation(points1[i],points2[i],P1,P2);}
+\DoxyCodeLine{01199\ \ \ \ \ \ \ \ \ Mat\ H1=buildRotTras(R1,t1);}
+\DoxyCodeLine{01200\ \ \ \ \ \ \ \ \ point.at<\textcolor{keywordtype}{double}>(0,0)=point3D.x;}
+\DoxyCodeLine{01201\ \ \ \ \ \ \ \ \ point.at<\textcolor{keywordtype}{double}>(1,0)=point3D.y;}
+\DoxyCodeLine{01202\ \ \ \ \ \ \ \ \ point.at<\textcolor{keywordtype}{double}>(2,0)=point3D.z;}
+\DoxyCodeLine{01203\ \ \ \ \ \ \ \ \ point.at<\textcolor{keywordtype}{double}>(0,0)=1.0;}
+\DoxyCodeLine{01204\ \ \ \ \ \ \ \ \ Mat\ rotatedPoint=H1*point;}
+\DoxyCodeLine{01205\ \ \ \ \ \ \ \ \ \textcolor{comment}{//fprintf(stdout,\ "{}Camera\ P2\ Point3D:\ \%f\ \%f\ \%f\ Rotated\ Point:\ \%f\ \%f\ \%f\ \(\backslash\)n"{},\ point3D.x,point3D.y,point3D.z,\ rotatedPoint.at<double>(0,0),rotatedPoint.at<double>(1,0),rotatedPoint.at<double>(2,0));}}
+\DoxyCodeLine{01206\ }
+\DoxyCodeLine{01207\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(point3D.z<0\ ||\ rotatedPoint.at<\textcolor{keywordtype}{double}>(2,0)<0)\ \{}
+\DoxyCodeLine{01208\ \ \ \ \ \ \ \ \ \ \ \ \ err1++;}
+\DoxyCodeLine{01209\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01210\ \ \ \ \ \ \ \ \ point3D=triangulation(points1[i],points2[i],P1,P3);}
+\DoxyCodeLine{01211\ \ \ \ \ \ \ \ \ Mat\ H2=buildRotTras(R2,t2);}
+\DoxyCodeLine{01212\ \ \ \ \ \ \ \ \ point.at<\textcolor{keywordtype}{double}>(0,0)=point3D.x;}
+\DoxyCodeLine{01213\ \ \ \ \ \ \ \ \ point.at<\textcolor{keywordtype}{double}>(1,0)=point3D.y;}
+\DoxyCodeLine{01214\ \ \ \ \ \ \ \ \ point.at<\textcolor{keywordtype}{double}>(2,0)=point3D.z;}
+\DoxyCodeLine{01215\ \ \ \ \ \ \ \ \ point.at<\textcolor{keywordtype}{double}>(0,0)=1.0;}
+\DoxyCodeLine{01216\ \ \ \ \ \ \ \ \ rotatedPoint=H2*point;}
+\DoxyCodeLine{01217\ \ \ \ \ \ \ \ \ \textcolor{comment}{//fprintf(stdout,\ "{}Camera\ P3\ Point3D:\ \%f\ \%f\ \%f\ Rotated\ Point:\ \%f\ \%f\ \%f\ \(\backslash\)n"{},\ point3D.x,point3D.y,point3D.z,\ rotatedPoint.at<double>(0,0),rotatedPoint.at<double>(1,0),rotatedPoint.at<double>(2,0));}}
+\DoxyCodeLine{01218\ }
+\DoxyCodeLine{01219\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(point3D.z<0\ ||\ rotatedPoint.at<\textcolor{keywordtype}{double}>(2,0)<0)\ \{}
+\DoxyCodeLine{01220\ \ \ \ \ \ \ \ \ \ \ \ \ err2++;}
+\DoxyCodeLine{01221\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01222\ }
+\DoxyCodeLine{01223\ \ \ \ \ \ \ \ \ point3D=triangulation(points1[i],points2[i],P1,P4);}
+\DoxyCodeLine{01224\ \ \ \ \ \ \ \ \ Mat\ H3=buildRotTras(R1,t2);}
+\DoxyCodeLine{01225\ \ \ \ \ \ \ \ \ point.at<\textcolor{keywordtype}{double}>(0,0)=point3D.x;}
+\DoxyCodeLine{01226\ \ \ \ \ \ \ \ \ point.at<\textcolor{keywordtype}{double}>(1,0)=point3D.y;}
+\DoxyCodeLine{01227\ \ \ \ \ \ \ \ \ point.at<\textcolor{keywordtype}{double}>(2,0)=point3D.z;}
+\DoxyCodeLine{01228\ \ \ \ \ \ \ \ \ point.at<\textcolor{keywordtype}{double}>(0,0)=1.0;}
+\DoxyCodeLine{01229\ \ \ \ \ \ \ \ \ rotatedPoint=H3*point;}
+\DoxyCodeLine{01230\ \ \ \ \ \ \ \ \ \textcolor{comment}{//fprintf(stdout,\ "{}Camera\ P4\ Point3D:\ \%f\ \%f\ \%f\ Rotated\ Point:\ \%f\ \%f\ \%f\ \(\backslash\)n"{},\ point3D.x,point3D.y,point3D.z,\ rotatedPoint.at<double>(0,0),rotatedPoint.at<double>(1,0),rotatedPoint.at<double>(2,0));}}
+\DoxyCodeLine{01231\ }
+\DoxyCodeLine{01232\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(point3D.z<0\ ||\ rotatedPoint.at<\textcolor{keywordtype}{double}>(2,0)<0)\ \{}
+\DoxyCodeLine{01233\ \ \ \ \ \ \ \ \ \ \ \ \ err3++;}
+\DoxyCodeLine{01234\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01235\ }
+\DoxyCodeLine{01236\ \ \ \ \ \ \ \ \ point3D=triangulation(points1[i],points2[i],P1,P5);}
+\DoxyCodeLine{01237\ \ \ \ \ \ \ \ \ Mat\ H4=buildRotTras(R2,t1);}
+\DoxyCodeLine{01238\ \ \ \ \ \ \ \ \ point.at<\textcolor{keywordtype}{double}>(0,0)=point3D.x;}
+\DoxyCodeLine{01239\ \ \ \ \ \ \ \ \ point.at<\textcolor{keywordtype}{double}>(1,0)=point3D.y;}
+\DoxyCodeLine{01240\ \ \ \ \ \ \ \ \ point.at<\textcolor{keywordtype}{double}>(2,0)=point3D.z;}
+\DoxyCodeLine{01241\ \ \ \ \ \ \ \ \ point.at<\textcolor{keywordtype}{double}>(0,0)=1.0;}
+\DoxyCodeLine{01242\ \ \ \ \ \ \ \ \ rotatedPoint=H4*point;}
+\DoxyCodeLine{01243\ \ \ \ \ \ \ \ \ \textcolor{comment}{//fprintf(stdout,\ "{}Camera\ P5\ Point3D:\ \%f\ \%f\ \%f\ Rotated\ Point:\ \%f\ \%f\ \%f\ \(\backslash\)n"{},\ point3D.x,point3D.y,point3D.z,\ rotatedPoint.at<double>(0,0),rotatedPoint.at<double>(1,0),rotatedPoint.at<double>(2,0));}}
+\DoxyCodeLine{01244\ }
+\DoxyCodeLine{01245\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(point3D.z<0\ ||\ rotatedPoint.at<\textcolor{keywordtype}{double}>(2,0)<0)\ \{}
+\DoxyCodeLine{01246\ \ \ \ \ \ \ \ \ \ \ \ \ err4++;}
+\DoxyCodeLine{01247\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01248\ }
+\DoxyCodeLine{01249\ \ \ \ \ \}}
+\DoxyCodeLine{01250\ }
+\DoxyCodeLine{01251\ \ \ \ \ \textcolor{comment}{/*printMatrix(R1);}}
+\DoxyCodeLine{01252\ \textcolor{comment}{\ \ \ \ printMatrix(t1);}}
+\DoxyCodeLine{01253\ \textcolor{comment}{\ \ \ \ printMatrix(R2);}}
+\DoxyCodeLine{01254\ \textcolor{comment}{\ \ \ \ printMatrix(t2);*/}}
+\DoxyCodeLine{01255\ \ \ \ \ \textcolor{comment}{//fprintf(stdout,\ "{}Inliers:\ \%d,\ \%d,\ \(\backslash\)n"{},points1.size(),points2.size());}}
+\DoxyCodeLine{01256\ \ \ \ \ \textcolor{comment}{//fprintf(stdout,\ "{}errors:\ \%d,\ \%d,\ \%d,\ \%d,\ \(\backslash\)n"{},err1,err2,err3,err4);}}
+\DoxyCodeLine{01257\ }
+\DoxyCodeLine{01258\ \ \ \ \ \textcolor{keywordtype}{double}\ minErr=10000;}
+\DoxyCodeLine{01259\ \ \ \ \ \textcolor{keywordtype}{double}\ secondErr=minErr;}
+\DoxyCodeLine{01260\ }
+\DoxyCodeLine{01261\ \ \ \ \ \textcolor{keywordtype}{int}\ idx=0;}
+\DoxyCodeLine{01262\ \ \ \ \ \textcolor{keywordflow}{if}(err1<minErr\ \&\&\ t1.ptr<\textcolor{keywordtype}{double}>(0)[0]<0)}
+\DoxyCodeLine{01263\ \ \ \ \ \{}
+\DoxyCodeLine{01264\ \ \ \ \ \ \ \ \ idx=1;}
+\DoxyCodeLine{01265\ \ \ \ \ \ \ \ \ secondErr=minErr;}
+\DoxyCodeLine{01266\ \ \ \ \ \ \ \ \ minErr=err1;}
+\DoxyCodeLine{01267\ \ \ \ \ \}}
+\DoxyCodeLine{01268\ }
+\DoxyCodeLine{01269\ \ \ \ \ \textcolor{keywordflow}{if}(err2<minErr\ \&\&\ t2.ptr<\textcolor{keywordtype}{double}>(0)[0]<0)}
+\DoxyCodeLine{01270\ \ \ \ \ \{}
+\DoxyCodeLine{01271\ \ \ \ \ \ \ \ \ idx=2;}
+\DoxyCodeLine{01272\ \ \ \ \ \ \ \ \ secondErr=minErr;}
+\DoxyCodeLine{01273\ \ \ \ \ \ \ \ \ minErr=err2;}
+\DoxyCodeLine{01274\ \ \ \ \ \}}
+\DoxyCodeLine{01275\ \ \ \ \ \textcolor{keywordflow}{if}(err3<minErr\ \&\&\ t2.ptr<\textcolor{keywordtype}{double}>(0)[0]<0)}
+\DoxyCodeLine{01276\ \ \ \ \ \{}
+\DoxyCodeLine{01277\ \ \ \ \ \ \ \ \ idx=3;}
+\DoxyCodeLine{01278\ \ \ \ \ \ \ \ \ secondErr=minErr;}
+\DoxyCodeLine{01279\ \ \ \ \ \ \ \ \ minErr=err3;}
+\DoxyCodeLine{01280\ \ \ \ \ \}}
+\DoxyCodeLine{01281\ \ \ \ \ \textcolor{keywordflow}{if}(err4<minErr\ \&\&\ t1.ptr<\textcolor{keywordtype}{double}>(0)[0]<0)}
+\DoxyCodeLine{01282\ \ \ \ \ \{}
+\DoxyCodeLine{01283\ \ \ \ \ \ \ \ \ idx=4;}
+\DoxyCodeLine{01284\ \ \ \ \ \ \ \ \ secondErr=minErr;}
+\DoxyCodeLine{01285\ \ \ \ \ \ \ \ \ minErr=err4;}
+\DoxyCodeLine{01286\ \ \ \ \ \}}
+\DoxyCodeLine{01287\ }
+\DoxyCodeLine{01288\ \ \ \ \ \textcolor{comment}{/*if(secondErr==minErr)}}
+\DoxyCodeLine{01289\ \textcolor{comment}{\ \ \ \ \ \ \{}}
+\DoxyCodeLine{01290\ \textcolor{comment}{\ \ \ \ \ \ \ \ R=this-\/>R;}}
+\DoxyCodeLine{01291\ \textcolor{comment}{\ \ \ \ \ \ \ \ t=this-\/>T;}}
+\DoxyCodeLine{01292\ \textcolor{comment}{\ \ \ \ \ \ \ \ return;\ \ \ \ \ \ }}
+\DoxyCodeLine{01293\ \textcolor{comment}{\ \ \ \ \ \ \}*/}}
+\DoxyCodeLine{01294\ \ \ \ \ \textcolor{keywordflow}{if}(idx==1)\ \{}
+\DoxyCodeLine{01295\ \ \ \ \ \ \ \ \ R=R1;}
+\DoxyCodeLine{01296\ \ \ \ \ \ \ \ \ t=t1;}
+\DoxyCodeLine{01297\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{01298\ \ \ \ \ \}}
+\DoxyCodeLine{01299\ \ \ \ \ \textcolor{keywordflow}{if}(idx==2)\ \{}
+\DoxyCodeLine{01300\ \ \ \ \ \ \ \ \ R=R2;}
+\DoxyCodeLine{01301\ \ \ \ \ \ \ \ \ t=t2;}
+\DoxyCodeLine{01302\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{01303\ \ \ \ \ \}}
+\DoxyCodeLine{01304\ \ \ \ \ \textcolor{keywordflow}{if}(idx==3)\ \{}
+\DoxyCodeLine{01305\ \ \ \ \ \ \ \ \ R=R1;}
+\DoxyCodeLine{01306\ \ \ \ \ \ \ \ \ t=t2;}
+\DoxyCodeLine{01307\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{01308\ \ \ \ \ \}}
+\DoxyCodeLine{01309\ \ \ \ \ \textcolor{keywordflow}{if}(idx==4)\ \{}
+\DoxyCodeLine{01310\ \ \ \ \ \ \ \ \ R=R2;}
+\DoxyCodeLine{01311\ \ \ \ \ \ \ \ \ t=t1;}
+\DoxyCodeLine{01312\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{01313\ \ \ \ \ \}}
+\DoxyCodeLine{01314\ }
+\DoxyCodeLine{01315\ \}}
+
+\end{DoxyCode}
+
+
+References \mbox{\hyperlink{stereoCamera_8cpp_source_l00809}{triangulation()}}.
+
+
+
+Referenced by \mbox{\hyperlink{stereoCamera_8cpp_source_l01019}{essential\+Decomposition()}}.
+
+\index{StereoCamera@{StereoCamera}!computeDisparity@{computeDisparity}}
+\index{computeDisparity@{computeDisparity}!StereoCamera@{StereoCamera}}
+\doxysubsubsection{\texorpdfstring{computeDisparity()}{computeDisparity()}}
+{\footnotesize\ttfamily \label{classStereoCamera_a79e986f2970bb2c5b5acd1ede65984aa} 
+void Stereo\+Camera\+::compute\+Disparity (\begin{DoxyParamCaption}\item[{bool}]{best}{ = {\ttfamily true}, }\item[{int}]{uniqueness\+Ratio}{ = {\ttfamily 15}, }\item[{int}]{speckle\+Window\+Size}{ = {\ttfamily 50}, }\item[{int}]{speckle\+Range}{ = {\ttfamily 16}, }\item[{int}]{number\+Of\+Disparities}{ = {\ttfamily 64}, }\item[{int}]{SADWindow\+Size}{ = {\ttfamily 7}, }\item[{int}]{min\+Disparity}{ = {\ttfamily 0}, }\item[{int}]{pre\+Filter\+Cap}{ = {\ttfamily 63}, }\item[{int}]{disp12\+Max\+Diff}{ = {\ttfamily 0}}\end{DoxyParamCaption})}
+
+
+
+It computes the Disparity Map (see stereo\+Disparity). 
+
+
+\begin{DoxyParams}{Parameters}
+{\em best} & set equal true for better accuracy, equal false for save computation. \\
+\hline
+{\em uniqueness\+Ratio} & The margin in percents by which the best (minimum) computed cost function value should win the second best value to consider the found match correct. Normally, some value within 5-\/15 range is good enough. \\
+\hline
+{\em speckle\+Window\+Size} & Maximum size of smooth disparity regions to consider them noise speckles and invdalidate. Set it to 0 to disable speckle filtering. Otherwise, set it somewhere in 50-\/200 range. \\
+\hline
+{\em speckle\+Range} & Maximum disparity variation within each connected component. If you do speckle filtering, set it to some positive value, multiple of 16. Normally, 16 or 32 is good enough. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyNote}{Note}
+Run the calibration or set all the parameters before using this method. 
+\end{DoxyNote}
+
+
+Definition at line \mbox{\hyperlink{stereoCamera_8cpp_source_l00561}{561}} of file \mbox{\hyperlink{stereoCamera_8cpp_source}{stereo\+Camera.\+cpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00564\ \{}
+\DoxyCodeLine{00565\ }
+\DoxyCodeLine{00566\ \ \ \ \ \textcolor{keywordflow}{if}\ (this-\/>Kleft.empty()\ ||\ this-\/>DistL.empty()\ ||\ this-\/>Kright.empty()\ ||\ this-\/>DistR.empty())}
+\DoxyCodeLine{00567\ \ \ \ \ \{}
+\DoxyCodeLine{00568\ \ \ \ \ \ \ \ \ cout\ <<\textcolor{stringliteral}{"{}\ Cameras\ are\ not\ calibrated!\ Run\ the\ Calibration\ first!"{}}\ <<\ endl;}
+\DoxyCodeLine{00569\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{00570\ \ \ \ \ \}}
+\DoxyCodeLine{00571\ }
+\DoxyCodeLine{00572\ \ \ \ \ \textcolor{keywordflow}{if}\ (this-\/>imleft.empty()\ ||\ this-\/>imright.empty())}
+\DoxyCodeLine{00573\ \ \ \ \ \{}
+\DoxyCodeLine{00574\ \ \ \ \ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}Images\ are\ not\ set!\ set\ the\ images\ first!"{}}\ <<\ endl;}
+\DoxyCodeLine{00575\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{00576\ \ \ \ \ \}}
+\DoxyCodeLine{00577\ }
+\DoxyCodeLine{00578\ \ \ \ \ Size\ img\_size=this-\/>imleft.size();}
+\DoxyCodeLine{00579\ }
+\DoxyCodeLine{00580\ \ \ \ \ \textcolor{keywordflow}{if}\ (cameraChanged)}
+\DoxyCodeLine{00581\ \ \ \ \ \{}
+\DoxyCodeLine{00582\ \ \ \ \ \ \ \ \ lock\_guard<mutex>\ lg(mtx);}
+\DoxyCodeLine{00583\ \ \ \ \ \ \ \ \ stereoRectify(this-\/>Kleft,\ this-\/>DistL,\ this-\/>Kright,\ this-\/>DistR,\ img\_size,}
+\DoxyCodeLine{00584\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>R,\ this-\/>T,\ this-\/>RLrect,\ this-\/>RRrect,\ this-\/>PLrect,}
+\DoxyCodeLine{00585\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>PRrect,\ this-\/>Q,\ -\/1);}
+\DoxyCodeLine{00586\ }
+\DoxyCodeLine{00587\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!rectify)}
+\DoxyCodeLine{00588\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00589\ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>RLrect=Mat::eye(3,3,CV\_32FC1);}
+\DoxyCodeLine{00590\ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>RRrect=Mat::eye(3,3,CV\_32FC1);}
+\DoxyCodeLine{00591\ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>PLrect=this-\/>Kleft;}
+\DoxyCodeLine{00592\ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>PRrect=this-\/>Kright;}
+\DoxyCodeLine{00593\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00594\ \ \ \ \ \}}
+\DoxyCodeLine{00595\ }
+\DoxyCodeLine{00596\ \ \ \ \ \textcolor{keywordflow}{if}\ (cameraChanged)}
+\DoxyCodeLine{00597\ \ \ \ \ \{}
+\DoxyCodeLine{00598\ \ \ \ \ \ \ \ \ initUndistortRectifyMap(this-\/>Kleft,\ this-\/>DistL,\ this-\/>RLrect,\ this-\/>PLrect,}
+\DoxyCodeLine{00599\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ img\_size,\ CV\_32FC1,\ this-\/>map11,\ this-\/>map12);}
+\DoxyCodeLine{00600\ \ \ \ \ \ \ \ \ initUndistortRectifyMap(this-\/>Kright,\ \ this-\/>DistR,\ this-\/>RRrect,\ this-\/>PRrect,}
+\DoxyCodeLine{00601\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ img\_size,\ CV\_32FC1,\ this-\/>map21,\ this-\/>map22);}
+\DoxyCodeLine{00602\ \ \ \ \ \}}
+\DoxyCodeLine{00603\ }
+\DoxyCodeLine{00604\ \ \ \ \ Mat\ img1r,\ img2r;}
+\DoxyCodeLine{00605\ \ \ \ \ remap(this-\/>imleft,\ img1r,\ this-\/>map11,\ this-\/>map12,\ cv::INTER\_LINEAR);}
+\DoxyCodeLine{00606\ \ \ \ \ remap(this-\/>imright,\ img2r,\ this-\/>map21,this-\/>map22,\ cv::INTER\_LINEAR);}
+\DoxyCodeLine{00607\ }
+\DoxyCodeLine{00608\ \ \ \ \ imgLeftRect\ =\ img1r;}
+\DoxyCodeLine{00609\ \ \ \ \ imgRightRect\ =\ img2r;}
+\DoxyCodeLine{00610\ }
+\DoxyCodeLine{00611\ \ \ \ \ Mat\ disp,disp8,map,dispTemp;}
+\DoxyCodeLine{00612\ }
+\DoxyCodeLine{00613\ \ \ \ \ \textcolor{keywordtype}{bool}\ success;}
+\DoxyCodeLine{00614\ }
+\DoxyCodeLine{00615\ \ \ \ \ \textcolor{keywordflow}{if}\ (use\_elas)}
+\DoxyCodeLine{00616\ \ \ \ \ \{}
+\DoxyCodeLine{00617\ \ \ \ \ \ \ \ \ success\ =\ elaswrap-\/>compute\_disparity(img1r,\ img2r,\ disp,\ numberOfDisparities);}
+\DoxyCodeLine{00618\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (success)}
+\DoxyCodeLine{00619\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00620\ \ \ \ \ \ \ \ \ \ \ \ \ map\ =\ disp\ *\ (255.0\ /\ numberOfDisparities);}
+\DoxyCodeLine{00621\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//threshold(map,\ map,\ 0,\ 255.0,\ THRESH\_TOZERO);}}
+\DoxyCodeLine{00622\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00623\ \ \ \ \ \}\ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{00624\ \ \ \ \ \{}
+\DoxyCodeLine{00625\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ cn=this-\/>imleft.channels();}
+\DoxyCodeLine{00626\ \ \ \ \ \ \ \ \ Ptr<StereoSGBM>\ sgbm=cv::StereoSGBM::create(minDisparity,numberOfDisparities,SADWindowSize,}
+\DoxyCodeLine{00627\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ 8*cn*SADWindowSize*SADWindowSize,}
+\DoxyCodeLine{00628\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ 32*cn*SADWindowSize*SADWindowSize,}
+\DoxyCodeLine{00629\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ disp12MaxDiff,preFilterCap,uniquenessRatio,}
+\DoxyCodeLine{00630\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ speckleWindowSize,speckleRange,}
+\DoxyCodeLine{00631\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ best?StereoSGBM::MODE\_HH:StereoSGBM::MODE\_SGBM);}
+\DoxyCodeLine{00632\ \ \ \ \ \ \ \ \ sgbm-\/>compute(img1r,\ img2r,\ disp);}
+\DoxyCodeLine{00633\ }
+\DoxyCodeLine{00634\ \ \ \ \ \ \ \ \ disp.convertTo(map,\ CV\_32FC1,\ 1.0,0.0);}
+\DoxyCodeLine{00635\ \ \ \ \ \ \ \ \ map.convertTo(map,CV\_32FC1,255/(numberOfDisparities*16.));}
+\DoxyCodeLine{00636\ \ \ \ \ \ \ \ \ \textcolor{comment}{//normalize(map,map,\ 0,\ 255,\ cv::NORM\_MINMAX,\ CV\_8UC1);}}
+\DoxyCodeLine{00637\ }
+\DoxyCodeLine{00638\ \ \ \ \ \ \ \ \ success\ =\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00639\ \ \ \ \ \}}
+\DoxyCodeLine{00640\ }
+\DoxyCodeLine{00641\ \ \ \ \ \textcolor{keywordflow}{if}\ (success)}
+\DoxyCodeLine{00642\ \ \ \ \ \{}
+\DoxyCodeLine{00643\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (cameraChanged)}
+\DoxyCodeLine{00644\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00645\ \ \ \ \ \ \ \ \ \ \ \ \ lock\_guard<mutex>\ lg(mtx);}
+\DoxyCodeLine{00646\ \ \ \ \ \ \ \ \ \ \ \ \ Mat\ inverseMapL(map.rows*map.cols,1,CV\_32FC2);}
+\DoxyCodeLine{00647\ \ \ \ \ \ \ \ \ \ \ \ \ Mat\ inverseMapR(map.rows*map.cols,1,CV\_32FC2);}
+\DoxyCodeLine{00648\ }
+\DoxyCodeLine{00649\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ y=0;\ y<map.rows;\ y++)}
+\DoxyCodeLine{00650\ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00651\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ x=0;\ x<map.cols;\ x++)}
+\DoxyCodeLine{00652\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00653\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ inverseMapL.ptr<\textcolor{keywordtype}{float}>(y*map.cols+x)[0]=(\textcolor{keywordtype}{float})x;}
+\DoxyCodeLine{00654\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ inverseMapL.ptr<\textcolor{keywordtype}{float}>(y*map.cols+x)[1]=(\textcolor{keywordtype}{float})y;}
+\DoxyCodeLine{00655\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ inverseMapR.ptr<\textcolor{keywordtype}{float}>(y*map.cols+x)[0]=(\textcolor{keywordtype}{float})x;}
+\DoxyCodeLine{00656\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ inverseMapR.ptr<\textcolor{keywordtype}{float}>(y*map.cols+x)[1]=(\textcolor{keywordtype}{float})y;}
+\DoxyCodeLine{00657\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00658\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00659\ }
+\DoxyCodeLine{00660\ \ \ \ \ \ \ \ \ \ \ \ \ undistortPoints(inverseMapL,inverseMapL,this-\/>Kleft,this-\/>DistL,this-\/>RLrect,this-\/>PLrect);}
+\DoxyCodeLine{00661\ \ \ \ \ \ \ \ \ \ \ \ \ undistortPoints(inverseMapR,inverseMapR,this-\/>Kright,this-\/>DistR,this-\/>RRrect,this-\/>PRrect);}
+\DoxyCodeLine{00662\ }
+\DoxyCodeLine{00663\ \ \ \ \ \ \ \ \ \ \ \ \ Mat\ mapperL=inverseMapL.reshape(2,map.rows);}
+\DoxyCodeLine{00664\ \ \ \ \ \ \ \ \ \ \ \ \ Mat\ mapperR=inverseMapR.reshape(2,map.rows);}
+\DoxyCodeLine{00665\ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>MapperL=mapperL;}
+\DoxyCodeLine{00666\ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>MapperR=mapperR;}
+\DoxyCodeLine{00667\ }
+\DoxyCodeLine{00668\ \ \ \ \ \ \ \ \ \ \ \ \ cameraChanged\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00669\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00670\ }
+\DoxyCodeLine{00671\ \ \ \ \ \ \ \ \ Mat\ x;}
+\DoxyCodeLine{00672\ \ \ \ \ \ \ \ \ remap(map,dispTemp,this-\/>MapperL,x,cv::INTER\_LINEAR);}
+\DoxyCodeLine{00673\ \ \ \ \ \ \ \ \ dispTemp.convertTo(disp8,CV\_8U);}
+\DoxyCodeLine{00674\ }
+\DoxyCodeLine{00675\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (use\_elas)}
+\DoxyCodeLine{00676\ \ \ \ \ \ \ \ \ \ \ \ \ disp.convertTo(disp,\ CV\_16SC1,\ 16.0);}
+\DoxyCodeLine{00677\ \ \ \ \ \}}
+\DoxyCodeLine{00678\ }
+\DoxyCodeLine{00679\ \ \ \ \ lock\_guard<mutex>\ lg(mtx);}
+\DoxyCodeLine{00680\ \ \ \ \ this-\/>Disparity\ =\ disp8;}
+\DoxyCodeLine{00681\ \ \ \ \ this-\/>Disparity16\ =\ disp;}
+\DoxyCodeLine{00682\ \}}
+
+\end{DoxyCode}
+\index{StereoCamera@{StereoCamera}!computeWorldImage@{computeWorldImage}}
+\index{computeWorldImage@{computeWorldImage}!StereoCamera@{StereoCamera}}
+\doxysubsubsection{\texorpdfstring{computeWorldImage()}{computeWorldImage()}}
+{\footnotesize\ttfamily \label{classStereoCamera_a52ef2f3401488e5c4fa6badd1336f96d} 
+Mat Stereo\+Camera\+::compute\+World\+Image (\begin{DoxyParamCaption}\item[{Mat \&}]{H}{}\end{DoxyParamCaption})}
+
+
+
+The method returns a 3-\/Channels float image with the world coordinates w.\+r.\+t H reference system. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em H} & the transformation from the camera reference system to the H reference system \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+The 3-\/Channels float image with the world coordinates w.\+r.\+t H reference system. 
+\end{DoxyReturn}
+
+
+Definition at line \mbox{\hyperlink{stereoCamera_8cpp_source_l02177}{2177}} of file \mbox{\hyperlink{stereoCamera_8cpp_source}{stereo\+Camera.\+cpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{02178\ \{}
+\DoxyCodeLine{02179\ \ \ \ \ Mat\ worldImg(Disparity16.rows,Disparity16.cols,CV\_32FC3);}
+\DoxyCodeLine{02180\ }
+\DoxyCodeLine{02181\ \ \ \ \ \textcolor{keywordflow}{if}(H.empty())}
+\DoxyCodeLine{02182\ \ \ \ \ \ \ \ \ H=H.eye(4,4,CV\_64FC1);}
+\DoxyCodeLine{02183\ }
+\DoxyCodeLine{02184\ \ \ \ \ \textcolor{keywordflow}{if}(Disparity16.empty()\ ||\ MapperL.empty()\ ||\ Q.empty())}
+\DoxyCodeLine{02185\ \ \ \ \ \{}
+\DoxyCodeLine{02186\ \ \ \ \ \ \ \ \ cout\ <<\textcolor{stringliteral}{"{}\ Run\ computeDisparity()\ method\ first"{}}\ <<\ endl;}
+\DoxyCodeLine{02187\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ worldImg;}
+\DoxyCodeLine{02188\ \ \ \ \ \}}
+\DoxyCodeLine{02189\ }
+\DoxyCodeLine{02190\ \ \ \ \ Mat\ dispTemp;}
+\DoxyCodeLine{02191\ \ \ \ \ Mat\ x;}
+\DoxyCodeLine{02192\ \ \ \ \ remap(this-\/>Disparity16,dispTemp,this-\/>MapperL,x,cv::INTER\_LINEAR);}
+\DoxyCodeLine{02193\ \ \ \ \ reprojectImageTo3D(dispTemp,\ worldImg,this-\/>Q,\textcolor{keyword}{true});}
+\DoxyCodeLine{02194\ }
+\DoxyCodeLine{02195\ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ i=0;\ i<worldImg.rows;\ i++)}
+\DoxyCodeLine{02196\ \ \ \ \ \{}
+\DoxyCodeLine{02197\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ j=0;\ j<worldImg.cols;\ j++)}
+\DoxyCodeLine{02198\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{02199\ \ \ \ \ \ \ \ \ \ \ \ \ Mat\ RLrectTmp=this-\/>getRLrect().t();}
+\DoxyCodeLine{02200\ \ \ \ \ \ \ \ \ \ \ \ \ Mat\ Tfake\ =\ Mat::zeros(0,3,CV\_64F);}
+\DoxyCodeLine{02201\ \ \ \ \ \ \ \ \ \ \ \ \ Mat\ P(4,1,CV\_64FC1);}
+\DoxyCodeLine{02202\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}((worldImg.data\ +\ worldImg.step\ *\ i)[j\ *\ worldImg.channels()\ +\ 2]>100)}
+\DoxyCodeLine{02203\ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{02204\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ P.at<\textcolor{keywordtype}{double}>(0,0)=0.0;}
+\DoxyCodeLine{02205\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ P.at<\textcolor{keywordtype}{double}>(1,0)=0.0;}
+\DoxyCodeLine{02206\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ P.at<\textcolor{keywordtype}{double}>(2,0)=0.0;}
+\DoxyCodeLine{02207\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ P.at<\textcolor{keywordtype}{double}>(3,0)=1.0;}
+\DoxyCodeLine{02208\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{02209\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{02210\ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{02211\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ P.at<\textcolor{keywordtype}{double}>(0,0)=(worldImg.data\ +\ worldImg.step\ *\ i)[j\ *\ worldImg.channels()\ +\ 0];}
+\DoxyCodeLine{02212\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ P.at<\textcolor{keywordtype}{double}>(1,0)=(worldImg.data\ +\ worldImg.step\ *\ i)[j\ *\ worldImg.channels()\ +\ 1];}
+\DoxyCodeLine{02213\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ P.at<\textcolor{keywordtype}{double}>(2,0)=(worldImg.data\ +\ worldImg.step\ *\ i)[j\ *\ worldImg.channels()\ +\ 2];}
+\DoxyCodeLine{02214\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ P.at<\textcolor{keywordtype}{double}>(3,0)=1;}
+\DoxyCodeLine{02215\ }
+\DoxyCodeLine{02216\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Mat\ Hrect=buildRotTras(RLrectTmp,Tfake);}
+\DoxyCodeLine{02217\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ P=H*Hrect*P;}
+\DoxyCodeLine{02218\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{02219\ \ \ \ \ \ \ \ \ \ \ \ \ (worldImg.data\ +\ worldImg.step\ *\ i)[j\ *\ worldImg.channels()\ +\ 0]=(float)\ ((\textcolor{keywordtype}{float})\ P.at<\textcolor{keywordtype}{double}>(0,0)/P.at<\textcolor{keywordtype}{double}>(3,0));}
+\DoxyCodeLine{02220\ \ \ \ \ \ \ \ \ \ \ \ \ (worldImg.data\ +\ worldImg.step\ *\ i)[j\ *\ worldImg.channels()\ +\ 1]=(float)\ ((\textcolor{keywordtype}{float})\ P.at<\textcolor{keywordtype}{double}>(1,0)/P.at<\textcolor{keywordtype}{double}>(3,0));}
+\DoxyCodeLine{02221\ \ \ \ \ \ \ \ \ \ \ \ \ (worldImg.data\ +\ worldImg.step\ *\ i)[j\ *\ worldImg.channels()\ +\ 2]=(float)\ ((\textcolor{keywordtype}{float})\ P.at<\textcolor{keywordtype}{double}>(2,0)/P.at<\textcolor{keywordtype}{double}>(3,0));}
+\DoxyCodeLine{02222\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{02223\ \ \ \ \ \}}
+\DoxyCodeLine{02224\ }
+\DoxyCodeLine{02225\ \ \ \ \ \textcolor{keywordflow}{return}\ worldImg;}
+\DoxyCodeLine{02226\ \}}
+
+\end{DoxyCode}
+
+
+References \mbox{\hyperlink{stereoCamera_8cpp_source_l01853}{get\+RLrect()}}.
+
+\index{StereoCamera@{StereoCamera}!drawMatches@{drawMatches}}
+\index{drawMatches@{drawMatches}!StereoCamera@{StereoCamera}}
+\doxysubsubsection{\texorpdfstring{drawMatches()}{drawMatches()}}
+{\footnotesize\ttfamily \label{classStereoCamera_a6580ff03c7cec5c385ec717f9c018e21} 
+Mat Stereo\+Camera\+::draw\+Matches (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+
+
+The method returns a 3-\/Channels 8bit image with the image matches. 
+
+\begin{DoxyReturn}{Returns}
+The 3-\/Channels 8bit image with the image matches. Call \doxylink{classStereoCamera_aeb1cf4e41058cd70c7df6b8c2511548d}{find\+Match()} to retrieve the keypoints first. 
+\end{DoxyReturn}
+
+
+Definition at line \mbox{\hyperlink{stereoCamera_8cpp_source_l01616}{1616}} of file \mbox{\hyperlink{stereoCamera_8cpp_source}{stereo\+Camera.\+cpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{01617\ \{}
+\DoxyCodeLine{01618\ \ \ \ \ \textcolor{keywordflow}{if}\ (this-\/>imleftund.empty()\ ||\ this-\/>imrightund.empty())}
+\DoxyCodeLine{01619\ \ \ \ \ \{}
+\DoxyCodeLine{01620\ \ \ \ \ \ \ \ \ imleftund=imleft;}
+\DoxyCodeLine{01621\ \ \ \ \ \ \ \ \ imrightund=imright;}
+\DoxyCodeLine{01622\ \ \ \ \ \}}
+\DoxyCodeLine{01623\ }
+\DoxyCodeLine{01624\ \ \ \ \ Mat\ matchImg;}
+\DoxyCodeLine{01625\ \ \ \ \ vector<KeyPoint>\ keypoints1(InliersL.size());}
+\DoxyCodeLine{01626\ \ \ \ \ vector<KeyPoint>\ keypoints2(InliersL.size());}
+\DoxyCodeLine{01627\ \ \ \ \ vector<DMatch>\ filteredMatches(InliersL.size());}
+\DoxyCodeLine{01628\ }
+\DoxyCodeLine{01629\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ i=0;\ i<InliersL.size();\ i++)}
+\DoxyCodeLine{01630\ \ \ \ \ \{}
+\DoxyCodeLine{01631\ \ \ \ \ \ \ \ \ filteredMatches[i].queryIdx=i;}
+\DoxyCodeLine{01632\ \ \ \ \ \ \ \ \ filteredMatches[i].trainIdx=i;}
+\DoxyCodeLine{01633\ }
+\DoxyCodeLine{01634\ \ \ \ \ \ \ \ \ keypoints1[i]=cv::KeyPoint(InliersL[i],2);}
+\DoxyCodeLine{01635\ \ \ \ \ \ \ \ \ keypoints2[i]=cv::KeyPoint(InliersR[i],2);}
+\DoxyCodeLine{01636\ \ \ \ \ \}}
+\DoxyCodeLine{01637\ }
+\DoxyCodeLine{01638\ \ \ \ \ cv::drawMatches(this-\/>imleftund,keypoints1,this-\/>imrightund,keypoints2,}
+\DoxyCodeLine{01639\ \ \ \ \ \ \ \ \ \ \ \ \ filteredMatches,matchImg,Scalar(0,0,255,0),Scalar(0,0,255,0));}
+\DoxyCodeLine{01640\ }
+\DoxyCodeLine{01641\ \ \ \ \ \textcolor{keywordflow}{return}\ matchImg;}
+\DoxyCodeLine{01642\ \}}
+
+\end{DoxyCode}
+\index{StereoCamera@{StereoCamera}!essentialDecomposition@{essentialDecomposition}}
+\index{essentialDecomposition@{essentialDecomposition}!StereoCamera@{StereoCamera}}
+\doxysubsubsection{\texorpdfstring{essentialDecomposition()}{essentialDecomposition()}}
+{\footnotesize\ttfamily \label{classStereoCamera_a180388e93b654802c7c56c18d206214b} 
+bool Stereo\+Camera\+::essential\+Decomposition (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+
+
+It decomposes the essential matrix in Rotation and Translation between the two views. 
+
+The output is stored in the private members R and T. 
+
+Definition at line \mbox{\hyperlink{stereoCamera_8cpp_source_l01019}{1019}} of file \mbox{\hyperlink{stereoCamera_8cpp_source}{stereo\+Camera.\+cpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{01020\ \{}
+\DoxyCodeLine{01021\ \ \ \ \ \textcolor{keywordflow}{if}\ (E.empty())}
+\DoxyCodeLine{01022\ \ \ \ \ \{}
+\DoxyCodeLine{01023\ \ \ \ \ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}Essential\ Matrix\ is\ empty!\ Run\ the\ estimateEssential\ first!"{}}\ <<\ endl;}
+\DoxyCodeLine{01024\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{01025\ \ \ \ \ \}}
+\DoxyCodeLine{01026\ }
+\DoxyCodeLine{01027\ \ \ \ \ \textcolor{keywordflow}{if}\ (this-\/>InliersL.empty())}
+\DoxyCodeLine{01028\ \ \ \ \ \{}
+\DoxyCodeLine{01029\ \ \ \ \ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}No\ matches\ in\ memory!\ Run\ findMatch\ first!"{}}\ <<\ endl;}
+\DoxyCodeLine{01030\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{01031\ \ \ \ \ \}}
+\DoxyCodeLine{01032\ }
+\DoxyCodeLine{01033\ \ \ \ \ Mat\ W=Mat(3,3,CV\_64FC1);}
+\DoxyCodeLine{01034\ \ \ \ \ W.setTo(0);}
+\DoxyCodeLine{01035\ \ \ \ \ W.at<\textcolor{keywordtype}{double}>(0,0)=0;}
+\DoxyCodeLine{01036\ \ \ \ \ W.at<\textcolor{keywordtype}{double}>(0,1)=-\/1;}
+\DoxyCodeLine{01037\ \ \ \ \ W.at<\textcolor{keywordtype}{double}>(0,2)=0;}
+\DoxyCodeLine{01038\ }
+\DoxyCodeLine{01039\ \ \ \ \ W.at<\textcolor{keywordtype}{double}>(1,0)=1;}
+\DoxyCodeLine{01040\ \ \ \ \ W.at<\textcolor{keywordtype}{double}>(1,1)=0;}
+\DoxyCodeLine{01041\ \ \ \ \ W.at<\textcolor{keywordtype}{double}>(1,2)=0;}
+\DoxyCodeLine{01042\ }
+\DoxyCodeLine{01043\ \ \ \ \ W.at<\textcolor{keywordtype}{double}>(2,0)=0;}
+\DoxyCodeLine{01044\ \ \ \ \ W.at<\textcolor{keywordtype}{double}>(2,1)=0;}
+\DoxyCodeLine{01045\ \ \ \ \ W.at<\textcolor{keywordtype}{double}>(2,2)=1;}
+\DoxyCodeLine{01046\ }
+\DoxyCodeLine{01047\ \ \ \ \ SVD\ dec(E);}
+\DoxyCodeLine{01048\ }
+\DoxyCodeLine{01049\ \ \ \ \ Mat\ Y=Mat::eye(3,3,CV\_64FC1);}
+\DoxyCodeLine{01050\ \ \ \ \ Y.at<\textcolor{keywordtype}{double}>(2,2)=0.0;}
+\DoxyCodeLine{01051\ \ \ \ \ E=dec.u*Y*dec.vt;\ \textcolor{comment}{//\ projection\ to\ the\ Essential\ Matrix\ space}}
+\DoxyCodeLine{01052\ }
+\DoxyCodeLine{01053\ \ \ \ \ dec(E);}
+\DoxyCodeLine{01054\ }
+\DoxyCodeLine{01055\ \ \ \ \ Mat\ V=dec.vt;}
+\DoxyCodeLine{01056\ \ \ \ \ Mat\ U=dec.u;}
+\DoxyCodeLine{01057\ }
+\DoxyCodeLine{01058\ \ \ \ \ Mat\ R1=U*W*V;}
+\DoxyCodeLine{01059\ \ \ \ \ Mat\ R2=U*W.t()*V;}
+\DoxyCodeLine{01060\ }
+\DoxyCodeLine{01061\ \ \ \ \ \textcolor{keywordflow}{if}\ (determinant(R1)<0\ ||\ determinant(R2)<0)}
+\DoxyCodeLine{01062\ \ \ \ \ \{}
+\DoxyCodeLine{01063\ \ \ \ \ \ \ \ \ E=-\/E;}
+\DoxyCodeLine{01064\ \ \ \ \ \ \ \ \ SVD\ dec2(E);}
+\DoxyCodeLine{01065\ }
+\DoxyCodeLine{01066\ \ \ \ \ \ \ \ \ V=dec2.vt;}
+\DoxyCodeLine{01067\ \ \ \ \ \ \ \ \ U=dec2.u;}
+\DoxyCodeLine{01068\ }
+\DoxyCodeLine{01069\ \ \ \ \ \ \ \ \ R1=U*W*V;}
+\DoxyCodeLine{01070\ \ \ \ \ \ \ \ \ R2=U*W.t()*V;}
+\DoxyCodeLine{01071\ \ \ \ \ \}}
+\DoxyCodeLine{01072\ }
+\DoxyCodeLine{01073\ \ \ \ \ Mat\ t1=U(Range(0,3),Range(2,3));}
+\DoxyCodeLine{01074\ \ \ \ \ Mat\ t2=-\/t1;}
+\DoxyCodeLine{01075\ }
+\DoxyCodeLine{01076\ \ \ \ \ Mat\ Rnew=Mat(3,3,CV\_64FC1);}
+\DoxyCodeLine{01077\ \ \ \ \ Rnew.setTo(0);}
+\DoxyCodeLine{01078\ \ \ \ \ Mat\ tnew=Mat(3,1,CV\_64FC1);}
+\DoxyCodeLine{01079\ }
+\DoxyCodeLine{01080\ \ \ \ \ chierality(R1,R2,t1,t2,Rnew,tnew,this-\/>InliersL,this-\/>InliersR);}
+\DoxyCodeLine{01081\ }
+\DoxyCodeLine{01082\ \ \ \ \ Mat\ rvec\_new=Mat::zeros(3,1,CV\_64FC1);}
+\DoxyCodeLine{01083\ \ \ \ \ Mat\ rvec\_exp=Mat::zeros(3,1,CV\_64FC1);}
+\DoxyCodeLine{01084\ \ \ \ \ Rodrigues(Rnew,rvec\_new);}
+\DoxyCodeLine{01085\ \ \ \ \ Rodrigues(R\_exp,rvec\_exp);}
+\DoxyCodeLine{01086\ }
+\DoxyCodeLine{01087\ \ \ \ \ Mat\ t\_est=(tnew/norm(tnew))*norm(this-\/>T);}
+\DoxyCodeLine{01088\ }
+\DoxyCodeLine{01089\ \ \ \ \ Mat\ diff\_angles=rvec\_exp-\/rvec\_new;}
+\DoxyCodeLine{01090\ \ \ \ \ Mat\ diff\_tran=T\_exp-\/t\_est;}
+\DoxyCodeLine{01091\ }
+\DoxyCodeLine{01092\ \ \ \ \ std::cout\ <<\ \textcolor{stringliteral}{"{}[StereoCamera]\ Angles\ Differences:\ "{}}\ <<\ diff\_angles.at<\textcolor{keywordtype}{double}>(0,0)\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<}
+\DoxyCodeLine{01093\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ diff\_angles.at<\textcolor{keywordtype}{double}>(1,0)\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<}
+\DoxyCodeLine{01094\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ diff\_angles.at<\textcolor{keywordtype}{double}>(2,0)\ <<\ std::endl;}
+\DoxyCodeLine{01095\ }
+\DoxyCodeLine{01096\ \ \ \ \ std::cout\ <<\ \textcolor{stringliteral}{"{}[StereoCamera]\ Translation\ Differences:\ "{}}\ <<\ diff\_tran.at<\textcolor{keywordtype}{double}>(0,0)\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<}
+\DoxyCodeLine{01097\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ diff\_tran.at<\textcolor{keywordtype}{double}>(1,0)\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<}
+\DoxyCodeLine{01098\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ diff\_tran.at<\textcolor{keywordtype}{double}>(2,0)\ <<\ std::endl;}
+\DoxyCodeLine{01099\ }
+\DoxyCodeLine{01100\ }
+\DoxyCodeLine{01101\ }
+\DoxyCodeLine{01102\ \ \ \ \ \textcolor{comment}{//\ Magic\ numbers:\ rvec\_new\ are\ the\ rotation\ angles,\ only\ vergence\ (rvec\_new(1,0))\ is\ allowed\ to\ be\ large}}
+\DoxyCodeLine{01103\ \ \ \ \ \textcolor{comment}{//\ t\_est\ is\ the\ translation\ estimated,\ it\ can\ change\ a\ little\ bit\ when\ joint\ 4\ of\ the\ head\ is\ moving}}
+\DoxyCodeLine{01104\ \ \ \ \ \textcolor{keywordflow}{if}\ (fabs(diff\_angles.at<\textcolor{keywordtype}{double}>(0,0))<0.15\ \&\&\ fabs(diff\_angles.at<\textcolor{keywordtype}{double}>(1,0))<0.15\ \&\&\ fabs(diff\_angles.at<\textcolor{keywordtype}{double}>(2,0))<0.15\ \&\&}
+\DoxyCodeLine{01105\ \ \ \ \ \ \ \ \ \ \ \ \ fabs(diff\_tran.at<\textcolor{keywordtype}{double}>(0,0))<0.01\ \&\&\ fabs(diff\_tran.at<\textcolor{keywordtype}{double}>(1,0))<0.01\ \ \&\&\ fabs(diff\_tran.at<\textcolor{keywordtype}{double}>(2,0))<0.01)}
+\DoxyCodeLine{01106\ \ \ \ \ \{}
+\DoxyCodeLine{01107\ \ \ \ \ \ \ \ \ lock\_guard<mutex>\ lg(mtx);}
+\DoxyCodeLine{01108\ \ \ \ \ \ \ \ \ this-\/>R=Rnew;}
+\DoxyCodeLine{01109\ \ \ \ \ \ \ \ \ this-\/>T=t\_est;}
+\DoxyCodeLine{01110\ \ \ \ \ \ \ \ \ this-\/>updatePMatrix();}
+\DoxyCodeLine{01111\ \ \ \ \ \ \ \ \ this-\/>cameraChanged=\textcolor{keyword}{true};}
+\DoxyCodeLine{01112\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
+\DoxyCodeLine{01113\ \ \ \ \ \}}
+\DoxyCodeLine{01114\ \ \ \ \ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{01115\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{01116\ \}}
+
+\end{DoxyCode}
+
+
+References \mbox{\hyperlink{stereoCamera_8cpp_source_l01119}{chierality()}}.
+
+\index{StereoCamera@{StereoCamera}!estimateEssential@{estimateEssential}}
+\index{estimateEssential@{estimateEssential}!StereoCamera@{StereoCamera}}
+\doxysubsubsection{\texorpdfstring{estimateEssential()}{estimateEssential()}}
+{\footnotesize\ttfamily \label{classStereoCamera_ab2eded08bca185ac22cd6343cb4c85c8} 
+void Stereo\+Camera\+::estimate\+Essential (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+
+
+It estimates the essential matrix (3x3) E between two views. 
+
+The output is stored in the private member E. 
+
+Definition at line \mbox{\hyperlink{stereoCamera_8cpp_source_l00913}{913}} of file \mbox{\hyperlink{stereoCamera_8cpp_source}{stereo\+Camera.\+cpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00914\ \{}
+\DoxyCodeLine{00915\ \ \ \ \ this-\/>InliersL.clear();}
+\DoxyCodeLine{00916\ \ \ \ \ this-\/>InliersR.clear();}
+\DoxyCodeLine{00917\ }
+\DoxyCodeLine{00918\ \ \ \ \ \textcolor{keywordflow}{if}\ (this-\/>PointsL.size()<10\ ||\ this-\/>PointsL.size()<10\ )}
+\DoxyCodeLine{00919\ \ \ \ \ \{}
+\DoxyCodeLine{00920\ \ \ \ \ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}Not\ enough\ matches\ in\ memory!\ Run\ findMatch\ first!"{}}\ <<\ endl;}
+\DoxyCodeLine{00921\ \ \ \ \ \ \ \ \ this-\/>E=Mat(3,3,CV\_64FC1);}
+\DoxyCodeLine{00922\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{00923\ \ \ \ \ \}}
+\DoxyCodeLine{00924\ }
+\DoxyCodeLine{00925\ \ \ \ \ updateExpectedCameraMatrices();}
+\DoxyCodeLine{00926\ \ \ \ \ Mat\ F\_exp=FfromP(Pleft\_exp,Pright\_exp);}
+\DoxyCodeLine{00927\ }
+\DoxyCodeLine{00928\ \ \ \ \ vector<Point2f>\ filteredL;}
+\DoxyCodeLine{00929\ \ \ \ \ vector<Point2f>\ filteredR;}
+\DoxyCodeLine{00930\ }
+\DoxyCodeLine{00931\ \ \ \ \ std::cout\ <<\ \textcolor{stringliteral}{"{}[StereoCamera]\ "{}}\ <<\ PointsR.size()\ <<\ \textcolor{stringliteral}{"{}\ Matches\ Found."{}}\ <<\ std::endl;}
+\DoxyCodeLine{00932\ }
+\DoxyCodeLine{00933\ \ \ \ \ Mat\ pl=Mat(3,1,CV\_64FC1);}
+\DoxyCodeLine{00934\ \ \ \ \ Mat\ pr=Mat(3,1,CV\_64FC1);}
+\DoxyCodeLine{00935\ }
+\DoxyCodeLine{00936\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{size\_t}\ i=0;\ i<(int)\ PointsL.size();\ i++)}
+\DoxyCodeLine{00937\ \ \ \ \ \{}
+\DoxyCodeLine{00938\ \ \ \ \ \ \ \ \ pl.at<\textcolor{keywordtype}{double}>(0,0)=PointsL[i].x;}
+\DoxyCodeLine{00939\ \ \ \ \ \ \ \ \ pl.at<\textcolor{keywordtype}{double}>(1,0)=PointsL[i].y;}
+\DoxyCodeLine{00940\ \ \ \ \ \ \ \ \ pl.at<\textcolor{keywordtype}{double}>(2,0)=1;}
+\DoxyCodeLine{00941\ }
+\DoxyCodeLine{00942\ \ \ \ \ \ \ \ \ pr.at<\textcolor{keywordtype}{double}>(0,0)=PointsR[i].x;}
+\DoxyCodeLine{00943\ \ \ \ \ \ \ \ \ pr.at<\textcolor{keywordtype}{double}>(1,0)=PointsR[i].y;}
+\DoxyCodeLine{00944\ \ \ \ \ \ \ \ \ pr.at<\textcolor{keywordtype}{double}>(2,0)=1;}
+\DoxyCodeLine{00945\ }
+\DoxyCodeLine{00946\ \ \ \ \ \ \ \ \ Mat\ xrFxl=pr.t()*F\_exp*pl;}
+\DoxyCodeLine{00947\ \ \ \ \ \ \ \ \ Mat\ Fxl=F\_exp*pl;}
+\DoxyCodeLine{00948\ \ \ \ \ \ \ \ \ Mat\ Fxr=F\_exp.t()*pr;}
+\DoxyCodeLine{00949\ }
+\DoxyCodeLine{00950\ \ \ \ \ \ \ \ \ pow(xrFxl,2,xrFxl);}
+\DoxyCodeLine{00951\ }
+\DoxyCodeLine{00952\ \ \ \ \ \ \ \ \ pow(Fxl,2,Fxl);}
+\DoxyCodeLine{00953\ }
+\DoxyCodeLine{00954\ \ \ \ \ \ \ \ \ pow(Fxr,2,Fxr);}
+\DoxyCodeLine{00955\ }
+\DoxyCodeLine{00956\ \ \ \ \ \ \ \ \ Scalar\ den1,den2;}
+\DoxyCodeLine{00957\ \ \ \ \ \ \ \ \ den1=sum(Fxl);}
+\DoxyCodeLine{00958\ \ \ \ \ \ \ \ \ den2=sum(Fxr);}
+\DoxyCodeLine{00959\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ sampsonDistance=xrFxl.at<\textcolor{keywordtype}{double}>(0,0)/(den1.val[0]+den2.val[0]);}
+\DoxyCodeLine{00960\ }
+\DoxyCodeLine{00961\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (sampsonDistance<0.1)}
+\DoxyCodeLine{00962\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00963\ \ \ \ \ \ \ \ \ \ \ \ \ filteredL.push\_back(PointsL[i]);}
+\DoxyCodeLine{00964\ \ \ \ \ \ \ \ \ \ \ \ \ filteredR.push\_back(PointsR[i]);}
+\DoxyCodeLine{00965\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00966\ \ \ \ \ \}}
+\DoxyCodeLine{00967\ }
+\DoxyCodeLine{00968\ \ \ \ \ std::cout\ <<\ \textcolor{stringliteral}{"{}[StereoCamera]\ "{}}\ <<\ filteredL.size()\ <<\ \textcolor{stringliteral}{"{}\ Matches\ Left\ After\ Kinematics\ Filtering."{}}\ <<\ std::endl;}
+\DoxyCodeLine{00969\ }
+\DoxyCodeLine{00970\ \ \ \ \ vector<uchar>\ status;}
+\DoxyCodeLine{00971\ \ \ \ \ this-\/>F=findFundamentalMat(Mat(filteredL),\ Mat(filteredR),\ status,\ cv::FM\_8POINT,\ 1,\ 0.999);}
+\DoxyCodeLine{00972\ }
+\DoxyCodeLine{00973\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{size\_t}\ i=0;\ i<(int)\ filteredL.size();\ i++)}
+\DoxyCodeLine{00974\ \ \ \ \ \{}
+\DoxyCodeLine{00975\ \ \ \ \ \ \ \ \ pl.at<\textcolor{keywordtype}{double}>(0,0)=filteredL[i].x;}
+\DoxyCodeLine{00976\ \ \ \ \ \ \ \ \ pl.at<\textcolor{keywordtype}{double}>(1,0)=filteredL[i].y;}
+\DoxyCodeLine{00977\ \ \ \ \ \ \ \ \ pl.at<\textcolor{keywordtype}{double}>(2,0)=1;}
+\DoxyCodeLine{00978\ }
+\DoxyCodeLine{00979\ \ \ \ \ \ \ \ \ pr.at<\textcolor{keywordtype}{double}>(0,0)=filteredR[i].x;}
+\DoxyCodeLine{00980\ \ \ \ \ \ \ \ \ pr.at<\textcolor{keywordtype}{double}>(1,0)=filteredR[i].y;}
+\DoxyCodeLine{00981\ \ \ \ \ \ \ \ \ pr.at<\textcolor{keywordtype}{double}>(2,0)=1;}
+\DoxyCodeLine{00982\ }
+\DoxyCodeLine{00983\ \ \ \ \ \ \ \ \ Mat\ xrFxl=pr.t()*F*pl;}
+\DoxyCodeLine{00984\ \ \ \ \ \ \ \ \ Mat\ Fxl=F*pl;}
+\DoxyCodeLine{00985\ \ \ \ \ \ \ \ \ Mat\ Fxr=F.t()*pr;}
+\DoxyCodeLine{00986\ }
+\DoxyCodeLine{00987\ \ \ \ \ \ \ \ \ pow(xrFxl,2,xrFxl);}
+\DoxyCodeLine{00988\ \ \ \ \ \ \ \ \ pow(Fxl,2,Fxl);}
+\DoxyCodeLine{00989\ \ \ \ \ \ \ \ \ pow(Fxr,2,Fxr);}
+\DoxyCodeLine{00990\ }
+\DoxyCodeLine{00991\ \ \ \ \ \ \ \ \ Scalar\ den1,den2;}
+\DoxyCodeLine{00992\ \ \ \ \ \ \ \ \ den1=sum(Fxl);}
+\DoxyCodeLine{00993\ \ \ \ \ \ \ \ \ den2=sum(Fxr);}
+\DoxyCodeLine{00994\ }
+\DoxyCodeLine{00995\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (status[i]==1\ \&\&\ xrFxl.at<\textcolor{keywordtype}{double}>(0,0)<0.001)}
+\DoxyCodeLine{00996\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00997\ \ \ \ \ \ \ \ \ \ \ \ \ InliersL.push\_back(filteredL[i]);}
+\DoxyCodeLine{00998\ \ \ \ \ \ \ \ \ \ \ \ \ InliersR.push\_back(filteredR[i]);}
+\DoxyCodeLine{00999\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01000\ \ \ \ \ \}}
+\DoxyCodeLine{01001\ }
+\DoxyCodeLine{01002\ \ \ \ \ std::cout\ <<\ \textcolor{stringliteral}{"{}[StereoCamera]\ "{}}\ <<\ InliersL.size()\ <<\ \textcolor{stringliteral}{"{}\ Matches\ Left\ After\ RANSAC\ Filtering."{}}\ <<\ std::endl;}
+\DoxyCodeLine{01003\ }
+\DoxyCodeLine{01004\ \ \ \ \ \textcolor{keywordflow}{if}\ (this-\/>InliersL.size()<10\ ||\ this-\/>InliersR.size()<10\ )}
+\DoxyCodeLine{01005\ \ \ \ \ \{}
+\DoxyCodeLine{01006\ \ \ \ \ \ \ \ \ InliersL.clear();}
+\DoxyCodeLine{01007\ \ \ \ \ \ \ \ \ InliersR.clear();}
+\DoxyCodeLine{01008\ \ \ \ \ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}Not\ enough\ matches\ in\ memory!\ Run\ findMatch\ first!"{}}\ <<\ endl;}
+\DoxyCodeLine{01009\ \ \ \ \ \ \ \ \ this-\/>E=Mat(3,3,CV\_64FC1);}
+\DoxyCodeLine{01010\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{01011\ \ \ \ \ \}}
+\DoxyCodeLine{01012\ }
+\DoxyCodeLine{01013\ \ \ \ \ this-\/>F=findFundamentalMat(Mat(InliersL),\ Mat(InliersR),status,\ cv::FM\_8POINT,\ 1,\ 0.999);}
+\DoxyCodeLine{01014\ \ \ \ \ this-\/>E=this-\/>Kright.t()*this-\/>F*this-\/>Kleft;}
+\DoxyCodeLine{01015\ }
+\DoxyCodeLine{01016\ \}}
+
+\end{DoxyCode}
+
+
+References \mbox{\hyperlink{stereoCamera_8cpp_source_l00838}{Ffrom\+P()}}.
+
+\index{StereoCamera@{StereoCamera}!FfromP@{FfromP}}
+\index{FfromP@{FfromP}!StereoCamera@{StereoCamera}}
+\doxysubsubsection{\texorpdfstring{FfromP()}{FfromP()}}
+{\footnotesize\ttfamily \label{classStereoCamera_a3fe4e87322f8644cd21ce06e8522c815} 
+Mat Stereo\+Camera\+::\+FfromP (\begin{DoxyParamCaption}\item[{Mat \&}]{P1}{, }\item[{Mat \&}]{P2}{}\end{DoxyParamCaption})}
+
+
+
+The function computes the fundamental matrix starting from known camera matrices. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em P1} & a 3x4 matrix representing the camera matrix of the left view. \\
+\hline
+{\em P2} & a 3x4 matrix representing the camera matrix of the right view. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+a 3x3 matrix representing the fundamental matrix. 
+\end{DoxyReturn}
+
+
+Definition at line \mbox{\hyperlink{stereoCamera_8cpp_source_l00838}{838}} of file \mbox{\hyperlink{stereoCamera_8cpp_source}{stereo\+Camera.\+cpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00839\ \{}
+\DoxyCodeLine{00840\ \ \ \ \ Mat\ F\_true(3,3,CV\_64FC1);}
+\DoxyCodeLine{00841\ }
+\DoxyCodeLine{00842\ \ \ \ \ Mat\ X1(2,4,CV\_64FC1);}
+\DoxyCodeLine{00843\ \ \ \ \ Mat\ X2(2,4,CV\_64FC1);}
+\DoxyCodeLine{00844\ \ \ \ \ Mat\ X3(2,4,CV\_64FC1);}
+\DoxyCodeLine{00845\ }
+\DoxyCodeLine{00846\ \ \ \ \ Mat\ Y1(2,4,CV\_64FC1);}
+\DoxyCodeLine{00847\ \ \ \ \ Mat\ Y2(2,4,CV\_64FC1);}
+\DoxyCodeLine{00848\ \ \ \ \ Mat\ Y3(2,4,CV\_64FC1);}
+\DoxyCodeLine{00849\ }
+\DoxyCodeLine{00850\ }
+\DoxyCodeLine{00851\ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ i=0;\ i<P1.rows;\ i++)}
+\DoxyCodeLine{00852\ \ \ \ \ \{}
+\DoxyCodeLine{00853\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ j=0;\ j<P1.cols;\ j++)}
+\DoxyCodeLine{00854\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00855\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(i==0)}
+\DoxyCodeLine{00856\ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00857\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ X2.at<\textcolor{keywordtype}{double}>(1,j)=\ P1.at<\textcolor{keywordtype}{double}>(i,j);}
+\DoxyCodeLine{00858\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ X3.at<\textcolor{keywordtype}{double}>(0,j)=\ P1.at<\textcolor{keywordtype}{double}>(i,j);}
+\DoxyCodeLine{00859\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Y2.at<\textcolor{keywordtype}{double}>(1,j)=\ P2.at<\textcolor{keywordtype}{double}>(i,j);}
+\DoxyCodeLine{00860\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Y3.at<\textcolor{keywordtype}{double}>(0,j)=\ P2.at<\textcolor{keywordtype}{double}>(i,j);}
+\DoxyCodeLine{00861\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00862\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(i==1)}
+\DoxyCodeLine{00863\ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00864\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ X1.at<\textcolor{keywordtype}{double}>(0,j)=\ P1.at<\textcolor{keywordtype}{double}>(i,j);}
+\DoxyCodeLine{00865\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ X3.at<\textcolor{keywordtype}{double}>(1,j)=\ P1.at<\textcolor{keywordtype}{double}>(i,j);}
+\DoxyCodeLine{00866\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Y1.at<\textcolor{keywordtype}{double}>(0,j)=\ P2.at<\textcolor{keywordtype}{double}>(i,j);}
+\DoxyCodeLine{00867\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Y3.at<\textcolor{keywordtype}{double}>(1,j)=\ P2.at<\textcolor{keywordtype}{double}>(i,j);}
+\DoxyCodeLine{00868\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00869\ }
+\DoxyCodeLine{00870\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(i==2)}
+\DoxyCodeLine{00871\ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00872\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ X1.at<\textcolor{keywordtype}{double}>(1,j)=\ P1.at<\textcolor{keywordtype}{double}>(i,j);}
+\DoxyCodeLine{00873\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ X2.at<\textcolor{keywordtype}{double}>(0,j)=\ P1.at<\textcolor{keywordtype}{double}>(i,j);}
+\DoxyCodeLine{00874\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Y1.at<\textcolor{keywordtype}{double}>(1,j)=\ P2.at<\textcolor{keywordtype}{double}>(i,j);}
+\DoxyCodeLine{00875\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Y2.at<\textcolor{keywordtype}{double}>(0,j)=\ P2.at<\textcolor{keywordtype}{double}>(i,j);}
+\DoxyCodeLine{00876\ }
+\DoxyCodeLine{00877\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00878\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00879\ \ \ \ \ \}}
+\DoxyCodeLine{00880\ }
+\DoxyCodeLine{00881\ }
+\DoxyCodeLine{00882\ \ \ \ \ std::vector<Mat>\ MatX;}
+\DoxyCodeLine{00883\ \ \ \ \ std::vector<Mat>\ MatY;}
+\DoxyCodeLine{00884\ }
+\DoxyCodeLine{00885\ \ \ \ \ MatX.push\_back(X1);}
+\DoxyCodeLine{00886\ \ \ \ \ MatX.push\_back(X2);}
+\DoxyCodeLine{00887\ \ \ \ \ MatX.push\_back(X3);}
+\DoxyCodeLine{00888\ }
+\DoxyCodeLine{00889\ \ \ \ \ MatY.push\_back(Y1);}
+\DoxyCodeLine{00890\ \ \ \ \ MatY.push\_back(Y2);}
+\DoxyCodeLine{00891\ \ \ \ \ MatY.push\_back(Y3);}
+\DoxyCodeLine{00892\ }
+\DoxyCodeLine{00893\ }
+\DoxyCodeLine{00894\ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ i=0;\ i<F\_true.rows;\ i++)}
+\DoxyCodeLine{00895\ \ \ \ \ \{}
+\DoxyCodeLine{00896\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ j=0;\ j<F\_true.cols;\ j++)}
+\DoxyCodeLine{00897\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00898\ \ \ \ \ \ \ \ \ \ \ \ \ Mat\ X=MatX[i];}
+\DoxyCodeLine{00899\ \ \ \ \ \ \ \ \ \ \ \ \ Mat\ Y=MatY[j];}
+\DoxyCodeLine{00900\ }
+\DoxyCodeLine{00901\ \ \ \ \ \ \ \ \ \ \ \ \ Mat\ concatenated;}
+\DoxyCodeLine{00902\ }
+\DoxyCodeLine{00903\ \ \ \ \ \ \ \ \ \ \ \ \ cv::vconcat(X,Y,concatenated);}
+\DoxyCodeLine{00904\ }
+\DoxyCodeLine{00905\ \ \ \ \ \ \ \ \ \ \ \ \ F\_true.at<\textcolor{keywordtype}{double}>(j,i)=cv::determinant(concatenated);}
+\DoxyCodeLine{00906\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00907\ \ \ \ \ \}}
+\DoxyCodeLine{00908\ }
+\DoxyCodeLine{00909\ \ \ \ \ \textcolor{keywordflow}{return}\ F\_true;}
+\DoxyCodeLine{00910\ \}}
+
+\end{DoxyCode}
+
+
+Referenced by \mbox{\hyperlink{stereoCamera_8cpp_source_l00913}{estimate\+Essential()}}.
+
+\index{StereoCamera@{StereoCamera}!findMatch@{findMatch}}
+\index{findMatch@{findMatch}!StereoCamera@{StereoCamera}}
+\doxysubsubsection{\texorpdfstring{findMatch()}{findMatch()}}
+{\footnotesize\ttfamily \label{classStereoCamera_aeb1cf4e41058cd70c7df6b8c2511548d} 
+Mat Stereo\+Camera\+::find\+Match (\begin{DoxyParamCaption}\item[{bool}]{visualize}{ = {\ttfamily false}, }\item[{double}]{displacement}{ = {\ttfamily 20.0}, }\item[{double}]{radius}{ = {\ttfamily 200.0}}\end{DoxyParamCaption})}
+
+
+
+It finds matches between two images. 
+
+SIFT detector and descriptor is used. \begin{DoxyNote}{Note}
+Run set\+Images and indistort\+Images methods before using this method. 
+\end{DoxyNote}
+
+\begin{DoxyParams}{Parameters}
+{\em visualize} & true if you want to visualize matches between images \\
+\hline
+{\em displacement} & maximum pixel displacement between first and second camera \\
+\hline
+{\em radius} & maximum radius between the first candidate match and the second one \\
+\hline
+\end{DoxyParams}
+
+
+Definition at line \mbox{\hyperlink{stereoCamera_8cpp_source_l00713}{713}} of file \mbox{\hyperlink{stereoCamera_8cpp_source}{stereo\+Camera.\+cpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00714\ \{}
+\DoxyCodeLine{00715\ \ \ \ \ \textcolor{keywordflow}{if}\ (this-\/>imleftund.empty()\ ||\ this-\/>imrightund.empty())}
+\DoxyCodeLine{00716\ \ \ \ \ \{}
+\DoxyCodeLine{00717\ \ \ \ \ \ \ \ \ imleftund=imleft;}
+\DoxyCodeLine{00718\ \ \ \ \ \ \ \ \ imrightund=imright;}
+\DoxyCodeLine{00719\ \ \ \ \ \}}
+\DoxyCodeLine{00720\ }
+\DoxyCodeLine{00721\ \ \ \ \ this-\/>PointsL.clear();}
+\DoxyCodeLine{00722\ \ \ \ \ this-\/>PointsR.clear();}
+\DoxyCodeLine{00723\ }
+\DoxyCodeLine{00724\ \ \ \ \ this-\/>InliersL.clear();}
+\DoxyCodeLine{00725\ \ \ \ \ this-\/>InliersR.clear();}
+\DoxyCodeLine{00726\ }
+\DoxyCodeLine{00727\ \ \ \ \ Mat\ grayleft(imleftund.rows,imleftund.cols,\ CV\_8UC1);}
+\DoxyCodeLine{00728\ \ \ \ \ imleftund.convertTo(grayleft,CV\_8UC1);}
+\DoxyCodeLine{00729\ }
+\DoxyCodeLine{00730\ \ \ \ \ Mat\ grayright(imrightund.rows,imrightund.cols,CV\_8UC1);}
+\DoxyCodeLine{00731\ \ \ \ \ imrightund.convertTo(grayright,CV\_8UC1);}
+\DoxyCodeLine{00732\ }
+\DoxyCodeLine{00733\ \ \ \ \ vector<KeyPoint>\ keypoints1,keypoints2;}
+\DoxyCodeLine{00734\ \ \ \ \ Mat\ descriptors1,descriptors2;}
+\DoxyCodeLine{00735\ }
+\DoxyCodeLine{00736\ \textcolor{preprocessor}{\#if\ CV\_VERSION\_MAJOR\ >\ 4\ ||\ CV\_VERSION\_MINOR\ >=\ 4}}
+\DoxyCodeLine{00737\ \ \ \ \ Ptr<cv::SIFT>\ sift\ =\ cv::SIFT::create();}
+\DoxyCodeLine{00738\ \textcolor{preprocessor}{\#else}}
+\DoxyCodeLine{00739\ \ \ \ \ Ptr<cv::xfeatures2d::SIFT>\ sift\ =\ cv::xfeatures2d::SIFT::create();}
+\DoxyCodeLine{00740\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00741\ \ \ \ \ sift-\/>detectAndCompute(grayleft,\ cv::noArray(),\ keypoints1,\ descriptors1);}
+\DoxyCodeLine{00742\ \ \ \ \ sift-\/>detectAndCompute(grayright,\ cv::noArray(),\ keypoints2,\ descriptors2);}
+\DoxyCodeLine{00743\ \ \ \ \ }
+\DoxyCodeLine{00744\ \ \ \ \ cv::BFMatcher\ descriptorMatcher;}
+\DoxyCodeLine{00745\ \ \ \ \ vector<DMatch>\ filteredMatches;}
+\DoxyCodeLine{00746\ \ \ \ \ crossCheckMatching(descriptorMatcher,descriptors1,descriptors2,filteredMatches,radius);}
+\DoxyCodeLine{00747\ }
+\DoxyCodeLine{00748\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{size\_t}\ i=0;\ i<filteredMatches.size();\ i++)}
+\DoxyCodeLine{00749\ \ \ \ \ \{}
+\DoxyCodeLine{00750\ \ \ \ \ \ \ \ \ Point2f\ pointL=keypoints1[filteredMatches[i].queryIdx].pt;}
+\DoxyCodeLine{00751\ \ \ \ \ \ \ \ \ Point2f\ pointR=keypoints2[filteredMatches[i].trainIdx].pt;}
+\DoxyCodeLine{00752\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (fabs(pointL.y-\/pointR.y)<displacement)}
+\DoxyCodeLine{00753\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00754\ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>PointsR.push\_back(pointR);}
+\DoxyCodeLine{00755\ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>PointsL.push\_back(pointL);}
+\DoxyCodeLine{00756\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00757\ \ \ \ \ \}}
+\DoxyCodeLine{00758\ }
+\DoxyCodeLine{00759\ \ \ \ \ Mat\ matchImg;}
+\DoxyCodeLine{00760\ \ \ \ \ \textcolor{keywordflow}{if}\ (visualize)}
+\DoxyCodeLine{00761\ \ \ \ \ \ \ \ \ cv::drawMatches(this-\/>imleftund,keypoints1,this-\/>imrightund,keypoints2,}
+\DoxyCodeLine{00762\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ filteredMatches,matchImg,Scalar(0,0,255,0),Scalar(0,0,255,0));}
+\DoxyCodeLine{00763\ }
+\DoxyCodeLine{00764\ \ \ \ \ \textcolor{keywordflow}{return}\ matchImg;}
+\DoxyCodeLine{00765\ \}}
+
+\end{DoxyCode}
+\index{StereoCamera@{StereoCamera}!fromRectifiedToOriginal@{fromRectifiedToOriginal}}
+\index{fromRectifiedToOriginal@{fromRectifiedToOriginal}!StereoCamera@{StereoCamera}}
+\doxysubsubsection{\texorpdfstring{fromRectifiedToOriginal()}{fromRectifiedToOriginal()}}
+{\footnotesize\ttfamily \label{classStereoCamera_a3d8fde0cbd4604085b883f22cc606c01} 
+Point2f Stereo\+Camera\+::from\+Rectified\+To\+Original (\begin{DoxyParamCaption}\item[{int}]{u}{, }\item[{int}]{v}{, }\item[{int}]{camera}{}\end{DoxyParamCaption})}
+
+
+
+Given the u,v pixel coordinates in the rectified image the method returns the position of the pixel in the non-\/rectified frame. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em u} & the x pixel coordinate in the rectified image. \\
+\hline
+{\em v} & the y pixel coordinate in the rectified image. \\
+\hline
+{\em cam} & cam=1 for left image, cam=2 for right image. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+the pixel position in the non-\/rectified image. 
+\end{DoxyReturn}
+
+
+Definition at line \mbox{\hyperlink{stereoCamera_8cpp_source_l00685}{685}} of file \mbox{\hyperlink{stereoCamera_8cpp_source}{stereo\+Camera.\+cpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00686\ \{}
+\DoxyCodeLine{00687\ \ \ \ \ cv::Point2f\ originalPoint;}
+\DoxyCodeLine{00688\ }
+\DoxyCodeLine{00689\ }
+\DoxyCodeLine{00690\ \ \ \ \ \textcolor{keywordflow}{if}(u>=map11.rows\ ||\ u<0\ ||\ v>=map12.cols\ ||\ v<\ 0)}
+\DoxyCodeLine{00691\ \ \ \ \ \{}
+\DoxyCodeLine{00692\ \ \ \ \ \ \ \ \ originalPoint.x=0;}
+\DoxyCodeLine{00693\ \ \ \ \ \ \ \ \ originalPoint.y=0;}
+\DoxyCodeLine{00694\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ originalPoint;}
+\DoxyCodeLine{00695\ \ \ \ \ \}}
+\DoxyCodeLine{00696\ \ \ \ \ \textcolor{keywordflow}{if}(camera==LEFT)}
+\DoxyCodeLine{00697\ \ \ \ \ \{}
+\DoxyCodeLine{00698\ \ \ \ \ \ \ \ \ originalPoint.x=map11.ptr<\textcolor{keywordtype}{float}>(v)[u];}
+\DoxyCodeLine{00699\ \ \ \ \ \ \ \ \ originalPoint.y=map12.ptr<\textcolor{keywordtype}{float}>(v)[u];}
+\DoxyCodeLine{00700\ \ \ \ \ \}}
+\DoxyCodeLine{00701\ \ \ \ \ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{00702\ \ \ \ \ \{}
+\DoxyCodeLine{00703\ \ \ \ \ \ \ \ \ originalPoint.x=map21.ptr<\textcolor{keywordtype}{float}>(v)[u];}
+\DoxyCodeLine{00704\ \ \ \ \ \ \ \ \ originalPoint.y=map22.ptr<\textcolor{keywordtype}{float}>(v)[u];}
+\DoxyCodeLine{00705\ \ \ \ \ \}}
+\DoxyCodeLine{00706\ }
+\DoxyCodeLine{00707\ }
+\DoxyCodeLine{00708\ \ \ \ \ \textcolor{keywordflow}{return}\ originalPoint;}
+\DoxyCodeLine{00709\ }
+\DoxyCodeLine{00710\ \}}
+
+\end{DoxyCode}
+\index{StereoCamera@{StereoCamera}!getDisparity@{getDisparity}}
+\index{getDisparity@{getDisparity}!StereoCamera@{StereoCamera}}
+\doxysubsubsection{\texorpdfstring{getDisparity()}{getDisparity()}}
+{\footnotesize\ttfamily \label{classStereoCamera_a74adec3c305b13df4757e105cd72a7db} 
+const Mat \& Stereo\+Camera\+::get\+Disparity (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const}
+
+
+
+It returns the disparity image. 
+
+\begin{DoxyReturn}{Returns}
+the disparity image computed via \doxylink{classStereoCamera_a79e986f2970bb2c5b5acd1ede65984aa}{compute\+Disparity()}. The image is 8 bit unsigned. 
+\end{DoxyReturn}
+
+
+Definition at line \mbox{\hyperlink{stereoCamera_8cpp_source_l00513}{513}} of file \mbox{\hyperlink{stereoCamera_8cpp_source}{stereo\+Camera.\+cpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00513\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00514\ \ \ \ \ \textcolor{keywordflow}{return}\ this-\/>Disparity;}
+\DoxyCodeLine{00515\ \}}
+
+\end{DoxyCode}
+\index{StereoCamera@{StereoCamera}!getDisparity16@{getDisparity16}}
+\index{getDisparity16@{getDisparity16}!StereoCamera@{StereoCamera}}
+\doxysubsubsection{\texorpdfstring{getDisparity16()}{getDisparity16()}}
+{\footnotesize\ttfamily \label{classStereoCamera_a4a6e408446750224499ed9ecdc51629e} 
+const Mat \& Stereo\+Camera\+::get\+Disparity16 (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const}
+
+
+
+It returns the disparity image. 
+
+\begin{DoxyReturn}{Returns}
+the disparity image computed via \doxylink{classStereoCamera_a79e986f2970bb2c5b5acd1ede65984aa}{compute\+Disparity()}. The image is 16 bit signed. 
+\end{DoxyReturn}
+
+
+Definition at line \mbox{\hyperlink{stereoCamera_8cpp_source_l00518}{518}} of file \mbox{\hyperlink{stereoCamera_8cpp_source}{stereo\+Camera.\+cpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00518\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00519\ \ \ \ \ \textcolor{keywordflow}{return}\ this-\/>Disparity16;}
+\DoxyCodeLine{00520\ \}}
+
+\end{DoxyCode}
+
+
+Referenced by \mbox{\hyperlink{stereoCamera_8cpp_source_l01902}{metric\+Triangulation()}}, and \mbox{\hyperlink{stereoCamera_8cpp_source_l01977}{metric\+Triangulation()}}.
+
+\index{StereoCamera@{StereoCamera}!getDistCoeffLeft@{getDistCoeffLeft}}
+\index{getDistCoeffLeft@{getDistCoeffLeft}!StereoCamera@{StereoCamera}}
+\doxysubsubsection{\texorpdfstring{getDistCoeffLeft()}{getDistCoeffLeft()}}
+{\footnotesize\ttfamily \label{classStereoCamera_af9e52f941837f0db26d150d0ca4ff3bc} 
+const Mat \& Stereo\+Camera\+::get\+Dist\+Coeff\+Left (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const}
+
+
+
+It returns the 5x1 left distortion coefficients. 
+
+\begin{DoxyReturn}{Returns}
+5x1 left distortion coefficients. 
+\end{DoxyReturn}
+
+
+Definition at line \mbox{\hyperlink{stereoCamera_8cpp_source_l02229}{2229}} of file \mbox{\hyperlink{stereoCamera_8cpp_source}{stereo\+Camera.\+cpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{02230\ \{}
+\DoxyCodeLine{02231\ \ \ \ \ \textcolor{keywordflow}{return}\ this-\/>DistL;}
+\DoxyCodeLine{02232\ \}}
+
+\end{DoxyCode}
+\index{StereoCamera@{StereoCamera}!getDistCoeffRight@{getDistCoeffRight}}
+\index{getDistCoeffRight@{getDistCoeffRight}!StereoCamera@{StereoCamera}}
+\doxysubsubsection{\texorpdfstring{getDistCoeffRight()}{getDistCoeffRight()}}
+{\footnotesize\ttfamily \label{classStereoCamera_a589ca8eb4ebfc4377589a77bb15b85b7} 
+const Mat \& Stereo\+Camera\+::get\+Dist\+Coeff\+Right (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const}
+
+
+
+It returns the 5x1 right distortion coefficients. 
+
+\begin{DoxyReturn}{Returns}
+5x1 right distortion coefficients. 
+\end{DoxyReturn}
+
+
+Definition at line \mbox{\hyperlink{stereoCamera_8cpp_source_l02235}{2235}} of file \mbox{\hyperlink{stereoCamera_8cpp_source}{stereo\+Camera.\+cpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{02236\ \{}
+\DoxyCodeLine{02237\ \ \ \ \ \textcolor{keywordflow}{return}\ this-\/>DistR;}
+\DoxyCodeLine{02238\ \}}
+
+\end{DoxyCode}
+\index{StereoCamera@{StereoCamera}!getDistortedPixel@{getDistortedPixel}}
+\index{getDistortedPixel@{getDistortedPixel}!StereoCamera@{StereoCamera}}
+\doxysubsubsection{\texorpdfstring{getDistortedPixel()}{getDistortedPixel()}}
+{\footnotesize\ttfamily \label{classStereoCamera_af64550bb8a7a665930dee5eea87b7e47} 
+Point2f Stereo\+Camera\+::get\+Distorted\+Pixel (\begin{DoxyParamCaption}\item[{int}]{u}{, }\item[{int}]{v}{, }\item[{int}]{cam}{ = {\ttfamily 1}}\end{DoxyParamCaption})}
+
+
+
+Given the u,v pixel coordinates in the undistorted image the method returns the original position of the pixel in the distorted frame. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em u} & the x pixel coordinate in the undistorted image. \\
+\hline
+{\em v} & the y pixel coordinate in the undistorted image. \\
+\hline
+{\em cam} & cam=1 for left image, cam=2 for right image. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+the pixel position in the distorted image. 
+\end{DoxyReturn}
+
+
+Definition at line \mbox{\hyperlink{stereoCamera_8cpp_source_l02251}{2251}} of file \mbox{\hyperlink{stereoCamera_8cpp_source}{stereo\+Camera.\+cpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{02252\ \{}
+\DoxyCodeLine{02253\ \ \ \ \ Point2f\ distortedPixel;}
+\DoxyCodeLine{02254\ \ \ \ \ Mat\ MapperX,MapperY;}
+\DoxyCodeLine{02255\ }
+\DoxyCodeLine{02256\ \ \ \ \ \textcolor{keywordflow}{if}(cam==LEFT)}
+\DoxyCodeLine{02257\ \ \ \ \ \{}
+\DoxyCodeLine{02258\ \ \ \ \ \ \ \ \ MapperX=mapxL;}
+\DoxyCodeLine{02259\ \ \ \ \ \ \ \ \ MapperY=mapyL;}
+\DoxyCodeLine{02260\ \ \ \ \ \}}
+\DoxyCodeLine{02261\ \ \ \ \ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{02262\ \ \ \ \ \{}
+\DoxyCodeLine{02263\ \ \ \ \ \ \ \ \ MapperX=mapxR;}
+\DoxyCodeLine{02264\ \ \ \ \ \ \ \ \ MapperY=mapyR;}
+\DoxyCodeLine{02265\ \ \ \ \ \}}
+\DoxyCodeLine{02266\ \ \ \ \ distortedPixel.x=MapperX.ptr<\textcolor{keywordtype}{float}>(v)[u];}
+\DoxyCodeLine{02267\ \ \ \ \ distortedPixel.y=MapperY.ptr<\textcolor{keywordtype}{float}>(v)[u];}
+\DoxyCodeLine{02268\ }
+\DoxyCodeLine{02269\ \ \ \ \ \textcolor{keywordflow}{return}\ distortedPixel;}
+\DoxyCodeLine{02270\ \}}
+
+\end{DoxyCode}
+\index{StereoCamera@{StereoCamera}!getFundamental@{getFundamental}}
+\index{getFundamental@{getFundamental}!StereoCamera@{StereoCamera}}
+\doxysubsubsection{\texorpdfstring{getFundamental()}{getFundamental()}}
+{\footnotesize\ttfamily \label{classStereoCamera_ab02e0869a054fe23d2b56def81a1a947} 
+const Mat \& Stereo\+Camera\+::get\+Fundamental (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const}
+
+
+
+It returns the 3x3 fundamental matrix. 
+
+\begin{DoxyReturn}{Returns}
+3x3 fundamental matrix. 
+\end{DoxyReturn}
+
+
+Definition at line \mbox{\hyperlink{stereoCamera_8cpp_source_l01443}{1443}} of file \mbox{\hyperlink{stereoCamera_8cpp_source}{stereo\+Camera.\+cpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{01443\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{01444\ \ \ \ \ \textcolor{keywordflow}{return}\ this-\/>F;}
+\DoxyCodeLine{01445\ \}}
+
+\end{DoxyCode}
+\index{StereoCamera@{StereoCamera}!getImLeft@{getImLeft}}
+\index{getImLeft@{getImLeft}!StereoCamera@{StereoCamera}}
+\doxysubsubsection{\texorpdfstring{getImLeft()}{getImLeft()}}
+{\footnotesize\ttfamily \label{classStereoCamera_ac0cb76a6994bd7ab915cb02d83cf8f8e} 
+const Mat \& Stereo\+Camera\+::get\+Im\+Left (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const}
+
+
+
+It returns the left (first) image. 
+
+\begin{DoxyReturn}{Returns}
+the left (first) image. 
+\end{DoxyReturn}
+
+
+Definition at line \mbox{\hyperlink{stereoCamera_8cpp_source_l00503}{503}} of file \mbox{\hyperlink{stereoCamera_8cpp_source}{stereo\+Camera.\+cpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00503\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00504\ \ \ \ \ \textcolor{keywordflow}{return}\ this-\/>imleft;}
+\DoxyCodeLine{00505\ \}}
+
+\end{DoxyCode}
+
+
+Referenced by \mbox{\hyperlink{stereoCamera_8cpp_source_l02383}{update\+Mappings()}}.
+
+\index{StereoCamera@{StereoCamera}!getImLeftUnd@{getImLeftUnd}}
+\index{getImLeftUnd@{getImLeftUnd}!StereoCamera@{StereoCamera}}
+\doxysubsubsection{\texorpdfstring{getImLeftUnd()}{getImLeftUnd()}}
+{\footnotesize\ttfamily \label{classStereoCamera_a52ba4f0331f3690ca0f983b10bd0c783} 
+const Mat \& Stereo\+Camera\+::get\+Im\+Left\+Und (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const}
+
+
+
+It returns the left undistorted image. 
+
+\begin{DoxyReturn}{Returns}
+the left undistorted image. 
+\end{DoxyReturn}
+
+
+Definition at line \mbox{\hyperlink{stereoCamera_8cpp_source_l01438}{1438}} of file \mbox{\hyperlink{stereoCamera_8cpp_source}{stereo\+Camera.\+cpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{01438\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{01439\ \ \ \ \ \textcolor{keywordflow}{return}\ this-\/>imleftund;}
+\DoxyCodeLine{01440\ \}}
+
+\end{DoxyCode}
+\index{StereoCamera@{StereoCamera}!getImRight@{getImRight}}
+\index{getImRight@{getImRight}!StereoCamera@{StereoCamera}}
+\doxysubsubsection{\texorpdfstring{getImRight()}{getImRight()}}
+{\footnotesize\ttfamily \label{classStereoCamera_ac7930aa4fa0681246e74c08cf4b1079b} 
+const Mat \& Stereo\+Camera\+::get\+Im\+Right (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const}
+
+
+
+It returns the right (second) image. 
+
+\begin{DoxyReturn}{Returns}
+the right (second) image. 
+\end{DoxyReturn}
+
+
+Definition at line \mbox{\hyperlink{stereoCamera_8cpp_source_l00508}{508}} of file \mbox{\hyperlink{stereoCamera_8cpp_source}{stereo\+Camera.\+cpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00508\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00509\ \ \ \ \ \textcolor{keywordflow}{return}\ this-\/>imright;}
+\DoxyCodeLine{00510\ \}}
+
+\end{DoxyCode}
+\index{StereoCamera@{StereoCamera}!getImRightUnd@{getImRightUnd}}
+\index{getImRightUnd@{getImRightUnd}!StereoCamera@{StereoCamera}}
+\doxysubsubsection{\texorpdfstring{getImRightUnd()}{getImRightUnd()}}
+{\footnotesize\ttfamily \label{classStereoCamera_a19009c20003a5c7e957a4b3c34913fe9} 
+const Mat \& Stereo\+Camera\+::get\+Im\+Right\+Und (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const}
+
+
+
+It returns the right undistorted image. 
+
+\begin{DoxyReturn}{Returns}
+the right undistorted image. 
+\end{DoxyReturn}
+
+
+Definition at line \mbox{\hyperlink{stereoCamera_8cpp_source_l01448}{1448}} of file \mbox{\hyperlink{stereoCamera_8cpp_source}{stereo\+Camera.\+cpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{01448\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{01449\ \ \ \ \ \textcolor{keywordflow}{return}\ this-\/>imrightund;}
+\DoxyCodeLine{01450\ \}}
+
+\end{DoxyCode}
+\index{StereoCamera@{StereoCamera}!getKleft@{getKleft}}
+\index{getKleft@{getKleft}!StereoCamera@{StereoCamera}}
+\doxysubsubsection{\texorpdfstring{getKleft()}{getKleft()}}
+{\footnotesize\ttfamily \label{classStereoCamera_a932e0ebd63c3e9a93b33c1846459aadc} 
+const Mat \& Stereo\+Camera\+::get\+Kleft (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const}
+
+
+
+It returns the 3x3 left camera matrix. 
+
+\begin{DoxyReturn}{Returns}
+3x3 left camera matrix. 
+\end{DoxyReturn}
+
+
+Definition at line \mbox{\hyperlink{stereoCamera_8cpp_source_l00096}{96}} of file \mbox{\hyperlink{stereoCamera_8cpp_source}{stereo\+Camera.\+cpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00096\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00097\ \ \ \ \ \textcolor{keywordflow}{return}\ this-\/>Kleft;}
+\DoxyCodeLine{00098\ \}}
+
+\end{DoxyCode}
+\index{StereoCamera@{StereoCamera}!getKright@{getKright}}
+\index{getKright@{getKright}!StereoCamera@{StereoCamera}}
+\doxysubsubsection{\texorpdfstring{getKright()}{getKright()}}
+{\footnotesize\ttfamily \label{classStereoCamera_a6f9e53e949b77cd19e28a4ec92034a3d} 
+const Mat \& Stereo\+Camera\+::get\+Kright (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const}
+
+
+
+It returns the 3x3 right camera matrix. 
+
+\begin{DoxyReturn}{Returns}
+3x3 right camera matrix. 
+\end{DoxyReturn}
+
+
+Definition at line \mbox{\hyperlink{stereoCamera_8cpp_source_l00101}{101}} of file \mbox{\hyperlink{stereoCamera_8cpp_source}{stereo\+Camera.\+cpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00101\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00102\ \ \ \ \ \textcolor{keywordflow}{return}\ this-\/>Kright;}
+\DoxyCodeLine{00103\ \}}
+
+\end{DoxyCode}
+\index{StereoCamera@{StereoCamera}!getLRectified@{getLRectified}}
+\index{getLRectified@{getLRectified}!StereoCamera@{StereoCamera}}
+\doxysubsubsection{\texorpdfstring{getLRectified()}{getLRectified()}}
+{\footnotesize\ttfamily \label{classStereoCamera_ad81c9f7f4f15ef3f1e61d34fd8df9856} 
+const Mat \& Stereo\+Camera\+::get\+LRectified (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const}
+
+
+
+The method returns the first rectified image. 
+
+\begin{DoxyReturn}{Returns}
+The first rectified image. 
+\end{DoxyReturn}
+
+
+Definition at line \mbox{\hyperlink{stereoCamera_8cpp_source_l02107}{2107}} of file \mbox{\hyperlink{stereoCamera_8cpp_source}{stereo\+Camera.\+cpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{02108\ \{}
+\DoxyCodeLine{02109\ \ \ \ \ \textcolor{keywordflow}{return}\ this-\/>imgLeftRect;}
+\DoxyCodeLine{02110\ \}}
+
+\end{DoxyCode}
+\index{StereoCamera@{StereoCamera}!getMapperL@{getMapperL}}
+\index{getMapperL@{getMapperL}!StereoCamera@{StereoCamera}}
+\doxysubsubsection{\texorpdfstring{getMapperL()}{getMapperL()}}
+{\footnotesize\ttfamily \label{classStereoCamera_ae1c7ef2cc1a3de5d10c6bb39fbb78719} 
+const Mat \& Stereo\+Camera\+::get\+MapperL (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const}
+
+
+
+It returns the mapping between the original left camera and the rectified left camera. 
+
+\begin{DoxyReturn}{Returns}
+a 16 bit signed 2 channel image containing the mapping from the original left camera to the rectified left camera. 
+\end{DoxyReturn}
+
+
+Definition at line \mbox{\hyperlink{stereoCamera_8cpp_source_l01863}{1863}} of file \mbox{\hyperlink{stereoCamera_8cpp_source}{stereo\+Camera.\+cpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{01863\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{01864\ \ \ \ \ \textcolor{keywordflow}{return}\ this-\/>MapperL;}
+\DoxyCodeLine{01865\ \}}
+
+\end{DoxyCode}
+
+
+Referenced by \mbox{\hyperlink{stereoCamera_8cpp_source_l01902}{metric\+Triangulation()}}, and \mbox{\hyperlink{stereoCamera_8cpp_source_l01977}{metric\+Triangulation()}}.
+
+\index{StereoCamera@{StereoCamera}!getMapperR@{getMapperR}}
+\index{getMapperR@{getMapperR}!StereoCamera@{StereoCamera}}
+\doxysubsubsection{\texorpdfstring{getMapperR()}{getMapperR()}}
+{\footnotesize\ttfamily \label{classStereoCamera_ac3f7763fdb6ed57f96924bb0b32b4ea7} 
+const Mat \& Stereo\+Camera\+::get\+MapperR (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const}
+
+
+
+It returns the mapping between the original right camera and the rectified right camera. 
+
+\begin{DoxyReturn}{Returns}
+a 16 bit signed 2 channel image containing the mapping from the original right camera to the rectified right camera. 
+\end{DoxyReturn}
+
+
+Definition at line \mbox{\hyperlink{stereoCamera_8cpp_source_l01868}{1868}} of file \mbox{\hyperlink{stereoCamera_8cpp_source}{stereo\+Camera.\+cpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{01868\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{01869\ \ \ \ \ \textcolor{keywordflow}{return}\ this-\/>MapperR;}
+\DoxyCodeLine{01870\ \}}
+
+\end{DoxyCode}
+\index{StereoCamera@{StereoCamera}!getMatchLeft@{getMatchLeft}}
+\index{getMatchLeft@{getMatchLeft}!StereoCamera@{StereoCamera}}
+\doxysubsubsection{\texorpdfstring{getMatchLeft()}{getMatchLeft()}}
+{\footnotesize\ttfamily \label{classStereoCamera_aa50cb648f92d099e1ffbb7bab57c3fc3} 
+const vector$<$ Point2f $>$ \& Stereo\+Camera\+::get\+Match\+Left (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const}
+
+
+
+It returns the pixel coordinates of the matches in the left image. 
+
+\begin{DoxyReturn}{Returns}
+pixel coordinates of the matches in the left image. 
+\end{DoxyReturn}
+
+
+Definition at line \mbox{\hyperlink{stereoCamera_8cpp_source_l00106}{106}} of file \mbox{\hyperlink{stereoCamera_8cpp_source}{stereo\+Camera.\+cpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00106\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00107\ \ \ \ \ \textcolor{keywordflow}{return}\ this-\/>InliersL;}
+\DoxyCodeLine{00108\ \}}
+
+\end{DoxyCode}
+\index{StereoCamera@{StereoCamera}!getMatchRight@{getMatchRight}}
+\index{getMatchRight@{getMatchRight}!StereoCamera@{StereoCamera}}
+\doxysubsubsection{\texorpdfstring{getMatchRight()}{getMatchRight()}}
+{\footnotesize\ttfamily \label{classStereoCamera_ac8b01bc577cc3de8e7e8bc246d5c50f0} 
+const vector$<$ Point2f $>$ \& Stereo\+Camera\+::get\+Match\+Right (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const}
+
+
+
+It returns the pixel coordinates of the matches in the right image. 
+
+\begin{DoxyReturn}{Returns}
+pixel coordinates of the matches in the right image. 
+\end{DoxyReturn}
+
+
+Definition at line \mbox{\hyperlink{stereoCamera_8cpp_source_l00111}{111}} of file \mbox{\hyperlink{stereoCamera_8cpp_source}{stereo\+Camera.\+cpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00111\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00112\ \ \ \ \ \textcolor{keywordflow}{return}\ this-\/>InliersR;}
+\DoxyCodeLine{00113\ \}}
+
+\end{DoxyCode}
+\index{StereoCamera@{StereoCamera}!getQ@{getQ}}
+\index{getQ@{getQ}!StereoCamera@{StereoCamera}}
+\doxysubsubsection{\texorpdfstring{getQ()}{getQ()}}
+{\footnotesize\ttfamily \label{classStereoCamera_a9f10e66261a0211e5d786abc3df8a70b} 
+const Mat \& Stereo\+Camera\+::getQ (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const}
+
+
+
+It returns the 4x4 disparity-\/to-\/depth mapping matrix. 
+
+\begin{DoxyReturn}{Returns}
+4x4 disparity-\/to-\/depth mapping matrix. 
+\end{DoxyReturn}
+
+
+Definition at line \mbox{\hyperlink{stereoCamera_8cpp_source_l00523}{523}} of file \mbox{\hyperlink{stereoCamera_8cpp_source}{stereo\+Camera.\+cpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00523\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00524\ \ \ \ \ \textcolor{keywordflow}{return}\ this-\/>Q;}
+\DoxyCodeLine{00525\ \}}
+
+\end{DoxyCode}
+\index{StereoCamera@{StereoCamera}!getRLrect@{getRLrect}}
+\index{getRLrect@{getRLrect}!StereoCamera@{StereoCamera}}
+\doxysubsubsection{\texorpdfstring{getRLrect()}{getRLrect()}}
+{\footnotesize\ttfamily \label{classStereoCamera_ab3adb747963c617fd2fe1a919b0c59c7} 
+const Mat \& Stereo\+Camera\+::get\+RLrect (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const}
+
+
+
+It returns the rotation matrix between the original left camera and the rectified left camera. 
+
+\begin{DoxyReturn}{Returns}
+3x3 rotation matrix between the original left camera and the rectified left camera. 
+\end{DoxyReturn}
+
+
+Definition at line \mbox{\hyperlink{stereoCamera_8cpp_source_l01853}{1853}} of file \mbox{\hyperlink{stereoCamera_8cpp_source}{stereo\+Camera.\+cpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{01853\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{01854\ \ \ \ \ \textcolor{keywordflow}{return}\ this-\/>RLrect;}
+\DoxyCodeLine{01855\ \}}
+
+\end{DoxyCode}
+
+
+Referenced by \mbox{\hyperlink{stereoCamera_8cpp_source_l02177}{compute\+World\+Image()}}, \mbox{\hyperlink{stereoCamera_8cpp_source_l01902}{metric\+Triangulation()}}, \mbox{\hyperlink{stereoCamera_8cpp_source_l01977}{metric\+Triangulation()}}, and \mbox{\hyperlink{stereoCamera_8cpp_source_l02059}{triangulate\+Known\+Disparity()}}.
+
+\index{StereoCamera@{StereoCamera}!getRotation@{getRotation}}
+\index{getRotation@{getRotation}!StereoCamera@{StereoCamera}}
+\doxysubsubsection{\texorpdfstring{getRotation()}{getRotation()}}
+{\footnotesize\ttfamily \label{classStereoCamera_a08b520f9976fc3213047844fedc02a54} 
+const Mat \& Stereo\+Camera\+::get\+Rotation (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const}
+
+
+
+It returns the rotation matrix between the two cameras. 
+
+\begin{DoxyReturn}{Returns}
+3x3 rotation matrix between the first and the second camera. 
+\end{DoxyReturn}
+
+
+Definition at line \mbox{\hyperlink{stereoCamera_8cpp_source_l01544}{1544}} of file \mbox{\hyperlink{stereoCamera_8cpp_source}{stereo\+Camera.\+cpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{01544\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{01545\ \ \ \ \ \textcolor{keywordflow}{return}\ this-\/>R;}
+\DoxyCodeLine{01546\ \}}
+
+\end{DoxyCode}
+
+
+Referenced by \mbox{\hyperlink{stereoCamera_8cpp_source_l01645}{horn()}}.
+
+\index{StereoCamera@{StereoCamera}!getRRectified@{getRRectified}}
+\index{getRRectified@{getRRectified}!StereoCamera@{StereoCamera}}
+\doxysubsubsection{\texorpdfstring{getRRectified()}{getRRectified()}}
+{\footnotesize\ttfamily \label{classStereoCamera_aff19b07a766c01d04ed623a05ef4d67d} 
+const Mat \& Stereo\+Camera\+::get\+RRectified (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const}
+
+
+
+The method returns the second rectified image. 
+
+\begin{DoxyReturn}{Returns}
+The second rectified image. 
+\end{DoxyReturn}
+
+
+Definition at line \mbox{\hyperlink{stereoCamera_8cpp_source_l02113}{2113}} of file \mbox{\hyperlink{stereoCamera_8cpp_source}{stereo\+Camera.\+cpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{02114\ \{}
+\DoxyCodeLine{02115\ \ \ \ \ \textcolor{keywordflow}{return}\ this-\/>imgRightRect;}
+\DoxyCodeLine{02116\ \}}
+
+\end{DoxyCode}
+\index{StereoCamera@{StereoCamera}!getRRrect@{getRRrect}}
+\index{getRRrect@{getRRrect}!StereoCamera@{StereoCamera}}
+\doxysubsubsection{\texorpdfstring{getRRrect()}{getRRrect()}}
+{\footnotesize\ttfamily \label{classStereoCamera_a44e111911af89a299b134fd91b4bc7d6} 
+const Mat \& Stereo\+Camera\+::get\+RRrect (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const}
+
+
+
+It returns the rotation matrix between the original right camera and the rectified right camera. 
+
+\begin{DoxyReturn}{Returns}
+3x3 rotation matrix between the original right camera and the rectified right camera. 
+\end{DoxyReturn}
+
+
+Definition at line \mbox{\hyperlink{stereoCamera_8cpp_source_l01858}{1858}} of file \mbox{\hyperlink{stereoCamera_8cpp_source}{stereo\+Camera.\+cpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{01858\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{01859\ \ \ \ \ \textcolor{keywordflow}{return}\ this-\/>RRrect;}
+\DoxyCodeLine{01860\ \}}
+
+\end{DoxyCode}
+\index{StereoCamera@{StereoCamera}!getTranslation@{getTranslation}}
+\index{getTranslation@{getTranslation}!StereoCamera@{StereoCamera}}
+\doxysubsubsection{\texorpdfstring{getTranslation()}{getTranslation()}}
+{\footnotesize\ttfamily \label{classStereoCamera_a3ca6d46fc45835bff5fa0a5753ca40c0} 
+const Mat \& Stereo\+Camera\+::get\+Translation (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const}
+
+
+
+It returns the translation vector between the two cameras. 
+
+\begin{DoxyReturn}{Returns}
+3x1 translation matrix between the first and the second camera. 
+\end{DoxyReturn}
+
+
+Definition at line \mbox{\hyperlink{stereoCamera_8cpp_source_l01539}{1539}} of file \mbox{\hyperlink{stereoCamera_8cpp_source}{stereo\+Camera.\+cpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{01539\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{01540\ \ \ \ \ \textcolor{keywordflow}{return}\ this-\/>T;}
+\DoxyCodeLine{01541\ \}}
+
+\end{DoxyCode}
+\index{StereoCamera@{StereoCamera}!horn@{horn}}
+\index{horn@{horn}!StereoCamera@{StereoCamera}}
+\doxysubsubsection{\texorpdfstring{horn()}{horn()}}
+{\footnotesize\ttfamily \label{classStereoCamera_adf155975709fdbf09d3133899d074a02} 
+void Stereo\+Camera\+::horn (\begin{DoxyParamCaption}\item[{Mat \&}]{K1}{, }\item[{Mat \&}]{K2}{, }\item[{vector$<$ Point2f $>$ \&}]{Points1}{, }\item[{vector$<$ Point2f $>$ \&}]{Points2}{, }\item[{Mat \&}]{Rot}{, }\item[{Mat \&}]{Tras}{}\end{DoxyParamCaption})}
+
+
+
+It performs the horn relative orientations algorithm i.\+e. 
+
+it estimates the motion from one camera to another one using a initial guess. A good initial guess can be obtained using the essential\+Decomposition method. 
+\begin{DoxyParams}{Parameters}
+{\em K1} & 3x3 matrix with intrinsic parameters of the first camera \\
+\hline
+{\em K2} & 3x3 matrix with intrinsic parameters of the second camera \\
+\hline
+{\em Points1} & matches in the first image \\
+\hline
+{\em Points2} & matches in the second image \\
+\hline
+{\em Rot} & initial rotation (3x3 matrix) guess. The new output rotation is stored here \\
+\hline
+{\em Tras} & initial translation (3x1 matrix) guess. The new output translation is stored here \\
+\hline
+\end{DoxyParams}
+
+
+Definition at line \mbox{\hyperlink{stereoCamera_8cpp_source_l01645}{1645}} of file \mbox{\hyperlink{stereoCamera_8cpp_source}{stereo\+Camera.\+cpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{01645\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{01646\ \ \ \ \ \textcolor{keywordtype}{double}\ prevres\ =\ 1E40;}
+\DoxyCodeLine{01647\ \ \ \ \ \textcolor{keywordtype}{double}\ res\ =\ 1E39;}
+\DoxyCodeLine{01648\ \ \ \ \ \textcolor{keywordtype}{double}\ vanishing\ =\ 1E-\/16;}
+\DoxyCodeLine{01649\ \ \ \ \ Tras=Tras/norm(Tras);}
+\DoxyCodeLine{01650\ }
+\DoxyCodeLine{01651\ \ \ \ \ normalizePoints(K1,K2,PointsL,PointsR);}
+\DoxyCodeLine{01652\ \ \ \ \ \textcolor{keywordtype}{int}\ iters=0;}
+\DoxyCodeLine{01653\ \ \ \ \ Mat\ B(3,3,CV\_64FC1);}
+\DoxyCodeLine{01654\ \ \ \ \ Mat\ C(3,3,CV\_64FC1);}
+\DoxyCodeLine{01655\ \ \ \ \ Mat\ D(3,3,CV\_64FC1);}
+\DoxyCodeLine{01656\ \ \ \ \ Mat\ cs(3,1,CV\_64FC1);}
+\DoxyCodeLine{01657\ \ \ \ \ Mat\ ds(3,1,CV\_64FC1);}
+\DoxyCodeLine{01658\ \ \ \ \ Mat\ r1(3,1,CV\_64FC1);}
+\DoxyCodeLine{01659\ \ \ \ \ Mat\ r2(3,1,CV\_64FC1);}
+\DoxyCodeLine{01660\ }
+\DoxyCodeLine{01661\ \ \ \ \ \textcolor{keywordflow}{while}\ (\ (prevres\ \ -\/\ res\ \ >\ \ vanishing)\ )\ \{}
+\DoxyCodeLine{01662\ \ \ \ \ \ \ \ \ iters\ =\ iters+1;}
+\DoxyCodeLine{01663\ }
+\DoxyCodeLine{01664\ \ \ \ \ \ \ \ \ B.setTo(0);}
+\DoxyCodeLine{01665\ \ \ \ \ \ \ \ \ C.setTo(0);}
+\DoxyCodeLine{01666\ \ \ \ \ \ \ \ \ D.setTo(0);}
+\DoxyCodeLine{01667\ \ \ \ \ \ \ \ \ cs.setTo(0);}
+\DoxyCodeLine{01668\ \ \ \ \ \ \ \ \ ds.setTo(0);}
+\DoxyCodeLine{01669\ }
+\DoxyCodeLine{01670\ \ \ \ \ \ \ \ \ prevres=res;}
+\DoxyCodeLine{01671\ \ \ \ \ \ \ \ \ res=0;}
+\DoxyCodeLine{01672\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ i=0;\ i<(int)\ PointsL.size();\ i++)\ \{}
+\DoxyCodeLine{01673\ }
+\DoxyCodeLine{01674\ \ \ \ \ \ \ \ \ \ \ \ \ r1.at<\textcolor{keywordtype}{double}>(0,0)=PointsL[i].x;}
+\DoxyCodeLine{01675\ \ \ \ \ \ \ \ \ \ \ \ \ r1.at<\textcolor{keywordtype}{double}>(1,0)=PointsL[i].y;}
+\DoxyCodeLine{01676\ \ \ \ \ \ \ \ \ \ \ \ \ r1.at<\textcolor{keywordtype}{double}>(2,0)=1;}
+\DoxyCodeLine{01677\ \ \ \ \ \ \ \ \ \ \ \ \ r1=r1/norm(r1);}
+\DoxyCodeLine{01678\ }
+\DoxyCodeLine{01679\ \ \ \ \ \ \ \ \ \ \ \ \ r2.at<\textcolor{keywordtype}{double}>(0,0)=PointsR[i].x;}
+\DoxyCodeLine{01680\ \ \ \ \ \ \ \ \ \ \ \ \ r2.at<\textcolor{keywordtype}{double}>(1,0)=PointsR[i].y;}
+\DoxyCodeLine{01681\ \ \ \ \ \ \ \ \ \ \ \ \ r2.at<\textcolor{keywordtype}{double}>(2,0)=1;}
+\DoxyCodeLine{01682\ \ \ \ \ \ \ \ \ \ \ \ \ r2=r2/norm(r2);}
+\DoxyCodeLine{01683\ }
+\DoxyCodeLine{01684\ }
+\DoxyCodeLine{01685\ \ \ \ \ \ \ \ \ \ \ \ \ Mat\ r1p=\ Rot*r1;}
+\DoxyCodeLine{01686\ }
+\DoxyCodeLine{01687\ \ \ \ \ \ \ \ \ \ \ \ \ Mat\ ci=r1p.cross(r2);}
+\DoxyCodeLine{01688\ \ \ \ \ \ \ \ \ \ \ \ \ Mat\ di=r1p.cross(r2.cross(Tras));}
+\DoxyCodeLine{01689\ \ \ \ \ \ \ \ \ \ \ \ \ Mat\ si=Tras.t()*ci;}
+\DoxyCodeLine{01690\ }
+\DoxyCodeLine{01691\ }
+\DoxyCodeLine{01692\ \ \ \ \ \ \ \ \ \ \ \ \ B=B+(ci*di.t());}
+\DoxyCodeLine{01693\ \ \ \ \ \ \ \ \ \ \ \ \ D=D+(di*di.t());}
+\DoxyCodeLine{01694\ \ \ \ \ \ \ \ \ \ \ \ \ C=C+(ci*ci.t());}
+\DoxyCodeLine{01695\ }
+\DoxyCodeLine{01696\ \ \ \ \ \ \ \ \ \ \ \ \ cs=cs+\ (si.at<\textcolor{keywordtype}{double}>(0,0)*ci);}
+\DoxyCodeLine{01697\ \ \ \ \ \ \ \ \ \ \ \ \ ds=ds+\ (si.at<\textcolor{keywordtype}{double}>(0,0)*di);}
+\DoxyCodeLine{01698\ }
+\DoxyCodeLine{01699\ \ \ \ \ \ \ \ \ \ \ \ \ Mat\ residual=Tras.t()*ci*ci.t()*Tras;}
+\DoxyCodeLine{01700\ \ \ \ \ \ \ \ \ \ \ \ \ res=res+residual.at<\textcolor{keywordtype}{double}>(0,0);}
+\DoxyCodeLine{01701\ }
+\DoxyCodeLine{01702\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01703\ }
+\DoxyCodeLine{01704\ \ \ \ \ \ \ \ \ Mat\ L(7,7,CV\_64FC1);}
+\DoxyCodeLine{01705\ \ \ \ \ \ \ \ \ L.setTo(0);}
+\DoxyCodeLine{01706\ }
+\DoxyCodeLine{01707\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ i=0;\ i<3;\ i++)}
+\DoxyCodeLine{01708\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ j=0;\ j<3;\ j++)}
+\DoxyCodeLine{01709\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ L.at<\textcolor{keywordtype}{double}>(i,j)=C.at<\textcolor{keywordtype}{double}>(i,j);}
+\DoxyCodeLine{01710\ }
+\DoxyCodeLine{01711\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ i=0;\ i<3;\ i++)}
+\DoxyCodeLine{01712\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ j=3;\ j<6;\ j++)}
+\DoxyCodeLine{01713\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ L.at<\textcolor{keywordtype}{double}>(i,j)=B.at<\textcolor{keywordtype}{double}>(i,j-\/3);}
+\DoxyCodeLine{01714\ }
+\DoxyCodeLine{01715\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ i=0;\ i<3;\ i++)}
+\DoxyCodeLine{01716\ \ \ \ \ \ \ \ \ \ \ \ \ L.at<\textcolor{keywordtype}{double}>(i,6)=Tras.at<\textcolor{keywordtype}{double}>(i,0);}
+\DoxyCodeLine{01717\ }
+\DoxyCodeLine{01718\ }
+\DoxyCodeLine{01719\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ i=3;\ i<6;\ i++)}
+\DoxyCodeLine{01720\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ j=0;\ j<3;\ j++)\ \{}
+\DoxyCodeLine{01721\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Mat\ Bt=B.t();}
+\DoxyCodeLine{01722\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ L.at<\textcolor{keywordtype}{double}>(i,j)=Bt.at<\textcolor{keywordtype}{double}>(i-\/3,j);}
+\DoxyCodeLine{01723\ }
+\DoxyCodeLine{01724\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01725\ }
+\DoxyCodeLine{01726\ }
+\DoxyCodeLine{01727\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ i=3;\ i<6;\ i++)}
+\DoxyCodeLine{01728\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ j=3;\ j<6;\ j++)}
+\DoxyCodeLine{01729\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ L.at<\textcolor{keywordtype}{double}>(i,j)=D.at<\textcolor{keywordtype}{double}>(i-\/3,j-\/3);}
+\DoxyCodeLine{01730\ }
+\DoxyCodeLine{01731\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ j=0;\ j<3;\ j++)\ \{}
+\DoxyCodeLine{01732\ \ \ \ \ \ \ \ \ \ \ \ \ Mat\ Trast=Tras.t();}
+\DoxyCodeLine{01733\ \ \ \ \ \ \ \ \ \ \ \ \ L.at<\textcolor{keywordtype}{double}>(6,j)=Trast.at<\textcolor{keywordtype}{double}>(0,j);}
+\DoxyCodeLine{01734\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01735\ }
+\DoxyCodeLine{01736\ }
+\DoxyCodeLine{01737\ \ \ \ \ \ \ \ \ Mat\ Y(7,1,CV\_64FC1);}
+\DoxyCodeLine{01738\ \ \ \ \ \ \ \ \ Y.setTo(0);}
+\DoxyCodeLine{01739\ }
+\DoxyCodeLine{01740\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ j=0;\ j<3;\ j++)}
+\DoxyCodeLine{01741\ \ \ \ \ \ \ \ \ \ \ \ \ Y.at<\textcolor{keywordtype}{double}>(j,0)=-\/cs.at<\textcolor{keywordtype}{double}>(j,0);}
+\DoxyCodeLine{01742\ }
+\DoxyCodeLine{01743\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ j=3;\ j<6;\ j++)}
+\DoxyCodeLine{01744\ \ \ \ \ \ \ \ \ \ \ \ \ Y.at<\textcolor{keywordtype}{double}>(j,0)=-\/ds.at<\textcolor{keywordtype}{double}>(j-\/3,0);}
+\DoxyCodeLine{01745\ }
+\DoxyCodeLine{01746\ \ \ \ \ \ \ \ \ Mat\ Linv=L.inv();}
+\DoxyCodeLine{01747\ \ \ \ \ \ \ \ \ Mat\ result=Linv*Y;}
+\DoxyCodeLine{01748\ \ \ \ \ \ \ \ \ Tras=Tras+result(Range(0,3),Range(0,1));}
+\DoxyCodeLine{01749\ \ \ \ \ \ \ \ \ Tras=Tras/norm(Tras);}
+\DoxyCodeLine{01750\ }
+\DoxyCodeLine{01751\ \ \ \ \ \ \ \ \ Mat\ q(4,1,CV\_64FC1);}
+\DoxyCodeLine{01752\ }
+\DoxyCodeLine{01753\ \ \ \ \ \ \ \ \ Mat\ temp=result(Range(3,6),Range(0,1));}
+\DoxyCodeLine{01754\ \ \ \ \ \ \ \ \ q.at<\textcolor{keywordtype}{double}>(0,0)=\ sqrt(1-\/(0.25*\ norm(temp)*norm(temp)));}
+\DoxyCodeLine{01755\ \ \ \ \ \ \ \ \ q.at<\textcolor{keywordtype}{double}>(1,0)=\ 0.5*result.at<\textcolor{keywordtype}{double}>(3,0);}
+\DoxyCodeLine{01756\ \ \ \ \ \ \ \ \ q.at<\textcolor{keywordtype}{double}>(2,0)=\ 0.5*result.at<\textcolor{keywordtype}{double}>(4,0);}
+\DoxyCodeLine{01757\ \ \ \ \ \ \ \ \ q.at<\textcolor{keywordtype}{double}>(3,0)=\ 0.5*result.at<\textcolor{keywordtype}{double}>(5,0);}
+\DoxyCodeLine{01758\ }
+\DoxyCodeLine{01759\ }
+\DoxyCodeLine{01760\ \ \ \ \ \ \ \ \ Mat\ deltaR(3,3,CV\_64FC1);}
+\DoxyCodeLine{01761\ \ \ \ \ \ \ \ \ getRotation(q,deltaR);}
+\DoxyCodeLine{01762\ }
+\DoxyCodeLine{01763\ \ \ \ \ \ \ \ \ Rot=deltaR*Rot;}
+\DoxyCodeLine{01764\ }
+\DoxyCodeLine{01765\ \ \ \ \ \ \ \ \ SVD\ dec(Rot);}
+\DoxyCodeLine{01766\ }
+\DoxyCodeLine{01767\ \ \ \ \ \ \ \ \ Mat\ Id\ =\ Mat::eye(3,\ 3,\ CV\_64F);}
+\DoxyCodeLine{01768\ }
+\DoxyCodeLine{01769\ \ \ \ \ \ \ \ \ Mat\ Vt=dec.vt;}
+\DoxyCodeLine{01770\ \ \ \ \ \ \ \ \ Mat\ U=dec.u;}
+\DoxyCodeLine{01771\ }
+\DoxyCodeLine{01772\ \ \ \ \ \ \ \ \ Rot=U*Id*Vt;}
+\DoxyCodeLine{01773\ \ \ \ \ \}}
+\DoxyCodeLine{01774\ }
+\DoxyCodeLine{01775\ }
+\DoxyCodeLine{01776\ }
+\DoxyCodeLine{01777\ \}}
+
+\end{DoxyCode}
+
+
+References \mbox{\hyperlink{stereoCamera_8cpp_source_l01544}{get\+Rotation()}}.
+
+
+
+Referenced by \mbox{\hyperlink{stereoCamera_8cpp_source_l01583}{horn\+Relative\+Orientations()}}.
+
+\index{StereoCamera@{StereoCamera}!hornRelativeOrientations@{hornRelativeOrientations}}
+\index{hornRelativeOrientations@{hornRelativeOrientations}!StereoCamera@{StereoCamera}}
+\doxysubsubsection{\texorpdfstring{hornRelativeOrientations()}{hornRelativeOrientations()}}
+{\footnotesize\ttfamily \label{classStereoCamera_a36dae897d07544e8faca8c90216173a6} 
+void Stereo\+Camera\+::horn\+Relative\+Orientations (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+
+
+It performs the horn relative orientations, all the parameters are assumed initialized in the \doxylink{classStereoCamera}{Stereo\+Camera} object. 
+
+The new output Rotation and Translation matrices are stored in the R and T members. 
+
+Definition at line \mbox{\hyperlink{stereoCamera_8cpp_source_l01583}{1583}} of file \mbox{\hyperlink{stereoCamera_8cpp_source}{stereo\+Camera.\+cpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{01583\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{01584\ }
+\DoxyCodeLine{01585\ \ \ \ \ \textcolor{keywordflow}{if}(this-\/>PointsL.size()<10\ ||\ this-\/>PointsR.size()<10)\ \{}
+\DoxyCodeLine{01586\ \ \ \ \ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}No\ matches\ found!\ Run\ findMatch\ fist!"{}}\ <<\ endl;}
+\DoxyCodeLine{01587\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{01588\ \ \ \ \ \}}
+\DoxyCodeLine{01589\ }
+\DoxyCodeLine{01590\ }
+\DoxyCodeLine{01591\ \ \ \ \ \textcolor{keywordflow}{if}(this-\/>Kleft.empty()\ ||\ this-\/>Kright.empty()\ ||\ this-\/>R.empty()\ ||\ this-\/>T.empty())\ \{}
+\DoxyCodeLine{01592\ \ \ \ \ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}Cameras\ are\ empty,\ run\ Calibration\ first"{}}\ <<\ endl;}
+\DoxyCodeLine{01593\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{01594\ \ \ \ \ \}}
+\DoxyCodeLine{01595\ }
+\DoxyCodeLine{01596\ \ \ \ \ \textcolor{keywordflow}{if}(InliersL.empty())\ \{}
+\DoxyCodeLine{01597\ \ \ \ \ \ \ \ \ InliersL=PointsL;}
+\DoxyCodeLine{01598\ \ \ \ \ \ \ \ \ InliersR=PointsR;}
+\DoxyCodeLine{01599\ \ \ \ \ \}}
+\DoxyCodeLine{01600\ }
+\DoxyCodeLine{01601\ \ \ \ \ Mat\ Rot=this-\/>R.clone();}
+\DoxyCodeLine{01602\ \ \ \ \ Mat\ Tras=this-\/>T.clone();}
+\DoxyCodeLine{01603\ \ \ \ \ horn(this-\/>Kleft,this-\/>Kright,this-\/>InliersL,this-\/>InliersR,Rot,Tras);}
+\DoxyCodeLine{01604\ }
+\DoxyCodeLine{01605\ }
+\DoxyCodeLine{01606\ \ \ \ \ this-\/>R=Rot.clone();}
+\DoxyCodeLine{01607\ \ \ \ \ this-\/>Rinit=Rot.clone();}
+\DoxyCodeLine{01608\ }
+\DoxyCodeLine{01609\ \ \ \ \ this-\/>T=Tras/norm(Tras)*norm(T);}
+\DoxyCodeLine{01610\ \ \ \ \ this-\/>Tinit=Tras/norm(Tras)*norm(Tinit);}
+\DoxyCodeLine{01611\ }
+\DoxyCodeLine{01612\ \ \ \ \ this-\/>updatePMatrix();}
+\DoxyCodeLine{01613\ \}}
+
+\end{DoxyCode}
+
+
+References \mbox{\hyperlink{stereoCamera_8cpp_source_l01645}{horn()}}.
+
+\index{StereoCamera@{StereoCamera}!initELAS@{initELAS}}
+\index{initELAS@{initELAS}!StereoCamera@{StereoCamera}}
+\doxysubsubsection{\texorpdfstring{initELAS()}{initELAS()}}
+{\footnotesize\ttfamily \label{classStereoCamera_a067e1e94a48cb390491fea0f6748dda8} 
+void Stereo\+Camera\+::init\+ELAS (\begin{DoxyParamCaption}\item[{yarp\+::os\+::\+Resource\+Finder \&}]{rf}{}\end{DoxyParamCaption})}
+
+
+
+Initialization of ELAS parameters. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em rf} & The Resource\+Finder mechanism is used to set the parameters either to the default value or to the value passed by the user via command line. See the documentation of the \doxylink{group__SFM}{SFM} module to get the list of parameters that are processed by this initialization function. \\
+\hline
+\end{DoxyParams}
+
+
+Definition at line \mbox{\hyperlink{stereoCamera_8cpp_source_l00155}{155}} of file \mbox{\hyperlink{stereoCamera_8cpp_source}{stereo\+Camera.\+cpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00156\ \{}
+\DoxyCodeLine{00157\ \ \ \ \ use\_elas\ =\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00158\ }
+\DoxyCodeLine{00159\ \ \ \ \ \textcolor{keywordtype}{string}\ elas\_string\ =\ rf.check(\textcolor{stringliteral}{"{}elas\_setting"{}},Value(\textcolor{stringliteral}{"{}ROBOTICS"{}})).asString();}
+\DoxyCodeLine{00160\ }
+\DoxyCodeLine{00161\ \ \ \ \ \textcolor{keywordtype}{double}\ disp\_scaling\_factor\ =\ rf.check(\textcolor{stringliteral}{"{}disp\_scaling\_factor"{}},Value(1.0)).asFloat64();}
+\DoxyCodeLine{00162\ }
+\DoxyCodeLine{00163\ \ \ \ \ elaswrap\ =\ \textcolor{keyword}{new}\ elasWrapper(disp\_scaling\_factor,\ elas\_string);}
+\DoxyCodeLine{00164\ }
+\DoxyCodeLine{00165\ }
+\DoxyCodeLine{00166\ \ \ \ \ \textcolor{keywordflow}{if}\ (rf.check(\textcolor{stringliteral}{"{}elas\_subsampling"{}}))}
+\DoxyCodeLine{00167\ \ \ \ \ \ \ \ \ elaswrap-\/>set\_subsampling(\textcolor{keyword}{true});}
+\DoxyCodeLine{00168\ }
+\DoxyCodeLine{00169\ \ \ \ \ \textcolor{keywordflow}{if}\ (rf.check(\textcolor{stringliteral}{"{}elas\_add\_corners"{}}))}
+\DoxyCodeLine{00170\ \ \ \ \ \ \ \ \ elaswrap-\/>set\_add\_corners(\textcolor{keyword}{true});}
+\DoxyCodeLine{00171\ }
+\DoxyCodeLine{00172\ }
+\DoxyCodeLine{00173\ \ \ \ \ elaswrap-\/>set\_ipol\_gap\_width(40);}
+\DoxyCodeLine{00174\ \ \ \ \ \textcolor{keywordflow}{if}\ (rf.check(\textcolor{stringliteral}{"{}elas\_ipol\_gap\_width"{}}))}
+\DoxyCodeLine{00175\ \ \ \ \ \ \ \ \ elaswrap-\/>set\_ipol\_gap\_width(rf.find(\textcolor{stringliteral}{"{}elas\_ipol\_gap\_width"{}}).asInt32());}
+\DoxyCodeLine{00176\ }
+\DoxyCodeLine{00177\ }
+\DoxyCodeLine{00178\ \ \ \ \ \textcolor{keywordflow}{if}\ (rf.check(\textcolor{stringliteral}{"{}elas\_support\_threshold"{}}))}
+\DoxyCodeLine{00179\ \ \ \ \ \ \ \ \ elaswrap-\/>set\_support\_threshold(rf.find(\textcolor{stringliteral}{"{}elas\_support\_threshold"{}}).asFloat64());}
+\DoxyCodeLine{00180\ }
+\DoxyCodeLine{00181\ \ \ \ \ \textcolor{keywordflow}{if}(rf.check(\textcolor{stringliteral}{"{}elas\_gamma"{}}))}
+\DoxyCodeLine{00182\ \ \ \ \ \ \ \ \ elaswrap-\/>set\_gamma(rf.find(\textcolor{stringliteral}{"{}elas\_gamma"{}}).asFloat64());}
+\DoxyCodeLine{00183\ }
+\DoxyCodeLine{00184\ \ \ \ \ \textcolor{keywordflow}{if}\ (rf.check(\textcolor{stringliteral}{"{}elas\_sradius"{}}))}
+\DoxyCodeLine{00185\ \ \ \ \ \ \ \ \ elaswrap-\/>set\_sradius(rf.find(\textcolor{stringliteral}{"{}elas\_sradius"{}}).asFloat64());}
+\DoxyCodeLine{00186\ }
+\DoxyCodeLine{00187\ \ \ \ \ \textcolor{keywordflow}{if}\ (rf.check(\textcolor{stringliteral}{"{}elas\_match\_texture"{}}))}
+\DoxyCodeLine{00188\ \ \ \ \ \ \ \ \ elaswrap-\/>set\_match\_texture(rf.find(\textcolor{stringliteral}{"{}elas\_match\_texture"{}}).asInt32());}
+\DoxyCodeLine{00189\ }
+\DoxyCodeLine{00190\ \ \ \ \ \textcolor{keywordflow}{if}\ (rf.check(\textcolor{stringliteral}{"{}elas\_filter\_median"{}}))}
+\DoxyCodeLine{00191\ \ \ \ \ \ \ \ \ elaswrap-\/>set\_filter\_median(rf.find(\textcolor{stringliteral}{"{}elas\_filter\_median"{}}).asBool());}
+\DoxyCodeLine{00192\ }
+\DoxyCodeLine{00193\ \ \ \ \ \textcolor{keywordflow}{if}\ (rf.check(\textcolor{stringliteral}{"{}elas\_filter\_adaptive\_mean"{}}))}
+\DoxyCodeLine{00194\ \ \ \ \ \ \ \ \ elaswrap-\/>set\_filter\_adaptive\_mean(rf.find(\textcolor{stringliteral}{"{}elas\_filter\_adaptive\_mean"{}}).asBool());}
+\DoxyCodeLine{00195\ }
+\DoxyCodeLine{00196\ \ \ \ \ cout\ <<\ endl\ <<\ \textcolor{stringliteral}{"{}ELAS\ parameters:"{}}\ <<\ endl\ <<\ endl;}
+\DoxyCodeLine{00197\ }
+\DoxyCodeLine{00198\ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}disp\_scaling\_factor:\ "{}}\ <<\ disp\_scaling\_factor\ <<\ endl;}
+\DoxyCodeLine{00199\ }
+\DoxyCodeLine{00200\ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}setting:\ "{}}\ <<\ elas\_string\ <<\ endl;}
+\DoxyCodeLine{00201\ }
+\DoxyCodeLine{00202\ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}postprocess\_only\_left:\ "{}}\ <<\ elaswrap-\/>get\_postprocess\_only\_left()\ <<\ endl;}
+\DoxyCodeLine{00203\ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}subsampling:\ "{}}\ <<\ elaswrap-\/>get\_subsampling()\ <<\ endl;}
+\DoxyCodeLine{00204\ }
+\DoxyCodeLine{00205\ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}add\_corners:\ "{}}\ <<\ elaswrap-\/>get\_add\_corners()\ <<\ endl;}
+\DoxyCodeLine{00206\ }
+\DoxyCodeLine{00207\ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}ipol\_gap\_width:\ "{}}\ <<\ elaswrap-\/>get\_ipol\_gap\_width()\ <<\ endl;}
+\DoxyCodeLine{00208\ }
+\DoxyCodeLine{00209\ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}support\_threshold:\ "{}}\ <<\ elaswrap-\/>get\_support\_threshold()\ <<\ endl;}
+\DoxyCodeLine{00210\ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}gamma:\ "{}}\ <<\ elaswrap-\/>get\_gamma()\ <<\ endl;}
+\DoxyCodeLine{00211\ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}sradius:\ "{}}\ <<\ elaswrap-\/>get\_sradius()\ <<\ endl;}
+\DoxyCodeLine{00212\ }
+\DoxyCodeLine{00213\ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}match\_texture:\ "{}}\ <<\ elaswrap-\/>get\_match\_texture()\ <<\ endl;}
+\DoxyCodeLine{00214\ }
+\DoxyCodeLine{00215\ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}filter\_median:\ "{}}\ <<\ elaswrap-\/>get\_filter\_median()\ <<\ endl;}
+\DoxyCodeLine{00216\ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}filter\_adaptive\_mean:\ "{}}\ <<\ elaswrap-\/>get\_filter\_adaptive\_mean()\ <<\ endl;}
+\DoxyCodeLine{00217\ }
+\DoxyCodeLine{00218\ \ \ \ \ cout\ <<\ endl;}
+\DoxyCodeLine{00219\ \}}
+
+\end{DoxyCode}
+\index{StereoCamera@{StereoCamera}!metricTriangulation@{metricTriangulation}}
+\index{metricTriangulation@{metricTriangulation}!StereoCamera@{StereoCamera}}
+\doxysubsubsection{\texorpdfstring{metricTriangulation()}{metricTriangulation()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily \label{classStereoCamera_a2fcd3e1767bcf04716b0e2ac76098430} 
+Point3f Stereo\+Camera\+::metric\+Triangulation (\begin{DoxyParamCaption}\item[{Point2f \&}]{point1}{, }\item[{double}]{th\+Meters}{ = {\ttfamily 10}}\end{DoxyParamCaption})}
+
+
+
+It performs the metric triangulation given the pixel coordinates on the first image. 
+
+Run compute disparity before using this method. 
+\begin{DoxyParams}{Parameters}
+{\em point1} & the pixel coordinates in the first image. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+a metric 3D point w.\+r.\+t. the first camera reference system. 
+\end{DoxyReturn}
+
+
+Definition at line \mbox{\hyperlink{stereoCamera_8cpp_source_l01902}{1902}} of file \mbox{\hyperlink{stereoCamera_8cpp_source}{stereo\+Camera.\+cpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{01902\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{01903\ \ \ \ \ lock\_guard<mutex>\ lg(mtx);}
+\DoxyCodeLine{01904\ }
+\DoxyCodeLine{01905\ \ \ \ \ \textcolor{keywordflow}{if}(Q.empty()\ ||\ Disparity16.empty())\ \{}
+\DoxyCodeLine{01906\ \ \ \ \ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}Run\ computeDisparity()\ method\ first!"{}}\ <<\ endl;}
+\DoxyCodeLine{01907\ \ \ \ \ \ \ \ \ Point3f\ point;}
+\DoxyCodeLine{01908\ \ \ \ \ \ \ \ \ point.x=0.0;}
+\DoxyCodeLine{01909\ \ \ \ \ \ \ \ \ point.y=0.0;}
+\DoxyCodeLine{01910\ \ \ \ \ \ \ \ \ point.z=0.0;}
+\DoxyCodeLine{01911\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ point;}
+\DoxyCodeLine{01912\ \ \ \ \ \}}
+\DoxyCodeLine{01913\ }
+\DoxyCodeLine{01914\ \ \ \ \ \textcolor{keywordtype}{int}\ u=(int)\ point1.x;}
+\DoxyCodeLine{01915\ \ \ \ \ \textcolor{keywordtype}{int}\ v=(int)\ point1.y;}
+\DoxyCodeLine{01916\ \ \ \ \ Point3f\ point;}
+\DoxyCodeLine{01917\ }
+\DoxyCodeLine{01918\ \ \ \ \ \textcolor{comment}{//\ Mapping\ from\ Rectified\ Cameras\ to\ Original\ Cameras}}
+\DoxyCodeLine{01919\ \ \ \ \ Mat\ Mapper=this-\/>getMapperL();}
+\DoxyCodeLine{01920\ }
+\DoxyCodeLine{01921\ \ \ \ \ \textcolor{keywordflow}{if}(Mapper.empty())\ \{}
+\DoxyCodeLine{01922\ \ \ \ \ \ \ \ \ point.x=0.0;}
+\DoxyCodeLine{01923\ \ \ \ \ \ \ \ \ point.y=0.0;}
+\DoxyCodeLine{01924\ \ \ \ \ \ \ \ \ point.z=0.0;}
+\DoxyCodeLine{01925\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ point;}
+\DoxyCodeLine{01926\ \ \ \ \ \}}
+\DoxyCodeLine{01927\ }
+\DoxyCodeLine{01928\ \ \ \ \ \textcolor{keywordtype}{float}\ usign=Mapper.ptr<\textcolor{keywordtype}{float}>(v)[2*u];}
+\DoxyCodeLine{01929\ \ \ \ \ \textcolor{keywordtype}{float}\ vsign=Mapper.ptr<\textcolor{keywordtype}{float}>(v)[2*u+1];}
+\DoxyCodeLine{01930\ }
+\DoxyCodeLine{01931\ \ \ \ \ u=cvRound(usign);}
+\DoxyCodeLine{01932\ \ \ \ \ v=cvRound(vsign);}
+\DoxyCodeLine{01933\ }
+\DoxyCodeLine{01934\ \ \ \ \ \textcolor{keyword}{const}\ cv::Mat\&\ disp16=this-\/>getDisparity16();}
+\DoxyCodeLine{01935\ }
+\DoxyCodeLine{01936\ \ \ \ \ \textcolor{keywordflow}{if}(u<0\ ||\ u>=disp16.size().width\ ||\ v<0\ ||\ v>=disp16.size().height)\ \{}
+\DoxyCodeLine{01937\ \ \ \ \ \ \ \ \ point.x=0.0;}
+\DoxyCodeLine{01938\ \ \ \ \ \ \ \ \ point.y=0.0;}
+\DoxyCodeLine{01939\ \ \ \ \ \ \ \ \ point.z=0.0;}
+\DoxyCodeLine{01940\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ point;}
+\DoxyCodeLine{01941\ \ \ \ \ \}}
+\DoxyCodeLine{01942\ }
+\DoxyCodeLine{01943\ \ \ \ \ \textcolor{keywordtype}{double}\ disparity\ =\ disp16.at<\textcolor{keywordtype}{short}>(v,\ u)\ /\ 16.0;}
+\DoxyCodeLine{01944\ \ \ \ \ \textcolor{keywordtype}{float}\ w=\ (float)\ ((\textcolor{keywordtype}{float})\ disparity*Q.at<\textcolor{keywordtype}{double}>(3,2))\ +\ ((float)Q.at<\textcolor{keywordtype}{double}>(3,3));}
+\DoxyCodeLine{01945\ \ \ \ \ point.x=\ (float)((\textcolor{keywordtype}{float})\ (usign+1)*Q.at<\textcolor{keywordtype}{double}>(0,0))\ +\ ((float)\ Q.at<\textcolor{keywordtype}{double}>(0,3));}
+\DoxyCodeLine{01946\ \ \ \ \ point.y=(float)((\textcolor{keywordtype}{float})\ (vsign+1)*Q.at<\textcolor{keywordtype}{double}>(1,1))\ +\ ((float)\ Q.at<\textcolor{keywordtype}{double}>(1,3));}
+\DoxyCodeLine{01947\ \ \ \ \ point.z=(float)\ Q.at<\textcolor{keywordtype}{double}>(2,3);}
+\DoxyCodeLine{01948\ }
+\DoxyCodeLine{01949\ \ \ \ \ point.x=point.x/w;}
+\DoxyCodeLine{01950\ \ \ \ \ point.y=point.y/w;}
+\DoxyCodeLine{01951\ \ \ \ \ point.z=point.z/w;}
+\DoxyCodeLine{01952\ }
+\DoxyCodeLine{01953\ \ \ \ \ \textcolor{comment}{//\ discard\ points\ far\ more\ than\ thMeters\ meters\ or\ with\ not\ valid\ disparity\ (<0)}}
+\DoxyCodeLine{01954\ \ \ \ \ \textcolor{keywordflow}{if}(point.z>thMeters\ ||\ point.z<0)\ \{}
+\DoxyCodeLine{01955\ \ \ \ \ \ \ \ \ point.x=0.0;}
+\DoxyCodeLine{01956\ \ \ \ \ \ \ \ \ point.y=0.0;}
+\DoxyCodeLine{01957\ \ \ \ \ \ \ \ \ point.z=0.0;}
+\DoxyCodeLine{01958\ \ \ \ \ \}}
+\DoxyCodeLine{01959\ \ \ \ \ \textcolor{keywordflow}{else}\ \{}
+\DoxyCodeLine{01960\ \ \ \ \ \ \ \ \ Mat\ P(3,1,CV\_64FC1);}
+\DoxyCodeLine{01961\ \ \ \ \ \ \ \ \ P.at<\textcolor{keywordtype}{double}>(0,0)=point.x;}
+\DoxyCodeLine{01962\ \ \ \ \ \ \ \ \ P.at<\textcolor{keywordtype}{double}>(1,0)=point.y;}
+\DoxyCodeLine{01963\ \ \ \ \ \ \ \ \ P.at<\textcolor{keywordtype}{double}>(2,0)=point.z;}
+\DoxyCodeLine{01964\ }
+\DoxyCodeLine{01965\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Rototranslation\ from\ rectified\ camera\ to\ original\ camera}}
+\DoxyCodeLine{01966\ \ \ \ \ \ \ \ \ P=this-\/>getRLrect().t()*P;}
+\DoxyCodeLine{01967\ }
+\DoxyCodeLine{01968\ \ \ \ \ \ \ \ \ point.x=(float)\ P.at<\textcolor{keywordtype}{double}>(0,0);}
+\DoxyCodeLine{01969\ \ \ \ \ \ \ \ \ point.y=(float)\ P.at<\textcolor{keywordtype}{double}>(1,0);}
+\DoxyCodeLine{01970\ \ \ \ \ \ \ \ \ point.z=(float)\ P.at<\textcolor{keywordtype}{double}>(2,0);}
+\DoxyCodeLine{01971\ \ \ \ \ \}}
+\DoxyCodeLine{01972\ }
+\DoxyCodeLine{01973\ \ \ \ \ \textcolor{keywordflow}{return}\ point;}
+\DoxyCodeLine{01974\ \}}
+
+\end{DoxyCode}
+
+
+References \mbox{\hyperlink{stereoCamera_8cpp_source_l00518}{get\+Disparity16()}}, \mbox{\hyperlink{stereoCamera_8cpp_source_l01863}{get\+Mapper\+L()}}, and \mbox{\hyperlink{stereoCamera_8cpp_source_l01853}{get\+RLrect()}}.
+
+\index{StereoCamera@{StereoCamera}!metricTriangulation@{metricTriangulation}}
+\index{metricTriangulation@{metricTriangulation}!StereoCamera@{StereoCamera}}
+\doxysubsubsection{\texorpdfstring{metricTriangulation()}{metricTriangulation()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \label{classStereoCamera_a3cf53fac6336eea107a26bd5cdbbdd03} 
+Point3f Stereo\+Camera\+::metric\+Triangulation (\begin{DoxyParamCaption}\item[{Point2f \&}]{point1}{, }\item[{Mat \&}]{H}{, }\item[{double}]{th\+Meters}{ = {\ttfamily 10}}\end{DoxyParamCaption})}
+
+
+
+It performs the metric triangulation given the pixel coordinates on the first image. 
+
+The 3D Point is w.\+r.\+t the system defined by the parameter H. Run compute disparity before using this method. 
+\begin{DoxyParams}{Parameters}
+{\em point1} & the pixel coordinates in the first image. \\
+\hline
+{\em H} & the 4x4 rototranslation matrix of the system. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+a metric 3D point w.\+r.\+t. the reference system defined by H. 
+\end{DoxyReturn}
+
+
+Definition at line \mbox{\hyperlink{stereoCamera_8cpp_source_l01977}{1977}} of file \mbox{\hyperlink{stereoCamera_8cpp_source}{stereo\+Camera.\+cpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{01977\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{01978\ \ \ \ \ lock\_guard<mutex>\ lg(mtx);}
+\DoxyCodeLine{01979\ }
+\DoxyCodeLine{01980\ \ \ \ \ \textcolor{keywordflow}{if}(H.empty())}
+\DoxyCodeLine{01981\ \ \ \ \ \ \ \ \ H=H.eye(4,4,CV\_64FC1);}
+\DoxyCodeLine{01982\ }
+\DoxyCodeLine{01983\ \ \ \ \ \textcolor{keywordflow}{if}(Q.empty()\ ||\ Disparity16.empty())\ \{}
+\DoxyCodeLine{01984\ \ \ \ \ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}Run\ computeDisparity()\ method\ first!"{}}\ <<\ endl;}
+\DoxyCodeLine{01985\ \ \ \ \ \ \ \ \ Point3f\ point;}
+\DoxyCodeLine{01986\ \ \ \ \ \ \ \ \ point.x=0.0;}
+\DoxyCodeLine{01987\ \ \ \ \ \ \ \ \ point.y=0.0;}
+\DoxyCodeLine{01988\ \ \ \ \ \ \ \ \ point.z=0.0;}
+\DoxyCodeLine{01989\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ point;}
+\DoxyCodeLine{01990\ \ \ \ \ \}}
+\DoxyCodeLine{01991\ }
+\DoxyCodeLine{01992\ \ \ \ \ \textcolor{keywordtype}{int}\ u=(int)\ point1.x;\ \textcolor{comment}{//\ matrix\ starts\ from\ (0,0),\ pixels\ from\ (1,1)}}
+\DoxyCodeLine{01993\ \ \ \ \ \textcolor{keywordtype}{int}\ v=(int)\ point1.y;}
+\DoxyCodeLine{01994\ \ \ \ \ Point3f\ point;}
+\DoxyCodeLine{01995\ }
+\DoxyCodeLine{01996\ }
+\DoxyCodeLine{01997\ \ \ \ \ \textcolor{comment}{//\ Mapping\ from\ Rectified\ Cameras\ to\ Original\ Cameras}}
+\DoxyCodeLine{01998\ \ \ \ \ Mat\ Mapper=this-\/>getMapperL();}
+\DoxyCodeLine{01999\ }
+\DoxyCodeLine{02000\ \ \ \ \ \textcolor{keywordflow}{if}(Mapper.empty())\ \{}
+\DoxyCodeLine{02001\ \ \ \ \ \ \ \ \ point.x=0.0;}
+\DoxyCodeLine{02002\ \ \ \ \ \ \ \ \ point.y=0.0;}
+\DoxyCodeLine{02003\ \ \ \ \ \ \ \ \ point.z=0.0;}
+\DoxyCodeLine{02004\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ point;}
+\DoxyCodeLine{02005\ \ \ \ \ \}}
+\DoxyCodeLine{02006\ }
+\DoxyCodeLine{02007\ \ \ \ \ \textcolor{keywordtype}{float}\ usign=Mapper.ptr<\textcolor{keywordtype}{float}>(v)[2*u];}
+\DoxyCodeLine{02008\ \ \ \ \ \textcolor{keywordtype}{float}\ vsign=Mapper.ptr<\textcolor{keywordtype}{float}>(v)[2*u+1];}
+\DoxyCodeLine{02009\ }
+\DoxyCodeLine{02010\ \ \ \ \ u=cvRound(usign);}
+\DoxyCodeLine{02011\ \ \ \ \ v=cvRound(vsign);}
+\DoxyCodeLine{02012\ }
+\DoxyCodeLine{02013\ \ \ \ \ \textcolor{keyword}{const}\ cv::Mat\&\ disp16=this-\/>getDisparity16();}
+\DoxyCodeLine{02014\ }
+\DoxyCodeLine{02015\ \ \ \ \ \textcolor{keywordflow}{if}(u<0\ ||\ u>=disp16.size().width\ ||\ v<0\ ||\ v>=disp16.size().height)\ \{}
+\DoxyCodeLine{02016\ \ \ \ \ \ \ \ \ point.x=0.0;}
+\DoxyCodeLine{02017\ \ \ \ \ \ \ \ \ point.y=0.0;}
+\DoxyCodeLine{02018\ \ \ \ \ \ \ \ \ point.z=0.0;}
+\DoxyCodeLine{02019\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ point;}
+\DoxyCodeLine{02020\ \ \ \ \ \}}
+\DoxyCodeLine{02021\ }
+\DoxyCodeLine{02022\ \ \ \ \ \textcolor{keywordtype}{double}\ disparity\ =\ disp16.at<\textcolor{keywordtype}{short}>(v,\ u)\ /\ 16.0;}
+\DoxyCodeLine{02023\ \ \ \ \ \textcolor{keywordtype}{float}\ w=\ (float)\ ((\textcolor{keywordtype}{float})\ disparity*Q.at<\textcolor{keywordtype}{double}>(3,2))\ +\ ((float)Q.at<\textcolor{keywordtype}{double}>(3,3));}
+\DoxyCodeLine{02024\ \ \ \ \ point.x=\ (float)((\textcolor{keywordtype}{float})\ (usign+1)*Q.at<\textcolor{keywordtype}{double}>(0,0))\ +\ ((float)\ Q.at<\textcolor{keywordtype}{double}>(0,3));}
+\DoxyCodeLine{02025\ \ \ \ \ point.y=(float)((\textcolor{keywordtype}{float})\ (vsign+1)*Q.at<\textcolor{keywordtype}{double}>(1,1))\ +\ ((float)\ Q.at<\textcolor{keywordtype}{double}>(1,3));}
+\DoxyCodeLine{02026\ \ \ \ \ point.z=(float)\ Q.at<\textcolor{keywordtype}{double}>(2,3);}
+\DoxyCodeLine{02027\ }
+\DoxyCodeLine{02028\ \ \ \ \ point.x=point.x/w;}
+\DoxyCodeLine{02029\ \ \ \ \ point.y=point.y/w;}
+\DoxyCodeLine{02030\ \ \ \ \ point.z=point.z/w;}
+\DoxyCodeLine{02031\ }
+\DoxyCodeLine{02032\ \ \ \ \ \textcolor{comment}{//\ discard\ points\ far\ more\ than\ thMeters\ meters\ or\ with\ not\ valid\ disparity\ (<0)}}
+\DoxyCodeLine{02033\ \ \ \ \ \textcolor{keywordflow}{if}(point.z>thMeters\ ||\ point.z<0)\ \{}
+\DoxyCodeLine{02034\ \ \ \ \ \ \ \ \ point.x=0.0;}
+\DoxyCodeLine{02035\ \ \ \ \ \ \ \ \ point.y=0.0;}
+\DoxyCodeLine{02036\ \ \ \ \ \ \ \ \ point.z=0.0;}
+\DoxyCodeLine{02037\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ point;}
+\DoxyCodeLine{02038\ \ \ \ \ \}}
+\DoxyCodeLine{02039\ }
+\DoxyCodeLine{02040\ \ \ \ \ Mat\ RLrectTmp=this-\/>getRLrect().t();}
+\DoxyCodeLine{02041\ \ \ \ \ Mat\ Tfake\ =\ Mat::zeros(0,3,CV\_64F);}
+\DoxyCodeLine{02042\ \ \ \ \ Mat\ P(4,1,CV\_64FC1);}
+\DoxyCodeLine{02043\ \ \ \ \ P.at<\textcolor{keywordtype}{double}>(0,0)=point.x;}
+\DoxyCodeLine{02044\ \ \ \ \ P.at<\textcolor{keywordtype}{double}>(1,0)=point.y;}
+\DoxyCodeLine{02045\ \ \ \ \ P.at<\textcolor{keywordtype}{double}>(2,0)=point.z;}
+\DoxyCodeLine{02046\ \ \ \ \ P.at<\textcolor{keywordtype}{double}>(3,0)=1;}
+\DoxyCodeLine{02047\ }
+\DoxyCodeLine{02048\ \ \ \ \ Mat\ Hrect=buildRotTras(RLrectTmp,Tfake);}
+\DoxyCodeLine{02049\ \ \ \ \ P=H*Hrect*P;}
+\DoxyCodeLine{02050\ }
+\DoxyCodeLine{02051\ \ \ \ \ point.x=(float)\ ((\textcolor{keywordtype}{float})\ P.at<\textcolor{keywordtype}{double}>(0,0)/P.at<\textcolor{keywordtype}{double}>(3,0));}
+\DoxyCodeLine{02052\ \ \ \ \ point.y=(float)\ ((\textcolor{keywordtype}{float})\ P.at<\textcolor{keywordtype}{double}>(1,0)/P.at<\textcolor{keywordtype}{double}>(3,0));}
+\DoxyCodeLine{02053\ \ \ \ \ point.z=(float)\ ((\textcolor{keywordtype}{float})\ P.at<\textcolor{keywordtype}{double}>(2,0)/P.at<\textcolor{keywordtype}{double}>(3,0));}
+\DoxyCodeLine{02054\ }
+\DoxyCodeLine{02055\ \ \ \ \ \textcolor{keywordflow}{return}\ point;}
+\DoxyCodeLine{02056\ \}}
+
+\end{DoxyCode}
+
+
+References \mbox{\hyperlink{stereoCamera_8cpp_source_l00518}{get\+Disparity16()}}, \mbox{\hyperlink{stereoCamera_8cpp_source_l01863}{get\+Mapper\+L()}}, and \mbox{\hyperlink{stereoCamera_8cpp_source_l01853}{get\+RLrect()}}.
+
+\index{StereoCamera@{StereoCamera}!projectPoints3D@{projectPoints3D}}
+\index{projectPoints3D@{projectPoints3D}!StereoCamera@{StereoCamera}}
+\doxysubsubsection{\texorpdfstring{projectPoints3D()}{projectPoints3D()}}
+{\footnotesize\ttfamily \label{classStereoCamera_a03406c9d31c1b765a8d6ef9641222309} 
+vector$<$ Point2f $>$ Stereo\+Camera\+::project\+Points3D (\begin{DoxyParamCaption}\item[{string}]{camera}{, }\item[{vector$<$ Point3f $>$ \&}]{points3D}{, }\item[{Mat \&}]{H}{}\end{DoxyParamCaption})}
+
+
+
+The method returns the 2D projection of a set of 3D points in the cartesian space to the specified camera. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em camera} & "{}left"{} or "{}right"{} camera \\
+\hline
+{\em point3D} & the list of the 3D position in the reference frame H \\
+\hline
+{\em H} & the transformation from the camera reference system to the H reference system \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+The 2D positions. 
+\end{DoxyReturn}
+
+
+Definition at line \mbox{\hyperlink{stereoCamera_8cpp_source_l02119}{2119}} of file \mbox{\hyperlink{stereoCamera_8cpp_source}{stereo\+Camera.\+cpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{02120\ \{}
+\DoxyCodeLine{02121\ \ \ \ \ vector<Point2f>\ points2D;}
+\DoxyCodeLine{02122\ }
+\DoxyCodeLine{02123\ \ \ \ \ \textcolor{keywordflow}{if}(this-\/>Kleft.empty()\ ||\ this-\/>DistL.empty()\ ||\ this-\/>Kright.empty()\ ||\ this-\/>DistR.empty())\ \{}
+\DoxyCodeLine{02124\ \ \ \ \ \ \ \ \ cout\ <<\textcolor{stringliteral}{"{}\ Cameras\ are\ not\ calibrated!\ Run\ the\ Calibration\ first!"{}}\ <<\ endl;}
+\DoxyCodeLine{02125\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ points2D;}
+\DoxyCodeLine{02126\ \ \ \ \ \}}
+\DoxyCodeLine{02127\ }
+\DoxyCodeLine{02128\ \ \ \ \ \textcolor{keywordflow}{if}(H.empty())}
+\DoxyCodeLine{02129\ \ \ \ \ \ \ \ \ H=H.eye(4,4,CV\_64FC1);}
+\DoxyCodeLine{02130\ }
+\DoxyCodeLine{02131\ \ \ \ \ lock\_guard<mutex>\ lg(mtx);}
+\DoxyCodeLine{02132\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ i=0;\ i<points3D.size();\ i++)}
+\DoxyCodeLine{02133\ \ \ \ \ \{}
+\DoxyCodeLine{02134\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Apply\ inverse\ Trasformation\ for\ each\ point}}
+\DoxyCodeLine{02135\ \ \ \ \ \ \ \ \ Point3f\ point=points3D[i];}
+\DoxyCodeLine{02136\ \ \ \ \ \ \ \ \ Mat\ P(4,1,CV\_64FC1);}
+\DoxyCodeLine{02137\ \ \ \ \ \ \ \ \ P.at<\textcolor{keywordtype}{double}>(0,0)=point.x;}
+\DoxyCodeLine{02138\ \ \ \ \ \ \ \ \ P.at<\textcolor{keywordtype}{double}>(1,0)=point.y;}
+\DoxyCodeLine{02139\ \ \ \ \ \ \ \ \ P.at<\textcolor{keywordtype}{double}>(2,0)=point.z;}
+\DoxyCodeLine{02140\ \ \ \ \ \ \ \ \ P.at<\textcolor{keywordtype}{double}>(3,0)=1;}
+\DoxyCodeLine{02141\ }
+\DoxyCodeLine{02142\ \ \ \ \ \ \ \ \ P=H.inv()*P;}
+\DoxyCodeLine{02143\ }
+\DoxyCodeLine{02144\ \ \ \ \ \ \ \ \ point.x=(float)\ ((\textcolor{keywordtype}{float})\ P.at<\textcolor{keywordtype}{double}>(0,0)/P.at<\textcolor{keywordtype}{double}>(3,0));}
+\DoxyCodeLine{02145\ \ \ \ \ \ \ \ \ point.y=(float)\ ((\textcolor{keywordtype}{float})\ P.at<\textcolor{keywordtype}{double}>(1,0)/P.at<\textcolor{keywordtype}{double}>(3,0));}
+\DoxyCodeLine{02146\ \ \ \ \ \ \ \ \ point.z=(float)\ ((\textcolor{keywordtype}{float})\ P.at<\textcolor{keywordtype}{double}>(2,0)/P.at<\textcolor{keywordtype}{double}>(3,0));}
+\DoxyCodeLine{02147\ }
+\DoxyCodeLine{02148\ \ \ \ \ \ \ \ \ points3D[i]=point;}
+\DoxyCodeLine{02149\ \ \ \ \ \}}
+\DoxyCodeLine{02150\ }
+\DoxyCodeLine{02151\ \ \ \ \ Mat\ cameraMatrix,\ distCoeff,\ rvec,\ tvec;}
+\DoxyCodeLine{02152\ \ \ \ \ rvec=Mat::zeros(3,1,CV\_64FC1);}
+\DoxyCodeLine{02153\ }
+\DoxyCodeLine{02154\ \ \ \ \ \textcolor{keywordflow}{if}(camera==\textcolor{stringliteral}{"{}left"{}})}
+\DoxyCodeLine{02155\ \ \ \ \ \{}
+\DoxyCodeLine{02156\ \ \ \ \ \ \ \ \ cameraMatrix=this-\/>Kleft;}
+\DoxyCodeLine{02157\ \ \ \ \ \ \ \ \ distCoeff=this-\/>DistL;}
+\DoxyCodeLine{02158\ \ \ \ \ \ \ \ \ Mat\ R2=\ Mat::eye(3,3,CV\_64FC1);}
+\DoxyCodeLine{02159\ \ \ \ \ \ \ \ \ Rodrigues(R2,rvec);}
+\DoxyCodeLine{02160\ \ \ \ \ \ \ \ \ tvec=Mat::zeros(3,1,CV\_64FC1);}
+\DoxyCodeLine{02161\ \ \ \ \ \}}
+\DoxyCodeLine{02162\ \ \ \ \ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{02163\ \ \ \ \ \{}
+\DoxyCodeLine{02164\ \ \ \ \ \ \ \ \ cameraMatrix=this-\/>Kright;}
+\DoxyCodeLine{02165\ \ \ \ \ \ \ \ \ distCoeff=this-\/>DistR;}
+\DoxyCodeLine{02166\ \ \ \ \ \ \ \ \ Mat\ R2=\ this-\/>R;}
+\DoxyCodeLine{02167\ \ \ \ \ \ \ \ \ Rodrigues(R2,rvec);}
+\DoxyCodeLine{02168\ \ \ \ \ \ \ \ \ tvec=this-\/>T;}
+\DoxyCodeLine{02169\ \ \ \ \ \}}
+\DoxyCodeLine{02170\ }
+\DoxyCodeLine{02171\ \ \ \ \ Mat\ points3Mat(points3D);}
+\DoxyCodeLine{02172\ \ \ \ \ projectPoints(points3Mat,rvec,tvec,cameraMatrix,distCoeff,points2D);}
+\DoxyCodeLine{02173\ \ \ \ \ \textcolor{keywordflow}{return}\ points2D;}
+\DoxyCodeLine{02174\ \}}
+
+\end{DoxyCode}
+\index{StereoCamera@{StereoCamera}!rectifyImages@{rectifyImages}}
+\index{rectifyImages@{rectifyImages}!StereoCamera@{StereoCamera}}
+\doxysubsubsection{\texorpdfstring{rectifyImages()}{rectifyImages()}}
+{\footnotesize\ttfamily \label{classStereoCamera_ae5ac866c6d4b6c4819b01a918e7b61e0} 
+void Stereo\+Camera\+::rectify\+Images (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+
+
+The method rectifies the two images\+: it transform each image plane such that pairs conjugate epipolar lines become collinear and parallel to one of the image axes (i.\+e. 
+
+there is 0 disparity on the Y axis). 
+
+Definition at line \mbox{\hyperlink{stereoCamera_8cpp_source_l00528}{528}} of file \mbox{\hyperlink{stereoCamera_8cpp_source}{stereo\+Camera.\+cpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00529\ \{}
+\DoxyCodeLine{00530\ \ \ \ \ \textcolor{keywordflow}{if}(this-\/>Kleft.empty()\ ||\ this-\/>DistL.empty()\ ||\ this-\/>Kright.empty()\ ||\ this-\/>DistR.empty())\ \{}
+\DoxyCodeLine{00531\ \ \ \ \ \ \ \ \ cout\ <<\textcolor{stringliteral}{"{}\ Cameras\ are\ not\ calibrated!\ Run\ the\ Calibration\ first!"{}}\ <<\ endl;}
+\DoxyCodeLine{00532\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{00533\ \ \ \ \ \}}
+\DoxyCodeLine{00534\ \ \ \ \ \textcolor{keywordflow}{if}(this-\/>imleft.empty()\ ||\ this-\/>imright.empty())\ \{}
+\DoxyCodeLine{00535\ \ \ \ \ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}Images\ are\ not\ set!\ set\ the\ images\ first!"{}}\ <<\ endl;}
+\DoxyCodeLine{00536\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{00537\ \ \ \ \ \}}
+\DoxyCodeLine{00538\ }
+\DoxyCodeLine{00539\ \ \ \ \ Size\ img\_size\ =\ this-\/>imleft.size();}
+\DoxyCodeLine{00540\ }
+\DoxyCodeLine{00541\ \ \ \ \ \textcolor{keywordflow}{if}(cameraChanged)}
+\DoxyCodeLine{00542\ \ \ \ \ \{}
+\DoxyCodeLine{00543\ \ \ \ \ \ \ \ \ lock\_guard<mutex>\ lg(mtx);}
+\DoxyCodeLine{00544\ \ \ \ \ \ \ \ \ stereoRectify(this-\/>Kleft,\ this-\/>DistL,\ this-\/>Kright,\ this-\/>DistR,\ img\_size,\ this-\/>R,\ this-\/>T,\ this-\/>RLrect,\ this-\/>RRrect,\ this-\/>PLrect,\ this-\/>PRrect,\ this-\/>Q,\ -\/1);}
+\DoxyCodeLine{00545\ \ \ \ \ \}}
+\DoxyCodeLine{00546\ }
+\DoxyCodeLine{00547\ \ \ \ \ \textcolor{keywordflow}{if}(cameraChanged)}
+\DoxyCodeLine{00548\ \ \ \ \ \{}
+\DoxyCodeLine{00549\ \ \ \ \ \ \ \ \ initUndistortRectifyMap(this-\/>Kleft,\ this-\/>DistL,\ this-\/>RLrect,\ this-\/>PLrect,\ img\_size,\ CV\_32FC1,\ this-\/>map11,\ this-\/>map12);}
+\DoxyCodeLine{00550\ \ \ \ \ \ \ \ \ initUndistortRectifyMap(this-\/>Kright,\ \ this-\/>DistR,\ this-\/>RRrect,\ this-\/>PRrect,\ img\_size,\ CV\_32FC1,\ this-\/>map21,\ this-\/>map22);}
+\DoxyCodeLine{00551\ \ \ \ \ \}}
+\DoxyCodeLine{00552\ }
+\DoxyCodeLine{00553\ \ \ \ \ remap(this-\/>imleft,\ this-\/>imgLeftRect,\ this-\/>map11,\ this-\/>map12,\ cv::INTER\_LINEAR);}
+\DoxyCodeLine{00554\ \ \ \ \ remap(this-\/>imright,\ this-\/>imgRightRect,\ this-\/>map21,this-\/>map22,\ cv::INTER\_LINEAR);}
+\DoxyCodeLine{00555\ }
+\DoxyCodeLine{00556\ \ \ \ \ cameraChanged\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00557\ }
+\DoxyCodeLine{00558\ \}}
+
+\end{DoxyCode}
+\index{StereoCamera@{StereoCamera}!remapDisparity@{remapDisparity}}
+\index{remapDisparity@{remapDisparity}!StereoCamera@{StereoCamera}}
+\doxysubsubsection{\texorpdfstring{remapDisparity()}{remapDisparity()}}
+{\footnotesize\ttfamily \label{classStereoCamera_ac92ce0b90b69773284be5825b0199bda} 
+cv\+::\+Mat Stereo\+Camera\+::remap\+Disparity (\begin{DoxyParamCaption}\item[{cv\+::\+Mat}]{disp}{}\end{DoxyParamCaption})}
+
+
+
+Remaps the disparity map on the basis of the mapping previously computed. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em disp} & the disparity map to be remapped \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+the remapped disparity map 
+\end{DoxyReturn}
+
+
+Definition at line \mbox{\hyperlink{stereoCamera_8cpp_source_l02369}{2369}} of file \mbox{\hyperlink{stereoCamera_8cpp_source}{stereo\+Camera.\+cpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{02370\ \{}
+\DoxyCodeLine{02371\ }
+\DoxyCodeLine{02372\ \ \ \ \ cv::Mat\ remapped;}
+\DoxyCodeLine{02373\ }
+\DoxyCodeLine{02374\ \ \ \ \ Mat\ x;}
+\DoxyCodeLine{02375\ \ \ \ \ remap(disp,remapped,this-\/>MapperL,x,cv::INTER\_LINEAR);}
+\DoxyCodeLine{02376\ \ \ \ \ remapped.convertTo(remapped,CV\_8U);}
+\DoxyCodeLine{02377\ }
+\DoxyCodeLine{02378\ \ \ \ \ \textcolor{keywordflow}{return}\ remapped;}
+\DoxyCodeLine{02379\ }
+\DoxyCodeLine{02380\ \}}
+
+\end{DoxyCode}
+\index{StereoCamera@{StereoCamera}!saveCalibration@{saveCalibration}}
+\index{saveCalibration@{saveCalibration}!StereoCamera@{StereoCamera}}
+\doxysubsubsection{\texorpdfstring{saveCalibration()}{saveCalibration()}}
+{\footnotesize\ttfamily \label{classStereoCamera_a9f06cd4b170ad0ba45b681ee93d64851} 
+void Stereo\+Camera\+::save\+Calibration (\begin{DoxyParamCaption}\item[{string}]{extrinsic\+File\+Path}{, }\item[{string}]{intrinsic\+File\+Path}{}\end{DoxyParamCaption})}
+
+
+
+It saves the calibration. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em extrinsic\+File\+Path} & the path of the extrinsic parameters file \\
+\hline
+{\em intrinsic\+File\+Path} & the path of the intrinsic parameters file \\
+\hline
+\end{DoxyParams}
+
+
+Definition at line \mbox{\hyperlink{stereoCamera_8cpp_source_l00450}{450}} of file \mbox{\hyperlink{stereoCamera_8cpp_source}{stereo\+Camera.\+cpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00450\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00451\ }
+\DoxyCodeLine{00452\ \ \ \ \ \textcolor{keywordflow}{if}(\ Kleft.empty()\ ||\ Kright.empty()\ ||\ DistL.empty()\ ||\ DistR.empty()\ ||\ R.empty()\ ||\ T.empty())\ \{}
+\DoxyCodeLine{00453\ \ \ \ \ \ \ \ \ std::cout\ <<\ \textcolor{stringliteral}{"{}Error:\ cameras\ are\ not\ calibrated!\ Run\ the\ calibration\ or\ set\ intrinsic\ and\ extrinsic\ parameters"{}}\ <<\ std::endl;}
+\DoxyCodeLine{00454\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{00455\ \ \ \ \ \}}
+\DoxyCodeLine{00456\ }
+\DoxyCodeLine{00457\ \ \ \ \ FileStorage\ fs(intrinsicFilePath+\textcolor{stringliteral}{"{}.yml"{}},\ FileStorage::WRITE);}
+\DoxyCodeLine{00458\ \ \ \ \ \textcolor{keywordflow}{if}(\ fs.isOpened()\ )}
+\DoxyCodeLine{00459\ \ \ \ \ \{}
+\DoxyCodeLine{00460\ \ \ \ \ \ \ \ \ fs\ <<\ \textcolor{stringliteral}{"{}M1"{}}\ <<\ Kleft\ <<\ \textcolor{stringliteral}{"{}D1"{}}\ <<\ DistL\ <<\ \textcolor{stringliteral}{"{}M2"{}}\ <<\ Kright\ <<\ \textcolor{stringliteral}{"{}D2"{}}\ <<\ DistR;}
+\DoxyCodeLine{00461\ \ \ \ \ \ \ \ \ fs.release();}
+\DoxyCodeLine{00462\ \ \ \ \ \}}
+\DoxyCodeLine{00463\ \ \ \ \ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{00464\ \ \ \ \ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}Error:\ can\ not\ save\ the\ intrinsic\ parameters\(\backslash\)n"{}};}
+\DoxyCodeLine{00465\ }
+\DoxyCodeLine{00466\ \ \ \ \ fs.open(extrinsicFilePath+\textcolor{stringliteral}{"{}.yml"{}},\ FileStorage::WRITE);}
+\DoxyCodeLine{00467\ \ \ \ \ \textcolor{keywordflow}{if}(\ fs.isOpened()\ )}
+\DoxyCodeLine{00468\ \ \ \ \ \{}
+\DoxyCodeLine{00469\ \ \ \ \ \ \ \ \ fs\ <<\ \textcolor{stringliteral}{"{}R"{}}\ <<\ R\ <<\ \textcolor{stringliteral}{"{}T"{}}\ <<\ T\ <<\textcolor{stringliteral}{"{}Q"{}}\ <<\ Q;}
+\DoxyCodeLine{00470\ \ \ \ \ \ \ \ \ fs.release();}
+\DoxyCodeLine{00471\ \ \ \ \ \}}
+\DoxyCodeLine{00472\ \ \ \ \ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{00473\ \ \ \ \ \ \ \ \ std::cout\ <<\ \textcolor{stringliteral}{"{}Error:\ can\ not\ save\ the\ intrinsic\ parameters"{}}\ <<\ std::endl;}
+\DoxyCodeLine{00474\ }
+\DoxyCodeLine{00475\ \ \ \ \ ofstream\ fout((intrinsicFilePath+\textcolor{stringliteral}{"{}.ini"{}}).c\_str());}
+\DoxyCodeLine{00476\ }
+\DoxyCodeLine{00477\ \ \ \ \ \textcolor{comment}{//\ Left\ Eye}}
+\DoxyCodeLine{00478\ \ \ \ \ fout\ <<\ \textcolor{stringliteral}{"{}[left]"{}}\ <<\ endl;}
+\DoxyCodeLine{00479\ \ \ \ \ fout\ <<\ \textcolor{stringliteral}{"{}fx\ "{}}\ <<\ Kleft.at<\textcolor{keywordtype}{double}>(0,0)\ <<\ endl;}
+\DoxyCodeLine{00480\ \ \ \ \ fout\ <<\ \textcolor{stringliteral}{"{}fy\ "{}}\ <<\ Kleft.at<\textcolor{keywordtype}{double}>(1,1)\ <<\ endl;}
+\DoxyCodeLine{00481\ \ \ \ \ fout\ <<\ \textcolor{stringliteral}{"{}cx\ "{}}\ <<\ Kleft.at<\textcolor{keywordtype}{double}>(0,2)\ <<\ endl;}
+\DoxyCodeLine{00482\ \ \ \ \ fout\ <<\ \textcolor{stringliteral}{"{}cy\ "{}}\ <<\ Kleft.at<\textcolor{keywordtype}{double}>(1,2)\ <<\ endl;}
+\DoxyCodeLine{00483\ \ \ \ \ fout\ <<\ \textcolor{stringliteral}{"{}k1\ "{}}\ <<\ DistL.at<\textcolor{keywordtype}{double}>(0,0)\ <<\ endl;}
+\DoxyCodeLine{00484\ \ \ \ \ fout\ <<\ \textcolor{stringliteral}{"{}k2\ "{}}\ <<\ DistL.at<\textcolor{keywordtype}{double}>(1,0)\ <<\ endl;}
+\DoxyCodeLine{00485\ \ \ \ \ fout\ <<\ \textcolor{stringliteral}{"{}p1\ "{}}\ <<\ DistL.at<\textcolor{keywordtype}{double}>(2,0)\ <<\ endl;}
+\DoxyCodeLine{00486\ \ \ \ \ fout\ <<\ \textcolor{stringliteral}{"{}p2\ "{}}\ <<\ DistL.at<\textcolor{keywordtype}{double}>(3,0)\ <<\ endl;}
+\DoxyCodeLine{00487\ }
+\DoxyCodeLine{00488\ \ \ \ \ \textcolor{comment}{//\ Right\ Eye}}
+\DoxyCodeLine{00489\ \ \ \ \ fout\ <<\ \textcolor{stringliteral}{"{}[right]"{}}\ <<\ endl;}
+\DoxyCodeLine{00490\ \ \ \ \ fout\ <<\ \textcolor{stringliteral}{"{}fx\ "{}}\ <<\ Kright.at<\textcolor{keywordtype}{double}>(0,0)\ <<\ endl;}
+\DoxyCodeLine{00491\ \ \ \ \ fout\ <<\ \textcolor{stringliteral}{"{}fy\ "{}}\ <<\ Kright.at<\textcolor{keywordtype}{double}>(1,1)\ <<\ endl;}
+\DoxyCodeLine{00492\ \ \ \ \ fout\ <<\ \textcolor{stringliteral}{"{}cx\ "{}}\ <<\ Kright.at<\textcolor{keywordtype}{double}>(0,2)\ <<\ endl;}
+\DoxyCodeLine{00493\ \ \ \ \ fout\ <<\ \textcolor{stringliteral}{"{}cy\ "{}}\ <<\ Kright.at<\textcolor{keywordtype}{double}>(1,2)\ <<\ endl;}
+\DoxyCodeLine{00494\ \ \ \ \ fout\ <<\ \textcolor{stringliteral}{"{}k1\ "{}}\ <<\ DistR.at<\textcolor{keywordtype}{double}>(0,0)\ <<\ endl;}
+\DoxyCodeLine{00495\ \ \ \ \ fout\ <<\ \textcolor{stringliteral}{"{}k2\ "{}}\ <<\ DistR.at<\textcolor{keywordtype}{double}>(1,0)\ <<\ endl;}
+\DoxyCodeLine{00496\ \ \ \ \ fout\ <<\ \textcolor{stringliteral}{"{}p1\ "{}}\ <<\ DistR.at<\textcolor{keywordtype}{double}>(2,0)\ <<\ endl;}
+\DoxyCodeLine{00497\ \ \ \ \ fout\ <<\ \textcolor{stringliteral}{"{}p2\ "{}}\ <<\ DistR.at<\textcolor{keywordtype}{double}>(3,0)\ <<\ endl;}
+\DoxyCodeLine{00498\ }
+\DoxyCodeLine{00499\ \ \ \ \ fout.close();}
+\DoxyCodeLine{00500\ \}}
+
+\end{DoxyCode}
+\index{StereoCamera@{StereoCamera}!setExpectedPosition@{setExpectedPosition}}
+\index{setExpectedPosition@{setExpectedPosition}!StereoCamera@{StereoCamera}}
+\doxysubsubsection{\texorpdfstring{setExpectedPosition()}{setExpectedPosition()}}
+{\footnotesize\ttfamily \label{classStereoCamera_a9ecb303d7b36eaf5f086d8ddebd29b95} 
+void Stereo\+Camera\+::set\+Expected\+Position (\begin{DoxyParamCaption}\item[{Mat \&}]{Rot}{, }\item[{Mat \&}]{Tran}{}\end{DoxyParamCaption})}
+
+
+
+The function set the expected Rotation and Translation parameters for the current image pair. 
+
+They can be computed using the Kinematics. 
+\begin{DoxyParams}{Parameters}
+{\em Rot} & 3x3 matrix representing the rotation between the left and the right camera. \\
+\hline
+{\em Tran} & 3x1 vector representing the translation between the left and the right camera. \\
+\hline
+\end{DoxyParams}
+
+
+Definition at line \mbox{\hyperlink{stereoCamera_8cpp_source_l02362}{2362}} of file \mbox{\hyperlink{stereoCamera_8cpp_source}{stereo\+Camera.\+cpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{02363\ \{}
+\DoxyCodeLine{02364\ \ \ \ \ R\_exp=Rot;}
+\DoxyCodeLine{02365\ \ \ \ \ T\_exp=Tran;}
+\DoxyCodeLine{02366\ \}}
+
+\end{DoxyCode}
+\index{StereoCamera@{StereoCamera}!setImages@{setImages}}
+\index{setImages@{setImages}!StereoCamera@{StereoCamera}}
+\doxysubsubsection{\texorpdfstring{setImages()}{setImages()}}
+{\footnotesize\ttfamily \label{classStereoCamera_adc36a2585c583219bddbb1c7fb0725df} 
+void Stereo\+Camera\+::set\+Images (\begin{DoxyParamCaption}\item[{const Mat \&}]{first\+Img}{, }\item[{const Mat \&}]{second\+Img}{}\end{DoxyParamCaption})}
+
+
+
+It stores in memory a couple of images. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em first\+Img} & the images acquired from the first (main) camera \\
+\hline
+{\em second\+Img} & the images acquired from the second (secondary) camera \\
+\hline
+\end{DoxyParams}
+
+
+Definition at line \mbox{\hyperlink{stereoCamera_8cpp_source_l00222}{222}} of file \mbox{\hyperlink{stereoCamera_8cpp_source}{stereo\+Camera.\+cpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00222\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00223\ \ \ \ \ this-\/>imleft=left;}
+\DoxyCodeLine{00224\ \ \ \ \ this-\/>imright=right;}
+\DoxyCodeLine{00225\ \}}
+
+\end{DoxyCode}
+\index{StereoCamera@{StereoCamera}!setIntrinsics@{setIntrinsics}}
+\index{setIntrinsics@{setIntrinsics}!StereoCamera@{StereoCamera}}
+\doxysubsubsection{\texorpdfstring{setIntrinsics()}{setIntrinsics()}}
+{\footnotesize\ttfamily \label{classStereoCamera_a54754623497c8dddb61f520e17f465f8} 
+void Stereo\+Camera\+::set\+Intrinsics (\begin{DoxyParamCaption}\item[{Mat \&}]{K1}{, }\item[{Mat \&}]{K2}{, }\item[{Mat \&}]{Dist1}{, }\item[{Mat \&}]{Dist2}{}\end{DoxyParamCaption})}
+
+
+
+It sets the intrinsic parameters. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em K1} & 3x3 camera matrix of the first camera. \\
+\hline
+{\em K2} & 3x3 camera matrix of the second camera. \\
+\hline
+{\em Dist1} & 4x1 distortion coefficients vector of the first camera. \\
+\hline
+{\em Dist2} & 4x1 distortion coefficients vector of the second camera. \\
+\hline
+\end{DoxyParams}
+
+
+Definition at line \mbox{\hyperlink{stereoCamera_8cpp_source_l01888}{1888}} of file \mbox{\hyperlink{stereoCamera_8cpp_source}{stereo\+Camera.\+cpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{01888\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{01889\ \ \ \ \ lock\_guard<mutex>\ lg(mtx);}
+\DoxyCodeLine{01890\ \ \ \ \ this-\/>Kleft=KL;}
+\DoxyCodeLine{01891\ \ \ \ \ this-\/>Kright=KR;}
+\DoxyCodeLine{01892\ \ \ \ \ this-\/>DistL=DistL;}
+\DoxyCodeLine{01893\ \ \ \ \ this-\/>DistR=DistR;}
+\DoxyCodeLine{01894\ }
+\DoxyCodeLine{01895\ \ \ \ \ \textcolor{keywordflow}{if}(!this-\/>R.empty()\ \&\&\ !this-\/>T.empty())}
+\DoxyCodeLine{01896\ \ \ \ \ \ \ \ \ updatePMatrix();}
+\DoxyCodeLine{01897\ \ \ \ \ this-\/>cameraChanged=\textcolor{keyword}{true};}
+\DoxyCodeLine{01898\ \ \ \ \ buildUndistortRemap();}
+\DoxyCodeLine{01899\ \}}
+
+\end{DoxyCode}
+
+
+Referenced by \mbox{\hyperlink{stereoCamera_8cpp_source_l00125}{Stereo\+Camera()}}.
+
+\index{StereoCamera@{StereoCamera}!setMatches@{setMatches}}
+\index{setMatches@{setMatches}!StereoCamera@{StereoCamera}}
+\doxysubsubsection{\texorpdfstring{setMatches()}{setMatches()}}
+{\footnotesize\ttfamily \label{classStereoCamera_ae683fafa11ea73e4b4c278402be259b6} 
+void Stereo\+Camera\+::set\+Matches (\begin{DoxyParamCaption}\item[{std\+::vector$<$ cv\+::\+Point2f $>$ \&}]{pointsL}{, }\item[{std\+::vector$<$ cv\+::\+Point2f $>$ \&}]{pointsR}{}\end{DoxyParamCaption})}
+
+
+
+The function initialize the matches of the current image pair. 
+
+For example matches can be computed in GPU with higher framerate. 
+\begin{DoxyParams}{Parameters}
+{\em pointsL} & vector of Point2f representing the keypoints on the left image. \\
+\hline
+{\em pointsR} & vector of Point2f representing the keypoints on the right image. \\
+\hline
+\end{DoxyParams}
+
+
+Definition at line \mbox{\hyperlink{stereoCamera_8cpp_source_l02354}{2354}} of file \mbox{\hyperlink{stereoCamera_8cpp_source}{stereo\+Camera.\+cpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{02355\ \{}
+\DoxyCodeLine{02356\ \ \ \ \ PointsL=pointsL;}
+\DoxyCodeLine{02357\ \ \ \ \ PointsR=pointsR;}
+\DoxyCodeLine{02358\ }
+\DoxyCodeLine{02359\ \}}
+
+\end{DoxyCode}
+\index{StereoCamera@{StereoCamera}!setRotation@{setRotation}}
+\index{setRotation@{setRotation}!StereoCamera@{StereoCamera}}
+\doxysubsubsection{\texorpdfstring{setRotation()}{setRotation()}}
+{\footnotesize\ttfamily \label{classStereoCamera_a1329b3894d527e1505618f57a1304624} 
+void Stereo\+Camera\+::set\+Rotation (\begin{DoxyParamCaption}\item[{Mat \&}]{Rot}{, }\item[{int}]{mode}{ = {\ttfamily 0}}\end{DoxyParamCaption})}
+
+
+
+It sets the rotation matrix (if known) between the first and the second camera. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em Rot} & the 3x3 rotation matrix. \\
+\hline
+{\em mode} & the following values are allowed\+: {\bfseries{mode=0}} the rotation matrix R is set equal to Rot. {\bfseries{mode=1}} the rotation matrix R is set equal to Rot\texorpdfstring{$\ast$}{*}R. {\bfseries{mode=2}} the rotation matrix R is set equal to Rot\texorpdfstring{$\ast$}{*}\+Rinit. \\
+\hline
+\end{DoxyParams}
+
+
+Definition at line \mbox{\hyperlink{stereoCamera_8cpp_source_l01453}{1453}} of file \mbox{\hyperlink{stereoCamera_8cpp_source}{stereo\+Camera.\+cpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{01453\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{01454\ \ \ \ \ lock\_guard<mutex>\ lg(mtx);}
+\DoxyCodeLine{01455\ \ \ \ \ \textcolor{keywordflow}{if}(mul==0)}
+\DoxyCodeLine{01456\ \ \ \ \ \ \ \ \ this-\/>R=Rot;}
+\DoxyCodeLine{01457\ \ \ \ \ \textcolor{keywordflow}{if}(mul==1)}
+\DoxyCodeLine{01458\ \ \ \ \ \ \ \ \ this-\/>R=Rot*R;}
+\DoxyCodeLine{01459\ \ \ \ \ \textcolor{keywordflow}{if}(mul==2)}
+\DoxyCodeLine{01460\ \ \ \ \ \ \ \ \ this-\/>R=Rot*Rinit;}
+\DoxyCodeLine{01461\ }
+\DoxyCodeLine{01462\ \ \ \ \ \textcolor{keywordflow}{if}(R\_exp.empty())}
+\DoxyCodeLine{01463\ \ \ \ \ \ \ \ \ R\_exp=R;}
+\DoxyCodeLine{01464\ \ \ \ \ this-\/>updatePMatrix();}
+\DoxyCodeLine{01465\ \ \ \ \ this-\/>cameraChanged=\textcolor{keyword}{true};}
+\DoxyCodeLine{01466\ \}}
+
+\end{DoxyCode}
+
+
+Referenced by \mbox{\hyperlink{stereoCamera_8cpp_source_l00125}{Stereo\+Camera()}}.
+
+\index{StereoCamera@{StereoCamera}!setTranslation@{setTranslation}}
+\index{setTranslation@{setTranslation}!StereoCamera@{StereoCamera}}
+\doxysubsubsection{\texorpdfstring{setTranslation()}{setTranslation()}}
+{\footnotesize\ttfamily \label{classStereoCamera_a7b10f1218e8e70f47b22080ba1820d39} 
+void Stereo\+Camera\+::set\+Translation (\begin{DoxyParamCaption}\item[{Mat \&}]{Tras}{, }\item[{int}]{mul}{ = {\ttfamily 0}}\end{DoxyParamCaption})}
+
+
+
+It sets the translation vector (if known) between the first and the second camera. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em Tras} & the 3x1 translation matrix. \\
+\hline
+{\em mode} & the following values are allowed\+: {\bfseries{mode=0}} the translation vector T is set equal to Tras. {\bfseries{mode=1}} the translation vector T is set equal to Tras+T. {\bfseries{mode=2}} the translation vector T is set equal to Tras+\+Tinit. \\
+\hline
+\end{DoxyParams}
+
+
+Definition at line \mbox{\hyperlink{stereoCamera_8cpp_source_l01469}{1469}} of file \mbox{\hyperlink{stereoCamera_8cpp_source}{stereo\+Camera.\+cpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{01469\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{01470\ \ \ \ \ lock\_guard<mutex>\ lg(mtx);}
+\DoxyCodeLine{01471\ \ \ \ \ \textcolor{keywordflow}{if}(mul==0)}
+\DoxyCodeLine{01472\ \ \ \ \ \ \ \ \ this-\/>T=Tras;}
+\DoxyCodeLine{01473\ \ \ \ \ \textcolor{keywordflow}{if}(mul==1)}
+\DoxyCodeLine{01474\ \ \ \ \ \ \ \ \ this-\/>T=Tras+T;}
+\DoxyCodeLine{01475\ \ \ \ \ \textcolor{keywordflow}{if}(mul==2)}
+\DoxyCodeLine{01476\ \ \ \ \ \ \ \ \ this-\/>T=Tras+Tinit;}
+\DoxyCodeLine{01477\ }
+\DoxyCodeLine{01478\ \ \ \ \ \textcolor{keywordflow}{if}(T\_exp.empty())}
+\DoxyCodeLine{01479\ \ \ \ \ \ \ \ \ T\_exp=T;}
+\DoxyCodeLine{01480\ }
+\DoxyCodeLine{01481\ \ \ \ \ \textcolor{keywordflow}{if}(!this-\/>Kleft.empty()\ \&\&\ !this-\/>Kright.empty())}
+\DoxyCodeLine{01482\ \ \ \ \ \ \ \ \ this-\/>updatePMatrix();}
+\DoxyCodeLine{01483\ \ \ \ \ this-\/>cameraChanged=\textcolor{keyword}{true};}
+\DoxyCodeLine{01484\ \}}
+
+\end{DoxyCode}
+
+
+Referenced by \mbox{\hyperlink{stereoCamera_8cpp_source_l00125}{Stereo\+Camera()}}.
+
+\index{StereoCamera@{StereoCamera}!stereoCalibration@{stereoCalibration}}
+\index{stereoCalibration@{stereoCalibration}!StereoCamera@{StereoCamera}}
+\doxysubsubsection{\texorpdfstring{stereoCalibration()}{stereoCalibration()}}
+{\footnotesize\ttfamily \label{classStereoCamera_a398f45eeefe7979a834659cfbb7a6961} 
+void Stereo\+Camera\+::stereo\+Calibration (\begin{DoxyParamCaption}\item[{vector$<$ string $>$}]{image\+List}{, }\item[{int}]{board\+Width}{, }\item[{int}]{board\+Height}{, }\item[{float}]{sqsize}{ = {\ttfamily 1.0}}\end{DoxyParamCaption})}
+
+
+
+It performs the stereo camera calibration. 
+
+(see \doxylink{classStereoCamera_a398f45eeefe7979a834659cfbb7a6961}{stereo\+Calibration} module) 
+\begin{DoxyParams}{Parameters}
+{\em image\+List} & is the list containing the paths of the images with the chessboard patterns. even indices refer to Left camera images (i.\+e. main camera images), while odd indices refer to Right camera images. \\
+\hline
+{\em board\+Width} & the number of inner corners in the width direction of the chess board pattern (see \doxylink{classStereoCamera_a398f45eeefe7979a834659cfbb7a6961}{stereo\+Calibration} module) \\
+\hline
+{\em board\+Height} & the number of inner corners in the height direction of the chess board pattern (see \doxylink{classStereoCamera_a398f45eeefe7979a834659cfbb7a6961}{stereo\+Calibration} module) \\
+\hline
+{\em sqsize} & the size of the square of the chess board pattern. It is needed for a metric reconstruction. \\
+\hline
+\end{DoxyParams}
+
+
+Definition at line \mbox{\hyperlink{stereoCamera_8cpp_source_l00241}{241}} of file \mbox{\hyperlink{stereoCamera_8cpp_source}{stereo\+Camera.\+cpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00241\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00242\ \ \ \ \ Size\ boardSize;}
+\DoxyCodeLine{00243\ \ \ \ \ boardSize.width=boardWidth;}
+\DoxyCodeLine{00244\ \ \ \ \ boardSize.height=boardHeight;}
+\DoxyCodeLine{00245\ \ \ \ \ runStereoCalib(imagelist,\ boardSize,sqsize);}
+\DoxyCodeLine{00246\ }
+\DoxyCodeLine{00247\ \}}
+
+\end{DoxyCode}
+\index{StereoCamera@{StereoCamera}!triangulateKnownDisparity@{triangulateKnownDisparity}}
+\index{triangulateKnownDisparity@{triangulateKnownDisparity}!StereoCamera@{StereoCamera}}
+\doxysubsubsection{\texorpdfstring{triangulateKnownDisparity()}{triangulateKnownDisparity()}}
+{\footnotesize\ttfamily \label{classStereoCamera_a761ea623c4cde38b4fa1d798ef09b7ae} 
+Point3f Stereo\+Camera\+::triangulate\+Known\+Disparity (\begin{DoxyParamCaption}\item[{float}]{u}{, }\item[{float}]{v}{, }\item[{float}]{d}{, }\item[{Mat \&}]{H}{}\end{DoxyParamCaption})}
+
+
+
+It performs the metric triangulation given the pixel coordinates on the first image and the disparity between the two RECTIFIED images. 
+
+The 3D Point is w.\+r.\+t the system defined by the parameter H. 
+\begin{DoxyParams}{Parameters}
+{\em u} & the pixel x coordinate in the first image. \\
+\hline
+{\em v} & the pixel y coordinate in the first image. \\
+\hline
+{\em d} & the disparity on the x coordinate between the two rectified images. \\
+\hline
+{\em H} & the 4x4 rototranslation matrix of the system can be an empty matrix. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+a metric 3D point w.\+r.\+t. the reference system defined by H. 
+\end{DoxyReturn}
+
+
+Definition at line \mbox{\hyperlink{stereoCamera_8cpp_source_l02059}{2059}} of file \mbox{\hyperlink{stereoCamera_8cpp_source}{stereo\+Camera.\+cpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{02060\ \{}
+\DoxyCodeLine{02061\ \ \ \ \ lock\_guard<mutex>\ lg(mtx);}
+\DoxyCodeLine{02062\ \ \ \ \ \textcolor{keywordflow}{if}(Q.empty())}
+\DoxyCodeLine{02063\ \ \ \ \ \{}
+\DoxyCodeLine{02064\ \ \ \ \ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}Run\ rectifyImages()\ method\ first!"{}}\ <<\ endl;}
+\DoxyCodeLine{02065\ \ \ \ \ \ \ \ \ Point3f\ point;}
+\DoxyCodeLine{02066\ \ \ \ \ \ \ \ \ point.x=0.0;}
+\DoxyCodeLine{02067\ \ \ \ \ \ \ \ \ point.y=0.0;}
+\DoxyCodeLine{02068\ \ \ \ \ \ \ \ \ point.z=0.0;}
+\DoxyCodeLine{02069\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ point;}
+\DoxyCodeLine{02070\ \ \ \ \ \}}
+\DoxyCodeLine{02071\ }
+\DoxyCodeLine{02072\ \ \ \ \ \textcolor{keywordflow}{if}(H.empty())}
+\DoxyCodeLine{02073\ \ \ \ \ \ \ \ \ H=H.eye(4,4,CV\_64FC1);}
+\DoxyCodeLine{02074\ }
+\DoxyCodeLine{02075\ \ \ \ \ Point3f\ point;}
+\DoxyCodeLine{02076\ }
+\DoxyCodeLine{02077\ \ \ \ \ \textcolor{keywordtype}{float}\ w=\ (float)\ ((\textcolor{keywordtype}{float})\ d*Q.at<\textcolor{keywordtype}{double}>(3,2))\ +\ ((float)Q.at<\textcolor{keywordtype}{double}>(3,3));}
+\DoxyCodeLine{02078\ \ \ \ \ point.x=\ (float)((\textcolor{keywordtype}{float})\ (u)*Q.at<\textcolor{keywordtype}{double}>(0,0))\ +\ ((float)\ Q.at<\textcolor{keywordtype}{double}>(0,3));}
+\DoxyCodeLine{02079\ \ \ \ \ point.y=(float)((\textcolor{keywordtype}{float})\ (v)*Q.at<\textcolor{keywordtype}{double}>(1,1))\ +\ ((float)\ Q.at<\textcolor{keywordtype}{double}>(1,3));}
+\DoxyCodeLine{02080\ \ \ \ \ point.z=(float)\ Q.at<\textcolor{keywordtype}{double}>(2,3);}
+\DoxyCodeLine{02081\ }
+\DoxyCodeLine{02082\ \ \ \ \ \textcolor{comment}{//\ Rectified\ Camera\ System}}
+\DoxyCodeLine{02083\ \ \ \ \ point.x=point.x/w;}
+\DoxyCodeLine{02084\ \ \ \ \ point.y=point.y/w;}
+\DoxyCodeLine{02085\ \ \ \ \ point.z=point.z/w;}
+\DoxyCodeLine{02086\ }
+\DoxyCodeLine{02087\ \ \ \ \ \textcolor{comment}{//\ We\ transform\ to\ H\ Coordinate\ System}}
+\DoxyCodeLine{02088\ \ \ \ \ Mat\ RLrectTmp=this-\/>getRLrect().t();\ \textcolor{comment}{//\ First\ it\ transform\ the\ point\ to\ the\ unrectified\ camera\ reference\ system}}
+\DoxyCodeLine{02089\ \ \ \ \ Mat\ Tfake\ =\ Mat::zeros(0,3,CV\_64F);}
+\DoxyCodeLine{02090\ \ \ \ \ Mat\ P(4,1,CV\_64FC1);}
+\DoxyCodeLine{02091\ \ \ \ \ P.at<\textcolor{keywordtype}{double}>(0,0)=point.x;}
+\DoxyCodeLine{02092\ \ \ \ \ P.at<\textcolor{keywordtype}{double}>(1,0)=point.y;}
+\DoxyCodeLine{02093\ \ \ \ \ P.at<\textcolor{keywordtype}{double}>(2,0)=point.z;}
+\DoxyCodeLine{02094\ \ \ \ \ P.at<\textcolor{keywordtype}{double}>(3,0)=1;}
+\DoxyCodeLine{02095\ }
+\DoxyCodeLine{02096\ \ \ \ \ Mat\ Hrect=buildRotTras(RLrectTmp,Tfake);}
+\DoxyCodeLine{02097\ \ \ \ \ P=H*Hrect*P;}
+\DoxyCodeLine{02098\ }
+\DoxyCodeLine{02099\ \ \ \ \ point.x=(float)\ ((\textcolor{keywordtype}{float})\ P.at<\textcolor{keywordtype}{double}>(0,0)/P.at<\textcolor{keywordtype}{double}>(3,0));}
+\DoxyCodeLine{02100\ \ \ \ \ point.y=(float)\ ((\textcolor{keywordtype}{float})\ P.at<\textcolor{keywordtype}{double}>(1,0)/P.at<\textcolor{keywordtype}{double}>(3,0));}
+\DoxyCodeLine{02101\ \ \ \ \ point.z=(float)\ ((\textcolor{keywordtype}{float})\ P.at<\textcolor{keywordtype}{double}>(2,0)/P.at<\textcolor{keywordtype}{double}>(3,0));}
+\DoxyCodeLine{02102\ }
+\DoxyCodeLine{02103\ \ \ \ \ \textcolor{keywordflow}{return}\ point;}
+\DoxyCodeLine{02104\ \}}
+
+\end{DoxyCode}
+
+
+References \mbox{\hyperlink{stereoCamera_8cpp_source_l01853}{get\+RLrect()}}.
+
+\index{StereoCamera@{StereoCamera}!triangulation@{triangulation}}
+\index{triangulation@{triangulation}!StereoCamera@{StereoCamera}}
+\doxysubsubsection{\texorpdfstring{triangulation()}{triangulation()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily \label{classStereoCamera_a3c8ef84424fa111c63437a3db8f04333} 
+Point3f Stereo\+Camera\+::triangulation (\begin{DoxyParamCaption}\item[{Point2f \&}]{point1}{, }\item[{Point2f \&}]{point2}{}\end{DoxyParamCaption})}
+
+
+
+It performs the triangulation using the stored in the internal P1 and P2 3x4 \doxylink{classCamera}{Camera} Matrices. 
+
+The triangulation obtained is not metric! Use the method metric\+Triangulation if you want a metric triangulation. 
+\begin{DoxyParams}{Parameters}
+{\em point1} & the 2D point coordinates in the first image. \\
+\hline
+{\em point2} & the 2D point coordinates in the second image. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+a 3D point wrt the first camera reference system. 
+\end{DoxyReturn}
+
+
+Definition at line \mbox{\hyperlink{stereoCamera_8cpp_source_l00809}{809}} of file \mbox{\hyperlink{stereoCamera_8cpp_source}{stereo\+Camera.\+cpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00809\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00810\ }
+\DoxyCodeLine{00811\ \ \ \ \ Point3f\ point3D;}
+\DoxyCodeLine{00812\ \ \ \ \ Mat\ J=Mat(4,4,CV\_64FC1);}
+\DoxyCodeLine{00813\ \ \ \ \ J.setTo(0);}
+\DoxyCodeLine{00814\ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ j=0;\ j<4;\ j++)\ \{}
+\DoxyCodeLine{00815\ }
+\DoxyCodeLine{00816\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ rowA=0;}
+\DoxyCodeLine{00817\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ rowB=2;}
+\DoxyCodeLine{00818\ }
+\DoxyCodeLine{00819\ \ \ \ \ \ \ \ \ J.at<\textcolor{keywordtype}{double}>(0,j)=(pointleft.x*this-\/>Pleft.at<\textcolor{keywordtype}{double}>(rowB,j))-\/\ (this-\/>Pleft.at<\textcolor{keywordtype}{double}>(rowA,j));}
+\DoxyCodeLine{00820\ \ \ \ \ \ \ \ \ J.at<\textcolor{keywordtype}{double}>(2,j)=(pointRight.x*this-\/>Pright.at<\textcolor{keywordtype}{double}>(rowB,j))-\/\ (this-\/>Pright.at<\textcolor{keywordtype}{double}>(rowA,j));}
+\DoxyCodeLine{00821\ }
+\DoxyCodeLine{00822\ \ \ \ \ \ \ \ \ rowA=1;}
+\DoxyCodeLine{00823\ }
+\DoxyCodeLine{00824\ \ \ \ \ \ \ \ \ J.at<\textcolor{keywordtype}{double}>(1,j)=(pointleft.y*this-\/>Pleft.at<\textcolor{keywordtype}{double}>(rowB,j))-\/\ (this-\/>Pleft.at<\textcolor{keywordtype}{double}>(rowA,j));}
+\DoxyCodeLine{00825\ \ \ \ \ \ \ \ \ J.at<\textcolor{keywordtype}{double}>(3,j)=(pointRight.y*this-\/>Pright.at<\textcolor{keywordtype}{double}>(rowB,j))-\/\ (this-\/>Pright.at<\textcolor{keywordtype}{double}>(rowA,j));}
+\DoxyCodeLine{00826\ \ \ \ \ \}}
+\DoxyCodeLine{00827\ \ \ \ \ SVD\ decom(J);}
+\DoxyCodeLine{00828\ \ \ \ \ Mat\ V=\ decom.vt;}
+\DoxyCodeLine{00829\ }
+\DoxyCodeLine{00830\ \ \ \ \ point3D.x=(float)\ ((\textcolor{keywordtype}{float})\ V.at<\textcolor{keywordtype}{double}>(3,0))/((float)\ V.at<\textcolor{keywordtype}{double}>(3,3));}
+\DoxyCodeLine{00831\ \ \ \ \ point3D.y=(float)\ ((\textcolor{keywordtype}{float})\ V.at<\textcolor{keywordtype}{double}>(3,1))/((float)\ V.at<\textcolor{keywordtype}{double}>(3,3));}
+\DoxyCodeLine{00832\ \ \ \ \ point3D.z=(float)\ ((\textcolor{keywordtype}{float})\ V.at<\textcolor{keywordtype}{double}>(3,2))/((float)\ V.at<\textcolor{keywordtype}{double}>(3,3));}
+\DoxyCodeLine{00833\ \ \ \ \ \textcolor{keywordflow}{return}\ point3D;}
+\DoxyCodeLine{00834\ }
+\DoxyCodeLine{00835\ \}}
+
+\end{DoxyCode}
+
+
+Referenced by \mbox{\hyperlink{stereoCamera_8cpp_source_l01119}{chierality()}}.
+
+\index{StereoCamera@{StereoCamera}!triangulation@{triangulation}}
+\index{triangulation@{triangulation}!StereoCamera@{StereoCamera}}
+\doxysubsubsection{\texorpdfstring{triangulation()}{triangulation()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \label{classStereoCamera_ab68c8d3bd07f542243d681fbe8c8c6b7} 
+Point3f Stereo\+Camera\+::triangulation (\begin{DoxyParamCaption}\item[{Point2f \&}]{point1}{, }\item[{Point2f \&}]{point2}{, }\item[{Mat}]{Camera1}{, }\item[{Mat}]{Camera2}{}\end{DoxyParamCaption})}
+
+
+
+It performs the triangulation (HZ Chap 12.\+2 homogenous solution). 
+
+The triangulation obtained is not metric! Use the method metric\+Triangulation if you want a metric triangulation. 
+\begin{DoxyParams}{Parameters}
+{\em point1} & the 2D point coordinates in the first image. \\
+\hline
+{\em point2} & the 2D point coordinates in the second image. \\
+\hline
+{\em Camera1} & the 3x4 camera matrix of the first image. \\
+\hline
+{\em Camera2} & the 3x4 camera matrix of the second image. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+a 3D point wrt the first camera reference system. 
+\end{DoxyReturn}
+
+
+Definition at line \mbox{\hyperlink{stereoCamera_8cpp_source_l01318}{1318}} of file \mbox{\hyperlink{stereoCamera_8cpp_source}{stereo\+Camera.\+cpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{01318\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{01319\ }
+\DoxyCodeLine{01320\ \ \ \ \ Point3f\ point3D;}
+\DoxyCodeLine{01321\ \ \ \ \ Mat\ J=Mat(4,4,CV\_64FC1);}
+\DoxyCodeLine{01322\ \ \ \ \ J.setTo(0);}
+\DoxyCodeLine{01323\ }
+\DoxyCodeLine{01324\ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ j=0;\ j<4;\ j++)\ \{}
+\DoxyCodeLine{01325\ }
+\DoxyCodeLine{01326\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ rowA=0;}
+\DoxyCodeLine{01327\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ rowB=2;}
+\DoxyCodeLine{01328\ }
+\DoxyCodeLine{01329\ \ \ \ \ \ \ \ \ J.at<\textcolor{keywordtype}{double}>(0,j)=(pointleft.x*Camera1.at<\textcolor{keywordtype}{double}>(rowB,j))-\/\ (Camera1.at<\textcolor{keywordtype}{double}>(rowA,j));}
+\DoxyCodeLine{01330\ \ \ \ \ \ \ \ \ J.at<\textcolor{keywordtype}{double}>(2,j)=(pointRight.x*Camera2.at<\textcolor{keywordtype}{double}>(rowB,j))-\/\ (Camera2.at<\textcolor{keywordtype}{double}>(rowA,j));}
+\DoxyCodeLine{01331\ }
+\DoxyCodeLine{01332\ \ \ \ \ \ \ \ \ rowA=1;}
+\DoxyCodeLine{01333\ }
+\DoxyCodeLine{01334\ \ \ \ \ \ \ \ \ J.at<\textcolor{keywordtype}{double}>(1,j)=(pointleft.y*Camera1.at<\textcolor{keywordtype}{double}>(rowB,j))-\/\ (Camera1.at<\textcolor{keywordtype}{double}>(rowA,j));}
+\DoxyCodeLine{01335\ \ \ \ \ \ \ \ \ J.at<\textcolor{keywordtype}{double}>(3,j)=(pointRight.y*Camera2.at<\textcolor{keywordtype}{double}>(rowB,j))-\/\ (Camera2.at<\textcolor{keywordtype}{double}>(rowA,j));}
+\DoxyCodeLine{01336\ \ \ \ \ \}}
+\DoxyCodeLine{01337\ \ \ \ \ SVD\ decom(J);}
+\DoxyCodeLine{01338\ \ \ \ \ Mat\ V=\ decom.vt;}
+\DoxyCodeLine{01339\ }
+\DoxyCodeLine{01340\ \ \ \ \ \textcolor{comment}{//\ printMatrix(V);}}
+\DoxyCodeLine{01341\ }
+\DoxyCodeLine{01342\ \ \ \ \ \textcolor{comment}{/*Mat\ sol=Mat(4,1,CV\_64FC1);}}
+\DoxyCodeLine{01343\ \textcolor{comment}{\ \ \ \ \ \ \ \ sol.at<double>(0,0)=V.at<double>(0,0);}}
+\DoxyCodeLine{01344\ \textcolor{comment}{\ \ \ \ \ \ \ \ sol.at<double>(1,0)=V.at<double>(1,1);}}
+\DoxyCodeLine{01345\ \textcolor{comment}{\ \ \ \ \ \ \ \ sol.at<double>(2,0)=V.at<double>(2,2);}}
+\DoxyCodeLine{01346\ \textcolor{comment}{\ \ \ \ \ \ \ \ sol.at<double>(3,0)=V.at<double>(3,3);}}
+\DoxyCodeLine{01347\ \textcolor{comment}{}}
+\DoxyCodeLine{01348\ \textcolor{comment}{\ \ \ \ \ \ \ \ Mat\ test=J*sol;}}
+\DoxyCodeLine{01349\ \textcolor{comment}{}}
+\DoxyCodeLine{01350\ \textcolor{comment}{\ \ \ \ \ \ \ \ printMatrix(test);*/}}
+\DoxyCodeLine{01351\ \ \ \ \ point3D.x=(float)\ ((\textcolor{keywordtype}{float})\ V.at<\textcolor{keywordtype}{double}>(3,0))/((float)\ V.at<\textcolor{keywordtype}{double}>(3,3));}
+\DoxyCodeLine{01352\ \ \ \ \ point3D.y=(float)\ ((\textcolor{keywordtype}{float})\ V.at<\textcolor{keywordtype}{double}>(3,1))/((float)\ V.at<\textcolor{keywordtype}{double}>(3,3));}
+\DoxyCodeLine{01353\ \ \ \ \ point3D.z=(float)\ ((\textcolor{keywordtype}{float})\ V.at<\textcolor{keywordtype}{double}>(3,2))/((float)\ V.at<\textcolor{keywordtype}{double}>(3,3));}
+\DoxyCodeLine{01354\ \ \ \ \ \textcolor{keywordflow}{return}\ point3D;}
+\DoxyCodeLine{01355\ }
+\DoxyCodeLine{01356\ \}}
+
+\end{DoxyCode}
+\index{StereoCamera@{StereoCamera}!triangulationLS@{triangulationLS}}
+\index{triangulationLS@{triangulationLS}!StereoCamera@{StereoCamera}}
+\doxysubsubsection{\texorpdfstring{triangulationLS()}{triangulationLS()}}
+{\footnotesize\ttfamily \label{classStereoCamera_aaef25d8723eefdbab6e27c348492126b} 
+Point3f Stereo\+Camera\+::triangulation\+LS (\begin{DoxyParamCaption}\item[{Point2f \&}]{point1}{, }\item[{Point2f \&}]{point2}{, }\item[{Mat}]{Camera1}{, }\item[{Mat}]{Camera2}{}\end{DoxyParamCaption})}
+
+
+
+It performs the least square triangulation (HZ Chap 12.\+2 Inhomogenous solution). 
+
+The triangulation obtained is not metric! Use the method metric\+Triangulation if you want a metric triangulation. 
+\begin{DoxyParams}{Parameters}
+{\em point1} & the 2D point coordinates in the first image. \\
+\hline
+{\em point2} & the 2D point coordinates in the second image. \\
+\hline
+{\em Camera1} & the 3x4 camera matrix of the first image. \\
+\hline
+{\em Camera2} & the 3x4 camera matrix of the second image. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+a 3D point wrt the first camera reference system. 
+\end{DoxyReturn}
+\index{StereoCamera@{StereoCamera}!undistortImages@{undistortImages}}
+\index{undistortImages@{undistortImages}!StereoCamera@{StereoCamera}}
+\doxysubsubsection{\texorpdfstring{undistortImages()}{undistortImages()}}
+{\footnotesize\ttfamily \label{classStereoCamera_a2751f357e5fabc7099303d45425208d7} 
+void Stereo\+Camera\+::undistort\+Images (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+
+
+It undistorts the images. 
+
+\begin{DoxyNote}{Note}
+Set undistortion coefficients before using this method. 
+\end{DoxyNote}
+
+
+Definition at line \mbox{\hyperlink{stereoCamera_8cpp_source_l01423}{1423}} of file \mbox{\hyperlink{stereoCamera_8cpp_source}{stereo\+Camera.\+cpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{01423\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{01424\ \ \ \ \ \textcolor{keywordflow}{if}(this-\/>Kleft.empty()\ ||\ this-\/>DistL.empty()\ ||\ this-\/>Kright.empty()\ ||\ this-\/>DistR.empty())\ \{}
+\DoxyCodeLine{01425\ \ \ \ \ \ \ \ \ cout\ <<\textcolor{stringliteral}{"{}\ Cameras\ are\ not\ calibrated!\ Run\ the\ Calibration\ first!"{}}\ <<\ endl;}
+\DoxyCodeLine{01426\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{01427\ \ \ \ \ \}}
+\DoxyCodeLine{01428\ \ \ \ \ \textcolor{keywordflow}{if}(this-\/>imleft.empty()\ ||\ this-\/>imright.empty())\ \{}
+\DoxyCodeLine{01429\ \ \ \ \ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}Images\ are\ not\ set!\ set\ the\ images\ first!"{}}\ <<\ endl;}
+\DoxyCodeLine{01430\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{01431\ \ \ \ \ \}}
+\DoxyCodeLine{01432\ }
+\DoxyCodeLine{01433\ \ \ \ \ undistort(this-\/>imleft,this-\/>imleftund,this-\/>Kleft,this-\/>DistL);}
+\DoxyCodeLine{01434\ \ \ \ \ undistort(this-\/>imright,this-\/>imrightund,this-\/>Kright,this-\/>DistR);}
+\DoxyCodeLine{01435\ \}}
+
+\end{DoxyCode}
+\index{StereoCamera@{StereoCamera}!updateMappings@{updateMappings}}
+\index{updateMappings@{updateMappings}!StereoCamera@{StereoCamera}}
+\doxysubsubsection{\texorpdfstring{updateMappings()}{updateMappings()}}
+{\footnotesize\ttfamily \label{classStereoCamera_a5b15c07def1c09f53bfc6141f303fa09} 
+void Stereo\+Camera\+::update\+Mappings (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+
+
+XXXXXXXXXXXXXXXXXXXX. 
+
+\begin{DoxyReturn}{Returns}
+XXXXXXXXXXXXXXXXXXXX 
+\end{DoxyReturn}
+
+
+Definition at line \mbox{\hyperlink{stereoCamera_8cpp_source_l02383}{2383}} of file \mbox{\hyperlink{stereoCamera_8cpp_source}{stereo\+Camera.\+cpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{02384\ \{}
+\DoxyCodeLine{02385\ }
+\DoxyCodeLine{02386\ \ \ \ \ \textcolor{keywordtype}{int}\ rows\ =\ this-\/>getImLeft().rows;}
+\DoxyCodeLine{02387\ \ \ \ \ \textcolor{keywordtype}{int}\ cols\ =\ this-\/>getImLeft().cols;}
+\DoxyCodeLine{02388\ }
+\DoxyCodeLine{02389\ \ \ \ \ \textcolor{keywordflow}{if}\ (cameraChanged)}
+\DoxyCodeLine{02390\ \ \ \ \ \{}
+\DoxyCodeLine{02391\ }
+\DoxyCodeLine{02392\ \ \ \ \ \ \ \ \ std::lock\_guard<std::mutex>\ lock(mtx);}
+\DoxyCodeLine{02393\ }
+\DoxyCodeLine{02394\ \ \ \ \ \ \ \ \ Mat\ inverseMapL(rows*cols,1,CV\_32FC2);}
+\DoxyCodeLine{02395\ \ \ \ \ \ \ \ \ Mat\ inverseMapR(rows*cols,1,CV\_32FC2);}
+\DoxyCodeLine{02396\ }
+\DoxyCodeLine{02397\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ y=0;\ y<rows;\ y++)}
+\DoxyCodeLine{02398\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{02399\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ x=0;\ x<cols;\ x++)}
+\DoxyCodeLine{02400\ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{02401\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ inverseMapL.ptr<\textcolor{keywordtype}{float}>(y*cols+x)[0]=(\textcolor{keywordtype}{float})x;}
+\DoxyCodeLine{02402\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ inverseMapL.ptr<\textcolor{keywordtype}{float}>(y*cols+x)[1]=(\textcolor{keywordtype}{float})y;}
+\DoxyCodeLine{02403\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ inverseMapR.ptr<\textcolor{keywordtype}{float}>(y*cols+x)[0]=(\textcolor{keywordtype}{float})x;}
+\DoxyCodeLine{02404\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ inverseMapR.ptr<\textcolor{keywordtype}{float}>(y*cols+x)[1]=(\textcolor{keywordtype}{float})y;}
+\DoxyCodeLine{02405\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{02406\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{02407\ }
+\DoxyCodeLine{02408\ \ \ \ \ \ \ \ \ undistortPoints(inverseMapL,inverseMapL,this-\/>Kleft,this-\/>DistL,this-\/>RLrect,this-\/>PLrect);}
+\DoxyCodeLine{02409\ \ \ \ \ \ \ \ \ undistortPoints(inverseMapR,inverseMapR,this-\/>Kright,this-\/>DistR,this-\/>RRrect,this-\/>PRrect);}
+\DoxyCodeLine{02410\ }
+\DoxyCodeLine{02411\ \ \ \ \ \ \ \ \ Mat\ mapperL=inverseMapL.reshape(2,rows);}
+\DoxyCodeLine{02412\ \ \ \ \ \ \ \ \ Mat\ mapperR=inverseMapR.reshape(2,rows);}
+\DoxyCodeLine{02413\ \ \ \ \ \ \ \ \ this-\/>MapperL=mapperL;}
+\DoxyCodeLine{02414\ \ \ \ \ \ \ \ \ this-\/>MapperR=mapperR;}
+\DoxyCodeLine{02415\ }
+\DoxyCodeLine{02416\ \ \ \ \ \}}
+\DoxyCodeLine{02417\ }
+\DoxyCodeLine{02418\ \}}
+
+\end{DoxyCode}
+
+
+References \mbox{\hyperlink{stereoCamera_8cpp_source_l00503}{get\+Im\+Left()}}.
+
+
+
+\label{doc-variable-members}
+\doxysubsection{Field Documentation}
+\index{StereoCamera@{StereoCamera}!filtered\_disp@{filtered\_disp}}
+\index{filtered\_disp@{filtered\_disp}!StereoCamera@{StereoCamera}}
+\doxysubsubsection{\texorpdfstring{filtered\_disp}{filtered\_disp}}
+{\footnotesize\ttfamily \label{classStereoCamera_ab7a8b46716078f726d757c96e1f34cc6} 
+Mat Stereo\+Camera\+::filtered\+\_\+disp}
+
+
+
+Definition at line \mbox{\hyperlink{stereoCamera_8h_source_l00183}{183}} of file \mbox{\hyperlink{stereoCamera_8h_source}{stereo\+Camera.\+h}}.
+
+
+
+The documentation for this class was generated from the following files\+:\begin{DoxyCompactItemize}
+\item 
+/home/runner/work/stereo-\/vision/stereo-\/vision/gh-\/pages/lib/include/i\+Cub/stereo\+Vision/stereo\+Camera.\+h\item 
+/home/runner/work/stereo-\/vision/stereo-\/vision/gh-\/pages/lib/src/stereo\+Camera.\+cpp\end{DoxyCompactItemize}

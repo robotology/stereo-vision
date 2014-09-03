@@ -1,0 +1,469 @@
+\doxysection{Stereo\+Matcher.\+cpp}
+\label{StereoMatcher_8cpp_source}\index{/home/runner/work/stereo-\/vision/stereo-\/vision/gh-\/pages/modules/DisparityModule/StereoMatcher.cpp@{/home/runner/work/stereo-\/vision/stereo-\/vision/gh-\/pages/modules/DisparityModule/StereoMatcher.cpp}}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ }
+\DoxyCodeLine{00002\ }
+\DoxyCodeLine{00003\ \textcolor{preprocessor}{\#include\ "{}fastBilateral.hpp"{}}}
+\DoxyCodeLine{00004\ \textcolor{preprocessor}{\#include\ "{}StereoMatcher.h"{}}}
+\DoxyCodeLine{00005\ \textcolor{preprocessor}{\#include\ <opencv2/opencv.hpp>}}
+\DoxyCodeLine{00006\ }
+\DoxyCodeLine{00007\ \textcolor{keyword}{using\ }cv::Ptr;}
+\DoxyCodeLine{00008\ \textcolor{keyword}{using\ }cv::StereoSGBM;}
+\DoxyCodeLine{00009\ \textcolor{keyword}{using\ namespace\ }cv::ximgproc;}
+\DoxyCodeLine{00010\ }
+\DoxyCodeLine{00011\ }
+\DoxyCodeLine{00012\ Rect\ computeROI2(Size2i\ src\_sz,\ Ptr<StereoMatcher>\ matcher\_instance)}
+\DoxyCodeLine{00013\ \{}
+\DoxyCodeLine{00014\ \ \ \ \ \textcolor{keywordtype}{int}\ min\_disparity\ =\ matcher\_instance-\/>getMinDisparity();}
+\DoxyCodeLine{00015\ \ \ \ \ \textcolor{keywordtype}{int}\ num\_disparities\ =\ matcher\_instance-\/>getNumDisparities();}
+\DoxyCodeLine{00016\ \ \ \ \ \textcolor{keywordtype}{int}\ block\_size\ =\ matcher\_instance-\/>getBlockSize();}
+\DoxyCodeLine{00017\ }
+\DoxyCodeLine{00018\ \ \ \ \ \textcolor{keywordtype}{int}\ bs2\ =\ block\_size/2;}
+\DoxyCodeLine{00019\ \ \ \ \ \textcolor{keywordtype}{int}\ minD\ =\ min\_disparity,\ maxD\ =\ min\_disparity\ +\ num\_disparities\ -\/\ 1;}
+\DoxyCodeLine{00020\ }
+\DoxyCodeLine{00021\ \ \ \ \ \textcolor{keywordtype}{int}\ xmin\ =\ maxD\ +\ bs2;}
+\DoxyCodeLine{00022\ \ \ \ \ \textcolor{keywordtype}{int}\ xmax\ =\ src\_sz.width\ +\ minD\ -\/\ bs2;}
+\DoxyCodeLine{00023\ \ \ \ \ \textcolor{keywordtype}{int}\ ymin\ =\ bs2;}
+\DoxyCodeLine{00024\ \ \ \ \ \textcolor{keywordtype}{int}\ ymax\ =\ src\_sz.height\ -\/\ bs2;}
+\DoxyCodeLine{00025\ }
+\DoxyCodeLine{00026\ \ \ \ \ Rect\ r(xmin,\ ymin,\ xmax\ -\/\ xmin,\ ymax\ -\/\ ymin);}
+\DoxyCodeLine{00027\ }
+\DoxyCodeLine{00028\ \ \ \ \ \textcolor{keywordflow}{return}\ r;}
+\DoxyCodeLine{00029\ \}}
+\DoxyCodeLine{00030\ }
+\DoxyCodeLine{00031\ }
+\DoxyCodeLine{00032\ \textcolor{keywordtype}{void}\ StereoMatcherNew::setParameters(\textcolor{keywordtype}{int}\ minDisparity,\ \textcolor{keywordtype}{int}\ numberOfDisparities,\ \textcolor{keywordtype}{int}\ SADWindowSize,}
+\DoxyCodeLine{00033\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ disp12MaxDiff,\ \textcolor{keywordtype}{int}\ preFilterCap,\ \textcolor{keywordtype}{int}\ uniquenessRatio,}
+\DoxyCodeLine{00034\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ speckleWindowSize,\ \textcolor{keywordtype}{int}\ speckleRange,\ \textcolor{keywordtype}{double}\ sigmaColorBLF,}
+\DoxyCodeLine{00035\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ sigmaSpaceBLF,\ \textcolor{keywordtype}{double}\ wls\_lambda,\ \textcolor{keywordtype}{double}\ wls\_sigma,}
+\DoxyCodeLine{00036\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ SM\_BLF\_FILTER\ BLFfiltering,\ SM\_WLS\_FILTER\ WLSfiltering,}
+\DoxyCodeLine{00037\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ SM\_MATCHING\_ALG\ stereo\_matching)}
+\DoxyCodeLine{00038\ \{}
+\DoxyCodeLine{00039\ \ \ \ \ this-\/>stereo\_parameters.minDisparity\ =\ minDisparity;}
+\DoxyCodeLine{00040\ \ \ \ \ this-\/>stereo\_parameters.numberOfDisparities\ =\ numberOfDisparities;}
+\DoxyCodeLine{00041\ \ \ \ \ this-\/>stereo\_parameters.SADWindowSize\ =\ SADWindowSize;}
+\DoxyCodeLine{00042\ \ \ \ \ this-\/>stereo\_parameters.disp12MaxDiff\ =\ disp12MaxDiff;}
+\DoxyCodeLine{00043\ \ \ \ \ this-\/>stereo\_parameters.preFilterCap\ =\ preFilterCap;}
+\DoxyCodeLine{00044\ \ \ \ \ this-\/>stereo\_parameters.uniquenessRatio\ =\ uniquenessRatio;}
+\DoxyCodeLine{00045\ \ \ \ \ this-\/>stereo\_parameters.speckleWindowSize\ =\ speckleWindowSize;}
+\DoxyCodeLine{00046\ \ \ \ \ this-\/>stereo\_parameters.speckleRange\ =\ speckleRange;}
+\DoxyCodeLine{00047\ \ \ \ \ this-\/>stereo\_parameters.sigmaColorBLF\ =\ sigmaColorBLF;}
+\DoxyCodeLine{00048\ \ \ \ \ this-\/>stereo\_parameters.sigmaSpaceBLF\ =\ sigmaSpaceBLF;}
+\DoxyCodeLine{00049\ \ \ \ \ this-\/>stereo\_parameters.wls\_lambda\ =\ wls\_lambda;}
+\DoxyCodeLine{00050\ \ \ \ \ this-\/>stereo\_parameters.wls\_sigma\ =\ wls\_sigma;}
+\DoxyCodeLine{00051\ \ \ \ \ this-\/>stereo\_parameters.BLFfiltering\ =\ BLFfiltering;}
+\DoxyCodeLine{00052\ \ \ \ \ this-\/>stereo\_parameters.WLSfiltering\ =\ WLSfiltering;}
+\DoxyCodeLine{00053\ \ \ \ \ this-\/>stereo\_parameters.stereo\_matching\ =\ stereo\_matching;}
+\DoxyCodeLine{00054\ \}}
+\DoxyCodeLine{00055\ }
+\DoxyCodeLine{00056\ }
+\DoxyCodeLine{00057\ \textcolor{keywordtype}{void}\ StereoMatcherNew::compute()}
+\DoxyCodeLine{00058\ \{}
+\DoxyCodeLine{00059\ \ \ \ \ \textcolor{comment}{//\ prepares\ the\ StereoCamera\ and\ \ }}
+\DoxyCodeLine{00060\ \ \ \ \ \textcolor{comment}{//\ rectifies\ the\ input\ images}}
+\DoxyCodeLine{00061\ }
+\DoxyCodeLine{00062\ \ \ \ \ this-\/>stereo-\/>updateMappings();}
+\DoxyCodeLine{00063\ \ \ \ \ this-\/>stereo-\/>rectifyImages();}
+\DoxyCodeLine{00064\ }
+\DoxyCodeLine{00065\ \ \ \ \ \textcolor{comment}{//\ runs\ the\ selected\ stereo\ matching\ algorithm}}
+\DoxyCodeLine{00066\ }
+\DoxyCodeLine{00067\ \ \ \ \ \textcolor{keywordflow}{switch}(this-\/>stereo\_parameters.stereo\_matching)}
+\DoxyCodeLine{00068\ \ \ \ \ \{}
+\DoxyCodeLine{00069\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ SM\_MATCHING\_ALG::SGBM\_OPENCV:}
+\DoxyCodeLine{00070\ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>matchSGBM();}
+\DoxyCodeLine{00071\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{00072\ \textcolor{preprocessor}{\#ifdef\ USE\_DISPARITY\_CUDA}}
+\DoxyCodeLine{00073\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ SM\_MATCHING\_ALG::SGBM\_CUDA:}
+\DoxyCodeLine{00074\ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>matchSGBMCUDA();}
+\DoxyCodeLine{00075\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{00076\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00077\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ SM\_MATCHING\_ALG::LIBELAS:}
+\DoxyCodeLine{00078\ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>matchLIBELAS();}
+\DoxyCodeLine{00079\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{00080\ \ \ \ \ \}}
+\DoxyCodeLine{00081\ \}}
+\DoxyCodeLine{00082\ }
+\DoxyCodeLine{00083\ }
+\DoxyCodeLine{00084\ \textcolor{keywordtype}{void}\ StereoMatcherNew::filterBLF(\textcolor{keywordtype}{string}\ kind\ =\ \textcolor{stringliteral}{"{}base"{}})}
+\DoxyCodeLine{00085\ \{}
+\DoxyCodeLine{00086\ }
+\DoxyCodeLine{00087\ \ \ \ \ cv::Mat\ input\ =\ this-\/>getDisparity(kind);}
+\DoxyCodeLine{00088\ \ \ \ \ cv::Mat\ input16\ =\ this-\/>getDisparity16(kind);}
+\DoxyCodeLine{00089\ }
+\DoxyCodeLine{00090\ \ \ \ \ \textcolor{keywordflow}{switch}(this-\/>stereo\_parameters.BLFfiltering)}
+\DoxyCodeLine{00091\ \ \ \ \ \{}
+\DoxyCodeLine{00092\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ SM\_BLF\_FILTER::BLF\_ORIGINAL:}
+\DoxyCodeLine{00093\ }
+\DoxyCodeLine{00094\ \ \ \ \ \ \ \ \ \ \ \ \ cv\_extend::bilateralFilter(input16,}
+\DoxyCodeLine{00095\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>disparity16\_blf,}
+\DoxyCodeLine{00096\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>stereo\_parameters.sigmaColorBLF,}
+\DoxyCodeLine{00097\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>stereo\_parameters.sigmaSpaceBLF);}
+\DoxyCodeLine{00098\ }
+\DoxyCodeLine{00099\ \ \ \ \ \ \ \ \ \ \ \ \ getDisparityVis(this-\/>disparity16\_blf,\ this-\/>disparity\_blf,\ 3);}
+\DoxyCodeLine{00100\ }
+\DoxyCodeLine{00101\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{00102\ }
+\DoxyCodeLine{00103\ \textcolor{preprocessor}{\#ifdef\ USE\_DISPARITY\_CUDA}}
+\DoxyCodeLine{00104\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ SM\_BLF\_FILTER::BLF\_CUDA:}
+\DoxyCodeLine{00105\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00106\ \ \ \ \ \ \ \ \ \ \ \ \ cv::Mat\ grayL\ =\ this-\/>stereo-\/>getLRectified();}
+\DoxyCodeLine{00107\ \ \ \ \ \ \ \ \ \ \ \ \ cv::cvtColor(grayL,\ grayL,\ cv::COLOR\_BGR2GRAY);}
+\DoxyCodeLine{00108\ }
+\DoxyCodeLine{00109\ \ \ \ \ \ \ \ \ \ \ \ \ imageGpu.upload(grayL);}
+\DoxyCodeLine{00110\ \ \ \ \ \ \ \ \ \ \ \ \ gpuDisp.upload(input16);}
+\DoxyCodeLine{00111\ }
+\DoxyCodeLine{00112\ \ \ \ \ \ \ \ \ \ \ \ \ pCudaBilFilter-\/>apply(gpuDisp,\ imageGpu,\ filtGpu);}
+\DoxyCodeLine{00113\ }
+\DoxyCodeLine{00114\ \ \ \ \ \ \ \ \ \ \ \ \ filtGpu.download(this-\/>disparity16\_blf);}
+\DoxyCodeLine{00115\ }
+\DoxyCodeLine{00116\ \ \ \ \ \ \ \ \ \ \ \ \ getDisparityVis(this-\/>disparity16\_blf,\ this-\/>disparity\_blf,\ 3);}
+\DoxyCodeLine{00117\ }
+\DoxyCodeLine{00118\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{00119\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00120\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00121\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ SM\_BLF\_FILTER::BLF\_DISABLED:}
+\DoxyCodeLine{00122\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{default}:}
+\DoxyCodeLine{00123\ }
+\DoxyCodeLine{00124\ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>disparity\_blf\ =\ input.clone();}
+\DoxyCodeLine{00125\ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>disparity16\_blf\ =\ input16.clone();}
+\DoxyCodeLine{00126\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{00127\ \ \ \ \ \}}
+\DoxyCodeLine{00128\ \}}
+\DoxyCodeLine{00129\ }
+\DoxyCodeLine{00130\ }
+\DoxyCodeLine{00131\ \textcolor{keywordtype}{void}\ StereoMatcherNew::filterWLS(\textcolor{keywordtype}{string}\ kind\ =\ \textcolor{stringliteral}{"{}base"{}})}
+\DoxyCodeLine{00132\ \{}
+\DoxyCodeLine{00133\ \ \ \ \ cv::Mat\ input\ =\ this-\/>getDisparity(kind);}
+\DoxyCodeLine{00134\ \ \ \ \ cv::Mat\ input16\ =\ this-\/>getDisparity16(kind);}
+\DoxyCodeLine{00135\ \ \ \ \ cv::Rect\ ROI;}
+\DoxyCodeLine{00136\ }
+\DoxyCodeLine{00137\ \ \ \ \ \textcolor{keywordflow}{if}(this-\/>stereo\_parameters.WLSfiltering\ !=\ SM\_WLS\_FILTER::WLS\_DISABLED)}
+\DoxyCodeLine{00138\ \ \ \ \ \{}
+\DoxyCodeLine{00139\ }
+\DoxyCodeLine{00140\ \ \ \ \ \ \ \ \ Ptr<StereoSGBM>\ sgbm\ =cv::StereoSGBM::create(this-\/>stereo\_parameters.minDisparity,}
+\DoxyCodeLine{00141\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>stereo\_parameters.numberOfDisparities,}
+\DoxyCodeLine{00142\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>stereo\_parameters.SADWindowSize,}
+\DoxyCodeLine{00143\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ 8*3*this-\/>stereo\_parameters.SADWindowSize*this-\/>stereo\_parameters.SADWindowSize,}
+\DoxyCodeLine{00144\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ 32*3*this-\/>stereo\_parameters.SADWindowSize*this-\/>stereo\_parameters.SADWindowSize,}
+\DoxyCodeLine{00145\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>stereo\_parameters.disp12MaxDiff,}
+\DoxyCodeLine{00146\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>stereo\_parameters.preFilterCap,}
+\DoxyCodeLine{00147\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>stereo\_parameters.uniquenessRatio,}
+\DoxyCodeLine{00148\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>stereo\_parameters.speckleWindowSize,}
+\DoxyCodeLine{00149\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>stereo\_parameters.speckleRange,}
+\DoxyCodeLine{00150\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>useBestDisp?StereoSGBM::MODE\_HH:StereoSGBM::MODE\_SGBM);}
+\DoxyCodeLine{00151\ }
+\DoxyCodeLine{00152\ \ \ \ \ \ \ \ \ cv::Mat\ left\_rect\ =\ this-\/>stereo-\/>getLRectified();}
+\DoxyCodeLine{00153\ }
+\DoxyCodeLine{00154\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{switch}(this-\/>stereo\_parameters.WLSfiltering)}
+\DoxyCodeLine{00155\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00156\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ SM\_WLS\_FILTER::WLS\_ENABLED:}
+\DoxyCodeLine{00157\ }
+\DoxyCodeLine{00158\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ wls\_filter-\/>setLambda(this-\/>stereo\_parameters.wls\_lambda);}
+\DoxyCodeLine{00159\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ wls\_filter-\/>setSigmaColor(this-\/>stereo\_parameters.wls\_sigma);}
+\DoxyCodeLine{00160\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ wls\_filter-\/>setDepthDiscontinuityRadius((\textcolor{keywordtype}{int})ceil(0.5*this-\/>stereo\_parameters.SADWindowSize));}
+\DoxyCodeLine{00161\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ROI\ =\ computeROI2(left\_rect.size(),sgbm);}
+\DoxyCodeLine{00162\ }
+\DoxyCodeLine{00163\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ wls\_filter-\/>filter(input,left\_rect,this-\/>disparity\_wls,Mat(),ROI);}
+\DoxyCodeLine{00164\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ wls\_filter-\/>filter(input16,left\_rect,this-\/>disparity16\_wls,Mat(),ROI);}
+\DoxyCodeLine{00165\ }
+\DoxyCodeLine{00166\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{00167\ }
+\DoxyCodeLine{00168\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ SM\_WLS\_FILTER::WLS\_LRCHECK:\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00169\ }
+\DoxyCodeLine{00170\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(this-\/>stereo\_matching\ ==\ SM\_MATCHING\_ALG::SGBM\_OPENCV)}
+\DoxyCodeLine{00171\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00172\ }
+\DoxyCodeLine{00173\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ wls\_filter-\/>setLambda(this-\/>stereo\_parameters.wls\_lambda);}
+\DoxyCodeLine{00174\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ wls\_filter-\/>setSigmaColor(this-\/>stereo\_parameters.wls\_sigma);}
+\DoxyCodeLine{00175\ }
+\DoxyCodeLine{00176\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ cv::Mat\ right\_disp;}
+\DoxyCodeLine{00177\ }
+\DoxyCodeLine{00178\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Ptr<StereoMatcher>\ right\_matcher\ =\ cv::ximgproc::createRightMatcher(sgbm);}
+\DoxyCodeLine{00179\ }
+\DoxyCodeLine{00180\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ right\_matcher-\/>compute(this-\/>stereo-\/>getRRectified(),this-\/>stereo-\/>getLRectified(),\ right\_disp);}
+\DoxyCodeLine{00181\ }
+\DoxyCodeLine{00182\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ wls\_filter-\/>filter(input,left\_rect,this-\/>disparity\_wls,right\_disp);}
+\DoxyCodeLine{00183\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ wls\_filter-\/>filter(input16,left\_rect,this-\/>disparity16\_wls,right\_disp);}
+\DoxyCodeLine{00184\ }
+\DoxyCodeLine{00185\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00186\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{00187\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>disparity\_wls\ =\ input.clone();}
+\DoxyCodeLine{00188\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>disparity16\_wls\ =\ input16.clone();}
+\DoxyCodeLine{00189\ }
+\DoxyCodeLine{00190\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{00191\ }
+\DoxyCodeLine{00192\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{default}:}
+\DoxyCodeLine{00193\ }
+\DoxyCodeLine{00194\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{00195\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00196\ \ \ \ \ \}}
+\DoxyCodeLine{00197\ \ \ \ \ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{00198\ \ \ \ \ \{}
+\DoxyCodeLine{00199\ \ \ \ \ \ \ \ \ this-\/>disparity\_wls\ =\ input.clone();}
+\DoxyCodeLine{00200\ \ \ \ \ \ \ \ \ this-\/>disparity16\_wls\ =\ input16.clone();}
+\DoxyCodeLine{00201\ \ \ \ \ \}}
+\DoxyCodeLine{00202\ \}}
+\DoxyCodeLine{00203\ }
+\DoxyCodeLine{00204\ }
+\DoxyCodeLine{00205\ cv::Mat\ StereoMatcherNew::getDisparity(\textcolor{keywordtype}{string}\ kind=\textcolor{stringliteral}{"{}base"{}})}
+\DoxyCodeLine{00206\ \{}
+\DoxyCodeLine{00207\ \ \ \ \ \textcolor{comment}{//\ return\ the\ disparity\ map\ specified\ }}
+\DoxyCodeLine{00208\ \ \ \ \ \textcolor{comment}{//\ via\ the\ "{}kind"{}\ parameter}}
+\DoxyCodeLine{00209\ }
+\DoxyCodeLine{00210\ \ \ \ \ \textcolor{keywordflow}{if}(kind\ ==\ \textcolor{stringliteral}{"{}base"{}})}
+\DoxyCodeLine{00211\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ this-\/>disparity;}
+\DoxyCodeLine{00212\ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}(kind\ ==\ \textcolor{stringliteral}{"{}blf"{}})}
+\DoxyCodeLine{00213\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ this-\/>disparity\_blf;}
+\DoxyCodeLine{00214\ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}(kind\ ==\ \textcolor{stringliteral}{"{}wls"{}})}
+\DoxyCodeLine{00215\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ this-\/>disparity\_wls;}
+\DoxyCodeLine{00216\ \ \ \ \ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{00217\ \ \ \ \ \{}
+\DoxyCodeLine{00218\ \ \ \ \ \ \ \ \ std::cout\ <<\ \textcolor{stringliteral}{"{}[StereoMatcherNew]\ !!\ Disparity\ kind\ "{}}\ <<\ kind\ <<\ \ \textcolor{stringliteral}{"{}\ not\ found,\ returning\ BASE\ disparity."{}}\ <<\ std::endl;}
+\DoxyCodeLine{00219\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ this-\/>disparity;}
+\DoxyCodeLine{00220\ \ \ \ \ \}}
+\DoxyCodeLine{00221\ \}}
+\DoxyCodeLine{00222\ }
+\DoxyCodeLine{00223\ }
+\DoxyCodeLine{00224\ }
+\DoxyCodeLine{00225\ cv::Mat\ StereoMatcherNew::getDisparity16(\textcolor{keywordtype}{string}\ kind=\textcolor{stringliteral}{"{}base"{}})}
+\DoxyCodeLine{00226\ \{}
+\DoxyCodeLine{00227\ \ \ \ \ \textcolor{comment}{//\ return\ the\ disparity\ map\ specified\ }}
+\DoxyCodeLine{00228\ \ \ \ \ \textcolor{comment}{//\ via\ the\ "{}kind"{}\ parameter}}
+\DoxyCodeLine{00229\ }
+\DoxyCodeLine{00230\ \ \ \ \ \textcolor{keywordflow}{if}(kind\ ==\ \textcolor{stringliteral}{"{}base"{}})}
+\DoxyCodeLine{00231\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ this-\/>disparity16;}
+\DoxyCodeLine{00232\ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}(kind\ ==\ \textcolor{stringliteral}{"{}blf"{}})}
+\DoxyCodeLine{00233\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ this-\/>disparity16\_blf;}
+\DoxyCodeLine{00234\ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}(kind\ ==\ \textcolor{stringliteral}{"{}wls"{}})}
+\DoxyCodeLine{00235\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ this-\/>disparity16\_wls;}
+\DoxyCodeLine{00236\ \ \ \ \ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{00237\ \ \ \ \ \{}
+\DoxyCodeLine{00238\ \ \ \ \ \ \ \ \ std::cout\ <<\ \textcolor{stringliteral}{"{}[StereoMatcherNew]\ !!\ Disparity16\ kind\ "{}}\ <<\ kind\ <<\ \ \textcolor{stringliteral}{"{}\ not\ found,\ returning\ BASE\ disparity16."{}}\ <<\ std::endl;}
+\DoxyCodeLine{00239\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ this-\/>disparity16;}
+\DoxyCodeLine{00240\ \ \ \ \ \}}
+\DoxyCodeLine{00241\ \}}
+\DoxyCodeLine{00242\ }
+\DoxyCodeLine{00243\ }
+\DoxyCodeLine{00244\ \textcolor{keywordtype}{void}\ StereoMatcherNew::setAlgorithm(\textcolor{keywordtype}{string}\ name)}
+\DoxyCodeLine{00245\ \{}
+\DoxyCodeLine{00246\ \ \ \ \ \textcolor{comment}{//\ set\ the\ stereo\ matching\ algorithm\ used,\ defaults\ }}
+\DoxyCodeLine{00247\ \ \ \ \ \textcolor{comment}{//\ to\ OpenCV\ SGBM\ in\ case\ an\ unknown\ name\ is\ given}}
+\DoxyCodeLine{00248\ }
+\DoxyCodeLine{00249\ \ \ \ \ \textcolor{keywordflow}{if}(name\ ==\ \textcolor{stringliteral}{"{}sgbm"{}})}
+\DoxyCodeLine{00250\ \ \ \ \ \ \ \ \ this-\/>stereo\_parameters.stereo\_matching\ =\ SM\_MATCHING\_ALG::SGBM\_OPENCV;}
+\DoxyCodeLine{00251\ \textcolor{preprocessor}{\#ifdef\ USE\_DISPARITY\_CUDA}}
+\DoxyCodeLine{00252\ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}(name\ ==\ \textcolor{stringliteral}{"{}sgbm\_cuda"{}})}
+\DoxyCodeLine{00253\ \ \ \ \ \ \ \ \ this-\/>stereo\_parameters.stereo\_matching\ =\ SM\_MATCHING\_ALG::SGBM\_CUDA;}
+\DoxyCodeLine{00254\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00255\ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}(name\ ==\ \textcolor{stringliteral}{"{}libelas"{}})}
+\DoxyCodeLine{00256\ \ \ \ \ \ \ \ \ this-\/>stereo\_parameters.stereo\_matching\ =\ SM\_MATCHING\_ALG::LIBELAS;}
+\DoxyCodeLine{00257\ \ \ \ \ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{00258\ \ \ \ \ \{}
+\DoxyCodeLine{00259\ \ \ \ \ \ \ \ \ std::cout\ <<\ \textcolor{stringliteral}{"{}[StereoMatcherNew]\ !!\ Stereo\ Matching\ algorithm\ "{}}\ <<\ name\ <<\ \ \textcolor{stringliteral}{"{}\ not\ found,\ defaulting\ to\ SGBM."{}}\ <<\ std::endl;}
+\DoxyCodeLine{00260\ \ \ \ \ \ \ \ \ this-\/>stereo\_parameters.stereo\_matching\ =\ SM\_MATCHING\_ALG::SGBM\_OPENCV;}
+\DoxyCodeLine{00261\ \ \ \ \ \}}
+\DoxyCodeLine{00262\ \}}
+\DoxyCodeLine{00263\ }
+\DoxyCodeLine{00264\ }
+\DoxyCodeLine{00265\ StereoMatcherNew::StereoMatcherNew(yarp::os::ResourceFinder\ \&rf,\ StereoCamera\ *\ stereo)}
+\DoxyCodeLine{00266\ \{}
+\DoxyCodeLine{00267\ \ \ \ \ \textcolor{comment}{//\ initializes\ the\ StereoMatcherNew\ object\ }}
+\DoxyCodeLine{00268\ \ \ \ \ \textcolor{comment}{//\ and\ a\ few\ internal\ parameters\ and\ objects}}
+\DoxyCodeLine{00269\ }
+\DoxyCodeLine{00270\ \ \ \ \ this-\/>stereo\ =\ stereo;}
+\DoxyCodeLine{00271\ \ \ \ \ this-\/>wls\_filter\ =\ cv::ximgproc::createDisparityWLSFilterGeneric(\textcolor{keyword}{false});}
+\DoxyCodeLine{00272\ \ \ \ \ this-\/>initELAS(rf);}
+\DoxyCodeLine{00273\ \}}
+\DoxyCodeLine{00274\ }
+\DoxyCodeLine{00275\ }
+\DoxyCodeLine{00276\ \textcolor{keywordtype}{void}\ StereoMatcherNew::updateCUDAParams()}
+\DoxyCodeLine{00277\ \{}
+\DoxyCodeLine{00278\ \textcolor{preprocessor}{\#ifdef\ USE\_DISPARITY\_CUDA}}
+\DoxyCodeLine{00279\ \ \ \ \ \textcolor{comment}{//\ updates\ the\ parameters\ for\ the\ CUDA\ matching\ algorithm}}
+\DoxyCodeLine{00280\ \ \ \ \ \textcolor{comment}{//\ in\ the\ corresponding\ struct,\ together\ to\ those\ related\ }}
+\DoxyCodeLine{00281\ \ \ \ \ \textcolor{comment}{//\ to\ the\ CUDA\ bilateral\ filter}}
+\DoxyCodeLine{00282\ }
+\DoxyCodeLine{00283\ \ \ \ \ this-\/>cuda\_params.preFilterCap\ =\ this-\/>stereo\_parameters.preFilterCap;}
+\DoxyCodeLine{00284\ \ \ \ \ this-\/>cuda\_params.BlockSize\ =\ this-\/>stereo\_parameters.SADWindowSize;}
+\DoxyCodeLine{00285\ \ \ \ \ this-\/>cuda\_params.P1\ =\ 8\ *\ this-\/>cuda\_params.BlockSize\ *\ this-\/>cuda\_params.BlockSize;}
+\DoxyCodeLine{00286\ \ \ \ \ this-\/>cuda\_params.P2\ =\ 32\ *\ this-\/>cuda\_params.BlockSize\ *\ this-\/>cuda\_params.BlockSize;}
+\DoxyCodeLine{00287\ \ \ \ \ this-\/>cuda\_params.uniquenessRatio\ =\ this-\/>stereo\_parameters.uniquenessRatio;}
+\DoxyCodeLine{00288\ \ \ \ \ this-\/>cuda\_params.disp12MaxDiff\ =\ this-\/>stereo\_parameters.disp12MaxDiff;}
+\DoxyCodeLine{00289\ \ \ \ \ this-\/>cuda\_params.numberOfDisparities\ =\ this-\/>stereo\_parameters.numberOfDisparities;}
+\DoxyCodeLine{00290\ }
+\DoxyCodeLine{00291\ \ \ \ \ \textcolor{keywordflow}{if}\ (this-\/>stereo\_parameters.stereo\_matching\ ==\ SM\_MATCHING\_ALG::SGBM\_CUDA)\ \{}
+\DoxyCodeLine{00292\ \ \ \ \ \ \ \ \ cuda\_init(\&this-\/>cuda\_params);}
+\DoxyCodeLine{00293\ \ \ \ \ \}}
+\DoxyCodeLine{00294\ \ \ \ \ \textcolor{keywordflow}{if}\ (this-\/>stereo\_parameters.BLFfiltering\ ==\ SM\_BLF\_FILTER::BLF\_CUDA)\ \{}
+\DoxyCodeLine{00295\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!pCudaBilFilter)\ \{}
+\DoxyCodeLine{00296\ \ \ \ \ \ \ \ \ \ \ \ \ initCUDAbilateralFilter();}
+\DoxyCodeLine{00297\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00298\ \ \ \ \ \ \ \ \ pCudaBilFilter-\/>setSigmaRange(this-\/>stereo\_parameters.sigmaColorBLF);}
+\DoxyCodeLine{00299\ \ \ \ \ \ \ \ \ pCudaBilFilter-\/>setNumDisparities(this-\/>stereo\_parameters.numberOfDisparities);}
+\DoxyCodeLine{00300\ \ \ \ \ \}}
+\DoxyCodeLine{00301\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00302\ \}}
+\DoxyCodeLine{00303\ }
+\DoxyCodeLine{00304\ }
+\DoxyCodeLine{00305\ \textcolor{preprocessor}{\#ifdef\ USE\_DISPARITY\_CUDA}}
+\DoxyCodeLine{00306\ \textcolor{keywordtype}{void}\ StereoMatcherNew::initCUDAbilateralFilter()}
+\DoxyCodeLine{00307\ \{}
+\DoxyCodeLine{00308\ \ \ \ \ \textcolor{comment}{//\ initializes\ the\ values\ for\ the\ CUDA\ bilateral\ filtering}}
+\DoxyCodeLine{00309\ }
+\DoxyCodeLine{00310\ \ \ \ \ \textcolor{keywordtype}{int}\ radius\ =\ 7;}
+\DoxyCodeLine{00311\ \ \ \ \ \textcolor{keywordtype}{int}\ iters\ =\ 2;}
+\DoxyCodeLine{00312\ }
+\DoxyCodeLine{00313\ \ \ \ \ this-\/>pCudaBilFilter\ =\ cuda::createDisparityBilateralFilter(this-\/>stereo\_parameters.numberOfDisparities,\ radius,\ iters);}
+\DoxyCodeLine{00314\ \ \ \ \ this-\/>pCudaBilFilter-\/>setSigmaRange(this-\/>stereo\_parameters.sigmaColorBLF);}
+\DoxyCodeLine{00315\ \}}
+\DoxyCodeLine{00316\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00317\ }
+\DoxyCodeLine{00318\ }
+\DoxyCodeLine{00319\ \textcolor{keywordtype}{void}\ StereoMatcherNew::initELAS(yarp::os::ResourceFinder\ \&rf)}
+\DoxyCodeLine{00320\ \{}
+\DoxyCodeLine{00321\ \ \ \ \ \textcolor{comment}{//\ initializes\ the\ parameters\ for\ the\ stereo\ }}
+\DoxyCodeLine{00322\ \ \ \ \ \textcolor{comment}{//\ matching\ algorithm\ implemented\ in\ libElas}}
+\DoxyCodeLine{00323\ }
+\DoxyCodeLine{00324\ \ \ \ \ \textcolor{keywordtype}{string}\ elas\_string\ =\ rf.check(\textcolor{stringliteral}{"{}elas\_setting"{}},Value(\textcolor{stringliteral}{"{}ROBOTICS"{}})).asString();}
+\DoxyCodeLine{00325\ }
+\DoxyCodeLine{00326\ \ \ \ \ \textcolor{keywordtype}{double}\ disp\_scaling\_factor\ =\ rf.check(\textcolor{stringliteral}{"{}disp\_scaling\_factor"{}},Value(1.0)).asFloat64();}
+\DoxyCodeLine{00327\ }
+\DoxyCodeLine{00328\ \ \ \ \ this-\/>elaswrap\ =\ \textcolor{keyword}{new}\ elasWrapper(disp\_scaling\_factor,\ elas\_string);}
+\DoxyCodeLine{00329\ }
+\DoxyCodeLine{00330\ \ \ \ \ \textcolor{keywordflow}{if}\ (rf.check(\textcolor{stringliteral}{"{}elas\_subsampling"{}}))}
+\DoxyCodeLine{00331\ \ \ \ \ \ \ \ \ elaswrap-\/>set\_subsampling(\textcolor{keyword}{true});}
+\DoxyCodeLine{00332\ }
+\DoxyCodeLine{00333\ \ \ \ \ \textcolor{keywordflow}{if}\ (rf.check(\textcolor{stringliteral}{"{}elas\_add\_corners"{}}))}
+\DoxyCodeLine{00334\ \ \ \ \ \ \ \ \ elaswrap-\/>set\_add\_corners(\textcolor{keyword}{true});}
+\DoxyCodeLine{00335\ }
+\DoxyCodeLine{00336\ \ \ \ \ elaswrap-\/>set\_ipol\_gap\_width(40);}
+\DoxyCodeLine{00337\ \ \ \ \ \textcolor{keywordflow}{if}\ (rf.check(\textcolor{stringliteral}{"{}elas\_ipol\_gap\_width"{}}))}
+\DoxyCodeLine{00338\ \ \ \ \ \ \ \ \ elaswrap-\/>set\_ipol\_gap\_width(rf.find(\textcolor{stringliteral}{"{}elas\_ipol\_gap\_width"{}}).asInt32());}
+\DoxyCodeLine{00339\ }
+\DoxyCodeLine{00340\ \ \ \ \ \textcolor{keywordflow}{if}\ (rf.check(\textcolor{stringliteral}{"{}elas\_support\_threshold"{}}))}
+\DoxyCodeLine{00341\ \ \ \ \ \ \ \ \ elaswrap-\/>set\_support\_threshold(rf.find(\textcolor{stringliteral}{"{}elas\_support\_threshold"{}}).asFloat64());}
+\DoxyCodeLine{00342\ }
+\DoxyCodeLine{00343\ \ \ \ \ \textcolor{keywordflow}{if}(rf.check(\textcolor{stringliteral}{"{}elas\_gamma"{}}))}
+\DoxyCodeLine{00344\ \ \ \ \ \ \ \ \ elaswrap-\/>set\_gamma(rf.find(\textcolor{stringliteral}{"{}elas\_gamma"{}}).asFloat64());}
+\DoxyCodeLine{00345\ }
+\DoxyCodeLine{00346\ \ \ \ \ \textcolor{keywordflow}{if}\ (rf.check(\textcolor{stringliteral}{"{}elas\_sradius"{}}))}
+\DoxyCodeLine{00347\ \ \ \ \ \ \ \ \ elaswrap-\/>set\_sradius(rf.find(\textcolor{stringliteral}{"{}elas\_sradius"{}}).asFloat64());}
+\DoxyCodeLine{00348\ }
+\DoxyCodeLine{00349\ \ \ \ \ \textcolor{keywordflow}{if}\ (rf.check(\textcolor{stringliteral}{"{}elas\_match\_texture"{}}))}
+\DoxyCodeLine{00350\ \ \ \ \ \ \ \ \ elaswrap-\/>set\_match\_texture(rf.find(\textcolor{stringliteral}{"{}elas\_match\_texture"{}}).asInt32());}
+\DoxyCodeLine{00351\ }
+\DoxyCodeLine{00352\ \ \ \ \ \textcolor{keywordflow}{if}\ (rf.check(\textcolor{stringliteral}{"{}elas\_filter\_median"{}}))}
+\DoxyCodeLine{00353\ \ \ \ \ \ \ \ \ elaswrap-\/>set\_filter\_median(rf.find(\textcolor{stringliteral}{"{}elas\_filter\_median"{}}).asBool());}
+\DoxyCodeLine{00354\ }
+\DoxyCodeLine{00355\ \ \ \ \ \textcolor{keywordflow}{if}\ (rf.check(\textcolor{stringliteral}{"{}elas\_filter\_adaptive\_mean"{}}))}
+\DoxyCodeLine{00356\ \ \ \ \ \ \ \ \ elaswrap-\/>set\_filter\_adaptive\_mean(rf.find(\textcolor{stringliteral}{"{}elas\_filter\_adaptive\_mean"{}}).asBool());}
+\DoxyCodeLine{00357\ }
+\DoxyCodeLine{00358\ }
+\DoxyCodeLine{00359\ \ \ \ \ \textcolor{comment}{//\ the\ following\ code\ to\ print\ the\ libElas\ parameters\ has}}
+\DoxyCodeLine{00360\ \ \ \ \ \textcolor{comment}{//\ been\ commented,\ still\ is\ left\ here\ in\ case\ it's\ needed}}
+\DoxyCodeLine{00361\ \ \ \ \ \textcolor{comment}{//\ in\ the\ future\ }}
+\DoxyCodeLine{00362\ }
+\DoxyCodeLine{00363\ \ \ \ \ \textcolor{comment}{//\ cout\ <<\ endl\ <<\ "{}ELAS\ parameters:"{}\ <<\ endl\ <<\ endl;}}
+\DoxyCodeLine{00364\ }
+\DoxyCodeLine{00365\ \ \ \ \ \textcolor{comment}{//\ cout\ <<\ "{}disp\_scaling\_factor:\ "{}\ <<\ disp\_scaling\_factor\ <<\ endl;}}
+\DoxyCodeLine{00366\ }
+\DoxyCodeLine{00367\ \ \ \ \ \textcolor{comment}{//\ cout\ <<\ "{}setting:\ "{}\ <<\ elas\_string\ <<\ endl;}}
+\DoxyCodeLine{00368\ }
+\DoxyCodeLine{00369\ \ \ \ \ \textcolor{comment}{//\ cout\ <<\ "{}postprocess\_only\_left:\ "{}\ <<\ elaswrap-\/>get\_postprocess\_only\_left()\ <<\ endl;}}
+\DoxyCodeLine{00370\ \ \ \ \ \textcolor{comment}{//\ cout\ <<\ "{}subsampling:\ "{}\ <<\ elaswrap-\/>get\_subsampling()\ <<\ endl;}}
+\DoxyCodeLine{00371\ }
+\DoxyCodeLine{00372\ \ \ \ \ \textcolor{comment}{//\ cout\ <<\ "{}add\_corners:\ "{}\ <<\ elaswrap-\/>get\_add\_corners()\ <<\ endl;}}
+\DoxyCodeLine{00373\ }
+\DoxyCodeLine{00374\ \ \ \ \ \textcolor{comment}{//\ cout\ <<\ "{}ipol\_gap\_width:\ "{}\ <<\ elaswrap-\/>get\_ipol\_gap\_width()\ <<\ endl;}}
+\DoxyCodeLine{00375\ }
+\DoxyCodeLine{00376\ \ \ \ \ \textcolor{comment}{//\ cout\ <<\ "{}support\_threshold:\ "{}\ <<\ elaswrap-\/>get\_support\_threshold()\ <<\ endl;}}
+\DoxyCodeLine{00377\ \ \ \ \ \textcolor{comment}{//\ cout\ <<\ "{}gamma:\ "{}\ <<\ elaswrap-\/>get\_gamma()\ <<\ endl;}}
+\DoxyCodeLine{00378\ \ \ \ \ \textcolor{comment}{//\ cout\ <<\ "{}sradius:\ "{}\ <<\ elaswrap-\/>get\_sradius()\ <<\ endl;}}
+\DoxyCodeLine{00379\ }
+\DoxyCodeLine{00380\ \ \ \ \ \textcolor{comment}{//\ cout\ <<\ "{}match\_texture:\ "{}\ <<\ elaswrap-\/>get\_match\_texture()\ <<\ endl;}}
+\DoxyCodeLine{00381\ }
+\DoxyCodeLine{00382\ \ \ \ \ \textcolor{comment}{//\ cout\ <<\ "{}filter\_median:\ "{}\ <<\ elaswrap-\/>get\_filter\_median()\ <<\ endl;}}
+\DoxyCodeLine{00383\ \ \ \ \ \textcolor{comment}{//\ cout\ <<\ "{}filter\_adaptive\_mean:\ "{}\ <<\ elaswrap-\/>get\_filter\_adaptive\_mean()\ <<\ endl;}}
+\DoxyCodeLine{00384\ }
+\DoxyCodeLine{00385\ \ \ \ \ \textcolor{comment}{//\ cout\ <<\ endl;}}
+\DoxyCodeLine{00386\ \}}
+\DoxyCodeLine{00387\ }
+\DoxyCodeLine{00388\ }
+\DoxyCodeLine{00389\ }
+\DoxyCodeLine{00390\ \textcolor{keywordtype}{void}\ StereoMatcherNew::matchLIBELAS()}
+\DoxyCodeLine{00391\ \{}
+\DoxyCodeLine{00392\ \ \ \ \ \textcolor{comment}{//\ runs\ the\ computation\ of\ the\ disparity\ map\ using\ the\ libElas\ wrapper}}
+\DoxyCodeLine{00393\ }
+\DoxyCodeLine{00394\ \ \ \ \ cv::Mat\ map;}
+\DoxyCodeLine{00395\ }
+\DoxyCodeLine{00396\ \ \ \ \ \textcolor{keywordtype}{bool}\ success\ =\ elaswrap-\/>compute\_disparity(this-\/>stereo-\/>getLRectified(),\ this-\/>stereo-\/>getRRectified(),\ this-\/>disparity,\ this-\/>stereo\_parameters.numberOfDisparities);}
+\DoxyCodeLine{00397\ }
+\DoxyCodeLine{00398\ \ \ \ \ \textcolor{keywordflow}{if}\ (success)}
+\DoxyCodeLine{00399\ \ \ \ \ \ \ \ \ map\ =\ this-\/>disparity\ *\ (255.0\ /\ this-\/>stereo\_parameters.numberOfDisparities);}
+\DoxyCodeLine{00400\ }
+\DoxyCodeLine{00401\ \ \ \ \ this-\/>disparity.convertTo(this-\/>disparity16,\ CV\_16SC1,\ 16.0);}
+\DoxyCodeLine{00402\ }
+\DoxyCodeLine{00403\ \ \ \ \ getDisparityVis(this-\/>disparity16,\ this-\/>disparity,\ 3);}
+\DoxyCodeLine{00404\ \}}
+\DoxyCodeLine{00405\ }
+\DoxyCodeLine{00406\ }
+\DoxyCodeLine{00407\ \textcolor{keywordtype}{void}\ StereoMatcherNew::matchSGBM()}
+\DoxyCodeLine{00408\ \{}
+\DoxyCodeLine{00409\ \ \ \ \ \textcolor{comment}{//\ computes\ the\ disparity\ map\ using\ the\ implementation\ }}
+\DoxyCodeLine{00410\ \ \ \ \ \textcolor{comment}{//\ of\ SGBM\ available\ in\ OpenCV}}
+\DoxyCodeLine{00411\ }
+\DoxyCodeLine{00412\ \ \ \ \ cv::Mat\ map,\ disp;}
+\DoxyCodeLine{00413\ }
+\DoxyCodeLine{00414\ \ \ \ \ Ptr<StereoSGBM>\ sgbm\ =cv::StereoSGBM::create(this-\/>stereo\_parameters.minDisparity,}
+\DoxyCodeLine{00415\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>stereo\_parameters.numberOfDisparities,}
+\DoxyCodeLine{00416\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>stereo\_parameters.SADWindowSize,}
+\DoxyCodeLine{00417\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ 8*3*this-\/>stereo\_parameters.SADWindowSize*this-\/>stereo\_parameters.SADWindowSize,}
+\DoxyCodeLine{00418\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ 32*3*this-\/>stereo\_parameters.SADWindowSize*this-\/>stereo\_parameters.SADWindowSize,}
+\DoxyCodeLine{00419\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>stereo\_parameters.disp12MaxDiff,}
+\DoxyCodeLine{00420\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>stereo\_parameters.preFilterCap,}
+\DoxyCodeLine{00421\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>stereo\_parameters.uniquenessRatio,}
+\DoxyCodeLine{00422\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>stereo\_parameters.speckleWindowSize,}
+\DoxyCodeLine{00423\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>stereo\_parameters.speckleRange,}
+\DoxyCodeLine{00424\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>useBestDisp?StereoSGBM::MODE\_HH:StereoSGBM::MODE\_SGBM);}
+\DoxyCodeLine{00425\ }
+\DoxyCodeLine{00426\ }
+\DoxyCodeLine{00427\ \ \ \ \ sgbm-\/>compute(this-\/>stereo-\/>getLRectified(),\ this-\/>stereo-\/>getRRectified(),\ disp);}
+\DoxyCodeLine{00428\ }
+\DoxyCodeLine{00429\ \ \ \ \ this-\/>disparity16\ =\ disp;}
+\DoxyCodeLine{00430\ }
+\DoxyCodeLine{00431\ \ \ \ \ getDisparityVis(disp,\ this-\/>disparity,\ 3);}
+\DoxyCodeLine{00432\ \}}
+\DoxyCodeLine{00433\ }
+\DoxyCodeLine{00434\ }
+\DoxyCodeLine{00435\ \textcolor{preprocessor}{\#ifdef\ USE\_DISPARITY\_CUDA}}
+\DoxyCodeLine{00436\ \textcolor{keywordtype}{void}\ StereoMatcherNew::matchSGBMCUDA()}
+\DoxyCodeLine{00437\ \{}
+\DoxyCodeLine{00438\ \ \ \ \ \textcolor{comment}{//\ runs\ the\ SGBM\ stereo\ matching\ algorithm\ implemented\ in\ CUDA}}
+\DoxyCodeLine{00439\ }
+\DoxyCodeLine{00440\ \ \ \ \ cv::Mat\ outputDm;}
+\DoxyCodeLine{00441\ }
+\DoxyCodeLine{00442\ \ \ \ \ cv::Mat\ grayL\ =\ this-\/>stereo-\/>getLRectified();}
+\DoxyCodeLine{00443\ \ \ \ \ cv::Mat\ grayR\ =\ this-\/>stereo-\/>getRRectified();}
+\DoxyCodeLine{00444\ }
+\DoxyCodeLine{00445\ \ \ \ \ cv::cvtColor(grayL,\ grayL,\ cv::COLOR\_BGR2GRAY);}
+\DoxyCodeLine{00446\ \ \ \ \ cv::cvtColor(grayR,\ grayR,\ cv::COLOR\_BGR2GRAY);}
+\DoxyCodeLine{00447\ }
+\DoxyCodeLine{00448\ \ \ \ \ outputDm\ =\ zy\_remap(grayL,\ grayR);}
+\DoxyCodeLine{00449\ }
+\DoxyCodeLine{00450\ \ \ \ \ cv::Mat\ map;}
+\DoxyCodeLine{00451\ \ \ \ \ outputDm.convertTo(map,CV\_32FC1,255/(this-\/>stereo\_parameters.numberOfDisparities*16.));}
+\DoxyCodeLine{00452\ }
+\DoxyCodeLine{00453\ \ \ \ \ getDisparityVis(outputDm,\ this-\/>disparity,\ 3);}
+\DoxyCodeLine{00454\ }
+\DoxyCodeLine{00455\ \ \ \ \ this-\/>disparity16\ =\ outputDm;}
+\DoxyCodeLine{00456\ \}}
+\DoxyCodeLine{00457\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00458\ }
+\DoxyCodeLine{00459\ }
+\DoxyCodeLine{00460\ StereoMatcherNew::\string~StereoMatcherNew()}
+\DoxyCodeLine{00461\ \{}
+\DoxyCodeLine{00462\ }
+\DoxyCodeLine{00463\ \}}
+
+\end{DoxyCode}

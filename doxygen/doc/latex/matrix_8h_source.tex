@@ -1,0 +1,127 @@
+\doxysection{matrix.\+h}
+\label{matrix_8h_source}\index{/home/runner/work/stereo-\/vision/stereo-\/vision/gh-\/pages/lib/include/iCub/stereoVision/elas/matrix.h@{/home/runner/work/stereo-\/vision/stereo-\/vision/gh-\/pages/lib/include/iCub/stereoVision/elas/matrix.h}}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{/*}}
+\DoxyCodeLine{00002\ \textcolor{comment}{Copyright\ 2011.\ All\ rights\ reserved.}}
+\DoxyCodeLine{00003\ \textcolor{comment}{Institute\ of\ Measurement\ and\ Control\ Systems}}
+\DoxyCodeLine{00004\ \textcolor{comment}{Karlsruhe\ Institute\ of\ Technology,\ Germany}}
+\DoxyCodeLine{00005\ \textcolor{comment}{}}
+\DoxyCodeLine{00006\ \textcolor{comment}{This\ file\ is\ part\ of\ libviso2.}}
+\DoxyCodeLine{00007\ \textcolor{comment}{Authors:\ Andreas\ Geiger}}
+\DoxyCodeLine{00008\ \textcolor{comment}{}}
+\DoxyCodeLine{00009\ \textcolor{comment}{libviso2\ is\ free\ software;\ you\ can\ redistribute\ it\ and/or\ modify\ it\ under\ the}}
+\DoxyCodeLine{00010\ \textcolor{comment}{terms\ of\ the\ GNU\ General\ Public\ License\ as\ published\ by\ the\ Free\ Software}}
+\DoxyCodeLine{00011\ \textcolor{comment}{Foundation;\ either\ version\ 2\ of\ the\ License,\ or\ any\ later\ version.}}
+\DoxyCodeLine{00012\ \textcolor{comment}{}}
+\DoxyCodeLine{00013\ \textcolor{comment}{libviso2\ is\ distributed\ in\ the\ hope\ that\ it\ will\ be\ useful,\ but\ WITHOUT\ ANY}}
+\DoxyCodeLine{00014\ \textcolor{comment}{WARRANTY;\ without\ even\ the\ implied\ warranty\ of\ MERCHANTABILITY\ or\ FITNESS\ FOR\ A}}
+\DoxyCodeLine{00015\ \textcolor{comment}{PARTICULAR\ PURPOSE.\ See\ the\ GNU\ General\ Public\ License\ for\ more\ details.}}
+\DoxyCodeLine{00016\ \textcolor{comment}{}}
+\DoxyCodeLine{00017\ \textcolor{comment}{You\ should\ have\ received\ a\ copy\ of\ the\ GNU\ General\ Public\ License\ along\ with}}
+\DoxyCodeLine{00018\ \textcolor{comment}{libviso2;\ if\ not,\ write\ to\ the\ Free\ Software\ Foundation,\ Inc.,\ 51\ Franklin}}
+\DoxyCodeLine{00019\ \textcolor{comment}{Street,\ Fifth\ Floor,\ Boston,\ MA\ 02110-\/1301,\ USA\ }}
+\DoxyCodeLine{00020\ \textcolor{comment}{*/}}
+\DoxyCodeLine{00021\ }
+\DoxyCodeLine{00022\ \textcolor{preprocessor}{\#ifndef\ MATRIX\_H}}
+\DoxyCodeLine{00023\ \textcolor{preprocessor}{\#define\ MATRIX\_H}}
+\DoxyCodeLine{00024\ }
+\DoxyCodeLine{00025\ \textcolor{preprocessor}{\#include\ <stdio.h>}}
+\DoxyCodeLine{00026\ \textcolor{preprocessor}{\#include\ <string.h>}}
+\DoxyCodeLine{00027\ \textcolor{preprocessor}{\#include\ <stdlib.h>}}
+\DoxyCodeLine{00028\ \textcolor{preprocessor}{\#include\ <stdint.h>}}
+\DoxyCodeLine{00029\ \textcolor{preprocessor}{\#include\ <iostream>}}
+\DoxyCodeLine{00030\ \textcolor{preprocessor}{\#include\ <vector>}}
+\DoxyCodeLine{00031\ }
+\DoxyCodeLine{00032\ \textcolor{preprocessor}{\#define\ endll\ endl\ <<\ endl\ }\textcolor{comment}{//\ double\ end\ line\ definition}}
+\DoxyCodeLine{00033\ }
+\DoxyCodeLine{00034\ \textcolor{keyword}{typedef}\ \textcolor{keywordtype}{double}\ FLOAT;\ \ \ \ \ \ \textcolor{comment}{//\ double\ precision}}
+\DoxyCodeLine{00035\ \textcolor{comment}{//typedef\ float\ \ FLOAT;\ \ \ \ //\ single\ precision}}
+\DoxyCodeLine{00036\ }
+\DoxyCodeLine{00037\ \textcolor{keyword}{class\ }Matrix\ \{}
+\DoxyCodeLine{00038\ }
+\DoxyCodeLine{00039\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00040\ }
+\DoxyCodeLine{00041\ \ \ \textcolor{comment}{//\ constructor\ /\ deconstructor}}
+\DoxyCodeLine{00042\ \ \ Matrix\ ();\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ init\ empty\ 0x0\ matrix}}
+\DoxyCodeLine{00043\ \ \ Matrix\ (\textcolor{keyword}{const}\ int32\_t\ m,\textcolor{keyword}{const}\ int32\_t\ n);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ init\ empty\ mxn\ matrix}}
+\DoxyCodeLine{00044\ \ \ Matrix\ (\textcolor{keyword}{const}\ int32\_t\ m,\textcolor{keyword}{const}\ int32\_t\ n,\textcolor{keyword}{const}\ FLOAT*\ val\_);\ \textcolor{comment}{//\ init\ mxn\ matrix\ with\ values\ from\ array\ 'val'}}
+\DoxyCodeLine{00045\ \ \ Matrix\ (\textcolor{keyword}{const}\ Matrix\ \&M);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ creates\ deepcopy\ of\ M}}
+\DoxyCodeLine{00046\ \ \ \string~Matrix\ ();}
+\DoxyCodeLine{00047\ }
+\DoxyCodeLine{00048\ \ \ \textcolor{comment}{//\ assignment\ operator,\ copies\ contents\ of\ M}}
+\DoxyCodeLine{00049\ \ \ Matrix\&\ operator=\ (\textcolor{keyword}{const}\ Matrix\ \&M);}
+\DoxyCodeLine{00050\ }
+\DoxyCodeLine{00051\ \ \ \textcolor{comment}{//\ copies\ submatrix\ of\ M\ into\ array\ 'val',\ default\ values\ copy\ whole\ row/column/matrix}}
+\DoxyCodeLine{00052\ \ \ \textcolor{keywordtype}{void}\ getData(FLOAT*\ val\_,int32\_t\ i1=0,int32\_t\ j1=0,int32\_t\ i2=-\/1,int32\_t\ j2=-\/1);}
+\DoxyCodeLine{00053\ }
+\DoxyCodeLine{00054\ \ \ \textcolor{comment}{//\ set\ or\ get\ submatrices\ of\ current\ matrix}}
+\DoxyCodeLine{00055\ \ \ Matrix\ getMat(int32\_t\ i1,int32\_t\ j1,int32\_t\ i2=-\/1,int32\_t\ j2=-\/1);}
+\DoxyCodeLine{00056\ \ \ \textcolor{keywordtype}{void}\ \ \ setMat(\textcolor{keyword}{const}\ Matrix\ \&M,\textcolor{keyword}{const}\ int32\_t\ i,\textcolor{keyword}{const}\ int32\_t\ j);}
+\DoxyCodeLine{00057\ }
+\DoxyCodeLine{00058\ \ \ \textcolor{comment}{//\ set\ sub-\/matrix\ to\ scalar\ (default\ 0),\ -\/1\ as\ end\ replaces\ whole\ row/column/matrix}}
+\DoxyCodeLine{00059\ \ \ \textcolor{keywordtype}{void}\ setVal(FLOAT\ s,int32\_t\ i1=0,int32\_t\ j1=0,int32\_t\ i2=-\/1,int32\_t\ j2=-\/1);}
+\DoxyCodeLine{00060\ }
+\DoxyCodeLine{00061\ \ \ \textcolor{comment}{//\ set\ (part\ of)\ diagonal\ to\ scalar,\ -\/1\ as\ end\ replaces\ whole\ diagonal}}
+\DoxyCodeLine{00062\ \ \ \textcolor{keywordtype}{void}\ setDiag(FLOAT\ s,int32\_t\ i1=0,int32\_t\ i2=-\/1);}
+\DoxyCodeLine{00063\ }
+\DoxyCodeLine{00064\ \ \ \textcolor{comment}{//\ clear\ matrix}}
+\DoxyCodeLine{00065\ \ \ \textcolor{keywordtype}{void}\ zero();}
+\DoxyCodeLine{00066\ \ \ }
+\DoxyCodeLine{00067\ \ \ \textcolor{comment}{//\ extract\ columns\ with\ given\ index}}
+\DoxyCodeLine{00068\ \ \ Matrix\ extractCols\ (std::vector<int>\ idx);}
+\DoxyCodeLine{00069\ }
+\DoxyCodeLine{00070\ \ \ \textcolor{comment}{//\ create\ identity\ matrix}}
+\DoxyCodeLine{00071\ \ \ \textcolor{keyword}{static}\ Matrix\ eye\ (\textcolor{keyword}{const}\ int32\_t\ m);}
+\DoxyCodeLine{00072\ \ \ \textcolor{keywordtype}{void}\ \ \ \ \ \ \ \ \ \ eye\ ();}
+\DoxyCodeLine{00073\ }
+\DoxyCodeLine{00074\ \ \ \textcolor{comment}{//\ create\ diagonal\ matrix\ with\ nx1\ or\ 1xn\ matrix\ M\ as\ elements}}
+\DoxyCodeLine{00075\ \ \ \textcolor{keyword}{static}\ Matrix\ diag(\textcolor{keyword}{const}\ Matrix\ \&M);}
+\DoxyCodeLine{00076\ \ \ }
+\DoxyCodeLine{00077\ \ \ \textcolor{comment}{//\ returns\ the\ m-\/by-\/n\ matrix\ whose\ elements\ are\ taken\ column-\/wise\ from\ M}}
+\DoxyCodeLine{00078\ \ \ \textcolor{keyword}{static}\ Matrix\ reshape(\textcolor{keyword}{const}\ Matrix\ \&M,int32\_t\ m,int32\_t\ n);}
+\DoxyCodeLine{00079\ }
+\DoxyCodeLine{00080\ \ \ \textcolor{comment}{//\ create\ 3x3\ rotation\ matrices\ (convention:\ http://en.wikipedia.org/wiki/Rotation\_matrix)}}
+\DoxyCodeLine{00081\ \ \ \textcolor{keyword}{static}\ Matrix\ rotMatX(\textcolor{keyword}{const}\ FLOAT\ \&angle);}
+\DoxyCodeLine{00082\ \ \ \textcolor{keyword}{static}\ Matrix\ rotMatY(\textcolor{keyword}{const}\ FLOAT\ \&angle);}
+\DoxyCodeLine{00083\ \ \ \textcolor{keyword}{static}\ Matrix\ rotMatZ(\textcolor{keyword}{const}\ FLOAT\ \&angle);}
+\DoxyCodeLine{00084\ }
+\DoxyCodeLine{00085\ \ \ \textcolor{comment}{//\ simple\ arithmetic\ operations}}
+\DoxyCodeLine{00086\ \ \ Matrix\ \ operator+\ (\textcolor{keyword}{const}\ Matrix\ \&M);\ \textcolor{comment}{//\ add\ matrix}}
+\DoxyCodeLine{00087\ \ \ Matrix\ \ operator-\/\ (\textcolor{keyword}{const}\ Matrix\ \&M);\ \textcolor{comment}{//\ subtract\ matrix}}
+\DoxyCodeLine{00088\ \ \ Matrix\ \ operator*\ (\textcolor{keyword}{const}\ Matrix\ \&M);\ \textcolor{comment}{//\ multiply\ with\ matrix}}
+\DoxyCodeLine{00089\ \ \ Matrix\ \ operator*\ (\textcolor{keyword}{const}\ FLOAT\ \&s);\ \ \textcolor{comment}{//\ multiply\ with\ scalar}}
+\DoxyCodeLine{00090\ \ \ Matrix\ \ operator/\ (\textcolor{keyword}{const}\ Matrix\ \&M);\ \textcolor{comment}{//\ divide\ elementwise\ by\ matrix\ (or\ vector)}}
+\DoxyCodeLine{00091\ \ \ Matrix\ \ operator/\ (\textcolor{keyword}{const}\ FLOAT\ \&s);\ \ \textcolor{comment}{//\ divide\ by\ scalar}}
+\DoxyCodeLine{00092\ \ \ Matrix\ \ operator-\/\ ();\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ negative\ matrix}}
+\DoxyCodeLine{00093\ \ \ Matrix\ \ operator\string~\ ();\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ transpose}}
+\DoxyCodeLine{00094\ \ \ FLOAT\ \ \ l2norm\ ();\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ euclidean\ norm\ (vectors)\ /\ frobenius\ norm\ (matrices)}}
+\DoxyCodeLine{00095\ \ \ FLOAT\ \ \ mean\ ();\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ mean\ of\ all\ elements\ in\ matrix}}
+\DoxyCodeLine{00096\ }
+\DoxyCodeLine{00097\ \ \ \textcolor{comment}{//\ complex\ arithmetic\ operations}}
+\DoxyCodeLine{00098\ \ \ \textcolor{keyword}{static}\ Matrix\ cross\ (\textcolor{keyword}{const}\ Matrix\ \&a,\ \textcolor{keyword}{const}\ Matrix\ \&b);\ \ \ \ \textcolor{comment}{//\ cross\ product\ of\ two\ vectors}}
+\DoxyCodeLine{00099\ \ \ \textcolor{keyword}{static}\ Matrix\ inv\ (\textcolor{keyword}{const}\ Matrix\ \&M);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ invert\ matrix\ M}}
+\DoxyCodeLine{00100\ \ \ \textcolor{keywordtype}{bool}\ \ \ inv\ ();\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ invert\ this\ matrix}}
+\DoxyCodeLine{00101\ \ \ FLOAT\ \ det\ ();\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ returns\ determinant\ of\ matrix}}
+\DoxyCodeLine{00102\ \ \ \textcolor{keywordtype}{bool}\ \ \ solve\ (\textcolor{keyword}{const}\ Matrix\ \&M,FLOAT\ eps=1e-\/20);\ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ solve\ linear\ system\ M*x=B,\ replaces\ *this\ and\ M}}
+\DoxyCodeLine{00103\ \ \ \textcolor{keywordtype}{bool}\ \ \ lu(int32\_t\ *idx,\ FLOAT\ \&d,\ FLOAT\ eps=1e-\/20);\ \ \ \ \ \ \ \ \textcolor{comment}{//\ replace\ *this\ by\ lower\ upper\ decomposition}}
+\DoxyCodeLine{00104\ \ \ \textcolor{keywordtype}{void}\ \ \ svd(Matrix\ \&U,Matrix\ \&W,Matrix\ \&V);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ singular\ value\ decomposition\ *this\ =\ U*diag(W)*V\string^T}}
+\DoxyCodeLine{00105\ }
+\DoxyCodeLine{00106\ \ \ \textcolor{comment}{//\ print\ matrix\ to\ stream}}
+\DoxyCodeLine{00107\ \ \ \textcolor{keyword}{friend}\ std::ostream\&\ operator<<\ (std::ostream\&\ out,\textcolor{keyword}{const}\ Matrix\&\ M);}
+\DoxyCodeLine{00108\ }
+\DoxyCodeLine{00109\ \ \ \textcolor{comment}{//\ direct\ data\ access}}
+\DoxyCodeLine{00110\ \ \ FLOAT\ \ \ **val;}
+\DoxyCodeLine{00111\ \ \ int32\_t\ \ \ m,n;}
+\DoxyCodeLine{00112\ }
+\DoxyCodeLine{00113\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00114\ }
+\DoxyCodeLine{00115\ \ \ \textcolor{keywordtype}{void}\ allocateMemory\ (\textcolor{keyword}{const}\ int32\_t\ m\_,\textcolor{keyword}{const}\ int32\_t\ n\_);}
+\DoxyCodeLine{00116\ \ \ \textcolor{keywordtype}{void}\ releaseMemory\ ();}
+\DoxyCodeLine{00117\ \ \ \textcolor{keyword}{inline}\ FLOAT\ pythag(FLOAT\ a,FLOAT\ b);}
+\DoxyCodeLine{00118\ }
+\DoxyCodeLine{00119\ \};}
+\DoxyCodeLine{00120\ }
+\DoxyCodeLine{00121\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{//\ MATRIX\_H}}
+
+\end{DoxyCode}

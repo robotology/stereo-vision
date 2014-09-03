@@ -1,0 +1,21 @@
+\doxysection{aggregation.\+h}
+\label{lib_2include_2iCub_2stereoVision_2sgbm__cuda_2aggregation_8h_source}\index{/home/runner/work/stereo-\/vision/stereo-\/vision/gh-\/pages/lib/include/iCub/stereoVision/sgbm\_cuda/aggregation.h@{/home/runner/work/stereo-\/vision/stereo-\/vision/gh-\/pages/lib/include/iCub/stereoVision/sgbm\_cuda/aggregation.h}}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{preprocessor}{\#ifndef\ \_AGGREGATION}}
+\DoxyCodeLine{00002\ \textcolor{preprocessor}{\#define\ \_AGGREGATION}}
+\DoxyCodeLine{00003\ \textcolor{preprocessor}{\#include\ "{}common.h"{}}}
+\DoxyCodeLine{00004\ \_\_global\_\_\ \textcolor{keywordtype}{void}\ cost\_aggregation\_lr(\textcolor{keyword}{const}\ CostType\ *d\_cost,\ CostType\ *sp,\ \textcolor{keywordtype}{int}\ p1,\ \textcolor{keywordtype}{int}\ p2,\ \textcolor{keywordtype}{int}\ cols,\ \textcolor{keywordtype}{int}\ rows);}
+\DoxyCodeLine{00005\ \_\_global\_\_\ \textcolor{keywordtype}{void}\ cost\_aggregation\_ud\_lr(\textcolor{keyword}{const}\ CostType\ *d\_cost,\ CostType\ *d\_sp,\ \textcolor{keywordtype}{int}\ p1,\ \textcolor{keywordtype}{int}\ p2,\ \textcolor{keywordtype}{int}\ cols,\ \textcolor{keywordtype}{int}\ rows);}
+\DoxyCodeLine{00006\ \_\_global\_\_\ \textcolor{keywordtype}{void}\ cost\_aggregation\_ud(\textcolor{keyword}{const}\ CostType\ *d\_cost,\ CostType\ *d\_sp,\ \textcolor{keywordtype}{int}\ p1,\ \textcolor{keywordtype}{int}\ p2,\ \textcolor{keywordtype}{int}\ cols,\ \textcolor{keywordtype}{int}\ rows);}
+\DoxyCodeLine{00007\ \_\_global\_\_\ \textcolor{keywordtype}{void}\ cost\_aggregation\_rl\_ud(\textcolor{keyword}{const}\ CostType\ *d\_cost,\ CostType\ *d\_sp,\ \textcolor{keywordtype}{int}\ p1,\ \textcolor{keywordtype}{int}\ p2,\ \textcolor{keywordtype}{int}\ cols,\ \textcolor{keywordtype}{int}\ rows);}
+\DoxyCodeLine{00008\ }
+\DoxyCodeLine{00009\ \_\_global\_\_\ \textcolor{keywordtype}{void}\ cost\_aggregation\_rl(\textcolor{keyword}{const}\ CostType\ *d\_cost,\ CostType\ *d\_sp,\ \textcolor{keywordtype}{int}\ p1,\ \textcolor{keywordtype}{int}\ p2,\ \textcolor{keywordtype}{int}\ cols,\ \textcolor{keywordtype}{int}\ rows);}
+\DoxyCodeLine{00010\ }
+\DoxyCodeLine{00011\ \_\_global\_\_\ \textcolor{keywordtype}{void}\ get\_disparity(\textcolor{keyword}{const}\ CostType\ *d\_sp,\ DispType\ *d\_disp,\ CostType\ *d\_mins,\ \textcolor{keywordtype}{int}\ uniquenessRatio,\ DispType\ *\ d\_raw\_disp,\ CostType\ *disp2cost,\ DispType\ *disp2,\ \textcolor{keywordtype}{int}\ cols,\ \textcolor{keywordtype}{int}\ rows);}
+\DoxyCodeLine{00012\ \_\_global\_\_\ \textcolor{keywordtype}{void}\ lrcheck(DispType\ *\ d\_disp,\ \textcolor{keyword}{const}\ CostType\ *\ d\_mins,\ DispType\ *disp2,\ CostType\ *disp2cost,\ CostType\ *d\_raw\_disp,\ \textcolor{keywordtype}{int}\ disp12MaxDiff,\ \textcolor{keywordtype}{int}\ cols,\ \textcolor{keywordtype}{int}\ rows);}
+\DoxyCodeLine{00013\ }
+\DoxyCodeLine{00014\ \_\_global\_\_\ \textcolor{keywordtype}{void}\ MedianFilter(\textcolor{keyword}{const}\ DispType\ *d\_input,\ DispType\ *d\_out,\ \textcolor{keywordtype}{int}\ rows,\ \textcolor{keywordtype}{int}\ cols);}
+\DoxyCodeLine{00015\ \textcolor{preprocessor}{\#endif}}
+
+\end{DoxyCode}

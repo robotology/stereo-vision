@@ -1,0 +1,283 @@
+\doxysection{stereo\+Camera.\+h}
+\label{stereoCamera_8h_source}\index{/home/runner/work/stereo-\/vision/stereo-\/vision/gh-\/pages/lib/include/iCub/stereoVision/stereoCamera.h@{/home/runner/work/stereo-\/vision/stereo-\/vision/gh-\/pages/lib/include/iCub/stereoVision/stereoCamera.h}}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{/*\ }}
+\DoxyCodeLine{00002\ \textcolor{comment}{\ *\ Copyright\ (C)\ 2010\ RobotCub\ Consortium,\ European\ Commission\ FP6\ Project\ IST-\/004370}}
+\DoxyCodeLine{00003\ \textcolor{comment}{\ *\ Author:\ Sean\ Ryan\ Fanello,\ Giulia\ Pasquale}}
+\DoxyCodeLine{00004\ \textcolor{comment}{\ *\ email:\ \ sean.fanello@iit.it\ giulia.pasquale@iit.it}}
+\DoxyCodeLine{00005\ \textcolor{comment}{\ *\ website:\ www.robotcub.org}}
+\DoxyCodeLine{00006\ \textcolor{comment}{\ *\ Permission\ is\ granted\ to\ copy,\ distribute,\ and/or\ modify\ this\ program}}
+\DoxyCodeLine{00007\ \textcolor{comment}{\ *\ under\ the\ terms\ of\ the\ GNU\ General\ Public\ License,\ version\ 2\ or\ any}}
+\DoxyCodeLine{00008\ \textcolor{comment}{\ *\ later\ version\ published\ by\ the\ Free\ Software\ Foundation.}}
+\DoxyCodeLine{00009\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00010\ \textcolor{comment}{\ *\ A\ copy\ of\ the\ license\ can\ be\ found\ at}}
+\DoxyCodeLine{00011\ \textcolor{comment}{\ *\ http://www.robotcub.org/icub/license/gpl.txt}}
+\DoxyCodeLine{00012\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00013\ \textcolor{comment}{\ *\ This\ program\ is\ distributed\ in\ the\ hope\ that\ it\ will\ be\ useful,\ but}}
+\DoxyCodeLine{00014\ \textcolor{comment}{\ *\ WITHOUT\ ANY\ WARRANTY;\ without\ even\ the\ implied\ warranty\ of}}
+\DoxyCodeLine{00015\ \textcolor{comment}{\ *\ MERCHANTABILITY\ or\ FITNESS\ FOR\ A\ PARTICULAR\ PURPOSE.\ See\ the\ GNU\ General}}
+\DoxyCodeLine{00016\ \textcolor{comment}{\ *\ Public\ License\ for\ more\ details}}
+\DoxyCodeLine{00017\ \textcolor{comment}{*/}}
+\DoxyCodeLine{00018\ }
+\DoxyCodeLine{00037\ }
+\DoxyCodeLine{00038\ \textcolor{preprocessor}{\#ifndef\ \_ICUB\_STEREOVISION\_STEREOCAMERA\_H\_}}
+\DoxyCodeLine{00039\ \textcolor{preprocessor}{\#define\ \_ICUB\_STEREOVISION\_STEREOCAMERA\_H\_}}
+\DoxyCodeLine{00040\ }
+\DoxyCodeLine{00041\ \textcolor{preprocessor}{\#include\ <iostream>}}
+\DoxyCodeLine{00042\ \textcolor{preprocessor}{\#include\ <fstream>}}
+\DoxyCodeLine{00043\ \textcolor{preprocessor}{\#include\ <mutex>}}
+\DoxyCodeLine{00044\ \textcolor{preprocessor}{\#include\ <string>}}
+\DoxyCodeLine{00045\ \textcolor{preprocessor}{\#include\ <vector>}}
+\DoxyCodeLine{00046\ }
+\DoxyCodeLine{00047\ \textcolor{preprocessor}{\#include\ <opencv2/opencv.hpp>}}
+\DoxyCodeLine{00048\ }
+\DoxyCodeLine{00049\ \textcolor{preprocessor}{\#include\ <iCub/stereoVision/camera.h>}}
+\DoxyCodeLine{00050\ \textcolor{preprocessor}{\#include\ <iCub/stereoVision/elasWrapper.h>}}
+\DoxyCodeLine{00051\ }
+\DoxyCodeLine{00052\ \textcolor{preprocessor}{\#include\ <yarp/os/all.h>}}
+\DoxyCodeLine{00053\ }
+\DoxyCodeLine{00054\ \textcolor{comment}{//using\ namespace\ cv::ximgproc;}}
+\DoxyCodeLine{00055\ }
+\DoxyCodeLine{00056\ \textcolor{preprocessor}{\#define\ LEFT\ \ \ \ 0}}
+\DoxyCodeLine{00057\ \textcolor{preprocessor}{\#define\ RIGHT\ \ \ 1}}
+\DoxyCodeLine{00058\ }
+\DoxyCodeLine{00059\ \textcolor{keyword}{using\ namespace\ }std;}
+\DoxyCodeLine{00060\ \textcolor{keyword}{using\ namespace\ }yarp::os;}
+\DoxyCodeLine{00061\ }
+\DoxyCodeLine{00062\ }
+\DoxyCodeLine{00063\ \textcolor{keyword}{using\ }cv::Mat;}
+\DoxyCodeLine{00064\ \textcolor{keyword}{using\ }cv::Point2f;}
+\DoxyCodeLine{00065\ \textcolor{keyword}{using\ }cv::Point3f;}
+\DoxyCodeLine{00066\ \textcolor{keyword}{using\ }cv::Size;}
+\DoxyCodeLine{00067\ \textcolor{keyword}{using\ }cv::Ptr;}
+\DoxyCodeLine{00068\ \textcolor{keyword}{using\ }cv::FileStorage;}
+\DoxyCodeLine{00069\ \textcolor{keyword}{using\ }cv::DMatch;}
+\DoxyCodeLine{00070\ \textcolor{keyword}{using\ }cv::FileNode;}
+\DoxyCodeLine{00071\ \textcolor{keyword}{using\ }cv::FeatureDetector;}
+\DoxyCodeLine{00072\ \textcolor{keyword}{using\ }cv::DescriptorMatcher;}
+\DoxyCodeLine{00073\ \textcolor{keyword}{using\ }cv::KeyPoint;}
+\DoxyCodeLine{00074\ \textcolor{keyword}{using\ }cv::StereoSGBM;}
+\DoxyCodeLine{00075\ \textcolor{keyword}{using\ }cv::StereoBM;}
+\DoxyCodeLine{00076\ \textcolor{keyword}{using\ }cv::Rect;}
+\DoxyCodeLine{00077\ \textcolor{keyword}{using\ }cv::SVD;}
+\DoxyCodeLine{00078\ \textcolor{keyword}{using\ }cv::Vec3f;}
+\DoxyCodeLine{00079\ \textcolor{keyword}{using\ }cv::Range;}
+\DoxyCodeLine{00080\ \textcolor{keyword}{using\ }cv::Scalar;}
+\DoxyCodeLine{00081\ \textcolor{keyword}{using\ }cv::TermCriteria;}
+\DoxyCodeLine{00091\ \textcolor{keyword}{class\ }StereoCamera\ }
+\DoxyCodeLine{00092\ \{}
+\DoxyCodeLine{00093\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00094\ \ \ \ \ \textcolor{comment}{//\ stored\ Images}}
+\DoxyCodeLine{00095\ \ \ \ \ Mat\ imleft;\ \textcolor{comment}{//\ Left\ Image}}
+\DoxyCodeLine{00096\ \ \ \ \ Mat\ imleftund;\ \textcolor{comment}{//\ Undistorted\ Image}}
+\DoxyCodeLine{00097\ \ \ \ \ Mat\ imright;\ \textcolor{comment}{//\ Right\ Image}}
+\DoxyCodeLine{00098\ \ \ \ \ Mat\ imrightund;\ \textcolor{comment}{//\ Undistorted\ Image\ Right}}
+\DoxyCodeLine{00099\ \ \ \ \ Mat\ Disparity;\ \textcolor{comment}{//\ Disparity\ Map\ Image}}
+\DoxyCodeLine{00100\ \ \ \ \ Mat\ Disparity16;\ \textcolor{comment}{//\ Disparity\ 16\ Bit\ Signed}}
+\DoxyCodeLine{00101\ \ \ \ \ Mat\ imgLeftRect;\ \textcolor{comment}{//\ Rectified\ Left\ Image}}
+\DoxyCodeLine{00102\ \ \ \ \ Mat\ imgRightRect;\ \textcolor{comment}{//\ Rectified\ Right\ Image}}
+\DoxyCodeLine{00103\ }
+\DoxyCodeLine{00104\ \ \ \ \ \textcolor{comment}{//\ stored\ Matrices}}
+\DoxyCodeLine{00105\ \ \ \ \ Mat\ Pleft;\ \textcolor{comment}{//\ Camera\ Matrix\ Left\ 3x4}}
+\DoxyCodeLine{00106\ \ \ \ \ Mat\ Pright;\ \textcolor{comment}{//\ Camera\ Matrix\ Right\ 3x4}}
+\DoxyCodeLine{00107\ \ \ \ \ Mat\ Kleft;\ \textcolor{comment}{//\ Intrinsic\ Parameters\ Left\ 3x3}}
+\DoxyCodeLine{00108\ \ \ \ \ Mat\ Kright;\ \textcolor{comment}{//\ Intrinsic\ Parameters\ Right\ 3x3}}
+\DoxyCodeLine{00109\ \ \ \ \ Mat\ DistL;\ \textcolor{comment}{//\ Distortion\ Coefficients\ Left\ 4x1}}
+\DoxyCodeLine{00110\ \ \ \ \ Mat\ DistR;\ \textcolor{comment}{//\ Distortion\ Coefficients\ Right\ 4x1}}
+\DoxyCodeLine{00111\ \ \ \ \ Mat\ Rinit;\ \textcolor{comment}{//\ Initial\ Rotation\ 3x3}}
+\DoxyCodeLine{00112\ \ \ \ \ Mat\ Tinit;\ \textcolor{comment}{//\ Initial\ Translation\ 3x3}}
+\DoxyCodeLine{00113\ \ \ \ \ Mat\ R;\ \textcolor{comment}{//\ Rotation\ from\ Left\ to\ Right\ 3x3}}
+\DoxyCodeLine{00114\ \ \ \ \ Mat\ T;\ \textcolor{comment}{//\ Translation\ from\ Left\ to\ Right\ 3x1}}
+\DoxyCodeLine{00115\ \ \ \ \ Mat\ R\_exp;\ \textcolor{comment}{//\ Expected\ Rotation}}
+\DoxyCodeLine{00116\ \ \ \ \ Mat\ T\_exp;\ \textcolor{comment}{//\ Expected\ Trans}}
+\DoxyCodeLine{00117\ \ \ \ \ Mat\ Pleft\_exp;\ \textcolor{comment}{//\ Expected\ Camera\ Matrix\ left}}
+\DoxyCodeLine{00118\ \ \ \ \ Mat\ Pright\_exp;\ \textcolor{comment}{//\ Expected\ Camera\ Matrix\ right}}
+\DoxyCodeLine{00119\ \ \ \ \ Mat\ Q;\ \textcolor{comment}{//\ Depth\ Matrix\ 4x4}}
+\DoxyCodeLine{00120\ \ \ \ \ Mat\ F;\ \textcolor{comment}{//\ Fundamental\ Matrix\ 3x3}}
+\DoxyCodeLine{00121\ \ \ \ \ Mat\ E;\ \textcolor{comment}{//\ Essential\ Matrix\ 3x3}}
+\DoxyCodeLine{00122\ \ \ \ \ Mat\ RLrect;\ \textcolor{comment}{//\ Rotation\ from\ Left\ Camera\ to\ Rectified\ Left\ Camera\ 3x3}}
+\DoxyCodeLine{00123\ \ \ \ \ Mat\ RRrect;\ \textcolor{comment}{//\ Rotation\ from\ Right\ Camera\ to\ Rectified\ Right\ Camera\ 3x3}}
+\DoxyCodeLine{00124\ \ \ \ \ Mat\ PLrect;\ \textcolor{comment}{//\ Rectified\ Left\ Camera\ Matrix}}
+\DoxyCodeLine{00125\ \ \ \ \ Mat\ PRrect;\ \textcolor{comment}{//\ Rectified\ Right\ Camera\ Matrix}}
+\DoxyCodeLine{00126\ \ \ \ \ Mat\ map11;\ \textcolor{comment}{//Mapping\ from\ from\ rectified\ to\ original}}
+\DoxyCodeLine{00127\ \ \ \ \ Mat\ map12;\ \textcolor{comment}{//Mapping\ from\ from\ rectified\ to\ original}}
+\DoxyCodeLine{00128\ \ \ \ \ Mat\ map21;\ \textcolor{comment}{//Mapping\ from\ from\ rectified\ to\ original}}
+\DoxyCodeLine{00129\ \ \ \ \ Mat\ map22;\ \textcolor{comment}{//Mapping\ from\ from\ rectified\ to\ original}}
+\DoxyCodeLine{00130\ \ \ \ \ Mat\ mapxL;\ \textcolor{comment}{//Mapping\ from\ Undistorted\ to\ Original\ Left\ image\ for\ the\ x\ coordinates}}
+\DoxyCodeLine{00131\ \ \ \ \ Mat\ mapyL;\ \textcolor{comment}{//Mapping\ from\ Undistorted\ to\ Original\ Left\ image\ for\ the\ y\ coordinates}}
+\DoxyCodeLine{00132\ \ \ \ \ Mat\ mapxR;\ \textcolor{comment}{//Mapping\ from\ Undistorted\ to\ Original\ Right\ image\ for\ the\ x\ coordinates}}
+\DoxyCodeLine{00133\ \ \ \ \ Mat\ mapyR;\ \textcolor{comment}{//Mapping\ from\ Undistorted\ to\ Original\ Right\ image\ for\ the\ y\ coordinates}}
+\DoxyCodeLine{00134\ }
+\DoxyCodeLine{00135\ \ \ \ \ Mat\ MapperL;\ \textcolor{comment}{//\ pixels\ mapping\ from\ original\ left\ camera\ to\ rectified\ left\ camera}}
+\DoxyCodeLine{00136\ \ \ \ \ Mat\ MapperR;\ \textcolor{comment}{//\ pixels\ mapping\ from\ original\ right\ camera\ to\ rectified\ right\ camera}}
+\DoxyCodeLine{00137\ }
+\DoxyCodeLine{00138\ \ \ \ \ vector<Point2f>\ PointsL;\ \textcolor{comment}{//\ Match\ Left}}
+\DoxyCodeLine{00139\ \ \ \ \ vector<Point2f>\ PointsR;\ \textcolor{comment}{//\ Match\ Right}}
+\DoxyCodeLine{00140\ \ \ }
+\DoxyCodeLine{00141\ \ \ \ \ vector<Point2f>\ InliersL;\ \textcolor{comment}{//\ Inliers\ Left}}
+\DoxyCodeLine{00142\ \ \ \ \ vector<Point2f>\ InliersR;\ \textcolor{comment}{//\ Inliers\ Right}}
+\DoxyCodeLine{00143\ \ \ \ \ }
+\DoxyCodeLine{00144\ \ \ \ \ \textcolor{keywordtype}{double}\ epipolarTh;\ \textcolor{comment}{//threshold\ for\ the\ constraint\ x'Fx=0\ -\/>\ x'Fx<epipolarTh}}
+\DoxyCodeLine{00145\ }
+\DoxyCodeLine{00146\ \ \ \ \ mutex\ mtx;}
+\DoxyCodeLine{00147\ \ \ \ \ \textcolor{keywordtype}{bool}\ cameraChanged;}
+\DoxyCodeLine{00148\ \ \ \ \ \textcolor{keywordtype}{bool}\ rectify;}
+\DoxyCodeLine{00149\ \ \ \ \ \textcolor{keywordtype}{bool}\ readStringList(\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{string}\&\ filename,\ vector<string>\&\ l\ );}
+\DoxyCodeLine{00150\ \ \ \ \ \textcolor{keywordtype}{void}\ runStereoCalib(\textcolor{keyword}{const}\ vector<string>\&\ imagelist,\ Size\ boardSize,\textcolor{keywordtype}{float}\ sqsize);}
+\DoxyCodeLine{00151\ \ \ \ \ \textcolor{keywordtype}{double}*\ reprojectionError(Mat\&\ Rot,\ Mat\&\ Tras);}
+\DoxyCodeLine{00152\ \ \ \ \ \textcolor{keywordtype}{void}\ crossCheckMatching(\ \ cv::BFMatcher\ \&descriptorMatcher,\ \textcolor{keyword}{const}\ Mat\&\ descriptors1,\ \textcolor{keyword}{const}\ Mat\&\ descriptors2,\ vector<DMatch>\&\ filteredMatches12,\ \textcolor{keywordtype}{double}\ radius);}
+\DoxyCodeLine{00153\ \ \ \ \ \textcolor{keywordtype}{void}\ updatePMatrix();}
+\DoxyCodeLine{00154\ \ \ \ \ \textcolor{keywordtype}{void}\ stereoCalibration(\textcolor{keywordtype}{string}\ imagesFilePath,\ \textcolor{keywordtype}{int}\ boardWidth,\ \textcolor{keywordtype}{int}\ boardHeight,\textcolor{keywordtype}{float}\ sqsize);}
+\DoxyCodeLine{00155\ \ \ \ \ \textcolor{keywordtype}{void}\ normalizePoints(Mat\ \&\ K1,\ Mat\ \&\ K2,\ vector<Point2f>\ \&\ PointsL,\ vector<Point2f>\ \&\ PointsR);}
+\DoxyCodeLine{00156\ \ \ \ \ \textcolor{keywordtype}{void}\ getRotation(Mat\ \&\ q,\ Mat\ \&\ R);}
+\DoxyCodeLine{00157\ \ \ \ \ \textcolor{keywordtype}{void}\ printMatrix(Mat\ \&matrix);}
+\DoxyCodeLine{00158\ \ \ \ \ \textcolor{keywordtype}{double}\ reprojectionErrorAvg();}
+\DoxyCodeLine{00159\ \ \ \ \ \textcolor{keywordtype}{void}\ savePoints(\textcolor{keywordtype}{string}\ pointsLPath,\ \textcolor{keywordtype}{string}\ pointsRPath,\ vector<Point2f>\ \ PointL,\ vector<Point2f>\ \ PointR);}
+\DoxyCodeLine{00160\ }
+\DoxyCodeLine{00161\ \ \ \ \ Mat\ buildRotTras(Mat\ \&\ R,\ Mat\ \&\ T);}
+\DoxyCodeLine{00162\ \ \ \ \ \textcolor{keywordtype}{void}\ buildUndistortRemap();}
+\DoxyCodeLine{00163\ \ \ \ \ \textcolor{keywordtype}{void}\ printStereoIntrinsic();}
+\DoxyCodeLine{00164\ \ \ \ \ \textcolor{keywordtype}{void}\ printExtrinsic();}
+\DoxyCodeLine{00165\ \ \ \ \ \textcolor{keywordtype}{bool}\ loadStereoParameters(yarp::os::ResourceFinder\ \&rf,\ Mat\ \&KL,\ Mat\ \&KR,\ Mat\ \&DistL,\ Mat\ \&DistR,\ Mat\ \&Ro,\ Mat\ \&T);}
+\DoxyCodeLine{00166\ \ \ \ \ \textcolor{keywordtype}{void}\ updateExpectedCameraMatrices();}
+\DoxyCodeLine{00167\ }
+\DoxyCodeLine{00168\ }
+\DoxyCodeLine{00169\ }
+\DoxyCodeLine{00170\ \ \ \ \ \textcolor{keywordtype}{bool}\ use\_elas\{\textcolor{keyword}{false}\};}
+\DoxyCodeLine{00171\ \ \ \ \ elasWrapper*\ elaswrap\{\textcolor{keyword}{nullptr}\};}
+\DoxyCodeLine{00172\ }
+\DoxyCodeLine{00173\ \ \ \ \ \textcolor{comment}{//\ DEBUG}}
+\DoxyCodeLine{00174\ \ \ \ \ \textcolor{keywordtype}{int}\ debug\_timings[10];}
+\DoxyCodeLine{00175\ \ \ \ \ \textcolor{keywordtype}{int}\ debug\_count;}
+\DoxyCodeLine{00176\ }
+\DoxyCodeLine{00177\ \ \ \ \ cv::Mat\ right\_disp,\ right\_disp16;}
+\DoxyCodeLine{00178\ }
+\DoxyCodeLine{00179\ }
+\DoxyCodeLine{00180\ }
+\DoxyCodeLine{00181\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00182\ }
+\DoxyCodeLine{00183\ \ \ \ \ Mat\ filtered\_disp;}
+\DoxyCodeLine{00184\ }
+\DoxyCodeLine{00189\ \ \ \ \ StereoCamera(\textcolor{keywordtype}{bool}\ rectify=\textcolor{keyword}{true});}
+\DoxyCodeLine{00190\ }
+\DoxyCodeLine{00191\ \ \ \ \ \string~StereoCamera()\ \{\ \}}
+\DoxyCodeLine{00192\ }
+\DoxyCodeLine{00197\ \ \ \ \ StereoCamera(yarp::os::ResourceFinder\ \&rf,\textcolor{keywordtype}{bool}\ rectify=\textcolor{keyword}{true});}
+\DoxyCodeLine{00198\ }
+\DoxyCodeLine{00206\ \ \ \ \ StereoCamera(Camera\ First,\ Camera\ Second,\textcolor{keywordtype}{bool}\ rectify=\textcolor{keyword}{true});}
+\DoxyCodeLine{00207\ }
+\DoxyCodeLine{00213\ \ \ \ \ \textcolor{keywordtype}{void}\ initELAS(yarp::os::ResourceFinder\ \&rf);}
+\DoxyCodeLine{00214\ }
+\DoxyCodeLine{00223\ \ \ \ \ \textcolor{keywordtype}{void}\ stereoCalibration(vector<string>\ imageList,\ \textcolor{keywordtype}{int}\ boardWidth,\ \textcolor{keywordtype}{int}\ boardHeight,\ \textcolor{keywordtype}{float}\ sqsize=1.0);}
+\DoxyCodeLine{00224\ }
+\DoxyCodeLine{00225\ }
+\DoxyCodeLine{00231\ \ \ \ \ \textcolor{keywordtype}{void}\ saveCalibration(\textcolor{keywordtype}{string}\ extrinsicFilePath,\ \textcolor{keywordtype}{string}\ intrinsicFilePath);}
+\DoxyCodeLine{00232\ }
+\DoxyCodeLine{00238\ \ \ \ \ \textcolor{keywordtype}{void}\ setImages(\textcolor{keyword}{const}\ Mat\ \&firstImg,\ \textcolor{keyword}{const}\ Mat\ \&secondImg);}
+\DoxyCodeLine{00239\ }
+\DoxyCodeLine{00247\ \ \ \ \ cv::Mat\ findMatch(\textcolor{keywordtype}{bool}\ visualize=\textcolor{keyword}{false},\ \textcolor{keywordtype}{double}\ displacement=20.0,\ \textcolor{keywordtype}{double}\ radius=200.0);}
+\DoxyCodeLine{00248\ }
+\DoxyCodeLine{00256\ \ \ \ \ \textcolor{keywordtype}{void}\ computeDisparity(\textcolor{keywordtype}{bool}\ best=\textcolor{keyword}{true},\ \textcolor{keywordtype}{int}\ uniquenessRatio=15,\ \textcolor{keywordtype}{int}\ speckleWindowSize=50,\textcolor{keywordtype}{int}\ speckleRange=16,\ \textcolor{keywordtype}{int}\ numberOfDisparities=64,\ \textcolor{keywordtype}{int}\ SADWindowSize=7,\ \textcolor{keywordtype}{int}\ minDisparity=0,\ \textcolor{keywordtype}{int}\ preFilterCap=63,\ \textcolor{keywordtype}{int}\ disp12MaxDiff=0);}
+\DoxyCodeLine{00257\ }
+\DoxyCodeLine{00261\ \ \ \ \ \textcolor{keywordtype}{void}\ undistortImages();}
+\DoxyCodeLine{00262\ }
+\DoxyCodeLine{00273\ \ \ \ \ \textcolor{keywordtype}{void}\ horn(Mat\ \&K1,Mat\ \&K2,\ vector<Point2f>\ \&Points1,vector<Point2f>\ \&Points2,Mat\ \&Rot,Mat\ \&Tras);}
+\DoxyCodeLine{00274\ }
+\DoxyCodeLine{00279\ \ \ \ \ \textcolor{keywordtype}{void}\ hornRelativeOrientations();\ }
+\DoxyCodeLine{00280\ }
+\DoxyCodeLine{00288\ \ \ \ \ Point3f\ triangulation(Point2f\&\ point1,\ Point2f\&\ point2);}
+\DoxyCodeLine{00289\ }
+\DoxyCodeLine{00299\ \ \ \ \ Point3f\ triangulation(Point2f\&\ point1,\ Point2f\&\ point2,\ Mat\ Camera1,\ Mat\ Camera2);\ \ \ \ \ }
+\DoxyCodeLine{00300\ \ \ \ \ }
+\DoxyCodeLine{00310\ \ \ \ \ Point3f\ triangulationLS(Point2f\&\ point1,\ Point2f\&\ point2,\ Mat\ Camera1,\ Mat\ Camera2);\ }
+\DoxyCodeLine{00311\ }
+\DoxyCodeLine{00318\ \ \ \ \ Point3f\ metricTriangulation(Point2f\ \&point1,\textcolor{keywordtype}{double}\ thMeters=10);}
+\DoxyCodeLine{00319\ }
+\DoxyCodeLine{00327\ \ \ \ \ Point3f\ metricTriangulation(Point2f\ \&point1,\ Mat\ \&H,\ \textcolor{keywordtype}{double}\ thMeters=10);}
+\DoxyCodeLine{00328\ }
+\DoxyCodeLine{00338\ \ \ \ \ Point3f\ triangulateKnownDisparity(\textcolor{keywordtype}{float}\ u,\ \textcolor{keywordtype}{float}\ v,\ \textcolor{keywordtype}{float}\ d,\ Mat\ \&H);}
+\DoxyCodeLine{00339\ }
+\DoxyCodeLine{00343\ \ \ \ \ \textcolor{keywordtype}{void}\ estimateEssential();}
+\DoxyCodeLine{00344\ }
+\DoxyCodeLine{00348\ \ \ \ \ \textcolor{keywordtype}{bool}\ essentialDecomposition();}
+\DoxyCodeLine{00349\ }
+\DoxyCodeLine{00364\ \ \ \ \ \textcolor{keywordtype}{void}\ chierality(\ Mat\&\ R1,\ \ Mat\&\ R2,\ \ Mat\&\ t1,\ \ Mat\&\ t2,\ Mat\&\ R,\ Mat\&\ t,\ vector<Point2f>\ points1,\ vector<Point2f>\ points2);}
+\DoxyCodeLine{00365\ }
+\DoxyCodeLine{00370\ \ \ \ \ \textcolor{keyword}{const}\ Mat\&\ getImLeft()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00371\ }
+\DoxyCodeLine{00376\ \ \ \ \ \textcolor{keyword}{const}\ Mat\&\ getImRight()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00377\ }
+\DoxyCodeLine{00382\ \ \ \ \ \textcolor{keyword}{const}\ Mat\&\ getImLeftUnd()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00383\ }
+\DoxyCodeLine{00388\ \ \ \ \ \textcolor{keyword}{const}\ Mat\&\ getImRightUnd()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00389\ }
+\DoxyCodeLine{00394\ \ \ \ \ \textcolor{keyword}{const}\ Mat\&\ getDisparity()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00395\ }
+\DoxyCodeLine{00400\ \ \ \ \ \textcolor{keyword}{const}\ Mat\&\ getDisparity16()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00401\ }
+\DoxyCodeLine{00406\ \ \ \ \ \textcolor{keyword}{const}\ Mat\&\ getQ()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00407\ }
+\DoxyCodeLine{00412\ \ \ \ \ \textcolor{keyword}{const}\ Mat\&\ getKleft()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00413\ }
+\DoxyCodeLine{00418\ \ \ \ \ \textcolor{keyword}{const}\ Mat\&\ getKright()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00419\ }
+\DoxyCodeLine{00424\ \ \ \ \ \textcolor{keyword}{const}\ Mat\&\ getFundamental()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00425\ }
+\DoxyCodeLine{00430\ \ \ \ \ \textcolor{keyword}{const}\ vector<Point2f>\&\ getMatchLeft()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00431\ }
+\DoxyCodeLine{00436\ \ \ \ \ \textcolor{keyword}{const}\ vector<Point2f>\&\ getMatchRight()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00437\ }
+\DoxyCodeLine{00442\ \ \ \ \ \textcolor{keyword}{const}\ Mat\&\ getTranslation()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00443\ }
+\DoxyCodeLine{00448\ \ \ \ \ \textcolor{keyword}{const}\ Mat\&\ getRotation()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00449\ }
+\DoxyCodeLine{00454\ \ \ \ \ \textcolor{keyword}{const}\ Mat\&\ getMapperL()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00455\ }
+\DoxyCodeLine{00460\ \ \ \ \ \textcolor{keyword}{const}\ Mat\&\ getMapperR()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00461\ }
+\DoxyCodeLine{00466\ \ \ \ \ \textcolor{keyword}{const}\ Mat\&\ getRLrect()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00467\ }
+\DoxyCodeLine{00472\ \ \ \ \ \textcolor{keyword}{const}\ Mat\&\ getRRrect()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00473\ }
+\DoxyCodeLine{00482\ \ \ \ \ \textcolor{keywordtype}{void}\ setRotation(Mat\&\ Rot,\ \textcolor{keywordtype}{int}\ mode=0);}
+\DoxyCodeLine{00483\ }
+\DoxyCodeLine{00492\ \ \ \ \ \textcolor{keywordtype}{void}\ setTranslation(Mat\&\ Tras,\ \textcolor{keywordtype}{int}\ mul=0);}
+\DoxyCodeLine{00493\ }
+\DoxyCodeLine{00501\ \ \ \ \ \textcolor{keywordtype}{void}\ setIntrinsics(Mat\&\ K1,\ Mat\&\ K2,\ Mat\&\ Dist1,\ Mat\&\ Dist2);}
+\DoxyCodeLine{00502\ }
+\DoxyCodeLine{00507\ \ \ \ \ \textcolor{keywordtype}{void}\ rectifyImages();}
+\DoxyCodeLine{00508\ }
+\DoxyCodeLine{00513\ \ \ \ \ \textcolor{keyword}{const}\ Mat\&\ getLRectified()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00514\ }
+\DoxyCodeLine{00519\ \ \ \ \ \textcolor{keyword}{const}\ Mat\&\ getRRectified()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00520\ }
+\DoxyCodeLine{00528\ \ \ \ \ vector<Point2f>\ projectPoints3D(\textcolor{keywordtype}{string}\ camera,\ vector<Point3f>\ \&points3D,\ Mat\ \&H);}
+\DoxyCodeLine{00529\ }
+\DoxyCodeLine{00535\ \ \ \ \ Mat\ computeWorldImage(Mat\ \&H);}
+\DoxyCodeLine{00536\ }
+\DoxyCodeLine{00541\ \ \ \ \ \textcolor{keyword}{const}\ Mat\&\ getDistCoeffRight()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00542\ }
+\DoxyCodeLine{00547\ \ \ \ \ \textcolor{keyword}{const}\ Mat\&\ getDistCoeffLeft()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00548\ }
+\DoxyCodeLine{00556\ \ \ \ \ Point2f\ getDistortedPixel(\textcolor{keywordtype}{int}\ u,\ \textcolor{keywordtype}{int}\ v,\ \textcolor{keywordtype}{int}\ cam=1);}
+\DoxyCodeLine{00557\ }
+\DoxyCodeLine{00562\ \ \ \ \ Mat\ drawMatches();}
+\DoxyCodeLine{00563\ \ \ \ \ }
+\DoxyCodeLine{00569\ \ \ \ \ \textcolor{keywordtype}{void}\ setMatches(std::vector<cv::Point2f>\ \&\ pointsL,\ std::vector<cv::Point2f>\ \&\ pointsR);\ }
+\DoxyCodeLine{00570\ \ \ }
+\DoxyCodeLine{00576\ \ \ \ \ \textcolor{keywordtype}{void}\ setExpectedPosition(Mat\ \&Rot,\ Mat\ \&Tran);}
+\DoxyCodeLine{00577\ }
+\DoxyCodeLine{00584\ \ \ \ \ Mat\ FfromP(Mat\&\ P1,\ Mat\&\ P2);}
+\DoxyCodeLine{00585\ }
+\DoxyCodeLine{00593\ \ \ \ \ Point2f\ fromRectifiedToOriginal(\textcolor{keywordtype}{int}\ u,\ \textcolor{keywordtype}{int}\ v,\ \textcolor{keywordtype}{int}\ camera);}
+\DoxyCodeLine{00594\ }
+\DoxyCodeLine{00600\ \ \ \ \ cv::Mat\ remapDisparity(cv::Mat\ disp);}
+\DoxyCodeLine{00601\ }
+\DoxyCodeLine{00606\ \ \ \ \ \textcolor{keywordtype}{void}\ updateMappings();}
+\DoxyCodeLine{00607\ }
+\DoxyCodeLine{00608\ \};}
+\DoxyCodeLine{00609\ }
+\DoxyCodeLine{00610\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{//\ \_ICUB\_STEREOVISION\_STEREOCAMERA\_H\_}}
+
+\end{DoxyCode}

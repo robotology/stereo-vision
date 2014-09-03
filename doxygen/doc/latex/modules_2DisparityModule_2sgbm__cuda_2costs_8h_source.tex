@@ -1,0 +1,18 @@
+\doxysection{costs.\+h}
+\label{modules_2DisparityModule_2sgbm__cuda_2costs_8h_source}\index{/home/runner/work/stereo-\/vision/stereo-\/vision/gh-\/pages/modules/DisparityModule/sgbm\_cuda/costs.h@{/home/runner/work/stereo-\/vision/stereo-\/vision/gh-\/pages/modules/DisparityModule/sgbm\_cuda/costs.h}}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{preprocessor}{\#ifndef\ \_COSTS}}
+\DoxyCodeLine{00002\ \textcolor{preprocessor}{\#define\ \_COSTS}}
+\DoxyCodeLine{00003\ }
+\DoxyCodeLine{00004\ \textcolor{preprocessor}{\#include\ "{}common.h"{}}}
+\DoxyCodeLine{00005\ }
+\DoxyCodeLine{00006\ \_\_global\_\_\ \textcolor{keywordtype}{void}\ get\_gradient(PixType\ *d\_imgleft\_data,\ PixType\ *d\_imgright\_data,\ PixType\ *d\_imgleft\_grad,\ PixType\ *d\_imgright\_grad,\ PixType\ *d\_tab,\ \textcolor{keywordtype}{int}\ d\_rows,\ \textcolor{keywordtype}{int}\ d\_cols);}
+\DoxyCodeLine{00007\ \_\_global\_\_\ \textcolor{keywordtype}{void}\ fill\_tab(PixType\ *d\_tab,\ \textcolor{keywordtype}{int}\ TAB\_SIZE,\ \textcolor{keywordtype}{int}\ TAB\_OFS,\ \textcolor{keywordtype}{int}\ ftzero);}
+\DoxyCodeLine{00008\ \_\_global\_\_\ \textcolor{keywordtype}{void}\ get\_pixel\_diff(\textcolor{keyword}{const}\ PixType\ *\ d\_imgleft\_buf,\ \textcolor{keyword}{const}\ PixType\ *\ d\_imgright\_buf,\ \textcolor{keywordtype}{int}\ rows,\ \textcolor{keywordtype}{int}\ cols,\ \textcolor{keywordtype}{int}\ diff\_scale,\ CostType\ *d\_cost);\ }
+\DoxyCodeLine{00009\ \_\_global\_\_\ \textcolor{keywordtype}{void}\ get\_hsum(\textcolor{keyword}{const}\ CostType\ *d\_pixel\_diff,\ CostType\ *d\_hsumAdd,\ \textcolor{keywordtype}{int}\ rows,\ \textcolor{keywordtype}{int}\ cols,\ \textcolor{keywordtype}{int}\ blocksize);}
+\DoxyCodeLine{00010\ \_\_global\_\_\ \textcolor{keywordtype}{void}\ get\_cost(\textcolor{keyword}{const}\ CostType\ *d\_hsumAdd,\ CostType\ *d\_cost,\ \textcolor{keywordtype}{int}\ p2,\ \textcolor{keywordtype}{int}\ rows,\ \textcolor{keywordtype}{int}\ cols,\ \textcolor{keywordtype}{int}\ blocksize);}
+\DoxyCodeLine{00011\ }
+\DoxyCodeLine{00012\ \textcolor{preprocessor}{\#endif}}
+
+\end{DoxyCode}

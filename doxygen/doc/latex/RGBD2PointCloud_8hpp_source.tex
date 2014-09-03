@@ -1,0 +1,77 @@
+\doxysection{RGBD2\+Point\+Cloud.\+hpp}
+\label{RGBD2PointCloud_8hpp_source}\index{/home/runner/work/stereo-\/vision/stereo-\/vision/gh-\/pages/modules/pointCloudConversion/RGBD2PointCloud.hpp@{/home/runner/work/stereo-\/vision/stereo-\/vision/gh-\/pages/modules/pointCloudConversion/RGBD2PointCloud.hpp}}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{preprocessor}{\#ifndef\ RGBD\_2\_POINT\_CLOUD\_H}}
+\DoxyCodeLine{00002\ \textcolor{preprocessor}{\#define\ RGBD\_2\_POINT\_CLOUD\_H}}
+\DoxyCodeLine{00003\ }
+\DoxyCodeLine{00004\ \textcolor{preprocessor}{\#include\ <cmath>}}
+\DoxyCodeLine{00005\ \textcolor{preprocessor}{\#include\ <yarp/os/Bottle.h>}}
+\DoxyCodeLine{00006\ \textcolor{preprocessor}{\#include\ <yarp/os/RFModule.h>}}
+\DoxyCodeLine{00007\ \textcolor{preprocessor}{\#include\ <yarp/os/BufferedPort.h>}}
+\DoxyCodeLine{00008\ \textcolor{preprocessor}{\#include\ <yarp/dev/PolyDriver.h>}}
+\DoxyCodeLine{00009\ \textcolor{preprocessor}{\#include\ <yarp/sig/Image.h>}}
+\DoxyCodeLine{00010\ \textcolor{preprocessor}{\#include\ <yarp/sig/Vector.h>}}
+\DoxyCodeLine{00011\ \textcolor{preprocessor}{\#include\ <yarp/os/Node.h>}}
+\DoxyCodeLine{00012\ \textcolor{preprocessor}{\#include\ <yarp/os/Publisher.h>}}
+\DoxyCodeLine{00013\ \textcolor{preprocessor}{\#include\ <yarp/os/Stamp.h>}}
+\DoxyCodeLine{00014\ \textcolor{preprocessor}{\#include\ <yarp/rosmsg/sensor\_msgs/PointCloud2.h>}}
+\DoxyCodeLine{00015\ }
+\DoxyCodeLine{00016\ \textcolor{preprocessor}{\#include\ "{}RGBD2PointCloud\_IDL.h"{}}}
+\DoxyCodeLine{00017\ }
+\DoxyCodeLine{00018\ \textcolor{keyword}{class\ }RGBD2PointCloud\ :\ \textcolor{keyword}{public}\ yarp::os::RFModule,}
+\DoxyCodeLine{00019\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{public}\ RGBD2PointCloud\_IDL}
+\DoxyCodeLine{00020\ \{}
+\DoxyCodeLine{00021\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00022\ \ \ \ \ \textcolor{keywordtype}{bool}\ use\_RGBD\_client;}
+\DoxyCodeLine{00023\ \ \ \ \ yarp::dev::PolyDriver\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ RGBD\_Client;}
+\DoxyCodeLine{00024\ }
+\DoxyCodeLine{00025\ \ \ \ \ \textcolor{keywordtype}{int}\ \ width,\ height;}
+\DoxyCodeLine{00026\ \ \ \ \ yarp::sig::ImageOf<yarp::sig::PixelRgb>\ \ \ \ colorImage;}
+\DoxyCodeLine{00027\ \ \ \ \ yarp::sig::ImageOf<yarp::sig::PixelFloat>\ \ depthImage;}
+\DoxyCodeLine{00028\ \ \ \ \ yarp::os::Port\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ imageFrame\_inputPort;\ \ \ \textcolor{comment}{//\ rgb\ input}}
+\DoxyCodeLine{00029\ \ \ \ \ yarp::os::Port\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ depthFrame\_inputPort;\ \ \ \textcolor{comment}{//\ depth\ input}}
+\DoxyCodeLine{00030\ \ \ \ \ yarp::os::RpcServer\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ rpcPort;}
+\DoxyCodeLine{00031\ }
+\DoxyCodeLine{00032\ \ \ \ \ yarp::os::Stamp\ colorStamp,\ depthStamp;}
+\DoxyCodeLine{00033\ }
+\DoxyCodeLine{00034\ \ \ \ \ \textcolor{keywordtype}{int}\ mirrorX;}
+\DoxyCodeLine{00035\ \ \ \ \ \textcolor{keywordtype}{int}\ mirrorY;}
+\DoxyCodeLine{00036\ \ \ \ \ \textcolor{keywordtype}{int}\ mirrorZ;}
+\DoxyCodeLine{00037\ }
+\DoxyCodeLine{00038\ \ \ \ \ \textcolor{keywordtype}{bool}\ publishTF;}
+\DoxyCodeLine{00039\ \ \ \ \ std::string\ rotation\_frame\_id;}
+\DoxyCodeLine{00040\ \ \ \ \ yarp::sig::Vector\ translation;}
+\DoxyCodeLine{00041\ \ \ \ \ yarp::sig::Vector\ rotation;}
+\DoxyCodeLine{00042\ }
+\DoxyCodeLine{00043\ \ \ \ \ \textcolor{keywordtype}{double}\ scaleFactor;}
+\DoxyCodeLine{00044\ }
+\DoxyCodeLine{00045\ \ \ \ \ \textcolor{comment}{//\ ROS\ stuff}}
+\DoxyCodeLine{00046\ \ \ \ \ std::string\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ frame\_id;}
+\DoxyCodeLine{00047\ \ \ \ \ yarp::os::Node\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ *rosNode;}
+\DoxyCodeLine{00048\ \ \ \ \ yarp::rosmsg::sensor\_msgs::PointCloud2\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ rosPC\_data;}
+\DoxyCodeLine{00049\ \ \ \ \ yarp::os::Publisher<yarp::rosmsg::sensor\_msgs::PointCloud2>\ \ \ \ pointCloud\_outTopic;}
+\DoxyCodeLine{00050\ }
+\DoxyCodeLine{00051\ \ \ \ \ \textcolor{comment}{//\ Publishing\ TF\ is\ useful\ only\ for\ debugging\ purposes.\ In\ real\ use\ case,\ someone\ else}}
+\DoxyCodeLine{00052\ \ \ \ \ \textcolor{comment}{//\ robot-\/aware\ should\ publish\ the\ tf.\ Here\ I\ just\ need\ to\ publish\ the\ frame\_id}}
+\DoxyCodeLine{00053\ \ \ \ \ \textcolor{comment}{//\ \ \ \ \ tf::TransformBroadcaster\ \ \ \ *tf\_broadcaster;}}
+\DoxyCodeLine{00054\ }
+\DoxyCodeLine{00055\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00056\ }
+\DoxyCodeLine{00057\ \ \ \ \ RGBD2PointCloud();}
+\DoxyCodeLine{00058\ \ \ \ \ \string~RGBD2PointCloud();}
+\DoxyCodeLine{00059\ \ \ \ \ \textcolor{keywordtype}{bool}\ convertRGBD\_2\_XYZRGB();}
+\DoxyCodeLine{00060\ }
+\DoxyCodeLine{00061\ \ \ \ \ \textcolor{keywordtype}{bool}\ configure(yarp::os::ResourceFinder\ \&rf);}
+\DoxyCodeLine{00062\ \ \ \ \ \textcolor{keywordtype}{bool}\ updateModule();}
+\DoxyCodeLine{00063\ \ \ \ \ \textcolor{keywordtype}{double}\ getPeriod();}
+\DoxyCodeLine{00064\ \ \ \ \ \textcolor{keywordtype}{bool}\ interruptModule();}
+\DoxyCodeLine{00065\ \ \ \ \ \textcolor{keywordtype}{bool}\ close();}
+\DoxyCodeLine{00066\ \ \ \ \ yarp::os::Bottle\ get\_3D\_points(\textcolor{keyword}{const}\ std::vector<yarp::sig::Vector>\ \&pixels,\ \ \textcolor{keywordtype}{bool}\ color);}
+\DoxyCodeLine{00067\ \ \ \ \ \textcolor{keywordtype}{bool}\ attach(yarp::os::RpcServer\ \&source);}
+\DoxyCodeLine{00068\ \};}
+\DoxyCodeLine{00069\ }
+\DoxyCodeLine{00070\ }
+\DoxyCodeLine{00071\ \textcolor{preprocessor}{\#endif\ \ }\textcolor{comment}{//RGBD\_2\_POINT\_CLOUD\_H}}
+
+\end{DoxyCode}

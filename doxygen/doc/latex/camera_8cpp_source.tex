@@ -1,0 +1,290 @@
+\doxysection{camera.\+cpp}
+\label{camera_8cpp_source}\index{/home/runner/work/stereo-\/vision/stereo-\/vision/gh-\/pages/lib/src/camera.cpp@{/home/runner/work/stereo-\/vision/stereo-\/vision/gh-\/pages/lib/src/camera.cpp}}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{/*}}
+\DoxyCodeLine{00002\ \textcolor{comment}{\ *\ Copyright\ (C)\ 2011\ Department\ of\ Robotics\ Brain\ and\ Cognitive\ Sciences\ -\/\ Istituto\ Italiano\ di\ Tecnologia}}
+\DoxyCodeLine{00003\ \textcolor{comment}{\ *\ Authors:\ Vadim\ Tikhanoff}}
+\DoxyCodeLine{00004\ \textcolor{comment}{\ *\ email:\ \ \ vadim.tikhanoff@iit.it}}
+\DoxyCodeLine{00005\ \textcolor{comment}{\ *\ website:\ www.robotcub.org}}
+\DoxyCodeLine{00006\ \textcolor{comment}{\ *\ Permission\ is\ granted\ to\ copy,\ distribute,\ and/or\ modify\ this\ program}}
+\DoxyCodeLine{00007\ \textcolor{comment}{\ *\ under\ the\ terms\ of\ the\ GNU\ General\ Public\ License,\ version\ 2\ or\ any}}
+\DoxyCodeLine{00008\ \textcolor{comment}{\ *\ later\ version\ published\ by\ the\ Free\ Software\ Foundation.}}
+\DoxyCodeLine{00009\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00010\ \textcolor{comment}{\ *\ A\ copy\ of\ the\ license\ can\ be\ found\ at}}
+\DoxyCodeLine{00011\ \textcolor{comment}{\ *\ http://www.robotcub.org/icub/license/gpl.txtd}}
+\DoxyCodeLine{00012\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00013\ \textcolor{comment}{\ *\ This\ program\ is\ distributed\ in\ the\ hope\ that\ it\ will\ be\ useful,\ but}}
+\DoxyCodeLine{00014\ \textcolor{comment}{\ *\ WITHOUT\ ANY\ WARRANTY;\ without\ even\ the\ implied\ warranty\ of}}
+\DoxyCodeLine{00015\ \textcolor{comment}{\ *\ MERCHANTABILITY\ or\ FITNESS\ FOR\ A\ PARTICULAR\ PURPOSE.\ See\ the\ GNU\ General}}
+\DoxyCodeLine{00016\ \textcolor{comment}{\ *\ Public\ License\ for\ more\ details}}
+\DoxyCodeLine{00017\ \textcolor{comment}{\ */}}
+\DoxyCodeLine{00018\ }
+\DoxyCodeLine{00019\ \textcolor{preprocessor}{\#include\ <cstdio>}}
+\DoxyCodeLine{00020\ \textcolor{preprocessor}{\#include\ <opencv2/core/base.hpp>}}
+\DoxyCodeLine{00021\ \textcolor{preprocessor}{\#include\ <opencv2/imgproc.hpp>}}
+\DoxyCodeLine{00022\ \textcolor{preprocessor}{\#include\ <opencv2/calib3d.hpp>}}
+\DoxyCodeLine{00023\ \textcolor{preprocessor}{\#include\ <opencv2/objdetect.hpp>}}
+\DoxyCodeLine{00024\ \textcolor{preprocessor}{\#include\ "{}iCub/stereoVision/camera.h"{}}}
+\DoxyCodeLine{00025\ }
+\DoxyCodeLine{00026\ Camera::Camera(\textcolor{keywordtype}{string}\ intrinsicFilePath)\ \{}
+\DoxyCodeLine{00027\ \ \ \ \ \ \ \ \ FileStorage\ fs(intrinsicFilePath.c\_str(),\ FileStorage::READ);}
+\DoxyCodeLine{00028\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(!fs.isOpened())}
+\DoxyCodeLine{00029\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00030\ \ \ \ \ \ \ \ \ \ \ \ \ printf(\textcolor{stringliteral}{"{}Failed\ to\ open\ file\ \%s\(\backslash\)n"{}},\ intrinsicFilePath.c\_str());}
+\DoxyCodeLine{00031\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{00032\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00033\ \ \ \ \ \ \ \ \ fs[\textcolor{stringliteral}{"{}camera\_matrix"{}}]\ >>\ K;}
+\DoxyCodeLine{00034\ \ \ \ \ \ \ \ \ fs[\textcolor{stringliteral}{"{}distortion\_coefficients"{}}]\ >>\ Dist;}
+\DoxyCodeLine{00035\ }
+\DoxyCodeLine{00036\ \}}
+\DoxyCodeLine{00037\ }
+\DoxyCodeLine{00038\ }
+\DoxyCodeLine{00039\ }
+\DoxyCodeLine{00040\ \textcolor{keywordtype}{void}\ Camera::printMatrix(Mat\ \&matrix)\ \{}
+\DoxyCodeLine{00041\ \ \ \ \ cout\ <<\ endl;}
+\DoxyCodeLine{00042\ \ \ \ \ \textcolor{keywordtype}{int}\ row=matrix.rows;}
+\DoxyCodeLine{00043\ \ \ \ \ \textcolor{keywordtype}{int}\ col\ =matrix.cols;}
+\DoxyCodeLine{00044\ }
+\DoxyCodeLine{00045\ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ i\ =\ 0;\ i\ <\ matrix.rows;\ i++)}
+\DoxyCodeLine{00046\ \ \ \ \ \{}
+\DoxyCodeLine{00047\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}*\ Mi\ =\ matrix.ptr<\textcolor{keywordtype}{double}>(i);}
+\DoxyCodeLine{00048\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ j\ =\ 0;\ j\ <\ matrix.cols;\ j++)}
+\DoxyCodeLine{00049\ \ \ \ \ \ \ \ \ \ \ \ \ cout\ <<\ Mi[j]\ <<\ \textcolor{stringliteral}{"{}\ "{}};}
+\DoxyCodeLine{00050\ \ \ \ \ \ \ \ \ cout\ <<\ endl;}
+\DoxyCodeLine{00051\ \ \ \ \ \}}
+\DoxyCodeLine{00052\ \ \ \ \ cout\ <<\ endl;}
+\DoxyCodeLine{00053\ \}}
+\DoxyCodeLine{00054\ \textcolor{keywordtype}{void}\ Camera::calibrate(vector<string>\ imageList,\ \textcolor{keywordtype}{int}\ boardWidth,\ \textcolor{keywordtype}{int}\ boardHeight)\ \{}
+\DoxyCodeLine{00055\ \ \ \ \ vector<vector<Point2f>\ >\ imagePoints;}
+\DoxyCodeLine{00056\ \ \ \ \ Size\ boardSize,\ imageSize;}
+\DoxyCodeLine{00057\ \ \ \ \ boardSize.width=boardWidth;}
+\DoxyCodeLine{00058\ \ \ \ \ boardSize.height=boardHeight;}
+\DoxyCodeLine{00059\ \ \ \ \ \textcolor{keywordtype}{int}\ flags=0;}
+\DoxyCodeLine{00060\ \ \ \ \ \textcolor{keywordtype}{int}\ i;}
+\DoxyCodeLine{00061\ }
+\DoxyCodeLine{00062\ \ \ \ \ \textcolor{keywordtype}{float}\ squareSize\ =\ 1.f,\ aspectRatio\ =\ 1.f;}
+\DoxyCodeLine{00063\ }
+\DoxyCodeLine{00064\ \ \ \ \ \ \ Mat\ view,\ viewGray;}
+\DoxyCodeLine{00065\ }
+\DoxyCodeLine{00066\ \ \ \ \ \textcolor{keywordflow}{for}(i\ =\ 0;\ i<(int)imageList.size();i++)}
+\DoxyCodeLine{00067\ \ \ \ \ \{}
+\DoxyCodeLine{00068\ }
+\DoxyCodeLine{00069\ \ \ \ \ \ \ \ \ \ view\ =\ cv::imread(imageList[i],\ 1);}
+\DoxyCodeLine{00070\ \ \ \ \ \ \ \ \ \ imageSize\ =\ view.size();}
+\DoxyCodeLine{00071\ \ \ \ \ \ \ \ \ \ vector<Point2f>\ pointbuf;}
+\DoxyCodeLine{00072\ \ \ \ \ \ \ \ \ \ cvtColor(view,\ viewGray,\ cv::COLOR\_BGR2GRAY);\ }
+\DoxyCodeLine{00073\ }
+\DoxyCodeLine{00074\ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ found\ =\ findChessboardCorners(\ view,\ boardSize,\ pointbuf,}
+\DoxyCodeLine{00075\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ cv::CALIB\_CB\_ADAPTIVE\_THRESH\ +\ cv::CALIB\_CB\_FAST\_CHECK\ +\ cv::CALIB\_CB\_NORMALIZE\_IMAGE);}
+\DoxyCodeLine{00076\ }
+\DoxyCodeLine{00077\ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(found)\ }
+\DoxyCodeLine{00078\ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00079\ \ \ \ \ \ \ \ \ \ \ \ \ drawChessboardCorners(\ view,\ boardSize,\ Mat(pointbuf),\ found\ );}
+\DoxyCodeLine{00080\ \ \ \ \ \ \ \ \ \ \ \ \ imagePoints.push\_back(pointbuf);}
+\DoxyCodeLine{00081\ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00082\ }
+\DoxyCodeLine{00083\ \ \ \ \ \}}
+\DoxyCodeLine{00084\ \ \ \ \ prepareandRunCalibration(imagePoints,\ imageSize,\ boardSize,\ squareSize,\ aspectRatio,\ flags,\ K,\ Dist);}
+\DoxyCodeLine{00085\ }
+\DoxyCodeLine{00086\ }
+\DoxyCodeLine{00087\ \}}
+\DoxyCodeLine{00088\ }
+\DoxyCodeLine{00089\ \textcolor{keywordtype}{void}\ Camera::calibrate(\textcolor{keywordtype}{string}\ imagesFilePath,\ \textcolor{keywordtype}{int}\ boardWidth,\ \textcolor{keywordtype}{int}\ boardHeight)\ \{}
+\DoxyCodeLine{00090\ \ \ \ \ vector<vector<Point2f>\ >\ imagePoints;}
+\DoxyCodeLine{00091\ \ \ \ \ vector<string>\ imageList;}
+\DoxyCodeLine{00092\ \ \ \ \ Size\ boardSize,\ imageSize;}
+\DoxyCodeLine{00093\ \ \ \ \ boardSize.width=boardWidth;}
+\DoxyCodeLine{00094\ \ \ \ \ boardSize.height=boardHeight;}
+\DoxyCodeLine{00095\ \ \ \ \ \textcolor{keywordtype}{int}\ flags=0;}
+\DoxyCodeLine{00096\ \ \ \ \ \textcolor{keywordtype}{int}\ i;}
+\DoxyCodeLine{00097\ }
+\DoxyCodeLine{00098\ \ \ \ \ \textcolor{keywordtype}{float}\ squareSize\ =\ 1.f,\ aspectRatio\ =\ 1.f;}
+\DoxyCodeLine{00099\ }
+\DoxyCodeLine{00100\ \ \ \ \ \textcolor{comment}{//\ Read\ Image\ Calibration\ List}}
+\DoxyCodeLine{00101\ \ \ \ \ \textcolor{keywordflow}{if}(!readStringList(imagesFilePath,\ imageList))}
+\DoxyCodeLine{00102\ \ \ \ \ \{}
+\DoxyCodeLine{00103\ \ \ \ \ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}Cannot\ Open\ Image\ List\ File.\ Calibration\ Failed"{}}\ <<\ endl;}
+\DoxyCodeLine{00104\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{00105\ \ \ \ \ \}}
+\DoxyCodeLine{00106\ }
+\DoxyCodeLine{00107\ \ \ \ \ Mat\ view,\ viewGray;}
+\DoxyCodeLine{00108\ }
+\DoxyCodeLine{00109\ \ \ \ \ \textcolor{keywordflow}{for}(i\ =\ 0;\ i<(int)imageList.size();i++)}
+\DoxyCodeLine{00110\ \ \ \ \ \{}
+\DoxyCodeLine{00111\ }
+\DoxyCodeLine{00112\ \ \ \ \ \ \ \ \ view\ =\ cv::imread(imageList[i],\ 1);}
+\DoxyCodeLine{00113\ \ \ \ \ \ \ \ \ \ imageSize\ =\ view.size();}
+\DoxyCodeLine{00114\ \ \ \ \ \ \ \ \ \ vector<Point2f>\ pointbuf;}
+\DoxyCodeLine{00115\ \ \ \ \ \ \ \ \ \ cvtColor(view,\ viewGray,\ cv::COLOR\_BGR2GRAY);\ }
+\DoxyCodeLine{00116\ }
+\DoxyCodeLine{00117\ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ found\ =\ findChessboardCorners(\ view,\ boardSize,\ pointbuf,}
+\DoxyCodeLine{00118\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ cv::CALIB\_CB\_ADAPTIVE\_THRESH\ +\ cv::CALIB\_CB\_FAST\_CHECK\ +\ cv::CALIB\_CB\_NORMALIZE\_IMAGE);}
+\DoxyCodeLine{00119\ }
+\DoxyCodeLine{00120\ }
+\DoxyCodeLine{00121\ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(found)\ }
+\DoxyCodeLine{00122\ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00123\ \ \ \ \ \ \ \ \ \ \ \ \ drawChessboardCorners(\ view,\ boardSize,\ Mat(pointbuf),\ found\ );}
+\DoxyCodeLine{00124\ \ \ \ \ \ \ \ \ \ \ \ \ imagePoints.push\_back(pointbuf);}
+\DoxyCodeLine{00125\ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00126\ }
+\DoxyCodeLine{00127\ \ \ \ \ \}}
+\DoxyCodeLine{00128\ \ \ \ \ prepareandRunCalibration(imagePoints,\ imageSize,\ boardSize,\ squareSize,\ aspectRatio,\ flags,\ K,\ Dist);}
+\DoxyCodeLine{00129\ }
+\DoxyCodeLine{00130\ \}}
+\DoxyCodeLine{00131\ }
+\DoxyCodeLine{00132\ \textcolor{keywordtype}{bool}\ Camera::readStringList(\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{string}\&\ filename,\ vector<string>\&\ l\ )}
+\DoxyCodeLine{00133\ \{}
+\DoxyCodeLine{00134\ \ \ \ \ l.resize(0);}
+\DoxyCodeLine{00135\ \ \ \ \ FileStorage\ fs(filename,\ FileStorage::READ);}
+\DoxyCodeLine{00136\ \ \ \ \ \textcolor{keywordflow}{if}(\ !fs.isOpened()\ )}
+\DoxyCodeLine{00137\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00138\ \ \ \ \ FileNode\ n\ =\ fs.getFirstTopLevelNode();}
+\DoxyCodeLine{00139\ \ \ \ \ \textcolor{keywordflow}{if}(\ n.type()\ !=\ FileNode::SEQ\ )}
+\DoxyCodeLine{00140\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00141\ \ \ \ \ FileNodeIterator\ it\ =\ n.begin(),\ it\_end\ =\ n.end();}
+\DoxyCodeLine{00142\ \ \ \ \ \textcolor{keywordflow}{for}(\ ;\ it\ !=\ it\_end;\ ++it\ )}
+\DoxyCodeLine{00143\ \ \ \ \ \ \ \ \ l.push\_back((\textcolor{keywordtype}{string})*it);}
+\DoxyCodeLine{00144\ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00145\ \}}
+\DoxyCodeLine{00146\ }
+\DoxyCodeLine{00147\ }
+\DoxyCodeLine{00148\ }
+\DoxyCodeLine{00149\ }
+\DoxyCodeLine{00150\ \textcolor{keywordtype}{bool}\ Camera::prepareandRunCalibration(\textcolor{keyword}{const}\ vector<vector<Point2f>\ >\&\ imagePoints,}
+\DoxyCodeLine{00151\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Size\ imageSize,\ Size\ boardSize,\ \textcolor{keywordtype}{float}\ squareSize,}
+\DoxyCodeLine{00152\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{float}\ aspectRatio,\ \textcolor{keywordtype}{int}\ flags,\ Mat\&\ cameraMatrix,}
+\DoxyCodeLine{00153\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Mat\&\ distCoeffs)}
+\DoxyCodeLine{00154\ \{}
+\DoxyCodeLine{00155\ \ \ \ \ vector<Mat>\ rvecs,\ tvecs;}
+\DoxyCodeLine{00156\ \ \ \ \ vector<float>\ reprojErrs;}
+\DoxyCodeLine{00157\ \ \ \ \ \textcolor{keywordtype}{double}\ totalAvgErr\ =\ 0;}
+\DoxyCodeLine{00158\ \ \ \ \ }
+\DoxyCodeLine{00159\ \ \ \ \ \textcolor{keywordtype}{bool}\ ok\ =\ runCalibration(imagePoints,\ imageSize,\ boardSize,\ squareSize,}
+\DoxyCodeLine{00160\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ aspectRatio,\ flags,\ cameraMatrix,\ distCoeffs,}
+\DoxyCodeLine{00161\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ rvecs,\ tvecs,\ reprojErrs,\ totalAvgErr);}
+\DoxyCodeLine{00162\ \ \ \ \ printf(\textcolor{stringliteral}{"{}\%s.\ avg\ reprojection\ error\ =\ \%.2f\(\backslash\)n"{}},}
+\DoxyCodeLine{00163\ \ \ \ \ \ \ \ \ \ \ \ ok\ ?\ \textcolor{stringliteral}{"{}Calibration\ succeeded"{}}\ :\ \textcolor{stringliteral}{"{}Calibration\ failed"{}},}
+\DoxyCodeLine{00164\ \ \ \ \ \ \ \ \ \ \ \ totalAvgErr);}
+\DoxyCodeLine{00165\ \ \ \ \ }
+\DoxyCodeLine{00166\ \ \ \ \ \ \textcolor{keywordflow}{return}\ ok;}
+\DoxyCodeLine{00167\ }
+\DoxyCodeLine{00168\ \}}
+\DoxyCodeLine{00169\ }
+\DoxyCodeLine{00170\ \textcolor{keywordtype}{bool}\ Camera::runCalibration(\ vector<vector<Point2f>\ >\ imagePoints,}
+\DoxyCodeLine{00171\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Size\ imageSize,\ Size\ boardSize,}
+\DoxyCodeLine{00172\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{float}\ squareSize,\ \textcolor{keywordtype}{float}\ aspectRatio,}
+\DoxyCodeLine{00173\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ flags,\ Mat\&\ cameraMatrix,\ Mat\&\ distCoeffs,}
+\DoxyCodeLine{00174\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ vector<Mat>\&\ rvecs,\ vector<Mat>\&\ tvecs,}
+\DoxyCodeLine{00175\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ vector<float>\&\ reprojErrs,}
+\DoxyCodeLine{00176\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\&\ totalAvgErr)}
+\DoxyCodeLine{00177\ \{}
+\DoxyCodeLine{00178\ \ \ \ \ cameraMatrix\ =\ Mat::eye(3,\ 3,\ CV\_64F);}
+\DoxyCodeLine{00179\ \ \ \ \ \textcolor{keywordflow}{if}(\ flags\ \&\ cv::CALIB\_FIX\_ASPECT\_RATIO\ )}
+\DoxyCodeLine{00180\ \ \ \ \ \ \ \ \ cameraMatrix.at<\textcolor{keywordtype}{double}>(0,0)\ =\ aspectRatio;}
+\DoxyCodeLine{00181\ \ \ \ \ }
+\DoxyCodeLine{00182\ \ \ \ \ distCoeffs\ =\ Mat::zeros(4,\ 1,\ CV\_64F);}
+\DoxyCodeLine{00183\ \ \ \ \ }
+\DoxyCodeLine{00184\ \ \ \ \ vector<vector<Point3f>\ >\ objectPoints(1);}
+\DoxyCodeLine{00185\ \ \ \ \ calcChessboardCorners(boardSize,\ squareSize,\ objectPoints[0]);}
+\DoxyCodeLine{00186\ }
+\DoxyCodeLine{00187\ \ \ \ \ objectPoints.resize(imagePoints.size(),objectPoints[0]);}
+\DoxyCodeLine{00188\ \ \ \ \ }
+\DoxyCodeLine{00189\ \ \ \ \ \textcolor{keywordtype}{double}\ rms\ =\ calibrateCamera(objectPoints,\ imagePoints,\ imageSize,\ cameraMatrix,}
+\DoxyCodeLine{00190\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ distCoeffs,\ rvecs,\ tvecs,\ cv::CALIB\_FIX\_K3);}
+\DoxyCodeLine{00191\ \ \ \ \ printf(\textcolor{stringliteral}{"{}RMS\ error\ reported\ by\ calibrateCamera:\ \%g\(\backslash\)n"{}},\ rms);}
+\DoxyCodeLine{00192\ \ \ \ \ }
+\DoxyCodeLine{00193\ \ \ \ \ \textcolor{keywordtype}{bool}\ ok\ =\ checkRange(cameraMatrix)\ \&\&\ checkRange(distCoeffs);}
+\DoxyCodeLine{00194\ \ \ \ \ }
+\DoxyCodeLine{00195\ \ \ \ \ totalAvgErr\ =\ computeReprojectionErrors(objectPoints,\ imagePoints,}
+\DoxyCodeLine{00196\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ rvecs,\ tvecs,\ cameraMatrix,\ distCoeffs,\ reprojErrs);}
+\DoxyCodeLine{00197\ }
+\DoxyCodeLine{00198\ \ \ \ \ \textcolor{keywordflow}{return}\ ok;}
+\DoxyCodeLine{00199\ \}}
+\DoxyCodeLine{00200\ }
+\DoxyCodeLine{00201\ \textcolor{keywordtype}{void}\ Camera::calcChessboardCorners(Size\ boardSize,\ \textcolor{keywordtype}{float}\ squareSize,\ vector<Point3f>\&\ corners)}
+\DoxyCodeLine{00202\ \{}
+\DoxyCodeLine{00203\ \ \ \ \ corners.resize(0);}
+\DoxyCodeLine{00204\ \ \ \ \ }
+\DoxyCodeLine{00205\ \ \ \ \ \textcolor{keywordflow}{for}(\ \textcolor{keywordtype}{int}\ i\ =\ 0;\ i\ <\ boardSize.height;\ i++\ )}
+\DoxyCodeLine{00206\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\ \textcolor{keywordtype}{int}\ j\ =\ 0;\ j\ <\ boardSize.width;\ j++\ )}
+\DoxyCodeLine{00207\ \ \ \ \ \ \ \ \ \ \ \ \ corners.push\_back(Point3f(\textcolor{keywordtype}{float}(j*squareSize),}
+\DoxyCodeLine{00208\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{float}(i*squareSize),\ 0));}
+\DoxyCodeLine{00209\ \}}
+\DoxyCodeLine{00210\ }
+\DoxyCodeLine{00211\ \textcolor{keywordtype}{double}\ Camera::computeReprojectionErrors(}
+\DoxyCodeLine{00212\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ vector<vector<Point3f>\ >\&\ objectPoints,}
+\DoxyCodeLine{00213\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ vector<vector<Point2f>\ >\&\ imagePoints,}
+\DoxyCodeLine{00214\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ vector<Mat>\&\ rvecs,\ \textcolor{keyword}{const}\ vector<Mat>\&\ tvecs,}
+\DoxyCodeLine{00215\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ Mat\&\ cameraMatrix,\ \textcolor{keyword}{const}\ Mat\&\ distCoeffs,}
+\DoxyCodeLine{00216\ \ \ \ \ \ \ \ \ vector<float>\&\ perViewErrors\ )}
+\DoxyCodeLine{00217\ \{}
+\DoxyCodeLine{00218\ \ \ \ \ vector<Point2f>\ imagePoints2;}
+\DoxyCodeLine{00219\ \ \ \ \ \textcolor{keywordtype}{int}\ i,\ totalPoints\ =\ 0;}
+\DoxyCodeLine{00220\ \ \ \ \ \textcolor{keywordtype}{double}\ totalErr\ =\ 0,\ err;}
+\DoxyCodeLine{00221\ \ \ \ \ perViewErrors.resize(objectPoints.size());}
+\DoxyCodeLine{00222\ \ \ \ \ }
+\DoxyCodeLine{00223\ \ \ \ \ \textcolor{keywordflow}{for}(\ i\ =\ 0;\ i\ <\ (int)objectPoints.size();\ i++\ )}
+\DoxyCodeLine{00224\ \ \ \ \ \{}
+\DoxyCodeLine{00225\ \ \ \ \ \ \ \ \ projectPoints(Mat(objectPoints[i]),\ rvecs[i],\ tvecs[i],}
+\DoxyCodeLine{00226\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ cameraMatrix,\ distCoeffs,\ imagePoints2);}
+\DoxyCodeLine{00227\ \ \ \ \ \ \ \ \ err\ =\ norm(Mat(imagePoints[i]),\ Mat(imagePoints2),\ cv::NORM\_L2);}
+\DoxyCodeLine{00228\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ n\ =\ (int)objectPoints[i].size();}
+\DoxyCodeLine{00229\ \ \ \ \ \ \ \ \ perViewErrors[i]\ =\ (float)std::sqrt(err*err/n);}
+\DoxyCodeLine{00230\ \ \ \ \ \ \ \ \ totalErr\ +=\ err*err;}
+\DoxyCodeLine{00231\ \ \ \ \ \ \ \ \ totalPoints\ +=\ n;}
+\DoxyCodeLine{00232\ \ \ \ \ \}}
+\DoxyCodeLine{00233\ \ \ \ \ }
+\DoxyCodeLine{00234\ \ \ \ \ \textcolor{keywordflow}{return}\ std::sqrt(totalErr/totalPoints);}
+\DoxyCodeLine{00235\ \}}
+\DoxyCodeLine{00236\ }
+\DoxyCodeLine{00237\ }
+\DoxyCodeLine{00238\ \textcolor{keywordtype}{bool}\ Camera::saveCalibration(\textcolor{keywordtype}{string}\ intrinsicFilePath)\ \{}
+\DoxyCodeLine{00239\ \ \ }
+\DoxyCodeLine{00240\ \ \ \ \ \textcolor{keywordflow}{if}(this-\/>K.empty())\ \{}
+\DoxyCodeLine{00241\ \ \ \ \ \ \ \ \ printf(\textcolor{stringliteral}{"{}Camera\ is\ not\ calibrated,\ run\ calibration\ method\ before..\(\backslash\)n"{}});}
+\DoxyCodeLine{00242\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00243\ \ \ \ \ \}}
+\DoxyCodeLine{00244\ \ \ \ FileStorage\ fs(\ intrinsicFilePath,\ FileStorage::WRITE\ );}
+\DoxyCodeLine{00245\ \ \ \ \ fs\ <<\ \textcolor{stringliteral}{"{}camera\_matrix"{}}\ <<\ this-\/>K;}
+\DoxyCodeLine{00246\ \ \ \ \ fs\ <<\ \textcolor{stringliteral}{"{}distortion\_coefficients"{}}\ <<\ this-\/>Dist;}
+\DoxyCodeLine{00247\ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00248\ \}}
+\DoxyCodeLine{00249\ }
+\DoxyCodeLine{00250\ \textcolor{keywordtype}{void}\ Camera::printCameraMatrix()\ }
+\DoxyCodeLine{00251\ \{\ \ \ \textcolor{keywordflow}{if}(this-\/>K.empty())}
+\DoxyCodeLine{00252\ \ \ \ \ \ printf(\textcolor{stringliteral}{"{}Camera\ is\ not\ calibrated,\ run\ calibration\ method\ before..\(\backslash\)n"{}});}
+\DoxyCodeLine{00253\ \ \ \ \ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{00254\ \ \ \ \ \ printMatrix(this-\/>K);}
+\DoxyCodeLine{00255\ \}}
+\DoxyCodeLine{00256\ }
+\DoxyCodeLine{00257\ \textcolor{keywordtype}{void}\ Camera::printDistortionVector()\ }
+\DoxyCodeLine{00258\ \{\ \ \ \textcolor{keywordflow}{if}(this-\/>Dist.empty())}
+\DoxyCodeLine{00259\ \ \ \ \ \ printf(\textcolor{stringliteral}{"{}Camera\ is\ not\ calibrated,\ run\ calibration\ method\ before..\(\backslash\)n"{}});}
+\DoxyCodeLine{00260\ \ \ \ \ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{00261\ \ \ \ \ \ printMatrix(this-\/>Dist);}
+\DoxyCodeLine{00262\ \}}
+\DoxyCodeLine{00263\ }
+\DoxyCodeLine{00264\ }
+\DoxyCodeLine{00265\ Mat\ Camera::getCameraMatrix()\ \{}
+\DoxyCodeLine{00266\ \ \ \ \ \textcolor{keywordflow}{return}\ this-\/>K;}
+\DoxyCodeLine{00267\ \}}
+\DoxyCodeLine{00268\ Mat\ Camera::getDistVector()\ \{}
+\DoxyCodeLine{00269\ \ \ \ \ \textcolor{keywordflow}{return}\ this-\/>Dist;}
+\DoxyCodeLine{00270\ \}}
+\DoxyCodeLine{00271\ }
+\DoxyCodeLine{00272\ Mat\ Camera::undistortImage(Mat\ image)\ \{}
+\DoxyCodeLine{00273\ \ \ \ \ Mat\ imund;}
+\DoxyCodeLine{00274\ \ \ \ \ undistort(image,imund,K,Dist);}
+\DoxyCodeLine{00275\ \ \ \ \ \textcolor{keywordflow}{return}\ imund;}
+\DoxyCodeLine{00276\ \}}
+\DoxyCodeLine{00277\ }
+\DoxyCodeLine{00278\ \textcolor{keywordtype}{void}\ Camera::setCameraMatrix(Mat\&\ K)\ \{}
+\DoxyCodeLine{00279\ \ \ \ \ this-\/>K=K;}
+\DoxyCodeLine{00280\ \}}
+\DoxyCodeLine{00281\ }
+\DoxyCodeLine{00282\ \textcolor{keywordtype}{void}\ Camera::setDistCoefficients(Mat\ \&Dist)\ \{}
+\DoxyCodeLine{00283\ \ \ \ \ this-\/>Dist=Dist;}
+\DoxyCodeLine{00284\ \}}
+
+\end{DoxyCode}

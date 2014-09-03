@@ -1,0 +1,119 @@
+\doxysection{descriptor.\+cpp}
+\label{descriptor_8cpp_source}\index{/home/runner/work/stereo-\/vision/stereo-\/vision/gh-\/pages/lib/src/elas/descriptor.cpp@{/home/runner/work/stereo-\/vision/stereo-\/vision/gh-\/pages/lib/src/elas/descriptor.cpp}}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{/*}}
+\DoxyCodeLine{00002\ \textcolor{comment}{Copyright\ 2011.\ All\ rights\ reserved.}}
+\DoxyCodeLine{00003\ \textcolor{comment}{Institute\ of\ Measurement\ and\ Control\ Systems}}
+\DoxyCodeLine{00004\ \textcolor{comment}{Karlsruhe\ Institute\ of\ Technology,\ Germany}}
+\DoxyCodeLine{00005\ \textcolor{comment}{}}
+\DoxyCodeLine{00006\ \textcolor{comment}{This\ file\ is\ part\ of\ libelas.}}
+\DoxyCodeLine{00007\ \textcolor{comment}{Authors:\ Andreas\ Geiger}}
+\DoxyCodeLine{00008\ \textcolor{comment}{}}
+\DoxyCodeLine{00009\ \textcolor{comment}{libelas\ is\ free\ software;\ you\ can\ redistribute\ it\ and/or\ modify\ it\ under\ the}}
+\DoxyCodeLine{00010\ \textcolor{comment}{terms\ of\ the\ GNU\ General\ Public\ License\ as\ published\ by\ the\ Free\ Software}}
+\DoxyCodeLine{00011\ \textcolor{comment}{Foundation;\ either\ version\ 3\ of\ the\ License,\ or\ any\ later\ version.}}
+\DoxyCodeLine{00012\ \textcolor{comment}{}}
+\DoxyCodeLine{00013\ \textcolor{comment}{libelas\ is\ distributed\ in\ the\ hope\ that\ it\ will\ be\ useful,\ but\ WITHOUT\ ANY}}
+\DoxyCodeLine{00014\ \textcolor{comment}{WARRANTY;\ without\ even\ the\ implied\ warranty\ of\ MERCHANTABILITY\ or\ FITNESS\ FOR\ A}}
+\DoxyCodeLine{00015\ \textcolor{comment}{PARTICULAR\ PURPOSE.\ See\ the\ GNU\ General\ Public\ License\ for\ more\ details.}}
+\DoxyCodeLine{00016\ \textcolor{comment}{}}
+\DoxyCodeLine{00017\ \textcolor{comment}{You\ should\ have\ received\ a\ copy\ of\ the\ GNU\ General\ Public\ License\ along\ with}}
+\DoxyCodeLine{00018\ \textcolor{comment}{libelas;\ if\ not,\ write\ to\ the\ Free\ Software\ Foundation,\ Inc.,\ 51\ Franklin}}
+\DoxyCodeLine{00019\ \textcolor{comment}{Street,\ Fifth\ Floor,\ Boston,\ MA\ 02110-\/1301,\ USA\ }}
+\DoxyCodeLine{00020\ \textcolor{comment}{*/}}
+\DoxyCodeLine{00021\ }
+\DoxyCodeLine{00022\ \textcolor{preprocessor}{\#include\ "{}descriptor.h"{}}}
+\DoxyCodeLine{00023\ \textcolor{preprocessor}{\#include\ "{}filter.h"{}}}
+\DoxyCodeLine{00024\ }
+\DoxyCodeLine{00025\ \textcolor{keyword}{using\ namespace\ }std;}
+\DoxyCodeLine{00026\ }
+\DoxyCodeLine{00027\ Descriptor::Descriptor(uint8\_t*\ I,int32\_t\ width,int32\_t\ height,int32\_t\ bpl,\textcolor{keywordtype}{bool}\ half\_resolution)\ \{}
+\DoxyCodeLine{00028\ \ \ I\_desc\ \ \ \ \ \ \ \ =\ (uint8\_t*)\_mm\_malloc(16*width*height*\textcolor{keyword}{sizeof}(uint8\_t),16);}
+\DoxyCodeLine{00029\ \ \ uint8\_t*\ I\_du\ =\ (uint8\_t*)\_mm\_malloc(bpl*height*\textcolor{keyword}{sizeof}(uint8\_t),16);}
+\DoxyCodeLine{00030\ \ \ uint8\_t*\ I\_dv\ =\ (uint8\_t*)\_mm\_malloc(bpl*height*\textcolor{keyword}{sizeof}(uint8\_t),16);}
+\DoxyCodeLine{00031\ \ \ filter::sobel3x3(I,I\_du,I\_dv,bpl,height);}
+\DoxyCodeLine{00032\ \ \ createDescriptor(I\_du,I\_dv,width,height,bpl,half\_resolution);}
+\DoxyCodeLine{00033\ \ \ \_mm\_free(I\_du);}
+\DoxyCodeLine{00034\ \ \ \_mm\_free(I\_dv);}
+\DoxyCodeLine{00035\ \}}
+\DoxyCodeLine{00036\ }
+\DoxyCodeLine{00037\ Descriptor::\string~Descriptor()\ \{}
+\DoxyCodeLine{00038\ \ \ \_mm\_free(I\_desc);}
+\DoxyCodeLine{00039\ \}}
+\DoxyCodeLine{00040\ }
+\DoxyCodeLine{00041\ \textcolor{keywordtype}{void}\ Descriptor::createDescriptor\ (uint8\_t*\ I\_du,uint8\_t*\ I\_dv,int32\_t\ width,int32\_t\ height,int32\_t\ bpl,\textcolor{keywordtype}{bool}\ half\_resolution)\ \{}
+\DoxyCodeLine{00042\ }
+\DoxyCodeLine{00043\ \ \ uint8\_t\ *I\_desc\_curr;\ \ }
+\DoxyCodeLine{00044\ \ \ uint32\_t\ addr\_v0,addr\_v1,addr\_v2,addr\_v3,addr\_v4;}
+\DoxyCodeLine{00045\ \ \ }
+\DoxyCodeLine{00046\ \ \ \textcolor{comment}{//\ do\ not\ compute\ every\ second\ line}}
+\DoxyCodeLine{00047\ \ \ \textcolor{keywordflow}{if}\ (half\_resolution)\ \{}
+\DoxyCodeLine{00048\ \ \ }
+\DoxyCodeLine{00049\ \ \ \ \ \textcolor{comment}{//\ create\ filter\ strip}}
+\DoxyCodeLine{00050\ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ v=4;\ v<height-\/3;\ v+=2)\ \{}
+\DoxyCodeLine{00051\ }
+\DoxyCodeLine{00052\ \ \ \ \ \ \ addr\_v2\ =\ v*bpl;}
+\DoxyCodeLine{00053\ \ \ \ \ \ \ addr\_v0\ =\ addr\_v2-\/2*bpl;}
+\DoxyCodeLine{00054\ \ \ \ \ \ \ addr\_v1\ =\ addr\_v2-\/1*bpl;}
+\DoxyCodeLine{00055\ \ \ \ \ \ \ addr\_v3\ =\ addr\_v2+1*bpl;}
+\DoxyCodeLine{00056\ \ \ \ \ \ \ addr\_v4\ =\ addr\_v2+2*bpl;}
+\DoxyCodeLine{00057\ }
+\DoxyCodeLine{00058\ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ u=3;\ u<width-\/3;\ u++)\ \{}
+\DoxyCodeLine{00059\ \ \ \ \ \ \ \ \ I\_desc\_curr\ =\ I\_desc+(v*width+u)*16;}
+\DoxyCodeLine{00060\ \ \ \ \ \ \ \ \ *(I\_desc\_curr++)\ =\ *(I\_du+addr\_v0+u+0);}
+\DoxyCodeLine{00061\ \ \ \ \ \ \ \ \ *(I\_desc\_curr++)\ =\ *(I\_du+addr\_v1+u-\/2);}
+\DoxyCodeLine{00062\ \ \ \ \ \ \ \ \ *(I\_desc\_curr++)\ =\ *(I\_du+addr\_v1+u+0);}
+\DoxyCodeLine{00063\ \ \ \ \ \ \ \ \ *(I\_desc\_curr++)\ =\ *(I\_du+addr\_v1+u+2);}
+\DoxyCodeLine{00064\ \ \ \ \ \ \ \ \ *(I\_desc\_curr++)\ =\ *(I\_du+addr\_v2+u-\/1);}
+\DoxyCodeLine{00065\ \ \ \ \ \ \ \ \ *(I\_desc\_curr++)\ =\ *(I\_du+addr\_v2+u+0);}
+\DoxyCodeLine{00066\ \ \ \ \ \ \ \ \ *(I\_desc\_curr++)\ =\ *(I\_du+addr\_v2+u+0);}
+\DoxyCodeLine{00067\ \ \ \ \ \ \ \ \ *(I\_desc\_curr++)\ =\ *(I\_du+addr\_v2+u+1);}
+\DoxyCodeLine{00068\ \ \ \ \ \ \ \ \ *(I\_desc\_curr++)\ =\ *(I\_du+addr\_v3+u-\/2);}
+\DoxyCodeLine{00069\ \ \ \ \ \ \ \ \ *(I\_desc\_curr++)\ =\ *(I\_du+addr\_v3+u+0);}
+\DoxyCodeLine{00070\ \ \ \ \ \ \ \ \ *(I\_desc\_curr++)\ =\ *(I\_du+addr\_v3+u+2);}
+\DoxyCodeLine{00071\ \ \ \ \ \ \ \ \ *(I\_desc\_curr++)\ =\ *(I\_du+addr\_v4+u+0);}
+\DoxyCodeLine{00072\ \ \ \ \ \ \ \ \ *(I\_desc\_curr++)\ =\ *(I\_dv+addr\_v1+u+0);}
+\DoxyCodeLine{00073\ \ \ \ \ \ \ \ \ *(I\_desc\_curr++)\ =\ *(I\_dv+addr\_v2+u-\/1);}
+\DoxyCodeLine{00074\ \ \ \ \ \ \ \ \ *(I\_desc\_curr++)\ =\ *(I\_dv+addr\_v2+u+1);}
+\DoxyCodeLine{00075\ \ \ \ \ \ \ \ \ *(I\_desc\_curr++)\ =\ *(I\_dv+addr\_v3+u+0);}
+\DoxyCodeLine{00076\ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00077\ \ \ \ \ \}}
+\DoxyCodeLine{00078\ \ \ \ \ }
+\DoxyCodeLine{00079\ \ \ \textcolor{comment}{//\ compute\ full\ descriptor\ images}}
+\DoxyCodeLine{00080\ \ \ \}\ \textcolor{keywordflow}{else}\ \{}
+\DoxyCodeLine{00081\ \ \ \ \ }
+\DoxyCodeLine{00082\ \ \ \ \ \textcolor{comment}{//\ create\ filter\ strip}}
+\DoxyCodeLine{00083\ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ v=3;\ v<height-\/3;\ v++)\ \{}
+\DoxyCodeLine{00084\ }
+\DoxyCodeLine{00085\ \ \ \ \ \ \ addr\_v2\ =\ v*bpl;}
+\DoxyCodeLine{00086\ \ \ \ \ \ \ addr\_v0\ =\ addr\_v2-\/2*bpl;}
+\DoxyCodeLine{00087\ \ \ \ \ \ \ addr\_v1\ =\ addr\_v2-\/1*bpl;}
+\DoxyCodeLine{00088\ \ \ \ \ \ \ addr\_v3\ =\ addr\_v2+1*bpl;}
+\DoxyCodeLine{00089\ \ \ \ \ \ \ addr\_v4\ =\ addr\_v2+2*bpl;}
+\DoxyCodeLine{00090\ }
+\DoxyCodeLine{00091\ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (int32\_t\ u=3;\ u<width-\/3;\ u++)\ \{}
+\DoxyCodeLine{00092\ \ \ \ \ \ \ \ \ I\_desc\_curr\ =\ I\_desc+(v*width+u)*16;}
+\DoxyCodeLine{00093\ \ \ \ \ \ \ \ \ *(I\_desc\_curr++)\ =\ *(I\_du+addr\_v0+u+0);}
+\DoxyCodeLine{00094\ \ \ \ \ \ \ \ \ *(I\_desc\_curr++)\ =\ *(I\_du+addr\_v1+u-\/2);}
+\DoxyCodeLine{00095\ \ \ \ \ \ \ \ \ *(I\_desc\_curr++)\ =\ *(I\_du+addr\_v1+u+0);}
+\DoxyCodeLine{00096\ \ \ \ \ \ \ \ \ *(I\_desc\_curr++)\ =\ *(I\_du+addr\_v1+u+2);}
+\DoxyCodeLine{00097\ \ \ \ \ \ \ \ \ *(I\_desc\_curr++)\ =\ *(I\_du+addr\_v2+u-\/1);}
+\DoxyCodeLine{00098\ \ \ \ \ \ \ \ \ *(I\_desc\_curr++)\ =\ *(I\_du+addr\_v2+u+0);}
+\DoxyCodeLine{00099\ \ \ \ \ \ \ \ \ *(I\_desc\_curr++)\ =\ *(I\_du+addr\_v2+u+0);}
+\DoxyCodeLine{00100\ \ \ \ \ \ \ \ \ *(I\_desc\_curr++)\ =\ *(I\_du+addr\_v2+u+1);}
+\DoxyCodeLine{00101\ \ \ \ \ \ \ \ \ *(I\_desc\_curr++)\ =\ *(I\_du+addr\_v3+u-\/2);}
+\DoxyCodeLine{00102\ \ \ \ \ \ \ \ \ *(I\_desc\_curr++)\ =\ *(I\_du+addr\_v3+u+0);}
+\DoxyCodeLine{00103\ \ \ \ \ \ \ \ \ *(I\_desc\_curr++)\ =\ *(I\_du+addr\_v3+u+2);}
+\DoxyCodeLine{00104\ \ \ \ \ \ \ \ \ *(I\_desc\_curr++)\ =\ *(I\_du+addr\_v4+u+0);}
+\DoxyCodeLine{00105\ \ \ \ \ \ \ \ \ *(I\_desc\_curr++)\ =\ *(I\_dv+addr\_v1+u+0);}
+\DoxyCodeLine{00106\ \ \ \ \ \ \ \ \ *(I\_desc\_curr++)\ =\ *(I\_dv+addr\_v2+u-\/1);}
+\DoxyCodeLine{00107\ \ \ \ \ \ \ \ \ *(I\_desc\_curr++)\ =\ *(I\_dv+addr\_v2+u+1);}
+\DoxyCodeLine{00108\ \ \ \ \ \ \ \ \ *(I\_desc\_curr++)\ =\ *(I\_dv+addr\_v3+u+0);}
+\DoxyCodeLine{00109\ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00110\ \ \ \ \ \}}
+\DoxyCodeLine{00111\ \ \ \}}
+\DoxyCodeLine{00112\ \ \ }
+\DoxyCodeLine{00113\ \}}
+
+\end{DoxyCode}

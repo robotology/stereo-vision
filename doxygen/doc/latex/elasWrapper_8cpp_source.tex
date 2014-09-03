@@ -1,0 +1,307 @@
+\doxysection{elas\+Wrapper.\+cpp}
+\label{elasWrapper_8cpp_source}\index{/home/runner/work/stereo-\/vision/stereo-\/vision/gh-\/pages/lib/src/elasWrapper.cpp@{/home/runner/work/stereo-\/vision/stereo-\/vision/gh-\/pages/lib/src/elasWrapper.cpp}}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{/*}}
+\DoxyCodeLine{00002\ \textcolor{comment}{\ *\ Copyright\ (C)\ 2015\ iCub\ Facility\ -\/\ Istituto\ Italiano\ di\ Tecnologia}}
+\DoxyCodeLine{00003\ \textcolor{comment}{\ *\ Authors:\ Giulia\ Pasquale}}
+\DoxyCodeLine{00004\ \textcolor{comment}{\ *\ email:\ \ \ giulia.pasquale@iit.it}}
+\DoxyCodeLine{00005\ \textcolor{comment}{\ *\ website:\ www.robotcub.org}}
+\DoxyCodeLine{00006\ \textcolor{comment}{\ *\ Permission\ is\ granted\ to\ copy,\ distribute,\ and/or\ modify\ this\ program}}
+\DoxyCodeLine{00007\ \textcolor{comment}{\ *\ under\ the\ terms\ of\ the\ GNU\ General\ Public\ License,\ version\ 2\ or\ any}}
+\DoxyCodeLine{00008\ \textcolor{comment}{\ *\ later\ version\ published\ by\ the\ Free\ Software\ Foundation.}}
+\DoxyCodeLine{00009\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00010\ \textcolor{comment}{\ *\ A\ copy\ of\ the\ license\ can\ be\ found\ at}}
+\DoxyCodeLine{00011\ \textcolor{comment}{\ *\ http://www.robotcub.org/icub/license/gpl.txtd}}
+\DoxyCodeLine{00012\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00013\ \textcolor{comment}{\ *\ This\ program\ is\ distributed\ in\ the\ hope\ that\ it\ will\ be\ useful,\ but}}
+\DoxyCodeLine{00014\ \textcolor{comment}{\ *\ WITHOUT\ ANY\ WARRANTY;\ without\ even\ the\ implied\ warranty\ of}}
+\DoxyCodeLine{00015\ \textcolor{comment}{\ *\ MERCHANTABILITY\ or\ FITNESS\ FOR\ A\ PARTICULAR\ PURPOSE.\ See\ the\ GNU\ General}}
+\DoxyCodeLine{00016\ \textcolor{comment}{\ *\ Public\ License\ for\ more\ details}}
+\DoxyCodeLine{00017\ \textcolor{comment}{\ */}}
+\DoxyCodeLine{00018\ }
+\DoxyCodeLine{00019\ \textcolor{preprocessor}{\#include\ <iCub/stereoVision/elasWrapper.h>}}
+\DoxyCodeLine{00020\ }
+\DoxyCodeLine{00021\ int64\ elasWrapper::workBegin()}
+\DoxyCodeLine{00022\ \{}
+\DoxyCodeLine{00023\ \ \ \ \ \textcolor{keywordflow}{return}\ getTickCount();}
+\DoxyCodeLine{00024\ \}}
+\DoxyCodeLine{00025\ }
+\DoxyCodeLine{00026\ \textcolor{keywordtype}{double}\ elasWrapper::workEnd(int64\ work\_begin)}
+\DoxyCodeLine{00027\ \{}
+\DoxyCodeLine{00028\ \ \ \ \ int64\ d\ =\ getTickCount()\ -\/\ work\_begin;}
+\DoxyCodeLine{00029\ \ \ \ \ \textcolor{keywordtype}{double}\ f\ =\ getTickFrequency();}
+\DoxyCodeLine{00030\ \ \ \ \ \textcolor{keywordtype}{double}\ work\_time\ =\ d\ /\ f;}
+\DoxyCodeLine{00031\ \ \ \ \ \textcolor{keywordflow}{return}\ work\_time;}
+\DoxyCodeLine{00032\ \}}
+\DoxyCodeLine{00033\ }
+\DoxyCodeLine{00034\ elasWrapper::elasWrapper(\textcolor{keywordtype}{double}\ \_io\_scaling\_factor,\ \textcolor{keywordtype}{string}\ elas\_setting)\ :\ Elas(parameters((\ elas\_setting\ ==\ \textcolor{stringliteral}{"{}MIDDLEBURY"{}})\ ?\ MIDDLEBURY\ :\ ROBOTICS))}
+\DoxyCodeLine{00035\ \{}
+\DoxyCodeLine{00036\ \ \ \ \ param.postprocess\_only\_left\ =\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00037\ }
+\DoxyCodeLine{00038\ \ \ \ \ io\_scaling\_factor\ =\ \_io\_scaling\_factor;}
+\DoxyCodeLine{00039\ \}}
+\DoxyCodeLine{00040\ }
+\DoxyCodeLine{00041\ elasWrapper::elasWrapper()\ :\ Elas(parameters(ROBOTICS))}
+\DoxyCodeLine{00042\ \{}
+\DoxyCodeLine{00043\ \ \ \ \ param.postprocess\_only\_left\ =\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00044\ }
+\DoxyCodeLine{00045\ \ \ \ \ io\_scaling\_factor\ =\ 1.0;}
+\DoxyCodeLine{00046\ \}}
+\DoxyCodeLine{00047\ }
+\DoxyCodeLine{00048\ \textcolor{keywordtype}{bool}\ elasWrapper::compute\_disparity(\textcolor{keyword}{const}\ cv::Mat\ \&imL,\ \textcolor{keyword}{const}\ cv::Mat\ \&imR,\ cv::Mat\ \&dispL,\ \textcolor{keywordtype}{int}\ num\_disparities)}
+\DoxyCodeLine{00049\ \{}
+\DoxyCodeLine{00050\ }
+\DoxyCodeLine{00051\ \ \ \ \ \textcolor{comment}{//\ check\ for\ correct\ size}}
+\DoxyCodeLine{00052\ \ \ \ \ \textcolor{keywordflow}{if}\ (imL.cols\ <=\ 0\ ||\ imL.rows\ <=\ 0\ ||\ imR.cols\ <=\ 0\ ||\ imR.rows\ <=\ 0}
+\DoxyCodeLine{00053\ \ \ \ \ \ \ \ \ \ \ \ \ ||\ imL.cols\ !=\ imR.cols\ ||\ imL.rows\ !=\ imR.rows)}
+\DoxyCodeLine{00054\ \ \ \ \ \{}
+\DoxyCodeLine{00055\ \ \ \ \ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}ERROR:\ Images\ must\ be\ of\ same\ size,\ but"{}}\ <<\ endl;}
+\DoxyCodeLine{00056\ \ \ \ \ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}\ \ \ \ \ \ \ I1:\ "{}}\ <<\ imL.cols\ <<\ \textcolor{stringliteral}{"{}\ x\ "{}}\ <<\ imL.rows\ <<\ \textcolor{stringliteral}{"{},\ I2:\ "{}}}
+\DoxyCodeLine{00057\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ imR.cols\ <<\ \textcolor{stringliteral}{"{}\ x\ "{}}\ <<\ imR.rows\ <<\ endl;}
+\DoxyCodeLine{00058\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ -\/1;}
+\DoxyCodeLine{00059\ \ \ \ \ \}}
+\DoxyCodeLine{00060\ }
+\DoxyCodeLine{00061\ \ \ \ \ Size\ im\_size\ =\ imL.size();}
+\DoxyCodeLine{00062\ }
+\DoxyCodeLine{00063\ \ \ \ \ param.disp\_max\ =\ num\_disparities\ -\/\ 1;}
+\DoxyCodeLine{00064\ }
+\DoxyCodeLine{00065\ \ \ \ \ Mat\ imR\_scaled,\ imL\_scaled;}
+\DoxyCodeLine{00066\ \ \ \ \ \textcolor{keywordflow}{if}\ (io\_scaling\_factor!=1.0)}
+\DoxyCodeLine{00067\ \ \ \ \ \{}
+\DoxyCodeLine{00068\ \ \ \ \ \ \ \ \ resize(imR,\ imR\_scaled,\ Size(),\ io\_scaling\_factor,\ io\_scaling\_factor);}
+\DoxyCodeLine{00069\ \ \ \ \ \ \ \ \ resize(imL,\ imL\_scaled,\ Size(),\ io\_scaling\_factor,\ io\_scaling\_factor);}
+\DoxyCodeLine{00070\ \ \ \ \ \}\ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{00071\ \ \ \ \ \{}
+\DoxyCodeLine{00072\ \ \ \ \ \ \ \ \ imR\_scaled\ =\ imR.clone();}
+\DoxyCodeLine{00073\ \ \ \ \ \ \ \ \ imL\_scaled\ =\ imL.clone();}
+\DoxyCodeLine{00074\ \ \ \ \ \}}
+\DoxyCodeLine{00075\ \ \ \ \ \textcolor{keywordtype}{int}\ width\ =\ imL\_scaled.cols;}
+\DoxyCodeLine{00076\ \ \ \ \ \textcolor{keywordtype}{int}\ height\ =\ imL\_scaled.rows;}
+\DoxyCodeLine{00077\ }
+\DoxyCodeLine{00078\ \ \ \ \ \textcolor{keywordtype}{int}\ width\_disp\_data\ =\ param.subsampling\ ?\ width>>1\ :\ width;}
+\DoxyCodeLine{00079\ \ \ \ \ \textcolor{keywordtype}{int}\ height\_disp\_data\ =\ param.subsampling\ ?\ height>>1\ :\ height;}
+\DoxyCodeLine{00080\ }
+\DoxyCodeLine{00081\ \ \ \ \ \textcolor{keywordtype}{float}\ *dispL\_data\ =\ (\textcolor{keywordtype}{float}*)\ malloc(width\_disp\_data\ *\ height\_disp\_data\ *\ \textcolor{keyword}{sizeof}(\textcolor{keywordtype}{float}));}
+\DoxyCodeLine{00082\ \ \ \ \ \textcolor{keywordtype}{float}\ *dispR\_data\ =\ (\textcolor{keywordtype}{float}*)\ malloc(width\_disp\_data\ *\ height\_disp\_data\ *\ \textcolor{keyword}{sizeof}(\textcolor{keywordtype}{float}));}
+\DoxyCodeLine{00083\ }
+\DoxyCodeLine{00084\ \ \ \ \ \textcolor{comment}{//\ prepare\ input\ images}}
+\DoxyCodeLine{00085\ \ \ \ \ \textcolor{keywordflow}{if}\ (imL\_scaled.channels()\ ==\ 3)}
+\DoxyCodeLine{00086\ \ \ \ \ \{}
+\DoxyCodeLine{00087\ \ \ \ \ \ \ \ \ cv::cvtColor(imL\_scaled,\ imL\_scaled,\ cv::COLOR\_BGR2GRAY);}
+\DoxyCodeLine{00088\ \ \ \ \ \ \ \ \ cv::cvtColor(imR\_scaled,\ imR\_scaled,\ cv::COLOR\_BGR2GRAY);}
+\DoxyCodeLine{00089\ \ \ \ \ \}}
+\DoxyCodeLine{00090\ \ \ \ \ \textcolor{keywordflow}{if}\ (!imL\_scaled.isContinuous())}
+\DoxyCodeLine{00091\ \ \ \ \ \ \ \ \ imL\_scaled\ =\ imL\_scaled.clone();}
+\DoxyCodeLine{00092\ \ \ \ \ \textcolor{keywordflow}{if}\ (!imR\_scaled.isContinuous())}
+\DoxyCodeLine{00093\ \ \ \ \ \ \ \ \ imR\_scaled\ =\ imR\_scaled.clone();}
+\DoxyCodeLine{00094\ }
+\DoxyCodeLine{00095\ \ \ \ \ \textcolor{comment}{//\ compute\ disparity}}
+\DoxyCodeLine{00096\ \ \ \ \ \textcolor{keyword}{const}\ int32\_t\ dims[3]\ =\ \{width,height,width\};\ \textcolor{comment}{//\ bytes\ per\ line\ =\ width}}
+\DoxyCodeLine{00097\ }
+\DoxyCodeLine{00098\ \ \ \ \ \textcolor{keywordtype}{bool}\ success\ =\ process((\textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{char}*)imL\_scaled.data,(\textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{char}*)imR\_scaled.data,\ dispL\_data,\ dispR\_data,\ dims);}
+\DoxyCodeLine{00099\ }
+\DoxyCodeLine{00100\ \ \ \ \ \textcolor{keywordflow}{if}\ (success)}
+\DoxyCodeLine{00101\ \ \ \ \ \{}
+\DoxyCodeLine{00102\ \ \ \ \ \ \ \ \ Mat\ dispL\_scaled\ =\ Mat(height\_disp\_data,\ width\_disp\_data,\ CV\_32FC1,\ dispL\_data);}
+\DoxyCodeLine{00103\ }
+\DoxyCodeLine{00104\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (io\_scaling\_factor!=1.0\ ||\ param.subsampling==\textcolor{keyword}{true})}
+\DoxyCodeLine{00105\ \ \ \ \ \ \ \ \ \ \ \ \ resize(dispL\_scaled,\ dispL,\ im\_size);}
+\DoxyCodeLine{00106\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{00107\ \ \ \ \ \ \ \ \ \ \ \ \ dispL\ =\ dispL\_scaled.clone();}
+\DoxyCodeLine{00108\ \ \ \ \ \}}
+\DoxyCodeLine{00109\ }
+\DoxyCodeLine{00110\ \ \ \ \ free(dispL\_data);}
+\DoxyCodeLine{00111\ \ \ \ \ free(dispR\_data);}
+\DoxyCodeLine{00112\ }
+\DoxyCodeLine{00113\ \ \ \ \ \textcolor{keywordflow}{return}\ success;}
+\DoxyCodeLine{00114\ \}}
+\DoxyCodeLine{00115\ }
+\DoxyCodeLine{00116\ \textcolor{keywordtype}{int}\ elasWrapper::get\_disp\_min()}
+\DoxyCodeLine{00117\ \{}
+\DoxyCodeLine{00118\ \ \ \ \ \textcolor{keywordflow}{return}\ param.disp\_min;}
+\DoxyCodeLine{00119\ \}}
+\DoxyCodeLine{00120\ \textcolor{keywordtype}{int}\ elasWrapper::get\_disp\_max()}
+\DoxyCodeLine{00121\ \{}
+\DoxyCodeLine{00122\ \ \ \ \ \textcolor{keywordflow}{return}\ param.disp\_max;}
+\DoxyCodeLine{00123\ \}}
+\DoxyCodeLine{00124\ \textcolor{keywordtype}{float}\ elasWrapper::get\_support\_threshold()}
+\DoxyCodeLine{00125\ \{}
+\DoxyCodeLine{00126\ \ \ \ \ \textcolor{keywordflow}{return}\ param.support\_threshold;}
+\DoxyCodeLine{00127\ \}}
+\DoxyCodeLine{00128\ \textcolor{keywordtype}{int}\ elasWrapper::get\_support\_texture()}
+\DoxyCodeLine{00129\ \{}
+\DoxyCodeLine{00130\ \ \ \ \ \textcolor{keywordflow}{return}\ param.support\_texture;}
+\DoxyCodeLine{00131\ \}}
+\DoxyCodeLine{00132\ \textcolor{keywordtype}{int}\ elasWrapper::get\_candidate\_stepsize()}
+\DoxyCodeLine{00133\ \{}
+\DoxyCodeLine{00134\ \ \ \ \ \textcolor{keywordflow}{return}\ param.candidate\_stepsize;}
+\DoxyCodeLine{00135\ \}}
+\DoxyCodeLine{00136\ \textcolor{keywordtype}{int}\ elasWrapper::get\_incon\_window\_size()}
+\DoxyCodeLine{00137\ \{}
+\DoxyCodeLine{00138\ \ \ \ \ \textcolor{keywordflow}{return}\ param.incon\_window\_size;}
+\DoxyCodeLine{00139\ \}}
+\DoxyCodeLine{00140\ \textcolor{keywordtype}{int}\ elasWrapper::get\_incon\_threshold()}
+\DoxyCodeLine{00141\ \{}
+\DoxyCodeLine{00142\ \ \ \ \ \textcolor{keywordflow}{return}\ param.incon\_threshold;}
+\DoxyCodeLine{00143\ \}}
+\DoxyCodeLine{00144\ \textcolor{keywordtype}{int}\ elasWrapper::get\_incon\_min\_support()}
+\DoxyCodeLine{00145\ \{}
+\DoxyCodeLine{00146\ \ \ \ \ \textcolor{keywordflow}{return}\ param.incon\_min\_support;}
+\DoxyCodeLine{00147\ \}}
+\DoxyCodeLine{00148\ \textcolor{keywordtype}{bool}\ elasWrapper::get\_add\_corners()}
+\DoxyCodeLine{00149\ \{}
+\DoxyCodeLine{00150\ \ \ \ \ \textcolor{keywordflow}{return}\ param.add\_corners;}
+\DoxyCodeLine{00151\ \}}
+\DoxyCodeLine{00152\ \textcolor{keywordtype}{int}\ elasWrapper::get\_grid\_size()}
+\DoxyCodeLine{00153\ \{}
+\DoxyCodeLine{00154\ \ \ \ \ \textcolor{keywordflow}{return}\ param.grid\_size;}
+\DoxyCodeLine{00155\ \}}
+\DoxyCodeLine{00156\ \textcolor{keywordtype}{float}\ elasWrapper::get\_beta()}
+\DoxyCodeLine{00157\ \{}
+\DoxyCodeLine{00158\ \ \ \ \ \textcolor{keywordflow}{return}\ param.beta;}
+\DoxyCodeLine{00159\ \}}
+\DoxyCodeLine{00160\ \textcolor{keywordtype}{float}\ elasWrapper::get\_gamma()}
+\DoxyCodeLine{00161\ \{}
+\DoxyCodeLine{00162\ \ \ \ \ \textcolor{keywordflow}{return}\ param.gamma;}
+\DoxyCodeLine{00163\ \}}
+\DoxyCodeLine{00164\ \textcolor{keywordtype}{float}\ elasWrapper::get\_sigma()}
+\DoxyCodeLine{00165\ \{}
+\DoxyCodeLine{00166\ \ \ \ \ \textcolor{keywordflow}{return}\ param.sigma;}
+\DoxyCodeLine{00167\ \}}
+\DoxyCodeLine{00168\ \textcolor{keywordtype}{float}\ elasWrapper::get\_sradius()}
+\DoxyCodeLine{00169\ \{}
+\DoxyCodeLine{00170\ \ \ \ \ \textcolor{keywordflow}{return}\ param.sradius;}
+\DoxyCodeLine{00171\ \}}
+\DoxyCodeLine{00172\ \textcolor{keywordtype}{int}\ elasWrapper::get\_match\_texture()}
+\DoxyCodeLine{00173\ \{}
+\DoxyCodeLine{00174\ \ \ \ \ \textcolor{keywordflow}{return}\ param.match\_texture;}
+\DoxyCodeLine{00175\ \}}
+\DoxyCodeLine{00176\ \textcolor{keywordtype}{int}\ elasWrapper::get\_lr\_threshold()}
+\DoxyCodeLine{00177\ \{}
+\DoxyCodeLine{00178\ \ \ \ \ \textcolor{keywordflow}{return}\ param.lr\_threshold;}
+\DoxyCodeLine{00179\ \}}
+\DoxyCodeLine{00180\ \textcolor{keywordtype}{float}\ elasWrapper::get\_speckle\_sim\_threshold()}
+\DoxyCodeLine{00181\ \{}
+\DoxyCodeLine{00182\ \ \ \ \ \textcolor{keywordflow}{return}\ param.speckle\_sim\_threshold;}
+\DoxyCodeLine{00183\ \}}
+\DoxyCodeLine{00184\ \textcolor{keywordtype}{int}\ elasWrapper::get\_speckle\_size()}
+\DoxyCodeLine{00185\ \{}
+\DoxyCodeLine{00186\ \ \ \ \ \textcolor{keywordflow}{return}\ param.speckle\_size;}
+\DoxyCodeLine{00187\ \}}
+\DoxyCodeLine{00188\ \textcolor{keywordtype}{int}\ elasWrapper::get\_ipol\_gap\_width()}
+\DoxyCodeLine{00189\ \{}
+\DoxyCodeLine{00190\ \ \ \ \ \textcolor{keywordflow}{return}\ param.ipol\_gap\_width;}
+\DoxyCodeLine{00191\ \}}
+\DoxyCodeLine{00192\ \textcolor{keywordtype}{bool}\ elasWrapper::get\_filter\_median()}
+\DoxyCodeLine{00193\ \{}
+\DoxyCodeLine{00194\ \ \ \ \ \textcolor{keywordflow}{return}\ param.filter\_median;}
+\DoxyCodeLine{00195\ \}}
+\DoxyCodeLine{00196\ \textcolor{keywordtype}{bool}\ elasWrapper::get\_filter\_adaptive\_mean()}
+\DoxyCodeLine{00197\ \{}
+\DoxyCodeLine{00198\ \ \ \ \ \textcolor{keywordflow}{return}\ param.filter\_adaptive\_mean;}
+\DoxyCodeLine{00199\ \}}
+\DoxyCodeLine{00200\ \textcolor{keywordtype}{bool}\ elasWrapper::get\_postprocess\_only\_left()}
+\DoxyCodeLine{00201\ \{}
+\DoxyCodeLine{00202\ \ \ \ \ \textcolor{keywordflow}{return}\ param.postprocess\_only\_left;}
+\DoxyCodeLine{00203\ \}}
+\DoxyCodeLine{00204\ \textcolor{keywordtype}{bool}\ elasWrapper::get\_subsampling()}
+\DoxyCodeLine{00205\ \{}
+\DoxyCodeLine{00206\ \ \ \ \ \textcolor{keywordflow}{return}\ param.subsampling;}
+\DoxyCodeLine{00207\ \}}
+\DoxyCodeLine{00208\ }
+\DoxyCodeLine{00209\ }
+\DoxyCodeLine{00210\ \textcolor{keywordtype}{void}\ elasWrapper::set\_disp\_min(\textcolor{keywordtype}{int}\ param\_value)}
+\DoxyCodeLine{00211\ \{}
+\DoxyCodeLine{00212\ \ \ \ \ param.disp\_min\ =\ param\_value;}
+\DoxyCodeLine{00213\ \}}
+\DoxyCodeLine{00214\ \textcolor{keywordtype}{void}\ elasWrapper::set\_disp\_max(\textcolor{keywordtype}{int}\ param\_value)}
+\DoxyCodeLine{00215\ \{}
+\DoxyCodeLine{00216\ \ \ \ \ param.disp\_max\ =\ param\_value;}
+\DoxyCodeLine{00217\ \}}
+\DoxyCodeLine{00218\ \textcolor{keywordtype}{void}\ elasWrapper::set\_support\_threshold(\textcolor{keywordtype}{float}\ param\_value)}
+\DoxyCodeLine{00219\ \{}
+\DoxyCodeLine{00220\ \ \ \ \ param.support\_threshold\ =\ param\_value;}
+\DoxyCodeLine{00221\ \}}
+\DoxyCodeLine{00222\ \textcolor{keywordtype}{void}\ elasWrapper::set\_support\_texture(\textcolor{keywordtype}{int}\ param\_value)}
+\DoxyCodeLine{00223\ \{}
+\DoxyCodeLine{00224\ \ \ \ \ param.support\_texture\ =\ param\_value;}
+\DoxyCodeLine{00225\ \}}
+\DoxyCodeLine{00226\ \textcolor{keywordtype}{void}\ elasWrapper::set\_candidate\_stepsize(\textcolor{keywordtype}{int}\ param\_value)}
+\DoxyCodeLine{00227\ \{}
+\DoxyCodeLine{00228\ \ \ \ \ param.candidate\_stepsize\ =\ param\_value;}
+\DoxyCodeLine{00229\ \}}
+\DoxyCodeLine{00230\ \textcolor{keywordtype}{void}\ elasWrapper::set\_incon\_window\_size(\textcolor{keywordtype}{int}\ param\_value)}
+\DoxyCodeLine{00231\ \{}
+\DoxyCodeLine{00232\ \ \ \ \ param.incon\_window\_size\ =\ param\_value;}
+\DoxyCodeLine{00233\ \}}
+\DoxyCodeLine{00234\ \textcolor{keywordtype}{void}\ elasWrapper::set\_incon\_threshold(\textcolor{keywordtype}{int}\ param\_value)}
+\DoxyCodeLine{00235\ \{}
+\DoxyCodeLine{00236\ \ \ \ \ param.incon\_threshold\ =\ param\_value;}
+\DoxyCodeLine{00237\ \}}
+\DoxyCodeLine{00238\ \textcolor{keywordtype}{void}\ elasWrapper::set\_incon\_min\_support(\textcolor{keywordtype}{int}\ param\_value)}
+\DoxyCodeLine{00239\ \{}
+\DoxyCodeLine{00240\ \ \ \ \ param.incon\_min\_support\ =\ param\_value;}
+\DoxyCodeLine{00241\ \}}
+\DoxyCodeLine{00242\ \textcolor{keywordtype}{void}\ elasWrapper::set\_add\_corners(\textcolor{keywordtype}{bool}\ param\_value)}
+\DoxyCodeLine{00243\ \{}
+\DoxyCodeLine{00244\ \ \ \ \ param.add\_corners\ =\ param\_value;}
+\DoxyCodeLine{00245\ \}}
+\DoxyCodeLine{00246\ \textcolor{keywordtype}{void}\ elasWrapper::set\_grid\_size(\textcolor{keywordtype}{int}\ param\_value)}
+\DoxyCodeLine{00247\ \{}
+\DoxyCodeLine{00248\ \ \ \ \ param.grid\_size\ =\ param\_value;}
+\DoxyCodeLine{00249\ \}}
+\DoxyCodeLine{00250\ \textcolor{keywordtype}{void}\ elasWrapper::set\_beta(\textcolor{keywordtype}{float}\ param\_value)}
+\DoxyCodeLine{00251\ \{}
+\DoxyCodeLine{00252\ \ \ \ \ param.beta\ =\ param\_value;}
+\DoxyCodeLine{00253\ \}}
+\DoxyCodeLine{00254\ \textcolor{keywordtype}{void}\ elasWrapper::set\_gamma(\textcolor{keywordtype}{float}\ param\_value)}
+\DoxyCodeLine{00255\ \{}
+\DoxyCodeLine{00256\ \ \ \ \ param.gamma\ =\ param\_value;}
+\DoxyCodeLine{00257\ \}}
+\DoxyCodeLine{00258\ \textcolor{keywordtype}{void}\ elasWrapper::set\_sigma(\textcolor{keywordtype}{float}\ param\_value)}
+\DoxyCodeLine{00259\ \{}
+\DoxyCodeLine{00260\ \ \ \ \ param.sigma\ =\ param\_value;}
+\DoxyCodeLine{00261\ \}}
+\DoxyCodeLine{00262\ \textcolor{keywordtype}{void}\ elasWrapper::set\_sradius(\textcolor{keywordtype}{float}\ param\_value)}
+\DoxyCodeLine{00263\ \{}
+\DoxyCodeLine{00264\ \ \ \ \ param.sradius\ =\ param\_value;}
+\DoxyCodeLine{00265\ \}}
+\DoxyCodeLine{00266\ \textcolor{keywordtype}{void}\ elasWrapper::set\_match\_texture(\textcolor{keywordtype}{int}\ param\_value)}
+\DoxyCodeLine{00267\ \{}
+\DoxyCodeLine{00268\ \ \ \ \ param.match\_texture\ =\ param\_value;}
+\DoxyCodeLine{00269\ \}}
+\DoxyCodeLine{00270\ \textcolor{keywordtype}{void}\ elasWrapper::set\_lr\_threshold(\textcolor{keywordtype}{int}\ param\_value)}
+\DoxyCodeLine{00271\ \{}
+\DoxyCodeLine{00272\ \ \ \ \ param.lr\_threshold\ =\ param\_value;}
+\DoxyCodeLine{00273\ \}}
+\DoxyCodeLine{00274\ \textcolor{keywordtype}{void}\ elasWrapper::set\_speckle\_sim\_threshold(\textcolor{keywordtype}{float}\ param\_value)}
+\DoxyCodeLine{00275\ \{}
+\DoxyCodeLine{00276\ \ \ \ \ param.speckle\_sim\_threshold\ =\ param\_value;}
+\DoxyCodeLine{00277\ \}}
+\DoxyCodeLine{00278\ \textcolor{keywordtype}{void}\ elasWrapper::set\_speckle\_size(\textcolor{keywordtype}{int}\ param\_value)}
+\DoxyCodeLine{00279\ \{}
+\DoxyCodeLine{00280\ \ \ \ \ param.speckle\_size\ =\ param\_value;}
+\DoxyCodeLine{00281\ \}}
+\DoxyCodeLine{00282\ \textcolor{keywordtype}{void}\ elasWrapper::set\_ipol\_gap\_width(\textcolor{keywordtype}{int}\ param\_value)}
+\DoxyCodeLine{00283\ \{}
+\DoxyCodeLine{00284\ \ \ \ \ param.ipol\_gap\_width\ =\ param\_value;}
+\DoxyCodeLine{00285\ \}}
+\DoxyCodeLine{00286\ \textcolor{keywordtype}{void}\ elasWrapper::set\_filter\_median(\textcolor{keywordtype}{bool}\ param\_value)}
+\DoxyCodeLine{00287\ \{}
+\DoxyCodeLine{00288\ \ \ \ \ param.filter\_median\ =\ param\_value;}
+\DoxyCodeLine{00289\ \}}
+\DoxyCodeLine{00290\ \textcolor{keywordtype}{void}\ elasWrapper::set\_filter\_adaptive\_mean(\textcolor{keywordtype}{bool}\ param\_value)}
+\DoxyCodeLine{00291\ \{}
+\DoxyCodeLine{00292\ \ \ \ \ param.filter\_adaptive\_mean\ =\ param\_value;}
+\DoxyCodeLine{00293\ \}}
+\DoxyCodeLine{00294\ \textcolor{keywordtype}{void}\ elasWrapper::set\_postprocess\_only\_left(\textcolor{keywordtype}{bool}\ param\_value)}
+\DoxyCodeLine{00295\ \{}
+\DoxyCodeLine{00296\ \ \ \ \ param.postprocess\_only\_left\ =\ param\_value;}
+\DoxyCodeLine{00297\ \}}
+\DoxyCodeLine{00298\ \textcolor{keywordtype}{void}\ elasWrapper::set\_subsampling(\textcolor{keywordtype}{bool}\ param\_value)}
+\DoxyCodeLine{00299\ \{}
+\DoxyCodeLine{00300\ \ \ \ \ param.subsampling\ =\ param\_value;}
+\DoxyCodeLine{00301\ \}}
+
+\end{DoxyCode}

@@ -1,0 +1,45 @@
+\doxysection{common.\+h}
+\label{modules_2DisparityModule_2sgbm__cuda_2common_8h_source}\index{/home/runner/work/stereo-\/vision/stereo-\/vision/gh-\/pages/modules/DisparityModule/sgbm\_cuda/common.h@{/home/runner/work/stereo-\/vision/stereo-\/vision/gh-\/pages/modules/DisparityModule/sgbm\_cuda/common.h}}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{preprocessor}{\#ifndef\ \_COMMON}}
+\DoxyCodeLine{00002\ \textcolor{preprocessor}{\#define\ \_COMMON}}
+\DoxyCodeLine{00003\ }
+\DoxyCodeLine{00004\ \textcolor{preprocessor}{\#include\ <cuda\_runtime.h>}}
+\DoxyCodeLine{00005\ \textcolor{preprocessor}{\#include\ <iostream>}}
+\DoxyCodeLine{00006\ \textcolor{preprocessor}{\#include\ <stdio.h>}}
+\DoxyCodeLine{00007\ \textcolor{preprocessor}{\#include\ <assert.h>}}
+\DoxyCodeLine{00008\ \textcolor{preprocessor}{\#include\ <opencv2/opencv.hpp>}}
+\DoxyCodeLine{00009\ \textcolor{preprocessor}{\#include\ <opencv2/highgui/highgui.hpp>}}
+\DoxyCodeLine{00010\ \textcolor{preprocessor}{\#include\ <opencv2/core/hal/interface.h>}}
+\DoxyCodeLine{00011\ \textcolor{preprocessor}{\#include\ <assert.h>}}
+\DoxyCodeLine{00012\ \textcolor{preprocessor}{\#include\ <algorithm>}}
+\DoxyCodeLine{00013\ }
+\DoxyCodeLine{00014\ \textcolor{preprocessor}{\#define\ WARP\_SIZE\ 32}}
+\DoxyCodeLine{00015\ }
+\DoxyCodeLine{00016\ \textcolor{preprocessor}{\#define\ MAX\_DISPARITY\ 96}}
+\DoxyCodeLine{00017\ \textcolor{preprocessor}{\#define\ INVALID\_DISP\_SCALED\ -\/16}}
+\DoxyCodeLine{00018\ \textcolor{preprocessor}{\#define\ DISP\_SCALE\ 16}}
+\DoxyCodeLine{00019\ \textcolor{preprocessor}{\#define\ DISP\_SHIFT\ 4}}
+\DoxyCodeLine{00020\ }
+\DoxyCodeLine{00021\ \textcolor{keyword}{using\ namespace\ }std;}
+\DoxyCodeLine{00022\ }
+\DoxyCodeLine{00023\ \textcolor{keyword}{typedef}\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{char}\ PixType;}
+\DoxyCodeLine{00024\ \textcolor{keyword}{typedef}\ \textcolor{keywordtype}{short}\ CostType;}
+\DoxyCodeLine{00025\ \textcolor{keyword}{typedef}\ \textcolor{keywordtype}{short}\ DispType;}
+\DoxyCodeLine{00026\ }
+\DoxyCodeLine{00027\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\_SGM\_PARAMS}
+\DoxyCodeLine{00028\ \{}
+\DoxyCodeLine{00029\ \ \ \ \ \textcolor{keywordtype}{int}\ P1;}
+\DoxyCodeLine{00030\ \ \ \ \ \textcolor{keywordtype}{int}\ P2;}
+\DoxyCodeLine{00031\ \ \ \ \ \textcolor{keywordtype}{int}\ preFilterCap;}
+\DoxyCodeLine{00032\ \ \ \ \ \textcolor{keywordtype}{int}\ BlockSize;}
+\DoxyCodeLine{00033\ \ \ \ \ \textcolor{keywordtype}{int}\ uniquenessRatio;}
+\DoxyCodeLine{00034\ \ \ \ \ \textcolor{keywordtype}{int}\ disp12MaxDiff;}
+\DoxyCodeLine{00035\ \ \ \ \ \textcolor{keywordtype}{int}\ numberOfDisparities;}
+\DoxyCodeLine{00036\ \}SGM\_PARAMS;}
+\DoxyCodeLine{00037\ }
+\DoxyCodeLine{00038\ }
+\DoxyCodeLine{00039\ \textcolor{preprocessor}{\#endif}}
+
+\end{DoxyCode}

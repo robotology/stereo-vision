@@ -1,0 +1,388 @@
+\doxysection{cvgui.\+cpp}
+\label{cvgui_8cpp_source}\index{/home/runner/work/stereo-\/vision/stereo-\/vision/gh-\/pages/modules/DisparityModule/cvgui.cpp@{/home/runner/work/stereo-\/vision/stereo-\/vision/gh-\/pages/modules/DisparityModule/cvgui.cpp}}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ }
+\DoxyCodeLine{00002\ \textcolor{preprocessor}{\#include\ "{}cvgui.h"{}}}
+\DoxyCodeLine{00003\ }
+\DoxyCodeLine{00004\ \textcolor{preprocessor}{\#define\ CVUI\_IMPLEMENTATION}}
+\DoxyCodeLine{00005\ \textcolor{preprocessor}{\#include\ "{}cvui.h"{}}}
+\DoxyCodeLine{00006\ }
+\DoxyCodeLine{00007\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{char}\ *\ WINDOW\_NAME\ =\ \textcolor{stringliteral}{"{}DisparityModule\ Parameters"{}};}
+\DoxyCodeLine{00008\ }
+\DoxyCodeLine{00009\ }
+\DoxyCodeLine{00010\ GUI::GUI()}
+\DoxyCodeLine{00011\ \{}
+\DoxyCodeLine{00012\ }
+\DoxyCodeLine{00013\ \}}
+\DoxyCodeLine{00014\ }
+\DoxyCodeLine{00015\ }
+\DoxyCodeLine{00016\ \textcolor{keywordtype}{bool}\ GUI::isUpdated()}
+\DoxyCodeLine{00017\ \{}
+\DoxyCodeLine{00018\ \ \ \ \ \textcolor{keywordflow}{return}\ this-\/>updated;}
+\DoxyCodeLine{00019\ \}}
+\DoxyCodeLine{00020\ }
+\DoxyCodeLine{00021\ }
+\DoxyCodeLine{00022\ \textcolor{keywordtype}{void}\ GUI::initializeGUI(\textcolor{keywordtype}{int}\ \&minDisparity,\ \textcolor{keywordtype}{int}\ \&numberOfDisparities,\ \textcolor{keywordtype}{int}\ \&SADWindowSize,}
+\DoxyCodeLine{00023\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ \&disp12MaxDiff,\ \textcolor{keywordtype}{int}\ \&preFilterCap,\ \textcolor{keywordtype}{int}\ \&uniquenessRatio,}
+\DoxyCodeLine{00024\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ \&speckleWindowSize,\ \textcolor{keywordtype}{int}\ \&speckleRange,\ \textcolor{keywordtype}{double}\ \&sigmaColorBLF,}
+\DoxyCodeLine{00025\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ \&sigmaSpaceBLF,\ \textcolor{keywordtype}{double}\ \&wls\_lambda,\ \textcolor{keywordtype}{double}\ \&wls\_sigma,}
+\DoxyCodeLine{00026\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ SM\_BLF\_FILTER\ \&BLFfiltering,\ SM\_WLS\_FILTER\ \&WLSfiltering,}
+\DoxyCodeLine{00027\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ SM\_MATCHING\_ALG\ \&stereo\_matching)}
+\DoxyCodeLine{00028\ \{}
+\DoxyCodeLine{00029\ \ \ \ \ this-\/>params.minDisparity\ =\ minDisparity;}
+\DoxyCodeLine{00030\ \ \ \ \ this-\/>params.numberOfDisparities\ =\ numberOfDisparities;}
+\DoxyCodeLine{00031\ \ \ \ \ this-\/>params.SADWindowSize\ =\ SADWindowSize;}
+\DoxyCodeLine{00032\ \ \ \ \ this-\/>params.disp12MaxDiff\ =\ disp12MaxDiff;}
+\DoxyCodeLine{00033\ \ \ \ \ this-\/>params.preFilterCap\ =\ preFilterCap;}
+\DoxyCodeLine{00034\ \ \ \ \ this-\/>params.uniquenessRatio\ =\ uniquenessRatio;}
+\DoxyCodeLine{00035\ \ \ \ \ this-\/>params.speckleWindowSize\ =\ speckleWindowSize;}
+\DoxyCodeLine{00036\ \ \ \ \ this-\/>params.speckleRange\ =\ speckleRange;}
+\DoxyCodeLine{00037\ \ \ \ \ this-\/>params.sigmaColorBLF\ =\ sigmaColorBLF;}
+\DoxyCodeLine{00038\ \ \ \ \ this-\/>params.sigmaSpaceBLF\ =\ sigmaSpaceBLF;}
+\DoxyCodeLine{00039\ \ \ \ \ this-\/>params.wls\_lambda\ =\ wls\_lambda;}
+\DoxyCodeLine{00040\ \ \ \ \ this-\/>params.wls\_sigma\ =\ wls\_sigma;}
+\DoxyCodeLine{00041\ \ \ \ \ this-\/>params.BLFfiltering\ =\ BLFfiltering;}
+\DoxyCodeLine{00042\ \ \ \ \ this-\/>params.WLSfiltering\ =\ WLSfiltering;}
+\DoxyCodeLine{00043\ \ \ \ \ this-\/>params.stereo\_matching\ =\ stereo\_matching;}
+\DoxyCodeLine{00044\ }
+\DoxyCodeLine{00045\ \ \ \ \ this-\/>refine\_th\ =\ 0;}
+\DoxyCodeLine{00046\ }
+\DoxyCodeLine{00047\ \ \ \ \ this-\/>convertEnumToID();}
+\DoxyCodeLine{00048\ \ \ \ \ this-\/>initializeGUI();}
+\DoxyCodeLine{00049\ \}}
+\DoxyCodeLine{00050\ }
+\DoxyCodeLine{00051\ }
+\DoxyCodeLine{00052\ \textcolor{keywordtype}{void}\ GUI::initializeGUI()}
+\DoxyCodeLine{00053\ \{}
+\DoxyCodeLine{00054\ \ \ \ \ \textcolor{comment}{//\ initializes\ the\ GUI\ internal\ states}}
+\DoxyCodeLine{00055\ }
+\DoxyCodeLine{00056\ \ \ \ \ this-\/>resetState();}
+\DoxyCodeLine{00057\ }
+\DoxyCodeLine{00058\ \ \ \ \ \textcolor{comment}{//\ creates\ the\ window\ on\ which\ to\ plot\ the\ GUI}}
+\DoxyCodeLine{00059\ }
+\DoxyCodeLine{00060\ \ \ \ \ \textcolor{keywordtype}{int}\ gui\_width\ =\ 450;\ \textcolor{comment}{//\ separate\ only\ for\ the\ sake\ of\ clarity\ in\ the\ initialization}}
+\DoxyCodeLine{00061\ }
+\DoxyCodeLine{00062\ \ \ \ \ frame\ =\ cv::Mat(cv::Size(gui\_width,\ cvuiw::estimateHeight(12,4,2)),\ CV\_8UC3);}
+\DoxyCodeLine{00063\ \ \ \ \ cvui::init(WINDOW\_NAME,\ 3);}
+\DoxyCodeLine{00064\ \}}
+\DoxyCodeLine{00065\ }
+\DoxyCodeLine{00066\ }
+\DoxyCodeLine{00067\ \textcolor{keywordtype}{void}\ GUI::killGUI()}
+\DoxyCodeLine{00068\ \{}
+\DoxyCodeLine{00069\ }
+\DoxyCodeLine{00070\ \}}
+\DoxyCodeLine{00071\ }
+\DoxyCodeLine{00072\ }
+\DoxyCodeLine{00073\ \textcolor{keywordtype}{void}\ GUI::updateGUI()}
+\DoxyCodeLine{00074\ \{}
+\DoxyCodeLine{00075\ \ \ \ \ \textcolor{comment}{//\ if\ the\ window\ has\ been\ closed\ by\ the\ user,\ }}
+\DoxyCodeLine{00076\ \ \ \ \ \textcolor{comment}{//\ terminate\ the\ execution\ of\ the\ GUI}}
+\DoxyCodeLine{00077\ }
+\DoxyCodeLine{00078\ \ \ \ \ \textcolor{keywordflow}{if}(cv::getWindowProperty(WINDOW\_NAME,\ 0)\ <\ 0)}
+\DoxyCodeLine{00079\ \ \ \ \ \{}
+\DoxyCodeLine{00080\ \ \ \ \ \ \ \ \ this-\/>done\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00081\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{00082\ \ \ \ \ \}}
+\DoxyCodeLine{00083\ }
+\DoxyCodeLine{00084\ \ \ \ \ \textcolor{comment}{//\ set\ the\ background\ color\ for\ the\ GUI\ frame}}
+\DoxyCodeLine{00085\ }
+\DoxyCodeLine{00086\ \ \ \ \ frame\ =\ cv::Scalar(20,\ 22,\ 23);}
+\DoxyCodeLine{00087\ }
+\DoxyCodeLine{00088\ \ \ \ \ \textcolor{comment}{//\ reset\ the\ local\ state\ of\ the\ GUI}}
+\DoxyCodeLine{00089\ }
+\DoxyCodeLine{00090\ \ \ \ \ cvuiw::reset();}
+\DoxyCodeLine{00091\ }
+\DoxyCodeLine{00092\ \ \ \ \ this-\/>updated\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00093\ }
+\DoxyCodeLine{00094\ \ \ \ \ \textcolor{comment}{//\ GUI\ definition}}
+\DoxyCodeLine{00095\ }
+\DoxyCodeLine{00096\ \ \ \ \ \textcolor{comment}{//\ 1.\ Stereo\ Matching\ and\ filtering\ parameters}}
+\DoxyCodeLine{00097\ }
+\DoxyCodeLine{00098\ \ \ \ \ this-\/>updated\ |=\ cvuiw::trackbar<int>(\textcolor{stringliteral}{"{}refineTh"{}},\ frame,\ \&(this-\/>refine\_th),\ 0,\ 50,\ 1,\ \textcolor{stringliteral}{"{}\%1.Lf"{}},\ cvui::TRACKBAR\_HIDE\_LABELS);}
+\DoxyCodeLine{00099\ \ \ \ \ this-\/>updated\ |=\ cvuiw::trackbar<int>(\textcolor{stringliteral}{"{}minDisparity"{}},\ frame,\ \&(this-\/>params.minDisparity),\ 0,\ 20,\ 1,\ \textcolor{stringliteral}{"{}\%1.Lf"{}},\ cvui::TRACKBAR\_HIDE\_LABELS);}
+\DoxyCodeLine{00100\ \ \ \ \ this-\/>updated\ |=\ cvuiw::trackbar<int>(\textcolor{stringliteral}{"{}SADWindowSize"{}},\ frame,\ \&(this-\/>params.SADWindowSize),\ 3,\ 31,\ 1,\ \textcolor{stringliteral}{"{}\%1.Lf"{}},\ cvui::TRACKBAR\_HIDE\_LABELS);}
+\DoxyCodeLine{00101\ \ \ \ \ this-\/>updated\ |=\ cvuiw::trackbar<int>(\textcolor{stringliteral}{"{}disp12MaxDiff"{}},\ frame,\ \&(this-\/>params.disp12MaxDiff),\ 0,\ 30,\ 1,\ \textcolor{stringliteral}{"{}\%1.Lf"{}},\ cvui::TRACKBAR\_HIDE\_LABELS);}
+\DoxyCodeLine{00102\ \ \ \ \ this-\/>updated\ |=\ cvuiw::trackbar<int>(\textcolor{stringliteral}{"{}preFilterCap"{}},\ frame,\ \&(this-\/>params.preFilterCap),\ 0,\ 100,\ 1,\ \textcolor{stringliteral}{"{}\%1.Lf"{}},\ cvui::TRACKBAR\_HIDE\_LABELS);}
+\DoxyCodeLine{00103\ \ \ \ \ this-\/>updated\ |=\ cvuiw::trackbar<int>(\textcolor{stringliteral}{"{}uniquenessRatio"{}},\ frame,\ \&(this-\/>params.uniquenessRatio),\ 5,\ 20,\ 1,\ \textcolor{stringliteral}{"{}\%1.Lf"{}},\ cvui::TRACKBAR\_HIDE\_LABELS);}
+\DoxyCodeLine{00104\ \ \ \ \ this-\/>updated\ |=\ cvuiw::trackbar<int>(\textcolor{stringliteral}{"{}speckleWindowSize"{}},\ frame,\ \&(this-\/>params.speckleWindowSize),\ 0,\ 200,\ 1,\ \textcolor{stringliteral}{"{}\%1.Lf"{}},\ cvui::TRACKBAR\_HIDE\_LABELS);}
+\DoxyCodeLine{00105\ \ \ \ \ this-\/>updated\ |=\ cvuiw::trackbar<int>(\textcolor{stringliteral}{"{}speckleRange"{}},\ frame,\ \&(this-\/>params.speckleRange),\ 1,\ 16,\ 1,\ \textcolor{stringliteral}{"{}\%1.Lf"{}},\ cvui::TRACKBAR\_HIDE\_LABELS);}
+\DoxyCodeLine{00106\ \ \ \ \ this-\/>updated\ |=\ cvuiw::trackbar<double>(\textcolor{stringliteral}{"{}sigmaColorBLF"{}},\ frame,\ \&(this-\/>params.sigmaColorBLF),\ 1.0,\ 30.0,\ 1,\ \textcolor{stringliteral}{"{}\%.1Lf"{}},\ cvui::TRACKBAR\_HIDE\_LABELS);}
+\DoxyCodeLine{00107\ \ \ \ \ this-\/>updated\ |=\ cvuiw::trackbar<double>(\textcolor{stringliteral}{"{}sigmaSpaceBLF"{}},\ frame,\ \&(this-\/>params.sigmaSpaceBLF),\ 1.0,\ 30.0,\ 1,\ \textcolor{stringliteral}{"{}\%.1Lf"{}},\ cvui::TRACKBAR\_HIDE\_LABELS);}
+\DoxyCodeLine{00108\ \ \ \ \ this-\/>updated\ |=\ cvuiw::trackbar<double>(\textcolor{stringliteral}{"{}WLS\ lambda"{}},\ frame,\ \&(this-\/>params.wls\_lambda),\ 500.0,\ 30000.0,\ 1,\ \textcolor{stringliteral}{"{}\%1.Lf"{}},\ cvui::TRACKBAR\_HIDE\_LABELS\ |\ cvui::TRACKBAR\_DISCRETE,\ 500.0);}
+\DoxyCodeLine{00109\ \ \ \ \ this-\/>updated\ |=\ cvuiw::trackbar<double>(\textcolor{stringliteral}{"{}WLS\ sigma"{}},\ frame,\ \&(this-\/>params.wls\_sigma),\ 0.1,\ 10.0,\ 1,\ \textcolor{stringliteral}{"{}\%.1Lf"{}},\ cvui::TRACKBAR\_HIDE\_LABELS);}
+\DoxyCodeLine{00110\ }
+\DoxyCodeLine{00111\ \ \ \ \ \textcolor{comment}{//\ 2.\ Multiple\ choice\ controls}}
+\DoxyCodeLine{00112\ }
+\DoxyCodeLine{00113\ \ \ \ \ this-\/>updated\ |=\ cvuiw::radioButtons(frame,\ \textcolor{stringliteral}{"{}Num.\ of\ Disparities:"{}},\ \{\textcolor{stringliteral}{"{}32"{}},\ \textcolor{stringliteral}{"{}64"{}},\ \textcolor{stringliteral}{"{}96"{}},\ \textcolor{stringliteral}{"{}128"{}}\},\ \{20,\ 65,\ 110,\ 155\},\ this-\/>num\_disparities\_id);}
+\DoxyCodeLine{00114\ \textcolor{preprocessor}{\#ifdef\ USE\_DISPARITY\_CUDA}}
+\DoxyCodeLine{00115\ \ \ \ \ this-\/>updated\ |=\ cvuiw::radioButtons(frame,\ \textcolor{stringliteral}{"{}Stereo\ Matching\ Alg.:"{}},\ \{\textcolor{stringliteral}{"{}SGBM"{}},\ \textcolor{stringliteral}{"{}SGBM\_CUDA"{}},\ \textcolor{stringliteral}{"{}LibElas"{}}\},\ \{20,\ 90,\ 190\},\ this-\/>stereo\_matching\_id);}
+\DoxyCodeLine{00116\ \ \ \ \ this-\/>updated\ |=\ cvuiw::radioButtons(frame,\ \textcolor{stringliteral}{"{}Bilateral\ Filtering:"{}},\ \{\textcolor{stringliteral}{"{}No\ BLF"{}},\ \textcolor{stringliteral}{"{}Original\ BLF"{}},\ \textcolor{stringliteral}{"{}CUDA\ BLF"{}}\},\ \{20,\ 90,\ 190\},\ this-\/>BLFfiltering\_id);}
+\DoxyCodeLine{00117\ \textcolor{preprocessor}{\#else}}
+\DoxyCodeLine{00118\ \ \ \ \ this-\/>updated\ |=\ cvuiw::radioButtons(frame,\ \textcolor{stringliteral}{"{}Stereo\ Matching\ Alg.:"{}},\ \{\textcolor{stringliteral}{"{}SGBM"{}},\ \textcolor{stringliteral}{"{}LibElas"{}}\},\ \{20,\ 90\},\ this-\/>stereo\_matching\_id);}
+\DoxyCodeLine{00119\ \ \ \ \ this-\/>updated\ |=\ cvuiw::radioButtons(frame,\ \textcolor{stringliteral}{"{}Bilateral\ Filtering:"{}},\ \{\textcolor{stringliteral}{"{}No\ BLF"{}},\ \textcolor{stringliteral}{"{}Original\ BLF"{}}\},\ \{20,\ 90\},\ this-\/>BLFfiltering\_id);}
+\DoxyCodeLine{00120\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00121\ \ \ \ \ this-\/>updated\ |=\ cvuiw::radioButtons(frame,\ \textcolor{stringliteral}{"{}Weigthed\ LS\ Filtering:"{}},\ \{\textcolor{stringliteral}{"{}No\ WLS"{}},\ \textcolor{stringliteral}{"{}WLS"{}},\ \textcolor{stringliteral}{"{}WLS\ w/\ lr\ cons."{}}\},\ \{20,\ 100,\ 155\},\ this-\/>WLSfiltering\_id);}
+\DoxyCodeLine{00122\ }
+\DoxyCodeLine{00123\ \ \ \ \ \textcolor{comment}{//\ 3.\ Button\ to\ trigger\ the\ recalibration\ of\ the\ system}}
+\DoxyCodeLine{00124\ }
+\DoxyCodeLine{00125\ \ \ \ \ this-\/>recalibrate\ =\ cvuiw::button(frame,\ \textcolor{stringliteral}{"{}\&Recalibrate"{}},\ 10,\ 0);}
+\DoxyCodeLine{00126\ \ \ \ \ this-\/>updated\ |=\ this-\/>recalibrate;}
+\DoxyCodeLine{00127\ }
+\DoxyCodeLine{00128\ \ \ \ \ \textcolor{comment}{//\ 4.\ Button\ to\ save\ the\ calibration\ parameters\ to\ the\ local\ file}}
+\DoxyCodeLine{00129\ }
+\DoxyCodeLine{00130\ \ \ \ \ this-\/>save\_calibration\ =\ cvuiw::button(frame,\ \textcolor{stringliteral}{"{}\&Save\ Calibration"{}},\ 130,\ 0);}
+\DoxyCodeLine{00131\ \ \ \ \ this-\/>updated\ |=\ this-\/>save\_calibration;}
+\DoxyCodeLine{00132\ }
+\DoxyCodeLine{00133\ \ \ \ \ \textcolor{comment}{//\ 5.\ Button\ to\ close\ the\ GUI}}
+\DoxyCodeLine{00134\ }
+\DoxyCodeLine{00135\ \ \ \ \ \textcolor{keywordflow}{if}(cvuiw::button(frame,\ \textcolor{stringliteral}{"{}\&Quit"{}},\ 282,\ 0))}
+\DoxyCodeLine{00136\ \ \ \ \ \{}
+\DoxyCodeLine{00137\ \ \ \ \ \ \ \ \ this-\/>done\ =\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00138\ \ \ \ \ \ \ \ \ cv::destroyWindow(WINDOW\_NAME);}
+\DoxyCodeLine{00139\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{00140\ \ \ \ \ \}}
+\DoxyCodeLine{00141\ }
+\DoxyCodeLine{00142\ \ \ \ \ \textcolor{comment}{//\ 6.\ Button\ to\ set\ the\ default\ parameters}}
+\DoxyCodeLine{00143\ }
+\DoxyCodeLine{00144\ \ \ \ \ this-\/>load\_parameters\ =\ cvuiw::button(frame,\ \textcolor{stringliteral}{"{}\&Default\ Param."{}},\ 10,\ 1);}
+\DoxyCodeLine{00145\ \ \ \ \ this-\/>updated\ |=\ this-\/>load\_parameters;}
+\DoxyCodeLine{00146\ }
+\DoxyCodeLine{00147\ \ \ \ \ \textcolor{comment}{//\ 7.\ Save\ the\ matching/filtering\ parameters\ to\ a\ local\ configuration\ file}}
+\DoxyCodeLine{00148\ }
+\DoxyCodeLine{00149\ \ \ \ \ this-\/>save\_parameters\ =\ cvuiw::button(frame,\ \textcolor{stringliteral}{"{}Save\ \&Parameters"{}},\ 155,\ 1);}
+\DoxyCodeLine{00150\ \ \ \ \ this-\/>updated\ |=\ this-\/>save\_parameters;}
+\DoxyCodeLine{00151\ }
+\DoxyCodeLine{00152\ \ \ \ \ \textcolor{comment}{//\ 8.\ Acquire\ the\ selected\ radiobuttons\ indexes..}}
+\DoxyCodeLine{00153\ }
+\DoxyCodeLine{00154\ \ \ \ \ this-\/>num\_disparities\_id\ =\ cvuiw::getRadioIndex(0);}
+\DoxyCodeLine{00155\ \ \ \ \ this-\/>stereo\_matching\_id\ =\ cvuiw::getRadioIndex(1);}
+\DoxyCodeLine{00156\ \ \ \ \ this-\/>BLFfiltering\_id\ =\ cvuiw::getRadioIndex(2);}
+\DoxyCodeLine{00157\ \ \ \ \ this-\/>WLSfiltering\_id\ =\ cvuiw::getRadioIndex(3);}
+\DoxyCodeLine{00158\ }
+\DoxyCodeLine{00159\ \ \ \ \ \textcolor{comment}{//\ 9.\ ..then\ convert\ it\ to\ the\ corresponding\ ENUM\ elements}}
+\DoxyCodeLine{00160\ }
+\DoxyCodeLine{00161\ \ \ \ \ this-\/>convertIDToEnum();}
+\DoxyCodeLine{00162\ }
+\DoxyCodeLine{00163\ \ \ \ \ \textcolor{comment}{//\ Since\ cvui::init()\ received\ a\ param\ regarding\ waitKey,}}
+\DoxyCodeLine{00164\ \ \ \ \ \textcolor{comment}{//\ there\ is\ no\ need\ to\ call\ cv::waitKey()\ anymore.\ cvui::update()}}
+\DoxyCodeLine{00165\ \ \ \ \ \textcolor{comment}{//\ will\ do\ it\ automatically.}}
+\DoxyCodeLine{00166\ }
+\DoxyCodeLine{00167\ \ \ \ \ cvui::update();}
+\DoxyCodeLine{00168\ }
+\DoxyCodeLine{00169\ \ \ \ \ cv::imshow(WINDOW\_NAME,\ frame);}
+\DoxyCodeLine{00170\ }
+\DoxyCodeLine{00171\ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{00172\ \}}
+\DoxyCodeLine{00173\ }
+\DoxyCodeLine{00174\ }
+\DoxyCodeLine{00175\ \textcolor{keywordtype}{void}\ GUI::convertIDToEnum()}
+\DoxyCodeLine{00176\ \{}
+\DoxyCodeLine{00177\ \textcolor{preprocessor}{\#ifdef\ USE\_DISPARITY\_CUDA}}
+\DoxyCodeLine{00178\ \ \ \ \ \textcolor{keywordflow}{switch}(this-\/>stereo\_matching\_id)}
+\DoxyCodeLine{00179\ \ \ \ \ \{}
+\DoxyCodeLine{00180\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ 0:}
+\DoxyCodeLine{00181\ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>params.stereo\_matching\ =\ SM\_MATCHING\_ALG::SGBM\_OPENCV;}
+\DoxyCodeLine{00182\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{00183\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ 1:}
+\DoxyCodeLine{00184\ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>params.stereo\_matching\ =\ SM\_MATCHING\_ALG::SGBM\_CUDA;}
+\DoxyCodeLine{00185\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{00186\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ 2:}
+\DoxyCodeLine{00187\ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>params.stereo\_matching\ =\ SM\_MATCHING\_ALG::LIBELAS;}
+\DoxyCodeLine{00188\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{00189\ \ \ \ \ \}}
+\DoxyCodeLine{00190\ \textcolor{preprocessor}{\#else}}
+\DoxyCodeLine{00191\ \ \ \ \ this-\/>params.stereo\_matching\ =\ this-\/>stereo\_matching\_id\ ==\ 0\ ?\ SM\_MATCHING\_ALG::SGBM\_OPENCV\ :\ SM\_MATCHING\_ALG::LIBELAS;}
+\DoxyCodeLine{00192\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00193\ }
+\DoxyCodeLine{00194\ \ \ \ \ \textcolor{keywordflow}{switch}(this-\/>BLFfiltering\_id)}
+\DoxyCodeLine{00195\ \ \ \ \ \{}
+\DoxyCodeLine{00196\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ 0:}
+\DoxyCodeLine{00197\ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>params.BLFfiltering\ =\ SM\_BLF\_FILTER::BLF\_DISABLED;}
+\DoxyCodeLine{00198\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{00199\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ 1:}
+\DoxyCodeLine{00200\ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>params.BLFfiltering\ =\ SM\_BLF\_FILTER::BLF\_ORIGINAL;}
+\DoxyCodeLine{00201\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{00202\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ 2:}
+\DoxyCodeLine{00203\ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>params.BLFfiltering\ =\ SM\_BLF\_FILTER::BLF\_CUDA;}
+\DoxyCodeLine{00204\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{00205\ \ \ \ \ \}}
+\DoxyCodeLine{00206\ }
+\DoxyCodeLine{00207\ \ \ \ \ \textcolor{keywordflow}{switch}(this-\/>WLSfiltering\_id)}
+\DoxyCodeLine{00208\ \ \ \ \ \{}
+\DoxyCodeLine{00209\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ 0:}
+\DoxyCodeLine{00210\ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>params.WLSfiltering\ =\ SM\_WLS\_FILTER::WLS\_DISABLED;}
+\DoxyCodeLine{00211\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{00212\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ 1:}
+\DoxyCodeLine{00213\ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>params.WLSfiltering\ =\ SM\_WLS\_FILTER::WLS\_ENABLED;}
+\DoxyCodeLine{00214\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{00215\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ 2:}
+\DoxyCodeLine{00216\ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>params.WLSfiltering\ =\ SM\_WLS\_FILTER::WLS\_LRCHECK;}
+\DoxyCodeLine{00217\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{00218\ \ \ \ \ \}}
+\DoxyCodeLine{00219\ }
+\DoxyCodeLine{00220\ \ \ \ \ this-\/>params.numberOfDisparities\ =\ 32\ *\ (this-\/>num\_disparities\_id+1);}
+\DoxyCodeLine{00221\ \}}
+\DoxyCodeLine{00222\ }
+\DoxyCodeLine{00223\ }
+\DoxyCodeLine{00224\ \textcolor{keywordtype}{void}\ GUI::convertEnumToID()}
+\DoxyCodeLine{00225\ \{}
+\DoxyCodeLine{00226\ \textcolor{preprocessor}{\#ifdef\ USE\_DISPARITY\_CUDA}}
+\DoxyCodeLine{00227\ \ \ \ \ \textcolor{keywordflow}{switch}(this-\/>params.stereo\_matching)}
+\DoxyCodeLine{00228\ \ \ \ \ \{}
+\DoxyCodeLine{00229\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ SM\_MATCHING\_ALG::SGBM\_OPENCV:}
+\DoxyCodeLine{00230\ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>stereo\_matching\_id\ =\ 0;}
+\DoxyCodeLine{00231\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{00232\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ SM\_MATCHING\_ALG::SGBM\_CUDA:}
+\DoxyCodeLine{00233\ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>stereo\_matching\_id\ =\ 1;}
+\DoxyCodeLine{00234\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{00235\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ SM\_MATCHING\_ALG::LIBELAS:}
+\DoxyCodeLine{00236\ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>stereo\_matching\_id\ =\ 2;}
+\DoxyCodeLine{00237\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{00238\ }
+\DoxyCodeLine{00239\ \ \ \ \ \}}
+\DoxyCodeLine{00240\ \textcolor{preprocessor}{\#else}}
+\DoxyCodeLine{00241\ \ \ \ \ this-\/>stereo\_matching\_id\ =\ this-\/>params.stereo\_matching\ ==\ SM\_MATCHING\_ALG::LIBELAS\ ?\ 1\ :\ 0;}
+\DoxyCodeLine{00242\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00243\ }
+\DoxyCodeLine{00244\ \ \ \ \ \textcolor{keywordflow}{switch}(this-\/>params.BLFfiltering)}
+\DoxyCodeLine{00245\ \ \ \ \ \{}
+\DoxyCodeLine{00246\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ SM\_BLF\_FILTER::BLF\_DISABLED:}
+\DoxyCodeLine{00247\ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>BLFfiltering\_id\ =\ 0;}
+\DoxyCodeLine{00248\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{00249\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ SM\_BLF\_FILTER::BLF\_ORIGINAL:}
+\DoxyCodeLine{00250\ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>BLFfiltering\_id\ =\ 1;}
+\DoxyCodeLine{00251\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{00252\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ SM\_BLF\_FILTER::BLF\_CUDA:}
+\DoxyCodeLine{00253\ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>BLFfiltering\_id\ =\ 2;}
+\DoxyCodeLine{00254\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{00255\ }
+\DoxyCodeLine{00256\ \ \ \ \ \}}
+\DoxyCodeLine{00257\ }
+\DoxyCodeLine{00258\ \ \ \ \ \textcolor{keywordflow}{switch}(this-\/>params.WLSfiltering)}
+\DoxyCodeLine{00259\ \ \ \ \ \{}
+\DoxyCodeLine{00260\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ SM\_WLS\_FILTER::WLS\_DISABLED:}
+\DoxyCodeLine{00261\ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>WLSfiltering\_id\ =\ 0;}
+\DoxyCodeLine{00262\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{00263\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ SM\_WLS\_FILTER::WLS\_ENABLED:}
+\DoxyCodeLine{00264\ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>WLSfiltering\_id\ =\ 1;}
+\DoxyCodeLine{00265\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{00266\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ SM\_WLS\_FILTER::WLS\_LRCHECK:}
+\DoxyCodeLine{00267\ \ \ \ \ \ \ \ \ \ \ \ \ this-\/>WLSfiltering\_id\ =\ 2;}
+\DoxyCodeLine{00268\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{00269\ }
+\DoxyCodeLine{00270\ \ \ \ \ \}}
+\DoxyCodeLine{00271\ }
+\DoxyCodeLine{00272\ \ \ \ \ this-\/>num\_disparities\_id\ =\ (this-\/>params.numberOfDisparities/32)-\/1;}
+\DoxyCodeLine{00273\ \}}
+\DoxyCodeLine{00274\ }
+\DoxyCodeLine{00275\ }
+\DoxyCodeLine{00276\ \textcolor{keywordtype}{void}\ GUI::getParameters(\textcolor{keywordtype}{int}\&\ minDisparity,\ \textcolor{keywordtype}{int}\&\ numberOfDisparities,\ \textcolor{keywordtype}{int}\&\ SADWindowSize,}
+\DoxyCodeLine{00277\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\&\ disp12MaxDiff,\ \textcolor{keywordtype}{int}\&\ preFilterCap,\ \textcolor{keywordtype}{int}\&\ uniquenessRatio,}
+\DoxyCodeLine{00278\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\&\ speckleWindowSize,\ \textcolor{keywordtype}{int}\&\ speckleRange,\ \textcolor{keywordtype}{double}\&\ sigmaColorBLF,}
+\DoxyCodeLine{00279\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\&\ sigmaSpaceBLF,\ \textcolor{keywordtype}{double}\&\ wls\_lambda,\ \textcolor{keywordtype}{double}\&\ wls\_sigma,}
+\DoxyCodeLine{00280\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ SM\_BLF\_FILTER\&\ BLFfiltering,\ SM\_WLS\_FILTER\&\ WLSfiltering,}
+\DoxyCodeLine{00281\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ SM\_MATCHING\_ALG\&\ stereo\_matching)}
+\DoxyCodeLine{00282\ \{}
+\DoxyCodeLine{00283\ \ \ \ \ minDisparity\ =\ this-\/>params.minDisparity;}
+\DoxyCodeLine{00284\ \ \ \ \ numberOfDisparities\ =\ this-\/>params.numberOfDisparities;}
+\DoxyCodeLine{00285\ \ \ \ \ SADWindowSize\ =\ this-\/>params.SADWindowSize;}
+\DoxyCodeLine{00286\ \ \ \ \ disp12MaxDiff\ =\ this-\/>params.disp12MaxDiff;}
+\DoxyCodeLine{00287\ \ \ \ \ preFilterCap\ =\ this-\/>params.preFilterCap;}
+\DoxyCodeLine{00288\ \ \ \ \ uniquenessRatio\ =\ this-\/>params.uniquenessRatio;}
+\DoxyCodeLine{00289\ \ \ \ \ speckleWindowSize\ =\ this-\/>params.speckleWindowSize;}
+\DoxyCodeLine{00290\ \ \ \ \ speckleRange\ =\ this-\/>params.speckleRange;}
+\DoxyCodeLine{00291\ \ \ \ \ sigmaColorBLF\ =\ this-\/>params.sigmaColorBLF;}
+\DoxyCodeLine{00292\ \ \ \ \ sigmaSpaceBLF\ =\ this-\/>params.sigmaSpaceBLF;}
+\DoxyCodeLine{00293\ \ \ \ \ wls\_lambda\ =\ this-\/>params.wls\_lambda;}
+\DoxyCodeLine{00294\ \ \ \ \ wls\_sigma\ =\ this-\/>params.wls\_sigma;}
+\DoxyCodeLine{00295\ \ \ \ \ BLFfiltering\ =\ this-\/>params.BLFfiltering;}
+\DoxyCodeLine{00296\ \ \ \ \ WLSfiltering\ =\ this-\/>params.WLSfiltering;}
+\DoxyCodeLine{00297\ \ \ \ \ stereo\_matching\ =\ this-\/>params.stereo\_matching;}
+\DoxyCodeLine{00298\ \}}
+\DoxyCodeLine{00299\ }
+\DoxyCodeLine{00300\ }
+\DoxyCodeLine{00301\ \textcolor{keywordtype}{void}\ GUI::setParameters(\textcolor{keywordtype}{int}\&\ minDisparity,\ \textcolor{keywordtype}{int}\&\ numberOfDisparities,\ \textcolor{keywordtype}{int}\&\ SADWindowSize,}
+\DoxyCodeLine{00302\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\&\ disp12MaxDiff,\ \textcolor{keywordtype}{int}\&\ preFilterCap,\ \textcolor{keywordtype}{int}\&\ uniquenessRatio,}
+\DoxyCodeLine{00303\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\&\ speckleWindowSize,\ \textcolor{keywordtype}{int}\&\ speckleRange,\ \textcolor{keywordtype}{double}\&\ sigmaColorBLF,}
+\DoxyCodeLine{00304\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\&\ sigmaSpaceBLF,\ \textcolor{keywordtype}{double}\&\ wls\_lambda,\ \textcolor{keywordtype}{double}\&\ wls\_sigma,}
+\DoxyCodeLine{00305\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ SM\_BLF\_FILTER\&\ BLFfiltering,\ SM\_WLS\_FILTER\&\ WLSfiltering,}
+\DoxyCodeLine{00306\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ SM\_MATCHING\_ALG\&\ stereo\_matching)}
+\DoxyCodeLine{00307\ \{}
+\DoxyCodeLine{00308\ \ \ \ \ this-\/>params.minDisparity\ =\ minDisparity;}
+\DoxyCodeLine{00309\ \ \ \ \ this-\/>params.numberOfDisparities\ =\ numberOfDisparities;}
+\DoxyCodeLine{00310\ \ \ \ \ this-\/>params.SADWindowSize\ =\ SADWindowSize;}
+\DoxyCodeLine{00311\ \ \ \ \ this-\/>params.disp12MaxDiff\ =\ disp12MaxDiff;}
+\DoxyCodeLine{00312\ \ \ \ \ this-\/>params.preFilterCap\ =\ preFilterCap;}
+\DoxyCodeLine{00313\ \ \ \ \ this-\/>params.uniquenessRatio\ =\ uniquenessRatio;}
+\DoxyCodeLine{00314\ \ \ \ \ this-\/>params.speckleWindowSize\ =\ speckleWindowSize;}
+\DoxyCodeLine{00315\ \ \ \ \ this-\/>params.speckleRange\ =\ speckleRange;}
+\DoxyCodeLine{00316\ \ \ \ \ this-\/>params.sigmaColorBLF\ =\ sigmaColorBLF;}
+\DoxyCodeLine{00317\ \ \ \ \ this-\/>params.sigmaSpaceBLF\ =\ sigmaSpaceBLF;}
+\DoxyCodeLine{00318\ \ \ \ \ this-\/>params.wls\_lambda\ =\ wls\_lambda;}
+\DoxyCodeLine{00319\ \ \ \ \ this-\/>params.wls\_sigma\ =\ wls\_sigma;}
+\DoxyCodeLine{00320\ \ \ \ \ this-\/>params.BLFfiltering\ =\ BLFfiltering;}
+\DoxyCodeLine{00321\ \ \ \ \ this-\/>params.WLSfiltering\ =\ WLSfiltering;}
+\DoxyCodeLine{00322\ \ \ \ \ this-\/>params.stereo\_matching\ =\ stereo\_matching;}
+\DoxyCodeLine{00323\ \}}
+\DoxyCodeLine{00324\ }
+\DoxyCodeLine{00325\ }
+\DoxyCodeLine{00326\ \textcolor{keywordtype}{bool}\ GUI::isDone()}
+\DoxyCodeLine{00327\ \{}
+\DoxyCodeLine{00328\ \ \ \ \ \textcolor{keywordflow}{return}\ this-\/>done;}
+\DoxyCodeLine{00329\ \}}
+\DoxyCodeLine{00330\ }
+\DoxyCodeLine{00331\ }
+\DoxyCodeLine{00332\ GUI::\string~GUI()}
+\DoxyCodeLine{00333\ \{}
+\DoxyCodeLine{00334\ \ \ \ \ this-\/>killGUI();}
+\DoxyCodeLine{00335\ \}}
+\DoxyCodeLine{00336\ }
+\DoxyCodeLine{00337\ }
+\DoxyCodeLine{00338\ \textcolor{keywordtype}{bool}\ GUI::toRecalibrate()}
+\DoxyCodeLine{00339\ \{}
+\DoxyCodeLine{00340\ \ \ \ \ \textcolor{keywordflow}{return}\ this-\/>recalibrate;}
+\DoxyCodeLine{00341\ \}}
+\DoxyCodeLine{00342\ }
+\DoxyCodeLine{00343\ }
+\DoxyCodeLine{00344\ \textcolor{keywordtype}{bool}\ GUI::toSaveCalibration()}
+\DoxyCodeLine{00345\ \{}
+\DoxyCodeLine{00346\ \ \ \ \ \textcolor{keywordflow}{return}\ this-\/>save\_calibration;}
+\DoxyCodeLine{00347\ \}}
+\DoxyCodeLine{00348\ }
+\DoxyCodeLine{00349\ }
+\DoxyCodeLine{00350\ \textcolor{keywordtype}{bool}\ GUI::toLoadParameters()}
+\DoxyCodeLine{00351\ \{}
+\DoxyCodeLine{00352\ \ \ \ \ \textcolor{keywordflow}{return}\ this-\/>load\_parameters;}
+\DoxyCodeLine{00353\ \}}
+\DoxyCodeLine{00354\ }
+\DoxyCodeLine{00355\ }
+\DoxyCodeLine{00356\ \textcolor{keywordtype}{bool}\ GUI::toSaveParameters()}
+\DoxyCodeLine{00357\ \{}
+\DoxyCodeLine{00358\ \ \ \ \ \textcolor{keywordflow}{return}\ this-\/>save\_parameters;}
+\DoxyCodeLine{00359\ \}}
+\DoxyCodeLine{00360\ }
+\DoxyCodeLine{00361\ }
+\DoxyCodeLine{00362\ \textcolor{keywordtype}{void}\ GUI::resetState()}
+\DoxyCodeLine{00363\ \{}
+\DoxyCodeLine{00364\ \ \ \ \ this-\/>done\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00365\ \ \ \ \ this-\/>updated\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00366\ \ \ \ \ this-\/>recalibrate\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00367\ \ \ \ \ this-\/>save\_calibration\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00368\ \ \ \ \ this-\/>load\_parameters\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00369\ \ \ \ \ this-\/>save\_parameters\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00370\ \}}
+\DoxyCodeLine{00371\ }
+\DoxyCodeLine{00372\ }
+\DoxyCodeLine{00373\ \textcolor{keywordtype}{int}\ GUI::getRefineTh()}
+\DoxyCodeLine{00374\ \{}
+\DoxyCodeLine{00375\ \ \ \ \ \textcolor{keywordflow}{return}\ refine\_th;}
+\DoxyCodeLine{00376\ \}}
+\DoxyCodeLine{00377\ }
+\DoxyCodeLine{00378\ }
+\DoxyCodeLine{00379\ \textcolor{keywordtype}{bool}\ GUI::toRefine()}
+\DoxyCodeLine{00380\ \{}
+\DoxyCodeLine{00381\ \ \ \ \ \textcolor{keywordflow}{return}\ refine\_th\ >\ 0;}
+\DoxyCodeLine{00382\ \}}
+
+\end{DoxyCode}

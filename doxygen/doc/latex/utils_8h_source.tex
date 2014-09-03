@@ -1,0 +1,83 @@
+\doxysection{utils.\+h}
+\label{utils_8h_source}\index{/home/runner/work/stereo-\/vision/stereo-\/vision/gh-\/pages/lib/include/iCub/stereoVision/utils.h@{/home/runner/work/stereo-\/vision/stereo-\/vision/gh-\/pages/lib/include/iCub/stereoVision/utils.h}}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{/*}}
+\DoxyCodeLine{00002\ \textcolor{comment}{\ *\ Copyright\ (C)\ 2011\ Department\ of\ Robotics\ Brain\ and\ Cognitive\ Sciences\ -\/\ Istituto\ Italiano\ di\ Tecnologia}}
+\DoxyCodeLine{00003\ \textcolor{comment}{\ *\ Authors:\ Vadim\ Tikhanoff}}
+\DoxyCodeLine{00004\ \textcolor{comment}{\ *\ email:\ \ \ vadim.tikhanoff@iit.it}}
+\DoxyCodeLine{00005\ \textcolor{comment}{\ *\ website:\ www.robotcub.org}}
+\DoxyCodeLine{00006\ \textcolor{comment}{\ *\ Permission\ is\ granted\ to\ copy,\ distribute,\ and/or\ modify\ this\ program}}
+\DoxyCodeLine{00007\ \textcolor{comment}{\ *\ under\ the\ terms\ of\ the\ GNU\ General\ Public\ License,\ version\ 2\ or\ any}}
+\DoxyCodeLine{00008\ \textcolor{comment}{\ *\ later\ version\ published\ by\ the\ Free\ Software\ Foundation.}}
+\DoxyCodeLine{00009\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00010\ \textcolor{comment}{\ *\ A\ copy\ of\ the\ license\ can\ be\ found\ at}}
+\DoxyCodeLine{00011\ \textcolor{comment}{\ *\ http://www.robotcub.org/icub/license/gpl.txtd}}
+\DoxyCodeLine{00012\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00013\ \textcolor{comment}{\ *\ This\ program\ is\ distributed\ in\ the\ hope\ that\ it\ will\ be\ useful,\ but}}
+\DoxyCodeLine{00014\ \textcolor{comment}{\ *\ WITHOUT\ ANY\ WARRANTY;\ without\ even\ the\ implied\ warranty\ of}}
+\DoxyCodeLine{00015\ \textcolor{comment}{\ *\ MERCHANTABILITY\ or\ FITNESS\ FOR\ A\ PARTICULAR\ PURPOSE.\ See\ the\ GNU\ General}}
+\DoxyCodeLine{00016\ \textcolor{comment}{\ *\ Public\ License\ for\ more\ details}}
+\DoxyCodeLine{00017\ \textcolor{comment}{\ */}}
+\DoxyCodeLine{00018\ }
+\DoxyCodeLine{00019\ \textcolor{preprocessor}{\#ifndef\ \_\_ICUB\_UTILS\_H\_\_}}
+\DoxyCodeLine{00020\ \textcolor{preprocessor}{\#define\ \_\_ICUB\_UTILS\_H\_\_}}
+\DoxyCodeLine{00021\ }
+\DoxyCodeLine{00022\ \textcolor{preprocessor}{\#include\ <iostream>}}
+\DoxyCodeLine{00023\ \textcolor{preprocessor}{\#include\ <string>}}
+\DoxyCodeLine{00024\ \textcolor{preprocessor}{\#include\ <fstream>}}
+\DoxyCodeLine{00025\ \textcolor{preprocessor}{\#include\ <yarp/sig/Image.h>}}
+\DoxyCodeLine{00026\ \textcolor{preprocessor}{\#include\ <yarp/os/BufferedPort.h>}}
+\DoxyCodeLine{00027\ \textcolor{preprocessor}{\#include\ <yarp/os/RFModule.h>}}
+\DoxyCodeLine{00028\ \textcolor{preprocessor}{\#include\ <yarp/os/Network.h>}}
+\DoxyCodeLine{00029\ \textcolor{preprocessor}{\#include\ <yarp/os/Time.h>}}
+\DoxyCodeLine{00030\ \textcolor{preprocessor}{\#include\ <yarp/os/Stamp.h>}}
+\DoxyCodeLine{00031\ \textcolor{preprocessor}{\#include\ <cv.h>}}
+\DoxyCodeLine{00032\ \textcolor{preprocessor}{\#include\ <highgui.h>}}
+\DoxyCodeLine{00033\ }
+\DoxyCodeLine{00034\ \textcolor{preprocessor}{\#include\ "{}GL/gl.h"{}}}
+\DoxyCodeLine{00035\ \textcolor{preprocessor}{\#if\ !defined(SIFTGPU\_STATIC)\ \&\&\ !defined(SIFTGPU\_DLL\_RUNTIME)}}
+\DoxyCodeLine{00036\ \textcolor{comment}{//\ SIFTGPU\_STATIC\ comes\ from\ compiler}}
+\DoxyCodeLine{00037\ \textcolor{preprocessor}{\#define\ SIFTGPU\_DLL\_RUNTIME}}
+\DoxyCodeLine{00038\ \textcolor{comment}{//\ Load\ at\ runtime\ if\ the\ above\ macro\ defined}}
+\DoxyCodeLine{00039\ \textcolor{comment}{//\ comment\ the\ macro\ above\ to\ use\ static\ linking}}
+\DoxyCodeLine{00040\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00041\ }
+\DoxyCodeLine{00042\ \textcolor{preprocessor}{\#ifdef\ SIFTGPU\_DLL\_RUNTIME}}
+\DoxyCodeLine{00043\ \textcolor{preprocessor}{\ \ \ \#include\ <dlfcn.h>}}
+\DoxyCodeLine{00044\ \textcolor{preprocessor}{\ \ \ \#define\ FREE\_MYLIB\ dlclose}}
+\DoxyCodeLine{00045\ \textcolor{preprocessor}{\ \ \ \#define\ GET\_MYPROC\ dlsym}}
+\DoxyCodeLine{00046\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00047\ }
+\DoxyCodeLine{00048\ \textcolor{preprocessor}{\#include\ "{}SiftGPU.h"{}}}
+\DoxyCodeLine{00049\ }
+\DoxyCodeLine{00050\ \textcolor{comment}{/**********************************************************/}}
+\DoxyCodeLine{00051\ \textcolor{keyword}{class\ }Utilities}
+\DoxyCodeLine{00052\ \{}
+\DoxyCodeLine{00053\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00054\ \ \ \ \ SiftMatchGPU\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ *matcher;}
+\DoxyCodeLine{00055\ \ \ \ \ SiftMatchGPU\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ *matcherCheck;}
+\DoxyCodeLine{00056\ \ \ \ \ SiftGPU\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ *sift;}
+\DoxyCodeLine{00057\ \ \ \ \ std::vector<float\ >\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ descriptors1,\ descriptors2;}
+\DoxyCodeLine{00058\ \ \ \ \ std::vector<SiftGPU::SiftKeypoint>\ \ \ \ \ \ keys1,\ keys2;}
+\DoxyCodeLine{00059\ \ \ \ \ std::vector<cv::Point2f>\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ pointsL,\ pointsR;}
+\DoxyCodeLine{00060\ \ \ \ \ \textcolor{keywordtype}{int}\ num1,\ num2;}
+\DoxyCodeLine{00061\ \ \ \ \ \textcolor{keywordtype}{bool}\ writeS;}
+\DoxyCodeLine{00062\ \ \ \ \ \textcolor{keywordtype}{void}\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ *hsiftgpu;}
+\DoxyCodeLine{00063\ \ \ \ \ }
+\DoxyCodeLine{00064\ \ \ \ \ Utilities();}
+\DoxyCodeLine{00065\ \ \ \ \ \string~Utilities();}
+\DoxyCodeLine{00066\ }
+\DoxyCodeLine{00070\ \ \ \ \ \textcolor{keywordtype}{void}\ initSIFT\_GPU();}
+\DoxyCodeLine{00074\ \ \ \ \ \textcolor{keywordtype}{void}\ extractMatch\_GPU(cv::Mat\ \&leftMat,\ cv::Mat\ \&rightMat,\ \textcolor{keywordtype}{double}\ displacement=20.0);}
+\DoxyCodeLine{00075\ \ \ \ \ \textcolor{keywordtype}{void}\ extractMatch\_GPU(cv::Mat\ \&leftMat,\ cv::Mat\ \&rightMat,\ cv::Mat\ \&matMatches,\ \textcolor{keywordtype}{double}\ displacement=20.0);}
+\DoxyCodeLine{00076\ \ \ \ \ \textcolor{keywordtype}{void}\ getMatches(std::vector<cv::Point2f>\ \&\ points1,\ std::vector<cv::Point2f>\ \ \&points2);}
+\DoxyCodeLine{00077\ \ \ \ \ \textcolor{keywordtype}{void}\ writeSIFTs(std::string\ filePath,\ std::vector<float>\ \&des,\ std::vector<SiftGPU::SiftKeypoint>\&points);\ }
+\DoxyCodeLine{00078\ \ \ \ \ \textcolor{keywordtype}{void}\ writeMatch(std::string\ filePath,std::vector<cv::Point2f>\ \ \&pointsL,\ std::vector<cv::Point2f>\ \ \&pointsR);}
+\DoxyCodeLine{00079\ \};}
+\DoxyCodeLine{00080\ }
+\DoxyCodeLine{00081\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00082\ }
+\DoxyCodeLine{00083\ \textcolor{comment}{//empty\ line\ to\ make\ gcc\ happy}}
+
+\end{DoxyCode}
