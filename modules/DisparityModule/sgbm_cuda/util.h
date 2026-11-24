@@ -102,6 +102,8 @@ __inline__ __device__ int __emulated_shfl(const int scalarValue, const uint32_t 
 __inline__ __device__ int shfl_32(int scalarValue, const int lane) {
 	#if FERMI
 		return __emulated_shfl(scalarValue, (uint32_t)lane);
+	#elif defined(__CUDACC_VER_MAJOR__) && __CUDACC_VER_MAJOR__ >= 9
+		return __shfl_sync(0xffffffffu, scalarValue, lane);
 	#else
 		return __shfl(scalarValue, lane);
 	#endif
@@ -112,6 +114,8 @@ __inline__ __device__ int shfl_up_32(int scalarValue, const int n) {
 		int lane = threadIdx.x % WARP_SIZE;
 		lane -= n;
 		return shfl_32(scalarValue, lane);
+	#elif defined(__CUDACC_VER_MAJOR__) && __CUDACC_VER_MAJOR__ >= 9
+		return __shfl_up_sync(0xffffffffu, scalarValue, n);
 	#else
 		return __shfl_up(scalarValue, n);
 	#endif
@@ -122,6 +126,8 @@ __inline__ __device__ int shfl_down_32(int scalarValue, const int n) {
 		int lane = threadIdx.x % WARP_SIZE;
 		lane += n;
 		return shfl_32(scalarValue, lane);
+	#elif defined(__CUDACC_VER_MAJOR__) && __CUDACC_VER_MAJOR__ >= 9
+		return __shfl_down_sync(0xffffffffu, scalarValue, n);
 	#else
 		return __shfl_down(scalarValue, n);
 	#endif
@@ -132,9 +138,27 @@ __inline__ __device__ int shfl_xor_32(int scalarValue, const int n) {
 		int lane = threadIdx.x % WARP_SIZE;
 		lane = lane ^ n;
 		return shfl_32(scalarValue, lane);
+	#elif defined(__CUDACC_VER_MAJOR__) && __CUDACC_VER_MAJOR__ >= 9
+		return __shfl_xor_sync(0xffffffffu, scalarValue, n);
 	#else
 		return __shfl_xor(scalarValue, n);
 	#endif
+}
+
+// These collectives are called uniformly by complete 32-thread warps.
+// Volta and newer GPUs also need an explicit shared-memory ordering barrier.
+__inline__ __device__ void sgbm_sync_warp() {
+#if defined(__CUDACC_VER_MAJOR__) && __CUDACC_VER_MAJOR__ >= 9 && defined(__CUDA_ARCH__) && __CUDA_ARCH__ >= 700
+    __syncwarp(0xffffffffu);
+#endif
+}
+
+__inline__ __device__ bool sgbm_warp_any(bool condition) {
+#if defined(__CUDACC_VER_MAJOR__) && __CUDACC_VER_MAJOR__ >= 9
+    return __any_sync(0xffffffffu, condition);
+#else
+    return __any(condition);
+#endif
 }
 
 __device__ __forceinline__ uint32_t ld_gbl_ca(const __restrict__ uint32_t *addr) {
@@ -339,7 +363,7 @@ __inline__ __device__ bool blockAny(bool local_condition) {
 	const int lane = threadIdx.x % WARP_SIZE;
 	const int wid = threadIdx.x / WARP_SIZE;
 
-	local_condition = __any(local_condition);     // Each warp performs __any
+	local_condition = sgbm_warp_any(local_condition);     // Each warp performs __any
 
 	if (lane==0) {
 		conditions[wid]=local_condition;
@@ -351,7 +375,7 @@ __inline__ __device__ bool blockAny(bool local_condition) {
 	local_condition = (threadIdx.x < blockDim.x / WARP_SIZE) ? conditions[lane] : false;
 
 	if (wid==0) {
-		local_condition = __any(local_condition); //Final __any within first warp
+		local_condition = sgbm_warp_any(local_condition); //Final __any within first warp
 	}
 
 	return local_condition;

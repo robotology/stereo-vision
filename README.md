@@ -23,6 +23,53 @@ A C++ [YARP](https://github.com/robotology/yarp) library that provides the **iCu
 
 We also make use of [LIBELAS](http://www.cvlibs.net/software/libelas/) for computing disparity maps, but there is no need to download it, since it is incorporated inside this code. For more information about how we incorporate the library, please see this [README](./lib/include/iCub/stereoVision/elas/README.md).
 
+### ARM64 / Jetson Orin NX
+
+On x86, LIBELAS continues to use the original SSE implementation. ARM64 builds
+use [sse2neon](https://github.com/DLTcollab/sse2neon) to translate the same
+intrinsics to NEON. Install its header or provide the directory containing
+`sse2neon.h` through `SSE2NEON_INCLUDE_DIR`. This dependency is only required on
+ARM64; CMake does not download it automatically. On ARM64, installation also
+copies the header alongside LIBELAS's public headers.
+
+For example, after installing YARP, iCub, icub-contrib-common and OpenCV for the
+target platform:
+
+```bash
+git clone https://github.com/DLTcollab/sse2neon.git ../sse2neon
+cmake -S . -B build-orin \
+  -DCOMPILE_LIB=ON \
+  -DSSE2NEON_INCLUDE_DIR="$PWD/../sse2neon" \
+  -DUSE_SIFT_GPU=OFF \
+  -DUSE_DISPARITYMODULE=ON \
+  -DUSE_DISPARITYMODULE_GUI=OFF \
+  -DSTEREO_CUDA_ARCH=87
+cmake --build build-orin -j2
+```
+
+`DisparityModule` requires the CUDA toolkit and OpenCV built with the
+`cudastereo` and `ximgproc` modules. Disabling its GUI does not remove these
+dependencies. To build just the library without CUDA, use
+`-DUSE_DISPARITYMODULE=OFF` instead.
+
+The existing FindCUDA build is retained for older CMake installations:
+
+- `STEREO_CUDA_ARCH` selects a single compute capability without a dot. Its
+  default is `61` on x86 and `87` on ARM64 (Orin). Set it explicitly for other
+  ARM64 GPUs or when cross-compiling.
+- `STEREO_CUDA_HOST_COMPILER` optionally overrides nvcc's host compiler. The
+  previous `gcc-7` default is retained for GNU/x86 builds with CUDA older than
+  11. Newer CUDA and ARM64 builds use `CUDA_HOST_COMPILER` from FindCUDA. Set
+  `-DSTEREO_CUDA_HOST_COMPILER=gcc-7` to select it explicitly, or set it to an
+  empty string to use FindCUDA's compiler selection. Choose a host compiler
+  supported by the installed CUDA toolkit.
+- CUDA 9 and newer use synchronized warp intrinsics; older toolkits retain
+  the original intrinsics.
+
+OpenCV 4.4 and newer use `cv::SIFT` from `features2d`; earlier OpenCV versions
+retain their existing SIFT paths. `ximgproc` still requires OpenCV contrib when
+building `DisparityModule`.
+
 ## Documentation
 
 Online documentation is available here: https://robotology.github.io/stereo-vision.

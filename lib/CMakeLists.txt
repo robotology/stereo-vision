@@ -6,7 +6,16 @@ project(stereoVision)
 
 ############## LIBELAS ##############
 
-list(APPEND CMAKE_CXX_FLAGS "-msse3")
+# SSE is native on x86 only. ARM64 uses the header-only sse2neon translator.
+string(TOLOWER "${CMAKE_SYSTEM_PROCESSOR}" stereo_vision_processor)
+if(stereo_vision_processor MATCHES "^(aarch64|arm64)$")
+    find_path(SSE2NEON_INCLUDE_DIR NAMES sse2neon.h PATH_SUFFIXES sse2neon)
+    if(NOT SSE2NEON_INCLUDE_DIR)
+        message(FATAL_ERROR
+            "ARM64 builds require sse2neon.h. Install sse2neon or configure "
+            "with -DSSE2NEON_INCLUDE_DIR=/path/to/sse2neon.")
+    endif()
+endif()
 
 if(UNIX)
     find_package(OpenMP)
@@ -47,6 +56,7 @@ set(folder_header include/iCub/stereoVision/camera.h
                   include/iCub/stereoVision/elas/descriptor.h
                   include/iCub/stereoVision/elas/image.h
                   include/iCub/stereoVision/elas/filter.h
+                  include/iCub/stereoVision/elas/simd.h
                   include/iCub/stereoVision/elas/timer.h
                   include/iCub/stereoVision/elas/matrix.h
                   include/iCub/stereoVision/elas/triangle.h)
@@ -68,6 +78,19 @@ if(USE_SIFT_GPU)
 endif()
 
 add_library(${PROJECT_NAME} ${folder_source} ${folder_source_elas} ${folder_header})
+
+if(stereo_vision_processor MATCHES "^(x86_64|amd64|i[3-6]86|x86)$")
+    if(NOT MSVC)
+        target_compile_options(${PROJECT_NAME} PRIVATE -msse3)
+    endif()
+elseif(stereo_vision_processor MATCHES "^(aarch64|arm64)$")
+    # elas.h exposes SIMD types, so consumers need this include path as well.
+    target_include_directories(${PROJECT_NAME} PUBLIC
+        $<BUILD_INTERFACE:${SSE2NEON_INCLUDE_DIR}>)
+    # Keep installed public headers usable without the original checkout.
+    install(FILES "${SSE2NEON_INCLUDE_DIR}/sse2neon.h"
+            DESTINATION include/iCub/stereoVision/elas COMPONENT Development)
+endif()
 
 if(OpenCV_VERSION_MAJOR GREATER 2)
   target_compile_definitions(${PROJECT_NAME} PRIVATE OPENCV_GREATER_2)

@@ -126,10 +126,12 @@ __global__ void cost_aggregation_lr(const CostType *d_cost, CostType *d_sp, int 
 			d++;
 		}
 
+		sgbm_sync_warp();
 		int min_pre_lr = warpReduceMin(minlr);
 		
 		if(0 == threadIdx.x)
 			delta = min_pre_lr + p2;
+		sgbm_sync_warp();
 		
 		int * pt = lr_pre;
 		lr_pre = lr_pre_temp;
@@ -213,10 +215,12 @@ __global__ void cost_aggregation_ud_lr(const CostType *d_cost, CostType *d_sp, i
 		}
 
 
+		sgbm_sync_warp();
 		int min_pre_lr = warpReduceMin(minlr);
 		
 		if(0 == threadIdx.x)
 			delta = min_pre_lr + p2;
+		sgbm_sync_warp();
 		
 		int * pt = lr_pre;
 		lr_pre = lr_pre_temp;
@@ -289,10 +293,12 @@ __global__ void cost_aggregation_ud_lr(const CostType *d_cost, CostType *d_sp, i
 				d++;
 			}
 
+			sgbm_sync_warp();
 			int min_pre_lr = warpReduceMin(minlr);
 
 			if(0 == threadIdx.x)
 				delta = min_pre_lr + p2;
+			sgbm_sync_warp();
 
 			int * pt = lr_pre;
 			lr_pre = lr_pre_temp;
@@ -370,10 +376,12 @@ __global__ void cost_aggregation_ud(const CostType *d_cost, CostType *d_sp, int 
 		}
 
 
+		sgbm_sync_warp();
 		int min_pre_lr = warpReduceMin(minlr);
 		
 		if(0 == threadIdx.x)
 			delta = min_pre_lr + p2;
+		sgbm_sync_warp();
 		
 		int * pt = lr_pre;
 		lr_pre = lr_pre_temp;
@@ -449,10 +457,12 @@ __global__ void cost_aggregation_rl_ud(const CostType *d_cost, CostType *d_sp, i
 			d++;
 		}
 
+		sgbm_sync_warp();
 		int min_pre_lr = warpReduceMin(minlr);
 		
 		if(0 == threadIdx.x)
 			delta = min_pre_lr + p2;
+		sgbm_sync_warp();
 		
 		int * pt = lr_pre;
 		lr_pre = lr_pre_temp;
@@ -526,10 +536,12 @@ __global__ void cost_aggregation_rl_ud(const CostType *d_cost, CostType *d_sp, i
 			}
 
 
+			sgbm_sync_warp();
 			int min_pre_lr = warpReduceMin(minlr);
 
 			if(0 == threadIdx.x)
 				delta = min_pre_lr + p2;
+			sgbm_sync_warp();
 
 			int * pt = lr_pre;
 			lr_pre = lr_pre_temp;
@@ -610,10 +622,12 @@ __global__ void cost_aggregation_rl(const CostType *d_cost, CostType *d_sp, int 
 			d++;
 		}
 
+		sgbm_sync_warp();
 		int min_pre_lr = warpReduceMin(minlr);
 		
 		if(0 == threadIdx.x)
 			delta = min_pre_lr + p2;
+		sgbm_sync_warp();
 		
 		int * pt = lr_pre;
 		lr_pre = lr_pre_temp;

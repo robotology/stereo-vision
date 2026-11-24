@@ -21,9 +21,12 @@
 #include <opencv2/calib3d.hpp>
 #include <opencv2/core/core_c.h>
 #include <opencv2/calib3d/calib3d_c.h>
+#include <opencv2/core/version.hpp>
 
 #ifndef USING_GPU
-    #ifdef OPENCV_GREATER_2
+    #if CV_VERSION_MAJOR > 4 || (CV_VERSION_MAJOR == 4 && CV_VERSION_MINOR >= 4)
+        #include <opencv2/features2d.hpp>
+    #elif defined(OPENCV_GREATER_2)
         #include <opencv2/xfeatures2d/nonfree.hpp>
     #else
         #include <opencv2/nonfree/nonfree.hpp>        
@@ -771,7 +774,11 @@ Mat StereoCamera::findMatch(bool visualize, double displacement, double radius)
     Mat descriptors1,descriptors2;
 
 #ifdef OPENCV_GREATER_2
+    #if CV_VERSION_MAJOR > 4 || (CV_VERSION_MAJOR == 4 && CV_VERSION_MINOR >= 4)
+    Ptr<cv::SIFT> sift=cv::SIFT::create();
+    #else
     Ptr<xfeatures2d::SIFT> sift=xfeatures2d::SIFT::create();
+    #endif
     yAssert(sift!=NULL);
 
     sift->detect(grayleft,keypoints1);

@@ -29,7 +29,7 @@ Street, Fifth Floor, Boston, MA 02110-1301, USA
 #include <string.h>
 #include <stdlib.h>
 #include <vector>
-#include <emmintrin.h>
+#include "simd.h"
 #include <stdint.h>
 //#define PROFILE 1
 

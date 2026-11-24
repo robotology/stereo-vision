@@ -22,8 +22,7 @@ Street, Fifth Floor, Boston, MA 02110-1301, USA
 #ifndef __FILTER_H__
 #define __FILTER_H__
 
-#include <emmintrin.h>
-#include <pmmintrin.h>
+#include "simd.h"
 #include <stdint.h>
 
 // fast filters: implements 3x3 and 5x5 sobel filters and 
