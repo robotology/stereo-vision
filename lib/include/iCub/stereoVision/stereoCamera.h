@@ -146,6 +146,10 @@ private:
     mutex mtx;
     bool cameraChanged;
     bool rectify;
+    // Optional fixed virtual intrinsics for input already rectified by dualCamCalib.
+    bool fixedRectifiedIntrinsics = false;
+    bool mapperChanged = true;
+    Mat fixedKleft, fixedKright;
     bool readStringList( const string& filename, vector<string>& l );
     void runStereoCalib(const vector<string>& imagelist, Size boardSize,float sqsize);
     double* reprojectionError(Mat& Rot, Mat& Tras);
@@ -167,7 +171,7 @@ private:
 
 
 
-    bool use_elas;
+    bool use_elas = false;
     elasWrapper*  elaswrap;
 
     // DEBUG
@@ -254,6 +258,11 @@ public:
     * @note Run the calibration or set all the parameters before using this method.
     */
     void computeDisparity(bool best=true, int uniquenessRatio=15, int speckleWindowSize=50,int speckleRange=16, int numberOfDisparities=64, int SADWindowSize=7, int minDisparity=0, int preFilterCap=63, int disp12MaxDiff=0);
+
+    /** Keep output intrinsics fixed while updating rectification rotations.
+     * Pass empty matrices to restore OpenCV's automatic projection selection.
+     */
+    void setRectifiedIntrinsics(const Mat& left, const Mat& right);
 
     /** It undistorts the images. 
     * @note Set undistortion coefficients before using this method.

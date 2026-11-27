@@ -548,6 +548,23 @@ const Mat& StereoCamera::getQ() const {
 }
 
 
+void StereoCamera::setRectifiedIntrinsics(const Mat& left, const Mat& right)
+{
+    if (!left.empty() || !right.empty())
+    {
+        CV_Assert(left.size() == cv::Size(3,3) && right.size() == cv::Size(3,3));
+        CV_Assert(left.type() == CV_64FC1 && right.type() == CV_64FC1);
+        CV_Assert(cv::checkRange(left) && cv::checkRange(right));
+        CV_Assert(left.at<double>(0,0) > 0 && left.at<double>(1,1) > 0);
+        CV_Assert(cv::norm(left - right, cv::NORM_INF) < 1e-7);
+    }
+    lock_guard<mutex> lock(mtx);
+    fixedRectifiedIntrinsics = !left.empty();
+    fixedKleft = left.clone(); fixedKright = right.clone();
+    cameraChanged = true;
+}
+
+
 void StereoCamera::rectifyImages()
 {
     if(this->Kleft.empty() || this->DistL.empty() || this->Kright.empty() || this->DistR.empty()) {
@@ -563,8 +580,36 @@ void StereoCamera::rectifyImages()
 
     if(cameraChanged)
     {
+        mapperChanged = true;
         lock_guard<mutex> lg(mtx);
         stereoRectify(this->Kleft, this->DistL, this->Kright, this->DistR, img_size, this->R, this->T, this->RLrect, this->RRrect, this->PLrect, this->PRrect, this->Q, -1);
+
+        if (!rectify)
+        {
+            this->RLrect = Mat::eye(3,3,CV_64F);
+            this->RRrect = Mat::eye(3,3,CV_64F);
+            this->PLrect = this->Kleft;
+            this->PRrect = this->Kright;
+        }
+        if (fixedRectifiedIntrinsics)
+        {
+            const Mat translation = this->RRrect * this->T;
+            const double tx = translation.at<double>(0);
+            if (std::abs(tx) < 1e-12 || std::abs(translation.at<double>(1)) > 1e-7
+                || std::abs(translation.at<double>(2)) > 1e-7)
+                CV_Error(CV_StsBadArg, "Fixed-intrinsics rectification requires a horizontal nonzero baseline");
+            this->PLrect = Mat::zeros(3,4,CV_64F);
+            this->PRrect = Mat::zeros(3,4,CV_64F);
+            fixedKleft.copyTo(this->PLrect(cv::Rect(0,0,3,3)));
+            fixedKright.copyTo(this->PRrect(cv::Rect(0,0,3,3)));
+            const Mat projectionTranslation = fixedKright * translation;
+            projectionTranslation.copyTo(this->PRrect.col(3));
+            const double fx = fixedKleft.at<double>(0,0), fy = fixedKleft.at<double>(1,1);
+            const double cx = fixedKleft.at<double>(0,2), cy = fixedKleft.at<double>(1,2);
+            this->Q = (cv::Mat_<double>(4,4) <<
+                1,0,0,-cx, 0,fx/fy,0,-cy*fx/fy, 0,0,0,fx, 0,0,-1.0/tx,0);
+        }
+
     }
 
     if(cameraChanged)
@@ -598,38 +643,10 @@ void StereoCamera::computeDisparity(bool best, int uniquenessRatio, int speckleW
         return;
     }
 
-    Size img_size=this->imleft.size();
-
-    if (cameraChanged)
-    {
-        lock_guard<mutex> lg(mtx);
-        stereoRectify(this->Kleft, this->DistL, this->Kright, this->DistR, img_size,
-                this->R, this->T, this->RLrect, this->RRrect, this->PLrect,
-                this->PRrect, this->Q, -1);
-
-        if (!rectify)
-        {
-            this->RLrect=Mat::eye(3,3,CV_32FC1);
-            this->RRrect=Mat::eye(3,3,CV_32FC1);
-            this->PLrect=this->Kleft;
-            this->PRrect=this->Kright;
-        }
-    }
-
-    if (cameraChanged)
-    {
-        initUndistortRectifyMap(this->Kleft, this->DistL, this->RLrect, this->PLrect,
-                img_size, CV_32FC1, this->map11, this->map12);
-        initUndistortRectifyMap(this->Kright,  this->DistR, this->RRrect, this->PRrect,
-                img_size, CV_32FC1, this->map21, this->map22);
-    }
-
-    Mat img1r, img2r;
-    remap(this->imleft, img1r, this->map11, this->map12, cv::INTER_LINEAR);
-    remap(this->imright, img2r, this->map21,this->map22, cv::INTER_LINEAR);
-
-    imgLeftRect = img1r;
-    imgRightRect = img2r;
+    // Rectification is also independently usable when dense stereo is disabled.
+    rectifyImages();
+    const Mat& img1r = this->imgLeftRect;
+    const Mat& img2r = this->imgRightRect;
 
     Mat disp,disp8,map,dispTemp;
 
@@ -680,7 +697,7 @@ void StereoCamera::computeDisparity(bool best, int uniquenessRatio, int speckleW
 
     if (success)
     {
-        if (cameraChanged)
+        if (mapperChanged)
         {
             lock_guard<mutex> lg(mtx);
             Mat inverseMapL(map.rows*map.cols,1,CV_32FC2);
@@ -705,7 +722,7 @@ void StereoCamera::computeDisparity(bool best, int uniquenessRatio, int speckleW
             this->MapperL=mapperL;
             this->MapperR=mapperR;
 
-            cameraChanged = false;
+            mapperChanged = false;
         }
 
         Mat x;

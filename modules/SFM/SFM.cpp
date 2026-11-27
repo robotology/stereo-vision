@@ -18,6 +18,8 @@
 
 #include <cmath>
 #include <algorithm>
+#include <iomanip>
+#include <yarp/os/Os.h>
 #include <yarp/cv/Cv.h>
 #include <opencv2/core/types.hpp>
 #include "SFM.h"
@@ -33,6 +35,26 @@ bool SFM::configure(ResourceFinder &rf)
     string left=rf.check("leftPort",Value("/left:i")).asString();
     string right=rf.check("rightPort",Value("/right:i")).asString();
     string SFMFile=rf.check("SFMFile",Value("SFM.ini")).asString();
+    if (SFMFile.empty()) return false;
+    const Value denseOption=rf.check("computeDisparity",Value(true));
+    if (denseOption.isBool()) computeDisparityEnabled=denseOption.asBool();
+    else if (denseOption.isInt32() && (denseOption.asInt32()==0 || denseOption.asInt32()==1))
+        computeDisparityEnabled=denseOption.asInt32()!=0;
+    else if (denseOption.asString()=="true" || denseOption.asString()=="false")
+        computeDisparityEnabled=denseOption.asString()=="true";
+    else
+    {
+        yError()<<"computeDisparity must be true or false (or 1/0)";
+        return false;
+    }
+    const Value thresholdOption=rf.check("rectificationThreshold",Value(0.1));
+    if (!(thresholdOption.isInt32() || thresholdOption.isFloat64())
+        || !std::isfinite(thresholdOption.asFloat64()) || thresholdOption.asFloat64()<0)
+    {
+        yError()<<"rectificationThreshold must be a finite, nonnegative angle in degrees";
+        return false;
+    }
+    rectificationThreshold=thresholdOption.asFloat64();
 
     string sname;
     sname="/"+name;
@@ -46,12 +68,13 @@ bool SFM::configure(ResourceFinder &rf)
     string outRightRectImgPortName=rf.check("outRightRectImgPort",Value("/rect_right:o")).asString();
 
     ResourceFinder localCalibration;
-    localCalibration.setDefaultContext("cameraCalibration");
+    localCalibration.setDefaultContext(rf.getContext());
     localCalibration.setDefaultConfigFile(SFMFile.c_str());
     localCalibration.configure(0,NULL);
 
-    this->camCalibFile=localCalibration.getHomeContextPath();
-    this->camCalibFile+="/"+SFMFile;
+    this->camCalibFile=localCalibration.findFileByName(SFMFile);
+    if (camCalibFile.empty())
+        this->camCalibFile=(SFMFile.front()=='/') ? SFMFile : localCalibration.getHomeContextPath()+"/"+SFMFile;
 
     outMatchName=sname+outMatchName;
     outDispName=sname+outDispName;
@@ -68,10 +91,13 @@ bool SFM::configure(ResourceFinder &rf)
     leftImgPort.open(left);
     rightImgPort.open(right);
     outMatch.open(outMatchName);
-    outDisp.open(outDispName);
     handlerPort.open(rpc_name);
-    worldCartPort.open(world_name+"/cartesian:o");
-    worldCylPort.open(world_name+"/cylindrical:o");
+    if (computeDisparityEnabled)
+    {
+        outDisp.open(outDispName);
+        worldCartPort.open(world_name+"/cartesian:o");
+        worldCylPort.open(world_name+"/cylindrical:o");
+    }
     attach(handlerPort);
 
     outLeftRectImgPort.open(outLeftRectImgPortName);
@@ -79,12 +105,13 @@ bool SFM::configure(ResourceFinder &rf)
 
     this->stereo = new StereoCamera(true);
 
-    if (!rf.check("use_sgbm"))
+    if (computeDisparityEnabled && !rf.check("use_sgbm"))
         stereo->initELAS(rf);
 
     Mat KL, KR, DistL, DistR;
 
-    loadIntrinsics(rf,KL,KR,DistL,DistR);
+    if (!loadIntrinsics(rf,KL,KR,DistL,DistR) || !loadFisheyeParameters(rf,KL,KR))
+        return false;
     loadExtrinsics(localCalibration,R0,T0,eyes0);
     eyes.resize(eyes0.length(),0.0);
 
@@ -164,15 +191,151 @@ bool SFM::configure(ResourceFinder &rf)
     }
     else
     {
-        cout << "No local calibration file found in " <<  camCalibFile << " ... Using Kinematics and Running SFM once." << endl;
+        cout << "No local calibration file found in " << camCalibFile << ". Using kinematics." << endl;
+        iencs->getEncoder(nHeadAxes-3,&eyes[0]);
+        iencs->getEncoder(nHeadAxes-2,&eyes[1]);
+        iencs->getEncoder(nHeadAxes-1,&eyes[2]);
+        eyes0=eyes;
         updateViaGazeCtrl(true);
-        R0=this->stereo->getRotation();
-        T0=this->stereo->getTranslation();
+        R0=this->stereo->getRotation().clone();
+        T0=this->stereo->getTranslation().clone();
     }
 
     doSFM=false;
     updateViaGazeCtrl(false);
+    yInfo()<<"Dense disparity and 3D:"<<computeDisparityEnabled;
 
+    return true;
+}
+
+
+/******************************************************************************/
+bool SFM::loadFisheyeParameters(ResourceFinder& rf, const Mat& KL, const Mat& KR)
+{
+    const Bottle& left=rf.findGroup("CAMERA_CALIBRATION_LEFT");
+    const Bottle& right=rf.findGroup("CAMERA_CALIBRATION_RIGHT");
+    fisheyeInput=left.find("projection").asString()=="fisheye";
+    if (fisheyeInput!=(right.find("projection").asString()=="fisheye"))
+    {
+        yError()<<"Both cameras must use the same projection model";
+        return false;
+    }
+    if (!fisheyeInput) return true;
+    rawKleft=KL.clone(); rawKright=KR.clone();
+    leftCalibrationSize=cv::Size(left.find("w").asInt32(),left.find("h").asInt32());
+    rightCalibrationSize=cv::Size(right.find("w").asInt32(),right.find("h").asInt32());
+    if (leftCalibrationSize.width<=0 || leftCalibrationSize.height<=0
+        || rightCalibrationSize.width<=0 || rightCalibrationSize.height<=0) return false;
+    rawDleft=Mat::zeros(4,1,CV_64F); rawDright=Mat::zeros(4,1,CV_64F);
+    const char* keys[]={"k1","k2","k3","k4"};
+    for (int i=0;i<4;i++)
+    {
+        if (!left.check(keys[i]) || !right.check(keys[i])) return false;
+        rawDleft.at<double>(i)=left.find(keys[i]).asFloat64();
+        rawDright.at<double>(i)=right.find(keys[i]).asFloat64();
+    }
+    const Bottle* HN=rf.findGroup("STEREO_DISPARITY").find("HN").asList();
+    yarp::sig::Vector unusedEyes;
+    if (!HN || HN->size()!=16 || !loadExtrinsics(rf,staticR,staticT,unusedEyes)
+        || !cv::checkRange(staticR) || !cv::checkRange(staticT) || cv::norm(staticT)<=1e-12
+        || cv::norm(staticR.t()*staticR-Mat::eye(3,3,CV_64F))>1e-5
+        || std::abs(cv::determinant(staticR)-1.0)>1e-5
+        || !cv::checkRange(rawDleft) || !cv::checkRange(rawDright))
+    {
+        yError()<<"Fisheye input requires the static stereo HN from dualCamCalib's icubEyes.ini";
+        return false;
+    }
+    const Value defaultBalance=rf.check("rectifyAlpha",Value(0.0));
+    leftBalance=rf.check("balance",left.check("balance",defaultBalance)).asFloat64();
+    rightBalance=rf.check("balance",right.check("balance",defaultBalance)).asFloat64();
+    leftFovScale=rf.check("fovScale",left.check("fovScale",Value(1.0))).asFloat64();
+    rightFovScale=rf.check("fovScale",right.check("fovScale",Value(1.0))).asFloat64();
+    if (!std::isfinite(leftBalance) || !std::isfinite(rightBalance)
+        || !std::isfinite(leftFovScale) || !std::isfinite(rightFovScale)
+        || leftFovScale<=0 || rightFovScale<=0) return false;
+    leftBalance=std::max(0.0,std::min(1.0,leftBalance));
+    rightBalance=std::max(0.0,std::min(1.0,rightBalance));
+    return true;
+}
+
+
+/******************************************************************************/
+bool SFM::initializeFisheye(cv::Size imageSize)
+{
+    if (fisheyeReady)
+    {
+        if (imageSize==fisheyeImageSize) return true;
+        yError()<<"Fisheye input resolution changed; restart SFM with matching calibration";
+        return false;
+    }
+    Mat KL=rawKleft.clone(),KR=rawKright.clone();
+    KL.at<double>(0,0)*=double(imageSize.width)/leftCalibrationSize.width;
+    KL.at<double>(0,2)*=double(imageSize.width)/leftCalibrationSize.width;
+    KL.at<double>(1,1)*=double(imageSize.height)/leftCalibrationSize.height;
+    KL.at<double>(1,2)*=double(imageSize.height)/leftCalibrationSize.height;
+    KR.at<double>(0,0)*=double(imageSize.width)/rightCalibrationSize.width;
+    KR.at<double>(0,2)*=double(imageSize.width)/rightCalibrationSize.width;
+    KR.at<double>(1,1)*=double(imageSize.height)/rightCalibrationSize.height;
+    KR.at<double>(1,2)*=double(imageSize.height)/rightCalibrationSize.height;
+    Mat virtualKL,virtualKR;
+    // dualCamCalib initializes one tool per eye, with the selected group's options.
+    for (int eye=LEFT;eye<=RIGHT;eye++)
+    {
+        Mat RL,RR,PL,PR,Q;
+        cv::fisheye::stereoRectify(KL,rawDleft,KR,rawDright,imageSize,staticR,staticT,
+            RL,RR,PL,PR,Q,cv::fisheye::CALIB_ZERO_DISPARITY,imageSize,
+            eye==LEFT ? leftBalance : rightBalance,eye==LEFT ? leftFovScale : rightFovScale);
+        const double fL=PL.at<double>(0,0),fR=PR.at<double>(0,0);
+        if (!std::isfinite(fL) || !std::isfinite(fR) || fL<1.0 || fR<1.0)
+        {
+            // Same fallback projection as FisheyeCalibTool::initializeMaps.
+            Mat common=Mat::eye(3,3,CV_64F);
+            common.at<double>(0,0)=0.5*(KL.at<double>(0,0)+KR.at<double>(0,0));
+            common.at<double>(1,1)=0.5*(KL.at<double>(1,1)+KR.at<double>(1,1));
+            common.at<double>(0,2)=0.5*(KL.at<double>(0,2)+KR.at<double>(0,2));
+            common.at<double>(1,2)=0.5*(KL.at<double>(1,2)+KR.at<double>(1,2));
+            PL=common; PR=common;
+        }
+        if (eye==LEFT)
+        {
+            staticLeftRotation=RL.clone();
+            virtualKL=PL(cv::Rect(0,0,3,3)).clone();
+        }
+        else
+        {
+            staticRightRotation=RR.clone();
+            virtualKR=PR(cv::Rect(0,0,3,3)).clone();
+        }
+    }
+    if (cv::norm(virtualKL-virtualKR,cv::NORM_INF)>1e-7)
+    {
+        yError()<<"Use matching balance/fovScale options for both dualCamCalib eyes";
+        return false;
+    }
+    Mat zero=Mat::zeros(1,8,CV_64F);
+    stereo->setIntrinsics(virtualKL,virtualKR,zero,zero);
+    stereo->setRectifiedIntrinsics(virtualKL,virtualKR);
+    fisheyeImageSize=imageSize;
+    fisheyeReady=true;
+    return true;
+}
+
+
+/******************************************************************************/
+bool SFM::updateRectification(bool force)
+{
+    bool changed=!rectificationInitialized;
+    if (!changed)
+    {
+        // Compare against the pose actually used for the maps, so slow motions accumulate.
+        const double delta=std::max(std::abs(eyes[1]-rectificationEyes[1]),
+                                    std::abs(eyes[2]-rectificationEyes[2]));
+        changed=delta>0 && delta>=rectificationThreshold;
+    }
+    if (!force && !changed) return false;
+    updateViaKinematics(eyes-eyes0);
+    rectificationEyes=eyes;
+    rectificationInitialized=true;
     return true;
 }
 
@@ -206,6 +369,12 @@ void SFM::updateViaKinematics(const yarp::sig::Vector& deyes)
 
     for (int i=0; i<T.rows; i++)
         T.at<double>(i,0)=H(i,3);
+
+    if (fisheyeReady)
+    {
+        R=staticRightRotation*R*staticLeftRotation.t();
+        T=staticRightRotation*T;
+    }
 
     this->stereo->setRotation(R,0);
     this->stereo->setTranslation(T,0);
@@ -243,6 +412,12 @@ void SFM::updateViaGazeCtrl(const bool update)
 /******************************************************************************/
 bool SFM::interruptModule()
 {
+    {
+        lock_guard<mutex> lock(mtx_calibEndEvent);
+        calibrationFinished=true;
+        calibUpdated=false;
+    }
+    cv_calibEndEvent.notify_all();
     leftImgPort.interrupt();
     rightImgPort.interrupt();
     outDisp.interrupt();
@@ -277,9 +452,11 @@ bool SFM::close()
 
 #ifdef USING_GPU
     delete utils;
+    utils=nullptr;
 #endif
 
     delete stereo;
+    stereo=nullptr;
 
     return true;
 }
@@ -298,16 +475,20 @@ bool SFM::updateModule()
     if ((yarp_imgL==NULL) || (yarp_imgR==NULL))
         return true;
 
-    // read encoders
-    iencs->getEncoder(nHeadAxes-3,&eyes[0]);
-    iencs->getEncoder(nHeadAxes-2,&eyes[1]);
-    iencs->getEncoder(nHeadAxes-1,&eyes[2]);
-
-    updateViaKinematics(eyes-eyes0);
-    updateViaGazeCtrl(false);
-
     leftMat=toCvMat(*yarp_imgL);
     rightMat=toCvMat(*yarp_imgR);
+    if (leftMat.size()!=rightMat.size()) return false;
+    if (fisheyeInput && !initializeFisheye(leftMat.size())) return false;
+
+    // read encoders
+    if (!iencs->getEncoder(nHeadAxes-3,&eyes[0])
+        || !iencs->getEncoder(nHeadAxes-2,&eyes[1])
+        || !iencs->getEncoder(nHeadAxes-1,&eyes[2])
+        || !std::isfinite(eyes[0]) || !std::isfinite(eyes[1]) || !std::isfinite(eyes[2]))
+    {
+        yWarning()<<"Skipping image pair: eye encoders unavailable";
+        return true;
+    }
 
     if (init)
     {
@@ -315,12 +496,14 @@ bool SFM::updateModule()
         init=false;
     }
 
-    getCameraHGazeCtrl(LEFT);
-    getCameraHGazeCtrl(RIGHT);
-
     this->stereo->setImages(leftMat,rightMat);
 
     mutexRecalibration.lock();
+    const bool force=forceRectification.exchange(false);
+    updateRectification(force || doSFM);
+    // Root poses are needed for dense 3D; the visual calibration also needs a fresh prior.
+    // Rectification-only frames need no blocking gaze RPC after initialization.
+    if (computeDisparityEnabled || doSFM) updateViaGazeCtrl(false);
     if (doSFM)
     {
 #ifdef USING_GPU
@@ -331,6 +514,7 @@ bool SFM::updateModule()
         this->stereo->setMatches(leftM,rightM);
 #else
         mutexDisp.lock();
+        this->stereo->undistortImages();
         this->stereo->findMatch(false);
 #endif
         this->stereo->estimateEssential();
@@ -339,16 +523,28 @@ bool SFM::updateModule()
 
         if (ok)
         {
+            R0=this->stereo->getRotation().clone();
+            T0=this->stereo->getTranslation().clone();
+            if (fisheyeReady)
+            {
+                R0=staticRightRotation.t()*R0*staticLeftRotation;
+                T0=staticRightRotation.t()*T0;
+            }
+            eyes0=eyes;
+            lock_guard<mutex> eventLock(mtx_calibEndEvent);
             calibUpdated=true;
             doSFM=false;
+            calibrationFinished=true;
             cv_calibEndEvent.notify_all();
         }
         else
         {
             if (++numberOfTrials>5)
             {
+                lock_guard<mutex> eventLock(mtx_calibEndEvent);
                 calibUpdated=false;
                 doSFM=false;
+                calibrationFinished=true;
                 cv_calibEndEvent.notify_all();
             }
         }
@@ -356,9 +552,12 @@ bool SFM::updateModule()
     mutexRecalibration.unlock();
 
     mutexDisp.lock();
-    this->stereo->computeDisparity(this->useBestDisp,this->uniquenessRatio,this->speckleWindowSize,
+    if (computeDisparityEnabled)
+        this->stereo->computeDisparity(this->useBestDisp,this->uniquenessRatio,this->speckleWindowSize,
             this->speckleRange,this->numberOfDisparities,this->SADWindowSize,
             this->minDisparity,this->preFilterCap,this->disp12MaxDiff);
+    else
+        this->stereo->rectifyImages();
     mutexDisp.unlock();
 
     if (outLeftRectImgPort.getOutputCount()>0)
@@ -368,8 +567,8 @@ bool SFM::updateModule()
         ImageOf<PixelRgb>& rectLeftImage = outLeftRectImgPort.prepare();
         rectLeftImage.resize(rectLeft.cols,rectLeft.rows);
 
-        Mat rectLeftImageMat=toCvMat(rectLeftImage);
-        rectLeft.copyTo(rectLeftImageMat);
+        Mat rectLeftImageMat(rectLeft.rows,rectLeft.cols,CV_8UC3,rectLeftImage.getRawImage(),rectLeftImage.getRowSize());
+        cvtColor(rectLeft,rectLeftImageMat,CV_BGR2RGB);
 
         outLeftRectImgPort.setEnvelope(stamp_left);
         outLeftRectImgPort.write();
@@ -382,8 +581,8 @@ bool SFM::updateModule()
         ImageOf<PixelRgb>& rectRightImage = outRightRectImgPort.prepare();
         rectRightImage.resize(rectRight.cols,rectRight.rows);
 
-        Mat rectRightImageMat=toCvMat(rectRightImage);
-        rectRight.copyTo(rectRightImageMat);
+        Mat rectRightImageMat(rectRight.rows,rectRight.cols,CV_8UC3,rectRightImage.getRawImage(),rectRightImage.getRowSize());
+        cvtColor(rectRight,rectRightImageMat,CV_BGR2RGB);
 
         outRightRectImgPort.setEnvelope(stamp_right);
         outRightRectImgPort.write();
@@ -392,14 +591,13 @@ bool SFM::updateModule()
     if (outMatch.getOutputCount()>0)
     {
         Mat matches=this->stereo->drawMatches();
-        cvtColor(matches,matches,CV_BGR2RGB);
         ImageOf<PixelBgr>& imgMatch=outMatch.prepare();
         imgMatch.resize(matches.cols,matches.rows);
         matches.copyTo(toCvMat(imgMatch));
         outMatch.write();
     }
 
-    if (outDisp.getOutputCount()>0)
+    if (computeDisparityEnabled && outDisp.getOutputCount()>0)
     {
 
         //std::cout << "WITHIN OUTDISP.GETOUC" << std::endl;
@@ -431,16 +629,19 @@ bool SFM::updateModule()
         }
     }
 
-    ImageOf<PixelRgbFloat>& outcart=worldCartPort.prepare();
-    ImageOf<PixelRgbFloat>& outcyl=worldCylPort.prepare();
-    
-    outcart.resize(leftMat.size().width,leftMat.size().height);
-    outcyl.resize(leftMat.size().width,leftMat.size().height);
+    if (computeDisparityEnabled)
+    {
+        ImageOf<PixelRgbFloat>& outcart=worldCartPort.prepare();
+        ImageOf<PixelRgbFloat>& outcyl=worldCylPort.prepare();
 
-    fillWorld3D(outcart,outcyl);
+        outcart.resize(leftMat.size().width,leftMat.size().height);
+        outcyl.resize(leftMat.size().width,leftMat.size().height);
 
-    worldCartPort.write();
-    worldCylPort.write();
+        fillWorld3D(outcart,outcyl);
+
+        worldCartPort.write();
+        worldCylPort.write();
+    }
 
     return true;
 }
@@ -557,20 +758,28 @@ bool SFM::loadIntrinsics(yarp::os::ResourceFinder &rf, Mat &KL, Mat &KR, Mat &Di
 bool SFM::updateExtrinsics(Mat& Rot, Mat& Tr, yarp::sig::Vector& eyes,
         const string& groupname)
 {
+    const size_t slash=camCalibFile.find_last_of("/\\");
+    if (slash!=string::npos) yarp::os::mkdir_p(camCalibFile.substr(0,slash).c_str());
+    const string temporary=camCalibFile+".tmp";
     ofstream out;
-    out.open(camCalibFile.c_str());
+    out.open(temporary.c_str());
     if (out.is_open())
     {
+        out<<std::setprecision(17);
         out << endl;
         out << "["+groupname+"]" << endl;
-        out << "eyes (" << eyes.toString() << ")" << endl;
+        out << "eyes (";
+        for (size_t i=0;i<eyes.size();i++) out<<(i ? " " : "")<<eyes[i];
+        out << ")" << endl;
         out << "HN (" << Rot.at<double>(0,0) << " " << Rot.at<double>(0,1) << " " << Rot.at<double>(0,2) << " " << Tr.at<double>(0,0) << " "
                 << Rot.at<double>(1,0) << " " << Rot.at<double>(1,1) << " " << Rot.at<double>(1,2) << " " << Tr.at<double>(1,0) << " "
                 << Rot.at<double>(2,0) << " " << Rot.at<double>(2,1) << " " << Rot.at<double>(2,2) << " " << Tr.at<double>(2,0) << " "
                 << 0.0                 << " " << 0.0                 << " " << 0.0                 << " " << 1.0                << ")"
                 << endl;
         out.close();
-        return true;
+        if (out && std::rename(temporary.c_str(),camCalibFile.c_str())==0) return true;
+        std::remove(temporary.c_str());
+        return false;
     }
     else
         return false;
@@ -928,6 +1137,15 @@ Matrix SFM::getCameraHGazeCtrl(int camera)
     Matrix H_curr=R_curr;
     H_curr.setSubcol(x_curr,0,3);
 
+    if (fisheyeReady)
+    {
+        Mat virtualRotation=(camera==LEFT) ? staticLeftRotation.t() : staticRightRotation.t();
+        Mat zero=Mat::zeros(3,1,CV_64F);
+        Mat virtualToPhysical=buildRotTras(virtualRotation,zero);
+        Matrix correction; convert(virtualToPhysical,correction);
+        H_curr=H_curr*correction;
+    }
+
     if(camera==LEFT)
     {
         mutexDisp.lock();
@@ -979,6 +1197,8 @@ bool SFM::respond(const Bottle& command, Bottle& reply)
     if (command.get(0).asString()=="help") {
         reply.addVocab32("many");
         reply.addString("Available commands are:");
+        reply.addString("- [rectify]: Request a rectification update at the current eye pose on the next image pair; no visual recalibration.");
+        reply.addString("Dense disparity/3D are optional: start with --computeDisparity false for rectification and calibration only.");
         reply.addString("- [calibrate]: It recomputes the camera positions once.");
         reply.addString("- [save]: It saves the current camera positions and uses it when the module starts.");
         reply.addString("- [getH]: It returns the calibrated stereo matrix.");
@@ -999,22 +1219,39 @@ bool SFM::respond(const Bottle& command, Bottle& reply)
         return true;
     }
 
+    const string action=command.get(0).asString();
+    if (action=="rectify" && command.size()==1)
+    {
+        forceRectification.store(true);
+        reply.addString("ACK");
+        reply.addString("Rectification update requested for the next image pair");
+        return true;
+    }
+    if (!computeDisparityEnabled &&
+        (action=="Point" || action=="Left" || action=="Right" || action=="Root"
+         || action=="Rect" || action=="Points" || action=="Flood3D" || action=="cart2stereo"
+         || (!command.get(0).isString() && (command.size()==2 || command.size()%4==0))))
+    {
+        reply.addString("NACK: disparity and 3D are disabled (computeDisparity=false)");
+        return true;
+    }
+
     if (command.get(0).asString()=="calibrate")
     {
+        {
+            lock_guard<mutex> eventLock(mtx_calibEndEvent);
+            calibrationFinished=false;
+        }
         mutexRecalibration.lock();
         numberOfTrials=0;
         doSFM=true;
         mutexRecalibration.unlock();
 
         unique_lock<mutex> lck(mtx_calibEndEvent);
-        cv_calibEndEvent.wait(lck);
+        cv_calibEndEvent.wait(lck,[this]{return calibrationFinished;});
 
         if (calibUpdated)
         {
-            R0=this->stereo->getRotation();
-            T0=this->stereo->getTranslation();
-            eyes0=eyes;
-
             reply.addString("ACK");
         }
         else
@@ -1025,13 +1262,14 @@ bool SFM::respond(const Bottle& command, Bottle& reply)
 
     if (command.get(0).asString()=="save")
     {
-        updateExtrinsics(R0,T0,eyes0,"STEREO_DISPARITY");
-        reply.addString("ACK");
+        lock_guard<mutex> calibrationLock(mutexRecalibration);
+        reply.addString(updateExtrinsics(R0,T0,eyes0,"STEREO_DISPARITY") ? "ACK" : "NACK: cannot save camera geometry");
         return true;
     }
 
     if (command.get(0).asString()=="getH")
     {
+        lock_guard<mutex> calibrationLock(mutexRecalibration);
         Mat RT0=buildRotTras(R0,T0);
         Matrix H0; convert(RT0,H0);
 
@@ -1385,13 +1623,23 @@ int main(int argc, char *argv[])
 {
     Network yarp;
 
-    if (!yarp.checkNetwork())
-        return 1;
-
     ResourceFinder rf;
     rf.setDefaultConfigFile("icubEyes.ini");
     rf.setDefaultContext("cameraCalibration");
-    rf.configure(argc,argv);
+    if (!rf.configure(argc,argv)) return 1;
+    if (rf.check("help"))
+    {
+        cout<<"SFM --from icubEyes.ini [--SFMFile SFM.ini]\n"
+            <<"    SFM.ini contains reference HN and eye positions; save updates this file.\n"
+            <<"    --computeDisparity true|false  Enable disparity and 3D (default true)\n"
+            <<"    --rectificationThreshold DEG  Rebuild maps after this eye-angle change (default 0.1 degrees)\n"
+            <<"    Cached maps are still applied to every new image pair.\n"
+            <<"    false keeps rect_left:o, rect_right:o, match:o and calibration RPC active.\n"
+            <<"    Fisheye input must be the static output of dualCamCalib, with matching balance/fovScale.\n"
+            <<"    RPC: rectify (force next update), calibrate, save, getH, help, quit; depth queries require computeDisparity=true.\n";
+        return 0;
+    }
+    if (!yarp.checkNetwork()) return 1;
 
     SFM mod;
 

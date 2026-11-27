@@ -8,6 +8,7 @@ set(source SFM.cpp)
 set(header SFM.h)
 
 include_directories(${stereoVision_INCLUDE_DIRS})
+include_directories(${CMAKE_CURRENT_SOURCE_DIR}/../../lib/include)
 
 if(USE_SIFT_GPU)
     include_directories(${SIFTGPU_INCLUDE_DIRS})

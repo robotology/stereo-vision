@@ -40,6 +40,8 @@ Algorithm (CVPR 2006), implemented since Opencv 2.2, or
 (Library for Efficient Large-scale Stereo Matching)</a>.
 The Kinematics of the iCub is used to guess the current camera positions,
 then visual features are used to refine this model.
+With --computeDisparity false the module performs rectification and calibration
+only. Dense disparity, world images and 3D queries are disabled.
 Before starting, make sure you have calibrated the intrinsics
 parameters. For the stereo calibration see the module <a
 href="http://wiki.icub.org/iCub/main/dox/html/group__icub__stereoCalib.html">stereoCalib</a>.
@@ -112,6 +114,26 @@ tags \e /cartesian:o and \e /cylindrical:o are appended.
 
 --skipBLF
 - Disable Bilateral filter.
+
+--rectificationThreshold \e 0.1
+- Minimum change in eye version or vergence, in degrees, since the last applied
+  rectification. The maps are reused below this threshold and still applied to
+  each new image pair. Zero updates on every nonzero encoder change.
+  The RPC command [rectify] requests an update on the next image pair;
+  [calibrate] also updates geometry regardless of this threshold.
+
+--computeDisparity \e true|false
+- Enable dense disparity and 3D (default true). With false, only the RGB
+  rectified images, sparse-match image and calibration RPC remain active.
+
+--SFMFile \e SFM.ini
+- Reference file containing physical HN and eye positions, loaded at startup
+  and updated by the save RPC. Default is SFM.ini in the selected YARP context.
+
+For projection fisheye, input must already be undistorted and statically
+rectified by dualCamCalib/camCalib. The static mapping is reconstructed from icubEyes.ini
+with the same balance/fovScale options; residual rectification keeps its output
+intrinsics fixed.
 
 --use_sgbm
 - By default LIBELAS is used to compute the disparity. However, if you prefer to continue using the
@@ -232,6 +254,7 @@ against OpenCV versions: 2.4.
 #include <cstdio>
 #include <mutex>
 #include <condition_variable>
+#include <atomic>
 #include <string>
 #include <iostream>
 #include <fstream>
@@ -267,13 +290,28 @@ using namespace iCub::iKin;
 
 class SFM: public yarp::os::RFModule
 {
-    StereoCamera* stereo;
+    StereoCamera* stereo = nullptr;
     Mat           outputDm;
     Mat leftMat, rightMat;
+    bool computeDisparityEnabled = true;
+    double rectificationThreshold = 0.1; // Degrees since the last applied eye pose.
+    yarp::sig::Vector rectificationEyes;
+    bool rectificationInitialized = false;
+    std::atomic<bool> forceRectification{true};
+    bool updateRectification(bool force);
+    bool fisheyeInput = false, fisheyeReady = false;
+    bool calibrationFinished = false;
+    Mat rawKleft, rawKright, rawDleft, rawDright, staticR, staticT;
+    Mat staticLeftRotation = Mat::eye(3,3,CV_64F);
+    Mat staticRightRotation = Mat::eye(3,3,CV_64F);
+    cv::Size leftCalibrationSize, rightCalibrationSize, fisheyeImageSize;
+    double leftBalance = 0.0, rightBalance = 0.0, leftFovScale = 1.0, rightFovScale = 1.0;
+    bool loadFisheyeParameters(ResourceFinder& rf, const Mat& KL, const Mat& KR);
+    bool initializeFisheye(cv::Size imageSize);
 
 #ifdef USING_GPU
     /* pointer to the utilities class */
-    Utilities *utils;
+    Utilities *utils = nullptr;
 #endif
 
     yarp::os::Port rpc;
@@ -300,8 +338,8 @@ class SFM: public yarp::os::RFModule
     int minDisparity;
     int preFilterCap;
     int disp12MaxDiff;
-    bool doSFM;
-    bool calibUpdated;
+    bool doSFM = false;
+    bool calibUpdated = false;
     double sigmaColorBLF;
     double sigmaSpaceBLF;
     bool doBLF;

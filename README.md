@@ -76,6 +76,71 @@ Online documentation is available here: https://robotology.github.io/stereo-visi
 
 ## Implementation Details
 
+### SFM: optional disparity and 3D
+
+SFM keeps its original structure and RPC interface. Dense stereo is enabled by
+`--computeDisparity true` (the default). Set it to `false` when another module,
+such as FastFoundationStereo, computes disparity and depth:
+
+```sh
+SFM --from icubEyes.ini --SFMFile SFM.ini \
+  --computeDisparity false
+```
+
+This mode retains `/SFM/rect_left:o`, `/SFM/rect_right:o`, `/SFM/match:o` and
+`/SFM/rpc`. It skips ELAS/SGBM initialization and computation, display filtering
+and world-image generation. Disparity/world ports are not opened and 3D RPC
+queries return `NACK`; `calibrate`, `save` and `getH` remain available.
+The parameter is selected at startup. `--from icubEyes.ini` loads the camera
+calibration, while `--SFMFile SFM.ini` loads the separate reference HN and eye
+positions, as in the original module. `save` updates that reference file.
+`SFM.ini` is the default when `--SFMFile` is omitted.
+
+For `projection fisheye`, connect the **already undistorted and statically
+rectified** outputs of dualCamCalib to `/SFM/left:i` and `/SFM/right:i`.
+SFM reproduces the static fisheye geometry using the same `icubEyes.ini`, image
+resolution, `balance`, `fovScale` and focal-length fallback, then applies only
+the residual dynamic rectification. Focal lengths and principal points stay
+fixed. Save continues to store physical-camera HN and reference eye positions
+in the separate geometry file; it does not change the upstream calibration.
+Legacy pinhole input retains the original SFM path and `useCalibrated` behavior.
+
+Rectification matrices and maps are updated only at the first pair, when eye
+version or vergence changes by `--rectificationThreshold` degrees since the
+last applied pose (default `0.1`), or on explicit request. Changes accumulate
+against that last pose, so slow motions eventually trigger an update too.
+Use `0` to update on every nonzero encoder change. Smaller values track eye
+motion more closely; larger values reduce map rebuilding but tolerate a
+larger residual alignment error between updates.
+
+The RPC command `rectify` requests an unconditional geometry/map update on the
+next valid image pair and acknowledges the request immediately. It performs
+no SIFT matching and does not change or save the reference calibration.
+`calibrate` keeps its visual-refinement behavior and bypasses the threshold.
+
+```sh
+SFM --from icubEyes.ini --SFMFile SFM.ini \
+  --computeDisparity false --rectificationThreshold 0.1
+```
+
+Cached maps are still applied to **every** output image pair; updating only
+one image would leave subsequent pairs uncorrected. In rectification-only mode,
+normal frames also skip the blocking gaze-pose RPC calls, since no root-frame
+3D coordinates are produced. Fresh gaze poses are still read for calibration;
+with dense 3D enabled, they remain updated each frame.
+
+Build the updated library and SFM together; there is no additional executable
+or common module to maintain:
+
+```sh
+cmake -S . -B build-sfm -DCOMPILE_LIB=ON -DUSE_SFM=ON \
+  -DUSE_DISPARITYMODULE=OFF
+cmake --build build-sfm -j2
+```
+
+Robot pose accuracy, camera/encoder timing and the threshold's effect on
+alignment and frame rate still need validation on the robot.
+
 The main classes introduced by this repository are the following ones:
 
 - `StereoCamera`: handles everything related to the geometry of the stereo system.
