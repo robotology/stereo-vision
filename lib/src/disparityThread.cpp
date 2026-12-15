@@ -16,7 +16,6 @@
  * Public License for more details
  */
 
-#include <opencv2/core/core_c.h>
 #include "iCub/stereoVision/disparityThread.h"
 
 bool DisparityThread::loadExtrinsics(yarp::os::ResourceFinder& rf, Mat& Ro, Mat& To, yarp::sig::Vector& eyes)
@@ -482,8 +481,7 @@ void DisparityThread::triangulate(Point2f &pixel,Point3f &point)
     }
     else 
     {
-        CvScalar scal=cvGet2D(&disparity,v,u);
-        double dispVal=scal.val[0]/16.0;
+        double dispVal = disparity.at<short>(v, u) / 16.0;
         float w= (float) ((float) dispVal*Q.at<double>(3,2)) + ((float)Q.at<double>(3,3));
         point.x= (float)((float) (usign+1)*Q.at<double>(0,0)) + ((float) Q.at<double>(0,3));
         point.y=(float)((float) (vsign+1)*Q.at<double>(1,1)) + ((float) Q.at<double>(1,3));

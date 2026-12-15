@@ -392,7 +392,7 @@ bool SFM::updateModule()
     if (outMatch.getOutputCount()>0)
     {
         Mat matches=this->stereo->drawMatches();
-        cvtColor(matches,matches,CV_BGR2RGB);
+        cvtColor(matches,matches,cv::COLOR_BGR2RGB);
         ImageOf<PixelBgr>& imgMatch=outMatch.prepare();
         imgMatch.resize(matches.cols,matches.rows);
         matches.copyTo(toCvMat(imgMatch));
@@ -623,8 +623,7 @@ Point3f SFM::get3DPointsAndDisp(int u, int v, int& uR, int& vR, const string &dr
         return point;
 
     const Mat& Q=this->stereo->getQ();
-    CvScalar scal=cvGet2D(&disp16m,v,u);
-    double disparity=scal.val[0]/16.0;
+    double disparity = disp16m.at<short>(v, u) / 16.0;
 
     uR=u-(int)disparity;
     vR=(int)v;
@@ -725,8 +724,7 @@ Point3f SFM::get3DPoints(int u, int v, const string &drive)
         return point;
 
     const Mat& Q=this->stereo->getQ();
-    CvScalar scal=cvGet2D(&disp16m,v,u);
-    double disparity=scal.val[0]/16.0;
+    double disparity = disp16m.at<short>(v, u) / 16.0;
     float w=(float)(disparity*Q.at<double>(3,2)+Q.at<double>(3,3));
     point.x=(float)((usign+1)*Q.at<double>(0,0)+Q.at<double>(0,3));
     point.y=(float)((vsign+1)*Q.at<double>(1,1)+Q.at<double>(1,3));

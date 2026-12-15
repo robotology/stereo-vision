@@ -6,7 +6,7 @@ project(stereoVision)
 
 ############## LIBELAS ##############
 
-list(APPEND CMAKE_CXX_FLAGS "-msse3")
+string(APPEND CMAKE_CXX_FLAGS " -msse3")
 
 if(UNIX)
     find_package(OpenMP)
@@ -69,9 +69,7 @@ endif()
 
 add_library(${PROJECT_NAME} ${folder_source} ${folder_source_elas} ${folder_header})
 
-if(OpenCV_VERSION_MAJOR GREATER 2)
-  target_compile_definitions(${PROJECT_NAME} PRIVATE OPENCV_GREATER_2)
-endif()
+target_compile_features(${PROJECT_NAME} PUBLIC cxx_std_17)
 
 if(USE_SIFT_GPU)
     target_compile_definitions(${PROJECT_NAME} PRIVATE USING_GPU)
@@ -89,13 +87,13 @@ endif()
 
 if(USE_SIFT_GPU)
    icubcontrib_export_library(${PROJECT_NAME} INTERNAL_INCLUDE_DIRS ${PROJECT_SOURCE_DIR}/include ${PROJECT_SOURCE_DIR}/include/iCub/stereoVision/elas
-                                              EXTERNAL_INCLUDE_DIRS ${ICUB_INCLUDE_DIRS} ${OpenCV_LIBS} ${SIFTGPU_INCLUDE_DIRS}
+                                              EXTERNAL_INCLUDE_DIRS ${ICUB_INCLUDE_DIRS} ${OpenCV_INCLUDE_DIRS} ${SIFTGPU_INCLUDE_DIRS}
                                               DESTINATION include/iCub/${PROJECT_NAME}
                                               FILES_WITH_PATH ${folder_header}
                                               PATH_TO_EXCLUDE include/iCub/stereoVision)
 else()
    icubcontrib_export_library(${PROJECT_NAME} INTERNAL_INCLUDE_DIRS ${PROJECT_SOURCE_DIR}/include ${PROJECT_SOURCE_DIR}/include/iCub/stereoVision/elas
-                                              EXTERNAL_INCLUDE_DIRS ${ICUB_INCLUDE_DIRS} ${OpenCV_LIBS}
+                                              EXTERNAL_INCLUDE_DIRS ${ICUB_INCLUDE_DIRS} ${OpenCV_INCLUDE_DIRS}
                                               DESTINATION include/iCub/${PROJECT_NAME}
                                               FILES_WITH_PATH ${folder_header}
                                               PATH_TO_EXCLUDE include/iCub/stereoVision)

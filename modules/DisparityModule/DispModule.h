@@ -251,7 +251,6 @@ against OpenCV versions: 2.4.
     #include "cvgui.h"
 #endif
 
-#include "common.h"
 #include "StereoMatcher.h"
 
 #ifdef USING_GPU
@@ -332,7 +331,6 @@ class DispModule: public yarp::os::RFModule
     bool init;
 
     // parameters for the CUDA implementation of SGBM
-    SGM_PARAMS cuda_params, params_right;
 
     // object handling the stereo matching algorithms
     StereoMatcherNew * matcher;

@@ -19,16 +19,16 @@
 #include <opencv2/core/base.hpp>
 #include <opencv2/imgproc.hpp>
 #include <opencv2/calib3d.hpp>
-#include <opencv2/core/core_c.h>
-#include <opencv2/calib3d/calib3d_c.h>
-
-#ifndef USING_GPU
-    #ifdef OPENCV_GREATER_2
-        #include <opencv2/xfeatures2d/nonfree.hpp>
-    #else
-        #include <opencv2/nonfree/nonfree.hpp>        
-    #endif
-#endif 
+#include <opencv2/core/version.hpp>
+#include <opencv2/objdetect.hpp>
+#if CV_VERSION_MAJOR >= 5
+#include <opencv2/features.hpp>
+#include <opencv2/stereo.hpp>
+#elif CV_VERSION_MINOR >= 4
+#include <opencv2/features2d.hpp>
+#elif !defined(USING_GPU)
+#include <opencv2/xfeatures2d/nonfree.hpp>
+#endif
 
 #include "iCub/stereoVision/stereoCamera.h"
 
@@ -118,9 +118,6 @@ StereoCamera::StereoCamera(bool rectify) {
     this->epipolarTh=0.01;
     this->cameraChanged = true;
 
-#if !defined(USING_GPU) && !defined(OPENCV_GREATER_2)
-    cv::initModule_nonfree();
-#endif 
 
 }
 
@@ -137,9 +134,6 @@ StereoCamera::StereoCamera(yarp::os::ResourceFinder &rf, bool rectify) {
     this->rectify=rectify;
     buildUndistortRemap();
 
-#if !defined(USING_GPU) && !defined(OPENCV_GREATER_2)
-    cv::initModule_nonfree();
-#endif 
 
 }
 
@@ -155,9 +149,6 @@ StereoCamera::StereoCamera(Camera Left, Camera Right,bool rectify) {
     this->epipolarTh=0.01;
     buildUndistortRemap();
 
-#if !defined(USING_GPU) && !defined(OPENCV_GREATER_2)
-    cv::initModule_nonfree();
-#endif 
 
 }
 
@@ -399,15 +390,9 @@ void StereoCamera::runStereoCalib(const vector<string>& imagelist, Size boardSiz
                 this->Kleft, this->DistL,
                 this->Kright, this->DistR,
                 imageSize, this->R, this->T, E, F,
-            #ifdef OPENCV_GREATER_2
                 cv::CALIB_FIX_ASPECT_RATIO+cv::CALIB_ZERO_TANGENT_DIST+cv::CALIB_SAME_FOCAL_LENGTH+
                 cv::CALIB_RATIONAL_MODEL+cv::CALIB_FIX_K3+cv::CALIB_FIX_K4+cv::CALIB_FIX_K5,
                 TermCriteria(TermCriteria::MAX_ITER+TermCriteria::EPS, 100, 1e-5));
-            #else
-                TermCriteria(TermCriteria::MAX_ITER+TermCriteria::EPS, 100, 1e-5),
-                CV_CALIB_FIX_ASPECT_RATIO+CV_CALIB_ZERO_TANGENT_DIST+CV_CALIB_SAME_FOCAL_LENGTH+
-                CV_CALIB_RATIONAL_MODEL+CV_CALIB_FIX_K3+CV_CALIB_FIX_K4+CV_CALIB_FIX_K5);
-            #endif
         std::cout << "[StereoCamera] Calibration done with RMS error = " << rms << std::endl;
     } else
     {
@@ -415,13 +400,8 @@ void StereoCamera::runStereoCalib(const vector<string>& imagelist, Size boardSiz
                 this->Kleft, this->DistL,
                 this->Kright, this->DistR,
                 imageSize, this->R, this->T, E, F,
-            #ifdef OPENCV_GREATER_2
                 cv::CALIB_FIX_INTRINSIC,
                 TermCriteria(TermCriteria::MAX_ITER+TermCriteria::EPS, 100, 1e-5));
-            #else
-                TermCriteria(TermCriteria::MAX_ITER+TermCriteria::EPS, 100, 1e-5),
-                CV_CALIB_FIX_INTRINSIC);
-            #endif
         std::cout << "[StereoCamera] Calibration done with RMS error = " << rms << std::endl;
 
     }
@@ -643,7 +623,6 @@ void StereoCamera::computeDisparity(bool best, int uniquenessRatio, int speckleW
     } else
     {
         int cn=this->imleft.channels();
-    #ifdef OPENCV_GREATER_2
         Ptr<StereoSGBM> sgbm=cv::StereoSGBM::create(minDisparity,numberOfDisparities,SADWindowSize,
                                                     8*cn*SADWindowSize*SADWindowSize,
                                                     32*cn*SADWindowSize*SADWindowSize,
@@ -651,22 +630,6 @@ void StereoCamera::computeDisparity(bool best, int uniquenessRatio, int speckleW
                                                     speckleWindowSize,speckleRange,
                                                     best?StereoSGBM::MODE_HH:StereoSGBM::MODE_SGBM);
         sgbm->compute(img1r, img2r, disp);
-    #else
-        StereoSGBM sgbm;
-        sgbm.preFilterCap =         preFilterCap; //63
-        sgbm.SADWindowSize =        SADWindowSize;        
-        sgbm.P1 =                   8*cn*SADWindowSize*SADWindowSize;
-        sgbm.P2 =                   32*cn*SADWindowSize*SADWindowSize;
-        sgbm.minDisparity =         minDisparity; //-15
-        sgbm.numberOfDisparities =  numberOfDisparities;
-        sgbm.uniquenessRatio =      uniquenessRatio; //22
-        sgbm.speckleWindowSize =    speckleWindowSize; //100
-        sgbm.speckleRange =         speckleRange; //32
-        sgbm.disp12MaxDiff =        disp12MaxDiff;
-        sgbm.fullDP =               best; // alg == STEREO_HH
-
-        sgbm(img1r, img2r, disp);
-    #endif
 
         disp.convertTo(map, CV_32FC1, 1.0,0.0);
         map.convertTo(map,CV_32FC1,255/(numberOfDisparities*16.));
@@ -770,28 +733,13 @@ Mat StereoCamera::findMatch(bool visualize, double displacement, double radius)
     vector<KeyPoint> keypoints1,keypoints2;
     Mat descriptors1,descriptors2;
 
-#ifdef OPENCV_GREATER_2
-    Ptr<xfeatures2d::SIFT> sift=xfeatures2d::SIFT::create();
-    yAssert(sift!=NULL);
-
-    sift->detect(grayleft,keypoints1);
-    sift->compute(grayleft,keypoints1,descriptors1);
-
-    sift->detect(grayright,keypoints2);
-    sift->compute(grayright,keypoints2,descriptors2);
+#if CV_VERSION_MAJOR > 4 || CV_VERSION_MINOR >= 4
+    Ptr<cv::SIFT> sift = cv::SIFT::create();
 #else
-    Ptr<cv::FeatureDetector> detector=cv::FeatureDetector::create("SIFT");
-    Ptr<cv::DescriptorExtractor> descriptorExtractor=cv::DescriptorExtractor::create("SIFT");
-
-    yAssert(detector!=NULL);
-    yAssert(descriptorExtractor!=NULL);
-
-    detector->detect(grayleft,keypoints1);
-    descriptorExtractor->compute(grayleft,keypoints1,descriptors1);
-
-    detector->detect(grayright,keypoints2);
-    descriptorExtractor->compute(grayright,keypoints2,descriptors2);
+    Ptr<cv::xfeatures2d::SIFT> sift = cv::xfeatures2d::SIFT::create();
 #endif
+    sift->detectAndCompute(grayleft, cv::noArray(), keypoints1, descriptors1);
+    sift->detectAndCompute(grayright, cv::noArray(), keypoints2, descriptors2);
     
     cv::BFMatcher descriptorMatcher;
     vector<DMatch> filteredMatches;
@@ -1020,7 +968,7 @@ void StereoCamera::estimateEssential()
     std::cout << "[StereoCamera] " << filteredL.size() << " Matches Left After Kinematics Filtering." << std::endl;
 
     vector<uchar> status;
-    this->F=findFundamentalMat(Mat(filteredL), Mat(filteredR), status, CV_FM_8POINT, 1, 0.999);
+    this->F=findFundamentalMat(Mat(filteredL), Mat(filteredR), status, cv::FM_8POINT, 1, 0.999);
 
     for (size_t i=0; i<(int) filteredL.size(); i++)
     {
@@ -1062,7 +1010,7 @@ void StereoCamera::estimateEssential()
         return;
     }
 
-    this->F=findFundamentalMat(Mat(InliersL), Mat(InliersR),status, CV_FM_8POINT, 1, 0.999);
+    this->F=findFundamentalMat(Mat(InliersL), Mat(InliersR),status, cv::FM_8POINT, 1, 0.999);
     this->E=this->Kright.t()*this->F*this->Kleft;
 
 }
@@ -1992,8 +1940,7 @@ Point3f StereoCamera::metricTriangulation(Point2f &point1, double thMeters) {
         return point;
     }
 
-    CvScalar scal=cvGet2D(&disp16,v,u);
-    double disparity=scal.val[0]/16.0;
+    double disparity = disp16.at<short>(v, u) / 16.0;
     float w= (float) ((float) disparity*Q.at<double>(3,2)) + ((float)Q.at<double>(3,3));
     point.x= (float)((float) (usign+1)*Q.at<double>(0,0)) + ((float) Q.at<double>(0,3));
     point.y=(float)((float) (vsign+1)*Q.at<double>(1,1)) + ((float) Q.at<double>(1,3));
@@ -2072,8 +2019,7 @@ Point3f StereoCamera::metricTriangulation(Point2f &point1, Mat &H, double thMete
         return point;
     }
 
-    CvScalar scal=cvGet2D(&disp16,v,u);
-    double disparity=scal.val[0]/16.0;
+    double disparity = disp16.at<short>(v, u) / 16.0;
     float w= (float) ((float) disparity*Q.at<double>(3,2)) + ((float)Q.at<double>(3,3));
     point.x= (float)((float) (usign+1)*Q.at<double>(0,0)) + ((float) Q.at<double>(0,3));
     point.y=(float)((float) (vsign+1)*Q.at<double>(1,1)) + ((float) Q.at<double>(1,3));

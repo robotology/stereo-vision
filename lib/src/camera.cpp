@@ -20,6 +20,7 @@
 #include <opencv2/core/base.hpp>
 #include <opencv2/imgproc.hpp>
 #include <opencv2/calib3d.hpp>
+#include <opencv2/objdetect.hpp>
 #include "iCub/stereoVision/camera.h"
 
 Camera::Camera(string intrinsicFilePath) {

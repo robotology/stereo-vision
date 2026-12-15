@@ -4,8 +4,6 @@
 
 project(DisparityModule)
 
-add_subdirectory(sgbm_cuda)
-
 set(USE_DISPARITYMODULE_GUI ON CACHE BOOL "Select ON to compile with the GUI code")
 
 set(source DispModule.cpp StereoMatcher.cpp)
@@ -16,18 +14,22 @@ if(USE_DISPARITYMODULE_GUI)
     list(APPEND header cvgui.h)
 endif()
 
-find_package(OpenCV REQUIRED)
-include_directories(${OpenCV_INCLUDE_DIR})
-
-find_package(CUDA REQUIRED)
-
-include_directories(${CUDA_INCLUDE_DIRS})
-include_directories("../../lib/include")
-
-include_directories(${stereoVision_INCLUDE_DIRS})
-include_directories("${CMAKE_CURRENT_SOURCE_DIR}/sgbm_cuda")
-
 add_executable(${PROJECT_NAME} ${source} ${header})
+target_include_directories(${PROJECT_NAME} PRIVATE ../../lib/include)
+
+if(NOT TARGET opencv_ximgproc)
+    message(FATAL_ERROR "DisparityModule requires the OpenCV ximgproc module from opencv_contrib")
+endif()
+
+if(USE_DISPARITYMODULE_CUDA)
+    if(NOT TARGET opencv_cudastereo)
+        message(FATAL_ERROR "The CUDA backends require OpenCV cudastereo")
+    endif()
+    enable_language(CUDA)
+    add_subdirectory(sgbm_cuda)
+    target_compile_definitions(${PROJECT_NAME} PRIVATE USE_DISPARITY_CUDA)
+    target_link_libraries(${PROJECT_NAME} SGBM_CUDA opencv_cudastereo)
+endif()
 
 if(USE_SIFT_GPU)
     include_directories(${SIFTGPU_INCLUDE_DIRS})
@@ -38,7 +40,7 @@ if(USE_DISPARITYMODULE_GUI)
     target_compile_definitions(${PROJECT_NAME} PRIVATE USE_GUI)
 endif()
 
-target_link_libraries(${PROJECT_NAME} stereoVision iKin ${OpenCV_LIBRARIES} ${YARP_LIBRARIES} SGBM_CUDA ${CMAKE_DL_LIBS})
+target_link_libraries(${PROJECT_NAME} stereoVision iKin opencv_ximgproc ${OpenCV_LIBS} ${YARP_LIBRARIES} ${CMAKE_DL_LIBS})
 
 if(USE_SIFT_GPU)
     target_link_libraries(${PROJECT_NAME} ${SIFTGPU_LIBRARIES})

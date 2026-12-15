@@ -16,7 +16,6 @@
  * Public License for more details
  */
 
-#include <opencv2/core/core_c.h>
 #include <iCub/stereoVision/elasWrapper.h>
 
 int64 elasWrapper::workBegin()
