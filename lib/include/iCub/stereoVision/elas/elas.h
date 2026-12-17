@@ -29,7 +29,11 @@ Street, Fifth Floor, Boston, MA 02110-1301, USA
 #include <string.h>
 #include <stdlib.h>
 #include <vector>
+#if defined(__aarch64__) || defined(_M_ARM64)
+#include <sse2neon.h>
+#else
 #include <emmintrin.h>
+#endif
 #include <stdint.h>
 //#define PROFILE 1
 

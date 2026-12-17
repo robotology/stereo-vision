@@ -6,7 +6,15 @@ project(stereoVision)
 
 ############## LIBELAS ##############
 
-string(APPEND CMAKE_CXX_FLAGS " -msse3")
+string(TOLOWER "${CMAKE_SYSTEM_PROCESSOR}" target_processor)
+set(stereoVision_external_includes ${ICUB_INCLUDE_DIRS} ${OpenCV_INCLUDE_DIRS})
+if(target_processor MATCHES "^(aarch64|arm64)$")
+    find_path(SSE2NEON_INCLUDE_DIR NAMES sse2neon.h PATH_SUFFIXES sse2neon)
+    if(NOT SSE2NEON_INCLUDE_DIR)
+        message(FATAL_ERROR "LibELAS on AArch64 requires SSE2NEON. Set SSE2NEON_INCLUDE_DIR to the directory containing sse2neon.h.")
+    endif()
+    list(APPEND stereoVision_external_includes ${SSE2NEON_INCLUDE_DIR})
+endif()
 
 if(UNIX)
     find_package(OpenMP)
@@ -71,6 +79,12 @@ add_library(${PROJECT_NAME} ${folder_source} ${folder_source_elas} ${folder_head
 
 target_compile_features(${PROJECT_NAME} PUBLIC cxx_std_17)
 
+if(target_processor MATCHES "^(x86_64|amd64|x86|i[3-6]86)$" AND NOT MSVC)
+    target_compile_options(${PROJECT_NAME} PRIVATE -msse3)
+elseif(target_processor MATCHES "^(aarch64|arm64)$")
+    target_include_directories(${PROJECT_NAME} SYSTEM PUBLIC ${SSE2NEON_INCLUDE_DIR})
+endif()
+
 if(USE_SIFT_GPU)
     target_compile_definitions(${PROJECT_NAME} PRIVATE USING_GPU)
 endif()
@@ -87,13 +101,13 @@ endif()
 
 if(USE_SIFT_GPU)
    icubcontrib_export_library(${PROJECT_NAME} INTERNAL_INCLUDE_DIRS ${PROJECT_SOURCE_DIR}/include ${PROJECT_SOURCE_DIR}/include/iCub/stereoVision/elas
-                                              EXTERNAL_INCLUDE_DIRS ${ICUB_INCLUDE_DIRS} ${OpenCV_INCLUDE_DIRS} ${SIFTGPU_INCLUDE_DIRS}
+                                              EXTERNAL_INCLUDE_DIRS ${stereoVision_external_includes} ${SIFTGPU_INCLUDE_DIRS}
                                               DESTINATION include/iCub/${PROJECT_NAME}
                                               FILES_WITH_PATH ${folder_header}
                                               PATH_TO_EXCLUDE include/iCub/stereoVision)
 else()
    icubcontrib_export_library(${PROJECT_NAME} INTERNAL_INCLUDE_DIRS ${PROJECT_SOURCE_DIR}/include ${PROJECT_SOURCE_DIR}/include/iCub/stereoVision/elas
-                                              EXTERNAL_INCLUDE_DIRS ${ICUB_INCLUDE_DIRS} ${OpenCV_INCLUDE_DIRS}
+                                              EXTERNAL_INCLUDE_DIRS ${stereoVision_external_includes}
                                               DESTINATION include/iCub/${PROJECT_NAME}
                                               FILES_WITH_PATH ${folder_header}
                                               PATH_TO_EXCLUDE include/iCub/stereoVision)

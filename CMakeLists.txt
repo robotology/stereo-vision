@@ -2,11 +2,7 @@
 # Authors: Sean Fanello
 # CopyPolicy: Released under the terms of the GNU GPL v2.0.
 
-cmake_minimum_required(VERSION 3.5)
-
-if(COMMAND cmake_policy)
-    cmake_policy(SET CMP0003 NEW)
-endif(COMMAND cmake_policy)
+cmake_minimum_required(VERSION 3.18)
 
 project(stereo-vision)
 
@@ -34,6 +30,18 @@ option(COMPILE_LIB "Compile the stereoVision library" OFF)
 option(USE_SFM "Compile SFM" OFF)
 option(USE_DISPARITYMODULE "Compile DisparityModule" OFF)
 option(USE_DISPARITYMODULE_CUDA "Enable the CUDA backends of DisparityModule" OFF)
+
+if(USE_DISPARITYMODULE AND USE_DISPARITYMODULE_CUDA)
+    if(NOT TARGET opencv_cudastereo)
+        message(FATAL_ERROR "The CUDA backends require OpenCV cudastereo")
+    endif()
+
+    if(NOT CMAKE_CUDA_COMPILER AND "$ENV{CUDACXX}" STREQUAL "")
+        find_package(CUDAToolkit REQUIRED)
+        set(CMAKE_CUDA_COMPILER "${CUDAToolkit_NVCC_EXECUTABLE}")
+    endif()
+    enable_language(CUDA)
+endif()
 
 ## add libraries
 if(COMPILE_LIB OR USE_SFM OR USE_DISPARITYMODULE)

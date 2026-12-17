@@ -8,6 +8,7 @@ A C++ [YARP](https://github.com/robotology/yarp) library that provides the **iCu
 ## Installation
 
 ##### Dependencies
+- CMake 3.18 or newer
 - [YARP](https://github.com/robotology/yarp)
 - [iCub](https://github.com/robotology/icub-main)
 - [icub-contrib-common](https://github.com/robotology/icub-contrib-common)
@@ -19,7 +20,10 @@ A C++ [YARP](https://github.com/robotology/yarp) library that provides the **iCu
     5. Configure `OpenCV` by filling in **`OPENCV_EXTRA_MODULES_PATH`** with the path to `opencv_contrib/modules` and then toggling on all possible modules.
     6. Compile `OpenCV`.
 - [SiftGPU](https://github.com/pitzer/SiftGPU) (optional but suggested for better performance)
-- [CUDA](https://developer.nvidia.com/cuda-downloads) 
+- [CUDA Toolkit](https://developer.nvidia.com/cuda-downloads) for the optional CUDA backends of DisparityModule. These require OpenCV built with `ximgproc` and `cudastereo`.
+- On AArch64, LibELAS uses [sse2neon](https://github.com/DLTcollab/sse2neon). Set `SSE2NEON_INCLUDE_DIR` to the directory containing `sse2neon.h` if it is outside the compiler's standard include paths.
+
+On Jetson Orin NX, configure a fresh build directory with `-DUSE_DISPARITYMODULE=ON -DUSE_DISPARITYMODULE_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=87`. CMake looks for `nvcc` in the CUDA Toolkit installation. Set `CUDAToolkit_ROOT` to select a toolkit in a custom location, or set `CMAKE_CUDA_COMPILER` to select the compiler directly. Without an explicit CUDA architecture, CMake uses the compiler default. CMake 3.24 or newer also accepts `-DCMAKE_CUDA_ARCHITECTURES=native` when configuring on the target machine with access to its GPU.
 
 We also make use of [LIBELAS](http://www.cvlibs.net/software/libelas/) for computing disparity maps, but there is no need to download it, since it is incorporated inside this code. For more information about how we incorporate the library, please see this [README](./lib/include/iCub/stereoVision/elas/README.md).
 

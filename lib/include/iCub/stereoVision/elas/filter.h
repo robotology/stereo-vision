@@ -22,8 +22,12 @@ Street, Fifth Floor, Boston, MA 02110-1301, USA
 #ifndef __FILTER_H__
 #define __FILTER_H__
 
+#if defined(__aarch64__) || defined(_M_ARM64)
+#include <sse2neon.h>
+#else
 #include <emmintrin.h>
 #include <pmmintrin.h>
+#endif
 #include <stdint.h>
 
 // fast filters: implements 3x3 and 5x5 sobel filters and 
