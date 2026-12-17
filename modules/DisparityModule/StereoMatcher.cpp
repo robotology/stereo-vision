@@ -69,9 +69,11 @@ void StereoMatcherNew::compute()
         case SM_MATCHING_ALG::SGBM_OPENCV:
             this->matchSGBM();
             break;
+#ifdef USE_DISPARITY_CUDA
         case SM_MATCHING_ALG::SGBM_CUDA:
             this->matchSGBMCUDA();
             break;
+#endif
         case SM_MATCHING_ALG::LIBELAS:
             this->matchLIBELAS();
             break;
@@ -98,10 +100,11 @@ void StereoMatcherNew::filterBLF(string kind = "base")
 
             break;
 
+#ifdef USE_DISPARITY_CUDA
         case SM_BLF_FILTER::BLF_CUDA:
         {
             cv::Mat grayL = this->stereo->getLRectified();
-            cv::cvtColor(grayL, grayL, CV_BGR2GRAY);
+            cv::cvtColor(grayL, grayL, cv::COLOR_BGR2GRAY);
 
             imageGpu.upload(grayL);
             gpuDisp.upload(input16);
@@ -114,6 +117,7 @@ void StereoMatcherNew::filterBLF(string kind = "base")
 
             break;
         }
+#endif
         case SM_BLF_FILTER::BLF_DISABLED:
         default:
 
@@ -244,8 +248,10 @@ void StereoMatcherNew::setAlgorithm(string name)
 
     if(name == "sgbm")
         this->stereo_parameters.stereo_matching = SM_MATCHING_ALG::SGBM_OPENCV;
+#ifdef USE_DISPARITY_CUDA
     else if(name == "sgbm_cuda")
         this->stereo_parameters.stereo_matching = SM_MATCHING_ALG::SGBM_CUDA;
+#endif
     else if(name == "libelas")
         this->stereo_parameters.stereo_matching = SM_MATCHING_ALG::LIBELAS;
     else
@@ -264,12 +270,12 @@ StereoMatcherNew::StereoMatcherNew(yarp::os::ResourceFinder &rf, StereoCamera * 
     this->stereo = stereo;
     this->wls_filter = cv::ximgproc::createDisparityWLSFilterGeneric(false);
     this->initELAS(rf);
-    this->initCUDAbilateralFilter();
 }
 
 
 void StereoMatcherNew::updateCUDAParams()
 {
+#ifdef USE_DISPARITY_CUDA
     // updates the parameters for the CUDA matching algorithm
     // in the corresponding struct, together to those related 
     // to the CUDA bilateral filter
@@ -282,13 +288,21 @@ void StereoMatcherNew::updateCUDAParams()
     this->cuda_params.disp12MaxDiff = this->stereo_parameters.disp12MaxDiff;
     this->cuda_params.numberOfDisparities = this->stereo_parameters.numberOfDisparities;
 
-    cuda_init(&this->cuda_params);
-
-    pCudaBilFilter->setSigmaRange(this->stereo_parameters.sigmaColorBLF);
-    pCudaBilFilter->setNumDisparities(this->stereo_parameters.numberOfDisparities);
+    if (this->stereo_parameters.stereo_matching == SM_MATCHING_ALG::SGBM_CUDA) {
+        cuda_init(&this->cuda_params);
+    }
+    if (this->stereo_parameters.BLFfiltering == SM_BLF_FILTER::BLF_CUDA) {
+        if (!pCudaBilFilter) {
+            initCUDAbilateralFilter();
+        }
+        pCudaBilFilter->setSigmaRange(this->stereo_parameters.sigmaColorBLF);
+        pCudaBilFilter->setNumDisparities(this->stereo_parameters.numberOfDisparities);
+    }
+#endif
 }
 
 
+#ifdef USE_DISPARITY_CUDA
 void StereoMatcherNew::initCUDAbilateralFilter()
 {
     // initializes the values for the CUDA bilateral filtering
@@ -299,6 +313,7 @@ void StereoMatcherNew::initCUDAbilateralFilter()
     this->pCudaBilFilter = cuda::createDisparityBilateralFilter(this->stereo_parameters.numberOfDisparities, radius, iters);
     this->pCudaBilFilter->setSigmaRange(this->stereo_parameters.sigmaColorBLF);
 }
+#endif
 
 
 void StereoMatcherNew::initELAS(yarp::os::ResourceFinder &rf)
@@ -417,6 +432,7 @@ void StereoMatcherNew::matchSGBM()
 }
 
 
+#ifdef USE_DISPARITY_CUDA
 void StereoMatcherNew::matchSGBMCUDA()
 {
     // runs the SGBM stereo matching algorithm implemented in CUDA
@@ -426,8 +442,8 @@ void StereoMatcherNew::matchSGBMCUDA()
     cv::Mat grayL = this->stereo->getLRectified();
     cv::Mat grayR = this->stereo->getRRectified();
 
-    cv::cvtColor(grayL, grayL, CV_BGR2GRAY);
-    cv::cvtColor(grayR, grayR, CV_BGR2GRAY);
+    cv::cvtColor(grayL, grayL, cv::COLOR_BGR2GRAY);
+    cv::cvtColor(grayR, grayR, cv::COLOR_BGR2GRAY);
 
     outputDm = zy_remap(grayL, grayR);
 
@@ -438,6 +454,7 @@ void StereoMatcherNew::matchSGBMCUDA()
 
     this->disparity16 = outputDm;
 }
+#endif
 
 
 StereoMatcherNew::~StereoMatcherNew()

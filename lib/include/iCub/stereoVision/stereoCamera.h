@@ -167,8 +167,8 @@ private:
 
 
 
-    bool use_elas;
-    elasWrapper*  elaswrap;
+    bool use_elas{false};
+    elasWrapper* elaswrap{nullptr};
 
     // DEBUG
     int debug_timings[10];

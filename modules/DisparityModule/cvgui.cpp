@@ -111,8 +111,13 @@ void GUI::updateGUI()
     // 2. Multiple choice controls
 
     this->updated |= cvuiw::radioButtons(frame, "Num. of Disparities:", {"32", "64", "96", "128"}, {20, 65, 110, 155}, this->num_disparities_id);
+#ifdef USE_DISPARITY_CUDA
     this->updated |= cvuiw::radioButtons(frame, "Stereo Matching Alg.:", {"SGBM", "SGBM_CUDA", "LibElas"}, {20, 90, 190}, this->stereo_matching_id);
     this->updated |= cvuiw::radioButtons(frame, "Bilateral Filtering:", {"No BLF", "Original BLF", "CUDA BLF"}, {20, 90, 190}, this->BLFfiltering_id);
+#else
+    this->updated |= cvuiw::radioButtons(frame, "Stereo Matching Alg.:", {"SGBM", "LibElas"}, {20, 90}, this->stereo_matching_id);
+    this->updated |= cvuiw::radioButtons(frame, "Bilateral Filtering:", {"No BLF", "Original BLF"}, {20, 90}, this->BLFfiltering_id);
+#endif
     this->updated |= cvuiw::radioButtons(frame, "Weigthed LS Filtering:", {"No WLS", "WLS", "WLS w/ lr cons."}, {20, 100, 155}, this->WLSfiltering_id);
 
     // 3. Button to trigger the recalibration of the system
@@ -169,6 +174,7 @@ void GUI::updateGUI()
 
 void GUI::convertIDToEnum()
 {
+#ifdef USE_DISPARITY_CUDA
     switch(this->stereo_matching_id)
     {
         case 0:
@@ -181,6 +187,9 @@ void GUI::convertIDToEnum()
             this->params.stereo_matching = SM_MATCHING_ALG::LIBELAS;
             break;
     }
+#else
+    this->params.stereo_matching = this->stereo_matching_id == 0 ? SM_MATCHING_ALG::SGBM_OPENCV : SM_MATCHING_ALG::LIBELAS;
+#endif
 
     switch(this->BLFfiltering_id)
     {
@@ -214,6 +223,7 @@ void GUI::convertIDToEnum()
 
 void GUI::convertEnumToID()
 {
+#ifdef USE_DISPARITY_CUDA
     switch(this->params.stereo_matching)
     {
         case SM_MATCHING_ALG::SGBM_OPENCV:
@@ -227,6 +237,9 @@ void GUI::convertEnumToID()
             break;
 
     }
+#else
+    this->stereo_matching_id = this->params.stereo_matching == SM_MATCHING_ALG::LIBELAS ? 1 : 0;
+#endif
 
     switch(this->params.BLFfiltering)
     {

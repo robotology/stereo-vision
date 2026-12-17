@@ -123,7 +123,7 @@ void bilateralFilterImpl(cv::Mat1d src, cv::Mat1d dst,
     const size_t small_width  = static_cast<size_t>((width-1)/sigma_space) + 1 + 2 * padding_xy;
     const size_t small_depth  = static_cast<size_t>((src_max-src_min)/sigma_color) + 1 + 2 * padding_xy;
 
-    int data_size[] = {small_height, small_width, small_depth};
+    int data_size[] = {static_cast<int>(small_height), static_cast<int>(small_width), static_cast<int>(small_depth)};
     cv::Mat data(3, data_size, CV_64FC2);
     data.setTo(0);
 

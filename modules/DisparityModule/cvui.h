@@ -1042,12 +1042,7 @@ void update(const cv::String& theWindowName = "");
 // Internally used to handle mouse events
 void handleMouse(int theEvent, int theX, int theY, int theFlags, void* theData);
 
-// Compatibility macros to allow compilation with either OpenCV 2.x or OpenCV 3.x
-#if (CV_MAJOR_VERSION < 3)
-	#define CVUI_ANTIALISED CV_AA
-#else
-	#define CVUI_ANTIALISED cv::LINE_AA
-#endif
+#define CVUI_ANTIALISED cv::LINE_AA
 #define CVUI_FILLED -1
 
 // If we are not in a Windows-based environment, replace Windows-specific functions with

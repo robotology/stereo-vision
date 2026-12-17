@@ -7,8 +7,11 @@
 #include <iCub/stereoVision/elasWrapper.h>
 #include <iCub/stereoVision/stereoCamera.h>
 
-#include "common.h"
+#ifdef USE_DISPARITY_CUDA
+#include "sgbm_cuda/common.h"
 #include "sgbm_cuda_header.h"
+#include <opencv2/cudastereo.hpp>
+#endif
 
 #include "opencv2/ximgproc/disparity_filter.hpp"
 
@@ -129,14 +132,16 @@ private:
 
     // fields used for the SGBM implementation in CUDA
 
+#ifdef USE_DISPARITY_CUDA
     cv::cuda::GpuMat imageGpu, gpuDisp, filtGpu;
     Ptr<cuda::DisparityBilateralFilter> pCudaBilFilter;
-    SGM_PARAMS cuda_params, params_right;
+    SGM_PARAMS cuda_params;
+#endif
 
     // stereo matching parameters
 
     Params stereo_parameters;
-    bool useBestDisp;
+    bool useBestDisp{false};
 
     // different matching algorithms available
 
