@@ -232,6 +232,9 @@ void StereoCamera::initELAS(yarp::os::ResourceFinder &rf)
 
 
 void StereoCamera::setImages(const Mat &left, const Mat &right) {
+    // Undistorted images belong to the previous pair and may alias reused input buffers.
+    this->imleftund.release();
+    this->imrightund.release();
     this->imleft=left;
     this->imright=right;
 }
@@ -353,7 +356,7 @@ void StereoCamera::runStereoCalib(const vector<string>& imagelist, Size boardSiz
             {
                 cout << filename << endl;
                 Mat cimg, cimg1;
-                cvtColor(img, cimg, cv::COLOR_GRAY2BGR);
+                cvtColor(img, cimg, cv::COLOR_GRAY2RGB);
                 drawChessboardCorners(cimg, boardSize, corners, found);
                 imshow("corners", cimg);
                 char c = (char)cv::waitKey(500);

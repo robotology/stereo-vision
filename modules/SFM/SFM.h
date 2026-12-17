@@ -322,7 +322,7 @@ class SFM: public yarp::os::RFModule
     Port handlerPort;
 
     BufferedPort<ImageOf<PixelMono> > outDisp;
-    BufferedPort<ImageOf<PixelBgr> >  outMatch;
+    BufferedPort<ImageOf<PixelRgb> >  outMatch;
 
     BufferedPort<ImageOf<PixelRgb> >  outLeftRectImgPort;
     BufferedPort<ImageOf<PixelRgb> >  outRightRectImgPort;

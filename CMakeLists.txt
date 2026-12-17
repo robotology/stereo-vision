@@ -30,6 +30,18 @@ icubcontrib_set_default_prefix()
 ## locate OpenCV libraries
 find_package(OpenCV REQUIRED)
 
+# Public ELAS headers expose SIMD types even when using a prebuilt library.
+string(TOLOWER "${CMAKE_SYSTEM_PROCESSOR}" stereo_vision_processor)
+if(stereo_vision_processor MATCHES "^(aarch64|arm64)$")
+    find_path(SSE2NEON_INCLUDE_DIR NAMES sse2neon.h PATH_SUFFIXES sse2neon)
+    if(NOT SSE2NEON_INCLUDE_DIR)
+        message(FATAL_ERROR
+            "ARM64 builds require sse2neon.h. Install sse2neon or configure "
+            "with -DSSE2NEON_INCLUDE_DIR=/path/to/sse2neon.")
+    endif()
+    include_directories(${SSE2NEON_INCLUDE_DIR})
+endif()
+
 set(COMPILE_LIB FALSE CACHE BOOL "Select false not to compile library")
 
 ## add libraries

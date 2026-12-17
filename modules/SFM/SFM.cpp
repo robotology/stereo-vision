@@ -331,6 +331,10 @@ bool SFM::updateRectification(bool force)
         const double delta=std::max(std::abs(eyes[1]-rectificationEyes[1]),
                                     std::abs(eyes[2]-rectificationEyes[2]));
         changed=delta>0 && delta>=rectificationThreshold;
+        if (changed)
+            yDebug()<<"Rectification threshold reached: eye-angle delta ="<<delta
+                    <<"deg, threshold ="<<rectificationThreshold
+                    <<"deg; rebuilding rectification maps";
     }
     if (!force && !changed) return false;
     updateViaKinematics(eyes-eyes0);
@@ -591,9 +595,10 @@ bool SFM::updateModule()
     if (outMatch.getOutputCount()>0)
     {
         Mat matches=this->stereo->drawMatches();
-        ImageOf<PixelBgr>& imgMatch=outMatch.prepare();
+        ImageOf<PixelRgb>& imgMatch=outMatch.prepare();
         imgMatch.resize(matches.cols,matches.rows);
-        matches.copyTo(toCvMat(imgMatch));
+        Mat imgMatchMat(matches.rows,matches.cols,CV_8UC3,imgMatch.getRawImage(),imgMatch.getRowSize());
+        cvtColor(matches,imgMatchMat,cv::COLOR_BGR2RGB);
         outMatch.write();
     }
 
